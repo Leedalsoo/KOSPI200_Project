@@ -36,7 +36,9 @@ EXPECTED_DATASET_SHA256 = {
 }
 
 
-def _run_scenario(regime: str, *, speed: float) -> dict[str, object]:
+def _run_scenario(
+    regime: str, *, speed: float, fail_release_once: bool = False, fail_callback_once: bool = False
+) -> dict[str, object]:
     folder = ROOT / "data/derived_scenario/q25_s8_v3/strategy8_monthly" / regime
     replay_adapter = SyntheticReplayAdapter(folder, manifest_path=folder / "manifest.json")
     option_master = build_synthetic_option_master(folder, validation_only_adapter=replay_adapter)
@@ -71,6 +73,43 @@ def _run_scenario(regime: str, *, speed: float) -> dict[str, object]:
         risk_guard_status_source=sources,
         validation_only_s8_runtime_adapter=validation_gate,
     )
+    bridge = loop.multi_leg_bridge
+    if fail_release_once or fail_callback_once:
+        original_callback = bridge.execution_result_callback
+        captured_callbacks = []
+
+        def capture_callback(plan, result):
+            captured_callbacks.append((plan, result))
+            original_callback(plan, result)
+
+        bridge.execution_result_callback = capture_callback
+        hub_callback = loop.strategy_hub.on_execution_result
+        hub_calls = []
+
+        def count_hub_delivery(strategy_id, purpose, result):
+            hub_calls.append((strategy_id, purpose))
+            return hub_callback(strategy_id, purpose, result)
+
+        if fail_callback_once:
+            def fail_first_hub_delivery(strategy_id, purpose, result):
+                hub_calls.append((strategy_id, purpose))
+                if len(hub_calls) == 1:
+                    raise RuntimeError("SYNTHETIC_S8_STRATEGY_CALLBACK_FAILURE")
+                return hub_callback(strategy_id, purpose, result)
+            loop.strategy_hub.on_execution_result = fail_first_hub_delivery
+        else:
+            loop.strategy_hub.on_execution_result = count_hub_delivery
+        original_release_all = validation_gate.release_all_groups
+        release_attempts = 0
+
+        def fail_first_release_all():
+            nonlocal release_attempts
+            release_attempts += 1
+            if release_attempts == 1:
+                raise RuntimeError("SYNTHETIC_S8_RESERVATION_RELEASE_FAILURE")
+            return original_release_all()
+
+        validation_gate.release_all_groups = fail_first_release_all
     vssf = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
     initial_ticks = tuple(HighSpeedReplayRunner(folder, synthetic_adapter=replay_adapter).events())
     assert len(initial_ticks) == 216
@@ -86,11 +125,31 @@ def _run_scenario(regime: str, *, speed: float) -> dict[str, object]:
         sources.set_tick(tick)
         bootstrap.bundle.market.publish_replay_tick(tick)
 
-    report = HighSpeedReplayRunner(
-        folder,
-        synthetic_adapter=replay_adapter,
-        clock=clock,
-    ).run(speed=speed, on_event=on_tick)
+    try:
+        report = HighSpeedReplayRunner(
+            folder,
+            synthetic_adapter=replay_adapter,
+            clock=clock,
+        ).run(speed=speed, on_event=on_tick)
+    except RuntimeError as exc:
+        if fail_callback_once and str(exc) == "SYNTHETIC_S8_STRATEGY_CALLBACK_FAILURE":
+            assert captured_callbacks
+            assert validation_gate._reserved
+            delivered_before_retry = len(hub_calls)
+            bridge.execution_result_callback(*captured_callbacks[-1])
+            assert len(hub_calls) == delivered_before_retry + 1
+            assert validation_gate._reserved
+            return {"callback_retry": True, "hub_deliveries": len(hub_calls)}
+        if not fail_release_once or str(exc) != "SYNTHETIC_S8_RESERVATION_RELEASE_FAILURE":
+            raise
+        assert captured_callbacks
+        assert validation_gate._reserved
+        delivered_before_retry = len(hub_calls)
+        bridge.execution_result_callback(*captured_callbacks[-1])
+        assert len(hub_calls) == delivered_before_retry
+        assert validation_gate._reserved == {}
+        assert release_attempts == 2
+        return {"release_retry": True, "hub_deliveries": delivered_before_retry}
     assert report.events == 216
     assert report.exhausted is True
 
@@ -162,3 +221,12 @@ def test_s8_natural_strategyhub_runtime_fast_detailed_parity_and_flat(regime: st
     detailed = _run_scenario(regime, speed=1.0)
     assert fast == detailed
     assert fast["flat"] is True
+
+
+def test_s8_factory_release_failure_retries_without_redelivering_strategy_callback() -> None:
+    result = _run_scenario("high_vol", speed=float("inf"), fail_release_once=True)
+    assert result == {"release_retry": True, "hub_deliveries": 4}
+
+def test_s8_factory_callback_failure_retries_while_retaining_reservation() -> None:
+    result = _run_scenario("high_vol", speed=float("inf"), fail_callback_once=True)
+    assert result == {"callback_retry": True, "hub_deliveries": 2}

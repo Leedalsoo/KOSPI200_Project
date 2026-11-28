@@ -1,5 +1,18 @@
 # Current Baseline v2 — SSOT
 
+## 2026-11-29 No.1913 - S7/S8 callback and reservation-release retry ordering
+
+- Test-first reproduced a retry-ordering defect in both S7 and S8 Factory callback paths: when StrategyHub delivery succeeded but reservation release raised, retry redelivered the same StrategyHub callback before retrying release. Pre-fix synthetic regressions failed in both strategies (S7 callback count 3 instead of 2; S8 callback count 5 instead of 4).
+- Fixed `application/composition/automated_virtual_runtime_factory.py` with separate process-local `delivered_s7_s8_strategy_callbacks` and `completed_s7_s8_execution_results` fingerprints. A successful StrategyHub delivery is remembered; completion is recorded only after the strategy-specific reservation side effect succeeds. Release failure retries release without repeating StrategyHub delivery.
+- S7 retains No.1884 pending-aware group-scoped `release_group(plan.group_id)` and supports two concurrent groups. S8 retains the validated profile's `max_concurrent_groups=1` and existing `release_all_groups()` behavior; no cross-group release semantics were generalized.
+- Synthetic fault injection covers StrategyHub failure before delivery (reservation retained, callback retry succeeds) and reservation-release failure (reservation retained, release retry succeeds without redelivering StrategyHub) for S7 and S8.
+- S7/S8/S9 focused composition and callback regression: **28 passed**. `tests/validation_only`: **158 passed**. Compileall, Ruff F401/F821/F841, and `git diff --check`: PASS.
+- S7 and S8 validation datasets were copied from the root working folder into the isolated worktree for this run only. All six manifest/dataset SHA-256 values matched the root sources. Root source data was not modified.
+- These fingerprints are process-local only. A StrategyHub callback that mutates strategy state and then raises remains ambiguous; retry may redeliver. Durable callback receipts/outbox, restart recovery, cross-process exactly-once, ownership/lease/fencing, broker authority/ACK remain OPEN / UNAPPROVED under No.1885. No combined S7/S8/S9 adapter Runtime acceptance is claimed.
+- No KIS Live/account API, real order/cancel/liquidation, collector/service/scheduler, new collection, or Raw/Canonical/accepted-source/manifest original mutation.
+- Next: continue the A8 strategy fault/replay validation matrix without inferring No.1885 policies.
+
+
 ## 2026-11-26 No.1861 ? S3 cash-proxy asset-type / Virtual routing boundary
 
 - Notion Q&A: https://app.notion.com/p/4245f4f6eaa18169adffd376eae2e834

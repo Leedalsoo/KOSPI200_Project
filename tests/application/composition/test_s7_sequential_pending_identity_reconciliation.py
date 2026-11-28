@@ -3,6 +3,8 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
+import pytest
+
 from application.bootstrap import create_virtual_runtime_bootstrap
 from application.composition.automated_virtual_runtime_factory import (
     attach_standard_automated_loop,
@@ -764,7 +766,46 @@ def test_s7_factory_callback_releases_only_the_terminal_group_when_another_group
             "WEEKLY_INSURANCE_CLOSE_PUT", "PUT", Decimal("487.5"), side="SELL",
         ),
     )
-    close_result = bridge.execute(close_plan)
+    callback = bridge.execution_result_callback
+    captured_callbacks = []
+
+    def capture_callback(plan, result):
+        captured_callbacks.append((plan, result))
+        callback(plan, result)
+
+    bridge.execution_result_callback = capture_callback
+    hub_callback = loop.strategy_hub.on_execution_result
+    hub_calls = []
+
+    def fail_first_hub_delivery(strategy_id, purpose, result):
+        hub_calls.append((strategy_id, purpose))
+        if len(hub_calls) == 1:
+            raise RuntimeError("SYNTHETIC_S7_STRATEGY_CALLBACK_FAILURE")
+        return hub_callback(strategy_id, purpose, result)
+
+    loop.strategy_hub.on_execution_result = fail_first_hub_delivery
+    with pytest.raises(RuntimeError, match="SYNTHETIC_S7_STRATEGY_CALLBACK_FAILURE"):
+        bridge.execute(close_plan)
+    assert first_group in adapter._reserved
+
+    original_release_group = adapter.release_group
+    release_attempts = 0
+
+    def fail_first_release(group_id):
+        nonlocal release_attempts
+        if group_id == first_group and release_attempts == 0:
+            release_attempts += 1
+            raise RuntimeError("SYNTHETIC_S7_RESERVATION_RELEASE_FAILURE")
+        return original_release_group(group_id)
+
+    adapter.release_group = fail_first_release
+    with pytest.raises(RuntimeError, match="SYNTHETIC_S7_RESERVATION_RELEASE_FAILURE"):
+        bridge.execution_result_callback(*captured_callbacks[-1])
+    assert first_group in adapter._reserved
+    bridge.execution_result_callback(*captured_callbacks[-1])
+    assert len(hub_calls) == 2
+    adapter.release_group = original_release_group
+    close_result = captured_callbacks[-1][1]
 
     assert close_result.group_complete is True
     assert close_result.position_flat is True

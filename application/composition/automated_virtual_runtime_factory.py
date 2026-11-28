@@ -531,9 +531,17 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             logger.warning("VIRTUAL_FUTURES_IDENTITY_SOURCE_UNAVAILABLE: %s", exc)
     completed_s9_execution_results: set[tuple] = set()
     delivered_s9_strategy_callbacks: set[tuple] = set()
+    completed_s7_s8_execution_results: set[tuple] = set()
+    delivered_s7_s8_strategy_callbacks: set[tuple] = set()
 
     def on_multi_leg_execution_result(plan, result):
         is_s9 = plan.strategy_id == "track9_event_overnight_insurance"
+        is_s7_s8 = (
+            (validation_only_s7_runtime_adapter is not None
+             and plan.strategy_id == "track7_volatility_skew_weekly_insurance")
+            or (validation_only_s8_runtime_adapter is not None
+                and plan.strategy_id == "track8_macro_regime_monthly_strangle")
+        )
         callback_key = None
         if is_s9:
             result = replace(result, reports=multi_leg_bridge.group_reports(result.group_id))
@@ -543,11 +551,20 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             if callback_key not in delivered_s9_strategy_callbacks:
                 strategy_hub.on_execution_result(plan.strategy_id, plan.purpose or "", result)
                 delivered_s9_strategy_callbacks.add(callback_key)
+        elif is_s7_s8:
+            callback_key = (plan.strategy_id, *_track9_execution_result_callback_key(plan, result))
+            if callback_key in completed_s7_s8_execution_results:
+                return
+            if callback_key not in delivered_s7_s8_strategy_callbacks:
+                strategy_hub.on_execution_result(plan.strategy_id, plan.purpose or "", result)
+                delivered_s7_s8_strategy_callbacks.add(callback_key)
         else:
             strategy_hub.on_execution_result(plan.strategy_id, plan.purpose or "", result)
         if (validation_only_s8_runtime_adapter is not None
                 and plan.strategy_id == "track8_macro_regime_monthly_strangle"
                 and _should_release_validation_reservation_after_terminal_result(result)):
+            # S8's validated profile permits one concurrent group; retain its
+            # existing profile-scoped release-all contract (No.1884).
             validation_only_s8_runtime_adapter.release_all_groups()
         if (validation_only_s9_runtime_adapter is not None and plan.strategy_id == "track9_event_overnight_insurance" and _should_release_validation_reservation_after_terminal_result(result)):
             validation_only_s9_runtime_adapter.release_group(plan.group_id)
@@ -557,6 +574,10 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                 result, group_has_open_lots=group_has_open_lots,
             ):
                 validation_only_s7_runtime_adapter.release_group(plan.group_id)
+        if is_s9:
+            completed_s9_execution_results.add(callback_key)
+        elif is_s7_s8:
+            completed_s7_s8_execution_results.add(callback_key)
         if (validation_only_track6_execution_gate is not None
                 and validation_only_track6_lifecycle_config is not None
                 and plan.strategy_id == "track6_daily_tail_insurance"):
