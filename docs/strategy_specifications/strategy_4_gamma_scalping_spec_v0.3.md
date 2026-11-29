@@ -5,6 +5,9 @@
 - 변경 성격: 문서 전용. v0.2 보존. 코드 수정·테스트 실행·commit/push·KIS Live 주문 없음.
 - 권한: 사용자 위임에 따른 시장 표준 기준 제안이며, Decision Log에는 초안 제안만 가능하다. 본 문서는 사용자 승인 명세가 아니다.
 
+
+> **2026-11-29 No.1918 validation-only supplement (not an approval of S4 operating policy):** the Virtual Bridge now rejects a supplied non-null BrokerOrderCommand `group_id` / `leg_id` that differs from the active execution plan before applying any fill projection, even when the ExecutionReport omits those lineage fields. Optional absent command fields remain compatible. This closes a command/plan consistency gap only; authoritative broker identity precedence, retry/repair ownership, durable checkpoint/ACK, and Production readiness remain OPEN. S4 remains DRAFT / UNVERIFIED / UNAPPROVED / DISABLED. See [No.1918](https://app.notion.com/p/4275f4f6eaa181d89da8db2880e2e690).
+
 ## 1. 전략 목적 및 시장 표준 제안
 
 S4 Gamma Scalping은 실제 옵션 매수 포지션으로 롱 감마를 보유하고, 그 옵션 포지션의 델타만 선물로 반복 중립화하는 전략이다. 대표 구성은 ATM 롱 스트래들(call 1 + put 1) 또는 근접 롱 스트랭글이다. 델타 헤지 거래에서 기초자산을 유리한 가격에 사고/팔아 실현 변동성을 축적하며, 경제성은 실현 변동성 대 내재 변동성, 옵션의 세타 감소, 수수료·슬리피지·헤지 오차에 좌우된다. 이 설명은 시장 표준 논리이지 수익 보장이 아니다.

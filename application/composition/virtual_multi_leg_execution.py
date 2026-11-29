@@ -963,6 +963,10 @@ class VirtualMultiLegExecutionBridge:
     ) -> None:
         if report.client_order_id != broker_command.client_order_id:
             raise RuntimeError("MULTI_LEG_EXECUTION_ORDER_LINEAGE_MISMATCH")
+        if getattr(broker_command, "group_id", None) is not None and broker_command.group_id != plan.group_id:
+            raise RuntimeError("MULTI_LEG_EXECUTION_COMMAND_GROUP_LINEAGE_MISMATCH")
+        if getattr(broker_command, "leg_id", None) is not None and broker_command.leg_id != leg.leg_id:
+            raise RuntimeError("MULTI_LEG_EXECUTION_COMMAND_LEG_LINEAGE_MISMATCH")
         if report.group_id is not None and report.group_id != plan.group_id:
             raise RuntimeError("MULTI_LEG_EXECUTION_GROUP_LINEAGE_MISMATCH")
         if report.leg_id is not None and report.leg_id != leg.leg_id:

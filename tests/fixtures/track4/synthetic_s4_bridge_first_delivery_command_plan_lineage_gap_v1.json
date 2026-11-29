@@ -1,10 +1,10 @@
-﻿{
+{
   "fixture_id": "S4-BRIDGE-FIRST-DELIVERY-COMMAND-PLAN-LINEAGE-GAP-001",
   "schema_version": "1.0.0",
   "provenance": "SYNTHETIC:DERIVED_SCENARIO",
   "validation_only": true,
   "runtime_use": "PROHIBITED_OUTSIDE_VALIDATION",
-  "generation_rule": "Create one isolated synthetic fill where the pre-submit BrokerOrderCommand carries one group/leg pair, the Bridge plan carries a different pair, and the ExecutionReport omits group_id/leg_id. Observe whether first-delivery reconciliation validates the command-to-plan lineage or publishes the plan lineage.",
+  "generation_rule": "Create isolated synthetic fills where pre-submit BrokerOrderCommand group/leg disagrees with the Bridge plan while ExecutionReport omits group_id/leg_id; verify first-delivery preflight rejects each mismatch before any projection mutation.",
   "scenario": {
     "instrument_id": "SYNTHETIC_CONTRACT:S4-FIRST-DELIVERY-LINEAGE",
     "client_order_id": "SYNTH-ORDER-FIRST-DELIVERY-LINEAGE-001",
@@ -22,9 +22,10 @@
     "identity_source": "SYNTHETIC:DERIVED_SCENARIO"
   },
   "expected_observations": {
-    "report_missing_group_leg_does_not_trigger_lineage_mismatch": true,
-    "command_group_leg_are_not_compared_to_plan_group_leg": true,
-    "first_delivery_is_projected_using_plan_group_leg": true,
-    "no_authoritative_group_leg_precedence_is_inferred": true
+    "report_missing_group_leg_does_not_bypass_command_plan_group_check": true,
+    "report_missing_group_leg_does_not_bypass_command_plan_leg_check": true,
+    "mismatch_is_rejected_before_position_fee_or_aggregate_projection": true,
+    "matching_command_plan_lineage_remains_compatible_with_report_group_leg_omission": true,
+    "no_authoritative_broker_identity_or_retry_policy_is_inferred": true
   }
 }

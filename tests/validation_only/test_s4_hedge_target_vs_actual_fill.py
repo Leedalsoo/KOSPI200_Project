@@ -2218,8 +2218,17 @@ def test_s4_bridge_duplicate_gate_precedes_projection_metadata_publication() -> 
     assert fixture["expected_observations"]["historical_no1813_metadata_overwrite_observation_is_not_reproduced_by_current_source"] is True
 
 
-def test_s4_bridge_first_delivery_does_not_compare_command_group_leg_with_plan_when_report_lineage_is_missing() -> None:
-    """Characterize first-delivery lineage when the execution report omits group/leg."""
+@pytest.mark.parametrize(
+    ("command_group_id", "command_leg_id", "expected_error"),
+    [
+        ("SYNTH-COMMAND-GROUP-001", "SYNTH-PLAN-LEG-002", "MULTI_LEG_EXECUTION_COMMAND_GROUP_LINEAGE_MISMATCH"),
+        ("SYNTH-PLAN-GROUP-002", "SYNTH-COMMAND-LEG-001", "MULTI_LEG_EXECUTION_COMMAND_LEG_LINEAGE_MISMATCH"),
+    ],
+)
+def test_s4_bridge_first_delivery_rejects_command_plan_lineage_mismatch_when_report_lineage_is_missing(
+    command_group_id: str, command_leg_id: str, expected_error: str,
+) -> None:
+    """A report without lineage must not hide a pre-submit command/plan mismatch."""
     import json
     from datetime import datetime, timezone
     from pathlib import Path
@@ -2254,8 +2263,7 @@ def test_s4_bridge_first_delivery_does_not_compare_command_group_leg_with_plan_w
         client_order_id=scenario["client_order_id"], instrument_id=identity.instrument_id,
         side="BUY", quantity=int(scenario["filled_quantity"]), order_type="MARKET",
         instrument_identity=identity, asset_type="FUTURES", strategy_id="track4_gamma_scalping",
-        track_id="track4_gamma_scalping", group_id=scenario["command_group_id"],
-        leg_id=scenario["command_leg_id"],
+        track_id="track4_gamma_scalping", group_id=command_group_id, leg_id=command_leg_id,
     )
     report = ExecutionReport(
         client_order_id=scenario["client_order_id"], broker_order_id="SYNTHETIC-BROKER:LINEAGE-GAP",
@@ -2274,26 +2282,24 @@ def test_s4_bridge_first_delivery_does_not_compare_command_group_leg_with_plan_w
     bridge.provenance = {}
     bridge._applied_execution_fingerprints = {}
 
-    # Current source accepts this first delivery: it checks report-vs-plan only
-    # when report lineage is present, but does not compare command-vs-plan lineage.
-    bridge._apply_reconciled_execution(
-        plan=plan, leg=leg, identity=identity, broker_command=command, report=report,
-    )
+    with pytest.raises(RuntimeError, match=expected_error):
+        bridge._apply_reconciled_execution(
+            plan=plan, leg=leg, identity=identity, broker_command=command, report=report,
+        )
 
-    assert command.group_id != plan.group_id
-    assert command.leg_id != leg.leg_id
     assert report.group_id is None and report.leg_id is None
-    lot = bridge.position_lot_store.history()[0]
-    fee = bridge.fee_ledger.snapshot(run_id=bridge.run_id)[0]
-    provenance = bridge.provenance[scenario["execution_id"]]
-    assert (lot.group_id, lot.leg_id) == (scenario["plan_group_id"], scenario["plan_leg_id"])
-    assert (fee.group_id, fee.leg_id) == (scenario["plan_group_id"], scenario["plan_leg_id"])
-    assert (provenance["group_id"], provenance["leg_id"]) == (
-        scenario["plan_group_id"], scenario["plan_leg_id"],
-    )
-    assert len(bridge.position_lot_store.history()) == 1
-    assert len(bridge.fee_ledger.snapshot(run_id=bridge.run_id)) == 1
-    assert fixture["expected_observations"]["command_group_leg_are_not_compared_to_plan_group_leg"] is True
+    assert (command.group_id, command.leg_id) != (plan.group_id, leg.leg_id)
+    assert bridge.position_lot_store.history() == ()
+    assert bridge.position_lot_store.open_lots() == ()
+    assert bridge.fee_ledger.snapshot(run_id=bridge.run_id) == ()
+    assert bridge.leg_positions == {}
+    assert bridge.execution_legs == {}
+    assert bridge.provenance == {}
+    assert bridge._applied_execution_fingerprints == {}
+    expected = fixture["expected_observations"]
+    assert expected["report_missing_group_leg_does_not_bypass_command_plan_group_check"] is True
+    assert expected["report_missing_group_leg_does_not_bypass_command_plan_leg_check"] is True
+    assert expected["mismatch_is_rejected_before_position_fee_or_aggregate_projection"] is True
 
 
 @pytest.mark.parametrize(
