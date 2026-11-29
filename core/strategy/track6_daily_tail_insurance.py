@@ -107,6 +107,9 @@ class Track6DailyTailInsurance:
         self.lifecycle_state_store = lifecycle_state_store
         self.lifecycle_run_id = lifecycle_run_id
         self.lifecycle: Track6OrderLifecycle | None = None
+        # Process-local retry fences; these do not provide durable exactly-once delivery.
+        self._pending_close_execution_results: set[tuple[str, str, str, str]] = set()
+        self._applied_close_execution_results: set[tuple[str, str, str, str]] = set()
         self.restart_reconciliation_provider = None
         self.restart_reconciliation_restore_provider = None
 
@@ -269,17 +272,41 @@ class Track6DailyTailInsurance:
             if report is None or not bool(getattr(result, "group_complete", False)):
                 return
             leg_id = "put" if purpose.endswith("_PUT") else "call"
-            action = self.lifecycle.close_leg_filled(leg_id=leg_id, filled_quantity=1)
-            self._persist_lifecycle()
-            if action.kind in {"LEG_CLOSED", "FLAT_CONFIRMED"}:
+            client_order_id = str(getattr(report, "client_order_id", "") or "")
+            execution_id = str(getattr(report, "execution_id", "") or "")
+            group_id = str(getattr(report, "group_id", "") or self.lifecycle.snapshot.group_id or "")
+            callback_key = (
+                (purpose, group_id, client_order_id, execution_id)
+                if client_order_id else None
+            )
+            if callback_key is not None and callback_key in self._applied_close_execution_results:
+                return
+            if callback_key is not None and callback_key in self._pending_close_execution_results:
+                # The lifecycle mutation already happened, but its durable append failed.
+                # Retry persistence without applying the same close fill a second time.
+                self._persist_lifecycle()
+                self._pending_close_execution_results.discard(callback_key)
+                self._applied_close_execution_results.add(callback_key)
+                action_kind = self.lifecycle.snapshot.status.value
+            else:
+                action = self.lifecycle.close_leg_filled(leg_id=leg_id, filled_quantity=1)
+                if callback_key is not None and action.kind in {"LEG_CLOSED", "FLAT_CONFIRMED"}:
+                    self._pending_close_execution_results.add(callback_key)
+                self._persist_lifecycle()
+                if callback_key is not None and callback_key in self._pending_close_execution_results:
+                    self._pending_close_execution_results.discard(callback_key)
+                    self._applied_close_execution_results.add(callback_key)
+                action_kind = action.kind
+            if action_kind in {"LEG_CLOSED", "FLAT_CONFIRMED", "SINGLE_LEG_HELD"}:
+                snapshot = self.lifecycle.snapshot
                 self.state = replace(
                     self.state,
-                    put_open=False if leg_id == "put" else self.state.put_open,
-                    call_open=False if leg_id == "call" else self.state.call_open,
+                    put_open=snapshot.open_quantity.get("put", 0) > 0,
+                    call_open=snapshot.open_quantity.get("call", 0) > 0,
                     put_exit_pending=False if leg_id == "put" else self.state.put_exit_pending,
                     call_exit_pending=False if leg_id == "call" else self.state.call_exit_pending,
                 )
-                if action.kind == "FLAT_CONFIRMED":
+                if action_kind == "FLAT_CONFIRMED":
                     self.reset()
             return
         if (self.sequential_lifecycle_enabled and purpose == "DAILY_TAIL_INSURANCE_FORCE_CLOSE"

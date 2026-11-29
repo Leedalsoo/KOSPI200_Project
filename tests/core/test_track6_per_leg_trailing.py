@@ -273,3 +273,58 @@ def test_track6_close_callback_replays_from_last_durable_snapshot_after_persist_
     assert restarted.state.put_open is False
     assert restarted.state.call_open is True
     assert store.load_latest()["snapshot"]["open_quantity"] == {"put": 0, "call": 1}
+
+
+def test_track6_same_process_close_callback_retry_after_persist_failure_is_idempotent(tmp_path, monkeypatch):
+    config = Track6LifecycleConfig(first_rank=5, timeout_split="per_order")
+    store = Track6ValidationStateStore(tmp_path, run_id="S6-SAME-PROCESS-RETRY")
+    lifecycle = Track6OrderLifecycle(config, run_id="S6-SAME-PROCESS-RETRY", trading_date="20261102")
+    candidates = (
+        Track6RankCandidate(5, Decimal("487.5"), Decimal("512.5"), "P5", "C5"),
+        Track6RankCandidate(6, Decimal("485"), Decimal("515"), "P6", "C6"),
+    )
+    start = datetime(2026, 11, 2, 1, 0, tzinfo=timezone.utc)
+    action = lifecycle.start_preflight(candidates, start, group_id="S6-SAME-GROUP")
+    lifecycle.preflight_result(rank=action.rank, available=True, now=start)
+    for leg, client_order_id, price in (("put", "P-1", "1.0"), ("call", "C-1", "1.1")):
+        lifecycle.submit_order(leg_id=leg, client_order_id=client_order_id, quantity=1, now=start)
+        lifecycle.execution_report(
+            leg_id=leg, client_order_id=client_order_id, status="FILLED", filled_quantity=1,
+            remaining_quantity=0, average_fill_price=Decimal(price), now=start,
+        )
+    store.append(lifecycle.export_snapshot())
+
+    strategy = Track6DailyTailInsurance(
+        lifecycle_config=config, lifecycle_state_store=store,
+        lifecycle_run_id="S6-SAME-PROCESS-RETRY",
+    )
+    strategy.lifecycle = lifecycle
+    strategy.state = Track6State(is_active=True, bought_date="20261102", put_open=True, call_open=True)
+    real_append = store.append
+
+    def fail_before_append(_snapshot):
+        raise OSError("synthetic persistence failure before durable append")
+
+    result = SimpleNamespace(
+        group_complete=True, position_flat=False, pending_legs=0,
+        reports=(SimpleNamespace(
+            status="FILLED", filled_quantity=1, client_order_id="PUT-CLOSE-1",
+            execution_id="SYNTHETIC-S6-CLOSE-PUT-001", group_id="S6-SAME-GROUP", leg_id="put",
+        ),),
+    )
+    monkeypatch.setattr(store, "append", fail_before_append)
+    with pytest.raises(Track6LifecyclePersistenceError):
+        strategy.on_execution_result("DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", result)
+
+    assert strategy.lifecycle.snapshot.open_quantity == {"put": 0, "call": 1}
+    assert strategy.lifecycle.snapshot.status.value == "SINGLE_LEG_HELD"
+    assert store.load_latest()["snapshot"]["open_quantity"] == {"put": 1, "call": 1}
+
+    monkeypatch.setattr(store, "append", real_append)
+    strategy.on_execution_result("DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", result)
+
+    assert strategy.lifecycle.snapshot.open_quantity == {"put": 0, "call": 1}
+    assert strategy.lifecycle.snapshot.status.value == "SINGLE_LEG_HELD"
+    assert strategy.state.put_open is False
+    assert strategy.state.call_open is True
+    assert store.load_latest()["snapshot"]["open_quantity"] == {"put": 0, "call": 1}
