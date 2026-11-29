@@ -1,3 +1,14 @@
+## 2026-11-29 No.1915 - S6 durable lifecycle callback persistence-failure replay
+
+- Added a synthetic validation-only fault test for S6 PUT trailing-close: the lifecycle memory is changed to PUT=0/CALL=1, then persistence fails before append. The strategy state remains PUT open and the durable store retains PUT=1/CALL=1.
+- A fresh strategy instance restores the last durable snapshot and replays the same callback. PUT closes, CALL remains open, and strategy state matches the newly persisted PUT=0/CALL=1 snapshot.
+- This characterizes restart from the last committed snapshot only. It does not authorize retry on the mutated in-memory instance, automatic recovery, or exactly-once callback delivery.
+- New test: 1 passed. S6 core/lifecycle/state-store/gates/execution/Bridge focused regression: 70 passed. tests/validation_only: 158 passed. Compileall, changed-test Ruff F401/F821/F841, and git diff-check: PASS.
+- Track6 source Ruff scan surfaced existing F401 x3 and F841 x1; unrelated to this test and left unchanged. No Production source defect reproduced; test-only change.
+- No.1884 pending-aware group-scoped release and No.1885 OPEN/UNAPPROVED recovery boundaries remain unchanged. S6 operating values and KIS/account authority remain unapproved.
+- No Live/account API, broker action, collector/service/scheduler, new collection, or Raw/Canonical/accepted-source/manifest original mutation.
+- Next: T4 X3 uncovered callback replay/failure boundary in S2/S3/S5, reconciled against No.1657/1763/1838 and latest execution evidence. S4 remains DRAFT / UNVERIFIED / UNAPPROVED / DISABLED; T5 remains pending.
+
 # Current Baseline v2 — SSOT
 
 ## 2026-11-29 No.1914 - S7/S8 StrategyHub partial-mutation callback replay

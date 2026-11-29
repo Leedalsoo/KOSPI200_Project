@@ -2,12 +2,22 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
 
+import pytest
+
 from core.strategy.track6_daily_tail_insurance import (
     Track6DailyTailInsurance,
+    Track6LifecyclePersistenceError,
     Track6ExecutionInput,
     Track6OptionMark,
     Track6State,
 )
+
+from core.strategy.track6_order_lifecycle import (
+    Track6LifecycleConfig,
+    Track6OrderLifecycle,
+    Track6RankCandidate,
+)
+from environments.high_speed.track6_validation_state_store import Track6ValidationStateStore
 
 KST = timezone(timedelta(hours=9))
 PUT_ID = "SYNTHETIC_CONTRACT:SYNTH-S6-1-20261102-PUT-487.5"
@@ -188,3 +198,78 @@ def test_s6_entry_is_blocked_before_regular_session_open():
     ])
     assert strategy.evaluate_buy(ctx) == ()
     assert strategy.state.entry_pending is False
+
+
+from core.strategy.track6_daily_tail_insurance import (
+    Track6DailyTailInsurance,
+    Track6LifecyclePersistenceError,
+    Track6State,
+)
+from core.strategy.track6_order_lifecycle import (
+    Track6LifecycleConfig,
+    Track6OrderLifecycle,
+    Track6RankCandidate,
+)
+from environments.high_speed.track6_validation_state_store import Track6ValidationStateStore
+
+
+def test_track6_close_callback_replays_from_last_durable_snapshot_after_persist_failure(tmp_path, monkeypatch):
+    config = Track6LifecycleConfig(first_rank=5, timeout_split="per_order")
+    store = Track6ValidationStateStore(tmp_path, run_id="S6-CALLBACK-REPLAY")
+    lifecycle = Track6OrderLifecycle(config, run_id="S6-CALLBACK-REPLAY", trading_date="20261102")
+    candidates = (
+        Track6RankCandidate(5, Decimal("487.5"), Decimal("512.5"), "P5", "C5"),
+        Track6RankCandidate(6, Decimal("485"), Decimal("515"), "P6", "C6"),
+    )
+    start = datetime(2026, 11, 2, 1, 0, tzinfo=timezone.utc)
+    action = lifecycle.start_preflight(candidates, start, group_id="S6-GROUP")
+    lifecycle.preflight_result(rank=action.rank, available=True, now=start)
+    lifecycle.submit_order(leg_id="put", client_order_id="P-1", quantity=1, now=start)
+    lifecycle.execution_report(
+        leg_id="put", client_order_id="P-1", status="FILLED", filled_quantity=1,
+        remaining_quantity=0, average_fill_price=Decimal("1.0"), now=start,
+    )
+    lifecycle.submit_order(leg_id="call", client_order_id="C-1", quantity=1, now=start)
+    lifecycle.execution_report(
+        leg_id="call", client_order_id="C-1", status="FILLED", filled_quantity=1,
+        remaining_quantity=0, average_fill_price=Decimal("1.1"), now=start,
+    )
+    store.append(lifecycle.export_snapshot())
+
+    first = Track6DailyTailInsurance(
+        lifecycle_config=config, lifecycle_state_store=store,
+        lifecycle_run_id="S6-CALLBACK-REPLAY",
+    )
+    first.lifecycle = lifecycle
+    first.state = Track6State(is_active=True, bought_date="20261102", put_open=True, call_open=True)
+    real_append = store.append
+
+    def fail_before_append(_snapshot):
+        raise OSError("synthetic persistence failure before durable append")
+
+    monkeypatch.setattr(store, "append", fail_before_append)
+    result = SimpleNamespace(
+        group_complete=True, position_flat=False, pending_legs=0,
+        reports=(SimpleNamespace(status="FILLED", filled_quantity=1),),
+    )
+    with pytest.raises(Track6LifecyclePersistenceError):
+        first.on_execution_result("DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", result)
+
+    assert first.lifecycle.snapshot.open_quantity == {"put": 0, "call": 1}
+    assert first.state.put_open is True
+    assert store.load_latest()["snapshot"]["open_quantity"] == {"put": 1, "call": 1}
+
+    monkeypatch.setattr(store, "append", real_append)
+    restarted = Track6DailyTailInsurance(
+        lifecycle_config=config, lifecycle_state_store=store,
+        lifecycle_run_id="S6-CALLBACK-REPLAY",
+    )
+    restored = restarted._ensure_lifecycle("20261102")
+    assert restored.snapshot.open_quantity == {"put": 1, "call": 1}
+    restarted.state = Track6State(is_active=True, bought_date="20261102", put_open=True, call_open=True)
+    restarted.on_execution_result("DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", result)
+
+    assert restarted.lifecycle.snapshot.open_quantity == {"put": 0, "call": 1}
+    assert restarted.state.put_open is False
+    assert restarted.state.call_open is True
+    assert store.load_latest()["snapshot"]["open_quantity"] == {"put": 0, "call": 1}
