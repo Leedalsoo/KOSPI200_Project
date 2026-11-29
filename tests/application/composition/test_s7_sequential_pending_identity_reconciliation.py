@@ -777,16 +777,23 @@ def test_s7_factory_callback_releases_only_the_terminal_group_when_another_group
     hub_callback = loop.strategy_hub.on_execution_result
     hub_calls = []
 
-    def fail_first_hub_delivery(strategy_id, purpose, result):
+    def fail_after_first_hub_mutation(strategy_id, purpose, result):
         hub_calls.append((strategy_id, purpose))
+        delivered = hub_callback(strategy_id, purpose, result)
         if len(hub_calls) == 1:
-            raise RuntimeError("SYNTHETIC_S7_STRATEGY_CALLBACK_FAILURE")
-        return hub_callback(strategy_id, purpose, result)
+            raise RuntimeError("SYNTHETIC_S7_CALLBACK_FAILED_AFTER_STRATEGY_MUTATION")
+        return delivered
 
-    loop.strategy_hub.on_execution_result = fail_first_hub_delivery
-    with pytest.raises(RuntimeError, match="SYNTHETIC_S7_STRATEGY_CALLBACK_FAILURE"):
+    loop.strategy_hub.on_execution_result = fail_after_first_hub_mutation
+    state_before_callback = strategy.state
+    exit_pending_before_callback = strategy._exit_pending
+    with pytest.raises(RuntimeError, match="SYNTHETIC_S7_CALLBACK_FAILED_AFTER_STRATEGY_MUTATION"):
         bridge.execute(close_plan)
     assert first_group in adapter._reserved
+    state_after_partial_callback = strategy.state
+    exit_pending_after_partial_callback = strategy._exit_pending
+    assert state_after_partial_callback != state_before_callback
+    assert exit_pending_after_partial_callback != exit_pending_before_callback
 
     original_release_group = adapter.release_group
     release_attempts = 0
@@ -802,8 +809,12 @@ def test_s7_factory_callback_releases_only_the_terminal_group_when_another_group
     with pytest.raises(RuntimeError, match="SYNTHETIC_S7_RESERVATION_RELEASE_FAILURE"):
         bridge.execution_result_callback(*captured_callbacks[-1])
     assert first_group in adapter._reserved
+    assert strategy.state == state_after_partial_callback
+    assert strategy._exit_pending == exit_pending_after_partial_callback
     bridge.execution_result_callback(*captured_callbacks[-1])
     assert len(hub_calls) == 2
+    assert strategy.state == state_after_partial_callback
+    assert strategy._exit_pending == exit_pending_after_partial_callback
     adapter.release_group = original_release_group
     close_result = captured_callbacks[-1][1]
 

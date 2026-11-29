@@ -74,6 +74,9 @@ def _run_scenario(
         validation_only_s8_runtime_adapter=validation_gate,
     )
     bridge = loop.multi_leg_bridge
+    strategy = loop.strategy_hub._orchestrator._registry.get(STRATEGY_ID, str(2.0))
+    initial_strategy_state = strategy.state
+    initial_exit_pending = strategy._exit_pending
     if fail_release_once or fail_callback_once:
         original_callback = bridge.execution_result_callback
         captured_callbacks = []
@@ -91,12 +94,13 @@ def _run_scenario(
             return hub_callback(strategy_id, purpose, result)
 
         if fail_callback_once:
-            def fail_first_hub_delivery(strategy_id, purpose, result):
+            def fail_after_first_hub_mutation(strategy_id, purpose, result):
                 hub_calls.append((strategy_id, purpose))
+                delivered = hub_callback(strategy_id, purpose, result)
                 if len(hub_calls) == 1:
-                    raise RuntimeError("SYNTHETIC_S8_STRATEGY_CALLBACK_FAILURE")
-                return hub_callback(strategy_id, purpose, result)
-            loop.strategy_hub.on_execution_result = fail_first_hub_delivery
+                    raise RuntimeError("SYNTHETIC_S8_CALLBACK_FAILED_AFTER_STRATEGY_MUTATION")
+                return delivered
+            loop.strategy_hub.on_execution_result = fail_after_first_hub_mutation
         else:
             loop.strategy_hub.on_execution_result = count_hub_delivery
         original_release_all = validation_gate.release_all_groups
@@ -132,12 +136,18 @@ def _run_scenario(
             clock=clock,
         ).run(speed=speed, on_event=on_tick)
     except RuntimeError as exc:
-        if fail_callback_once and str(exc) == "SYNTHETIC_S8_STRATEGY_CALLBACK_FAILURE":
+        if fail_callback_once and str(exc) == "SYNTHETIC_S8_CALLBACK_FAILED_AFTER_STRATEGY_MUTATION":
             assert captured_callbacks
             assert validation_gate._reserved
+            strategy = loop.strategy_hub._orchestrator._registry.get(STRATEGY_ID, "2.0")
+            state_after_partial_callback = strategy.state
+            exit_pending_after_partial_callback = strategy._exit_pending
+            assert state_after_partial_callback != initial_strategy_state or exit_pending_after_partial_callback != initial_exit_pending
             delivered_before_retry = len(hub_calls)
             bridge.execution_result_callback(*captured_callbacks[-1])
             assert len(hub_calls) == delivered_before_retry + 1
+            assert strategy.state == state_after_partial_callback
+            assert strategy._exit_pending == exit_pending_after_partial_callback
             assert validation_gate._reserved
             return {"callback_retry": True, "hub_deliveries": len(hub_calls)}
         if not fail_release_once or str(exc) != "SYNTHETIC_S8_RESERVATION_RELEASE_FAILURE":

@@ -1,5 +1,18 @@
 # Current Baseline v2 — SSOT
 
+## 2026-11-29 No.1914 - S7/S8 StrategyHub partial-mutation callback replay
+
+- Extended the No.1913 callback fault boundary: StrategyHub now executes the actual S7/S8 strategy callback and mutates strategy state, then a synthetic wrapper raises before Factory records successful delivery. The same execution result is retried through the real Factory -> StrategyHub -> strategy path.
+- S7 terminal PUT close: the first callback changed the expiry-scoped strategy state and cleared exit-pending, then raised. Retry redelivered StrategyHub once; strategy state and exit-pending remained unchanged (idempotent no-op). No.1884 reservation remained held through the callback/release failure and was released only after the successful retry path; the second S7 group remained reserved.
+- S8 natural high-vol entry CALL: the first callback changed strategy state and then raised. Retry redelivered StrategyHub once; strategy state and exit-pending remained unchanged. The reservation remained held for the still-open group.
+- No production callback defect was reproduced in these tested S7/S8 paths. Strategy callbacks are idempotent for these exact terminal-close and entry-CALL replay states; this is not a blanket guarantee for every purpose/state or a durable exactly-once guarantee. No production source change.
+- Existing S7 concurrent and S8 monthly synthetic fixtures were copied from Root to the isolated worktree after SHA-256 comparison: all six manifest/dataset hashes matched. Copies were temporary; Root originals were unchanged.
+- S7/S8/S9 + shared Runtime focused batch: **38 passed, 13 skipped**. The 13 skips are the separate shared-StrategyHub P5 trend-up fixture cases; that dataset/anchor is absent from this checkout. They are outside the S7/S8 partial-mutation callback replay slice. `tests/validation_only`: **158 passed**. Compileall, Ruff F401/F821/F841 and `git diff --check`: PASS.
+- No.1884 pending-aware group-scoped release remains controlling. No.1885 authoritative reservation source, restore precedence, durable persistence, ownership, lease/fencing, callback outbox, broker reconciliation and restart acknowledgement remain OPEN / UNAPPROVED. Partial mutation is handled only by the tested strategy callback idempotency behavior in these scenarios; Factory process-local delivery fingerprints still cannot distinguish a partially-mutated callback that later raises.
+- No KIS Live/account API, actual broker order/cancel/liquidation, collector/service/scheduler, new collection, or Raw/Canonical/accepted-source/manifest original mutation. No combined S7/S8/S9 adapter Runtime acceptance.
+- Next: continue T4 X3 strategy/common Runtime fault matrix with remaining callback and execution-projection boundaries; keep S4 DRAFT / UNVERIFIED / UNAPPROVED / DISABLED and T5 not started.
+
+
 ## 2026-11-29 No.1913 - S7/S8 callback and reservation-release retry ordering
 
 - Test-first reproduced a retry-ordering defect in both S7 and S8 Factory callback paths: when StrategyHub delivery succeeded but reservation release raised, retry redelivered the same StrategyHub callback before retrying release. Pre-fix synthetic regressions failed in both strategies (S7 callback count 3 instead of 2; S8 callback count 5 instead of 4).
