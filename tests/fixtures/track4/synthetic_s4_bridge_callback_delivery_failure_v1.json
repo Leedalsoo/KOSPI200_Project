@@ -1,0 +1,37 @@
+{
+  "fixture_id": "S4-BRIDGE-CALLBACK-DELIVERY-FAILURE-001",
+  "schema_version": "1.0.0",
+  "provenance": "SYNTHETIC:DERIVED_SCENARIO",
+  "validation_only": true,
+  "runtime_use": "PROHIBITED_OUTSIDE_VALIDATION",
+  "generation_rule": "Deterministic single-leg synthetic MINI Futures fill through current Virtual S4 resolver and VSSF/Bridge path. Allow account and all Bridge-local projections plus PositionGroup snapshot to complete, then inject a one-time exception in execution_result_callback. Explicit same-process re-entry observes the prior report and redelivers callback without issuing a second fill.",
+  "scenario": {
+    "run_id": "SYNTHETIC:S4:BRIDGE-CALLBACK-DELIVERY-001",
+    "strategy_id": "track4_gamma_scalping",
+    "asset_type": "FUTURES",
+    "product_type": "MINI",
+    "contract_multiplier": 50000,
+    "side": "SELL",
+    "quantity": 1,
+    "price": "1000.00",
+    "timestamp": "2026-10-08T09:00:49+09:00",
+    "tag_id": "GAMMA_REBALANCE"
+  },
+  "expected_observations": {
+    "account_and_bridge_local_projections_complete_before_callback_failure": true,
+    "position_group_snapshot_published_before_callback_failure": true,
+    "callback_exception_propagates_to_explicit_caller": true,
+    "filled_report_is_visible_on_same_process_reentry": true,
+    "no_second_vssf_fill_or_duplicate_position_lot_or_fee": true,
+    "callback_is_invoked_again_on_explicit_reentry": true,
+    "replay_result_reports_prior_fill_and_group_complete": true,
+    "replay_filled_legs_counts_only_newly_processed_quantity": true,
+    "durable_callback_receipt_outbox_and_automatic_retry_owner_remain_unproven": true
+  },
+  "limitations": [
+    "Characterizes explicit same-process caller re-entry only; no automatic retry worker is created.",
+    "Does not establish callback exactly-once delivery, durable receipt/outbox, restart recovery, cross-process ownership or fencing.",
+    "Does not establish KIS broker or Live behavior, account semantics or Production readiness.",
+    "Uses synthetic MINI Futures identity and marks only; no real broker action or investment API is used."
+  ]
+}

@@ -1,3 +1,18 @@
+## 2026-11-30 No.1919 - S4 Bridge callback exception / explicit re-entry boundary
+
+- Reconciled latest No.1918, Current Baseline, A8 roadmap/SSOT, No.1881/1880/1854/1842/1841/1834, No.1872, and No.1884/1885 before selecting the remaining common Runtime/Bridge boundary.
+- Extended the existing No.1881 callback/ACK characterization: inject a one-time callback exception only after VSSF account, PositionLot, FeeLedger, Bridge indexes, group reports and PositionGroup snapshot have been published.
+- Explicit same-process `bridge.execute(plan)` re-entry observes the prior FILLED report, does not issue a second VSSF execution or duplicate PositionLot/FeeLedger rows, and invokes the callback again. The callback exception propagates to the caller; no automatic retry owner is introduced.
+- The replay result carries the existing FILLED report and `group_complete=true`, while `filled_legs=0` because this invocation processed no new fill quantity. This preserves incremental Runtime counters and prevents counting the same fill twice; it is not evidence of a lost fill.
+- No production source defect was reproduced in this boundary. Production source was not changed. The new validation-only regression and synthetic fixture record the behavior; exactly-once callback dispatch, durable receipt/outbox, crash/restart, cross-process ownership/lease/fencing, and automatic retry remain OPEN under No.1885.
+- Validation: Track4 MINI Runtime identity + attempt lineage + S4 U16 recovery + S4 hedge/projection suite **66 passed**; all `tests/validation_only` **159 passed**; broader S8/S2/S3/S5/S6/Track4 regression **56 passed**; Fresh31 accepted-data cross-validation **2 passed**. `py -m compileall -q application core contracts environments tests`, scoped Ruff F401/F821/F841, and `git diff --check`: PASS.
+- Fresh31 initially lacked `data/accepted_market_data/runtime_v2` in the isolated checkout. Compared Root and preserved candidates `Q25_A8_U22_Current_20261120`, `Q25_T4_S4_Runtime_20261120`, and `Q25_A8_R10` against No.1872 manifest/date hashes (manifest `7657c90f13a81a7f98a8ccd075a259c8ec9795477a2a0541366094cd87e0360f`; 20261012 `c360b12e4c55551542490e73693ca59d42c3eb3135496d310cee7ee9fead62b5`; 20261013 `331c01e819e9ddd4d0c39e98bf0c9d43b9a82e575743c0c34b74e8178f494cf5`). Temporarily copied the three matching files into the isolated worktree for the two Fresh31 tests, then removed the copy; Root/candidate originals remained unchanged.
+- No.1884 pending-aware group-scoped reservation release remains controlling. No.1885 authoritative reservation source, restore precedence, durable persistence, ownership, lease/fencing, callback outbox, broker reconciliation and restart ACK remain OPEN / UNAPPROVED. S4 remains DRAFT / UNVERIFIED / UNAPPROVED / DISABLED; no all-strategy or Production acceptance implied.
+- No KIS Live/account API, real broker order/cancel/liquidation, collector/service/scheduler, new data collection, or Raw/Canonical/accepted-source/manifest original mutation. No reset/clean/stash.
+- Next: continue T4 X3 remaining common Runtime/Bridge fault matrix; T5 remains not started.
+
+Notion: [No.1919 ??????](https://app.notion.com/p/4275f4f6eaa181dab6dcc12f4f32643a)
+
 ## 2026-11-29 No.1918 - S4 Bridge first-delivery command/plan group-leg lineage guard
 
 - Reconciled No.1917, Current Baseline, A8 roadmap/SSOT log, No.1884/1885, No.1844/1845/1848, and No.1854/1880/1881/1894 before selecting the remaining T4 X3 Runtime/Bridge execution-projection boundary.

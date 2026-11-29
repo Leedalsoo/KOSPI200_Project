@@ -8,6 +8,9 @@
 
 > **2026-11-29 No.1918 validation-only supplement (not an approval of S4 operating policy):** the Virtual Bridge now rejects a supplied non-null BrokerOrderCommand `group_id` / `leg_id` that differs from the active execution plan before applying any fill projection, even when the ExecutionReport omits those lineage fields. Optional absent command fields remain compatible. This closes a command/plan consistency gap only; authoritative broker identity precedence, retry/repair ownership, durable checkpoint/ACK, and Production readiness remain OPEN. S4 remains DRAFT / UNVERIFIED / UNAPPROVED / DISABLED. See [No.1918](https://app.notion.com/p/4275f4f6eaa181d89da8db2880e2e690).
 
+
+> **2026-11-30 No.1919 validation-only supplement (not an approval of S4 operating policy):** if the execution-result callback raises after Bridge projections and group snapshot publication, an explicit same-process re-entry observes the prior FILLED report, does not issue a second fill, and may invoke the callback again. The replay result includes the existing report and `group_complete=true`; `filled_legs=0` represents no newly processed fill quantity in that invocation. Callback exactly-once, durable receipt/outbox, automatic retry ownership, restart/cross-process recovery and Production behavior remain OPEN. S4 remains DRAFT / UNVERIFIED / UNAPPROVED / DISABLED. See [No.1919](https://app.notion.com/p/4275f4f6eaa181dab6dcc12f4f32643a).
+
 ## 1. 전략 목적 및 시장 표준 제안
 
 S4 Gamma Scalping은 실제 옵션 매수 포지션으로 롱 감마를 보유하고, 그 옵션 포지션의 델타만 선물로 반복 중립화하는 전략이다. 대표 구성은 ATM 롱 스트래들(call 1 + put 1) 또는 근접 롱 스트랭글이다. 델타 헤지 거래에서 기초자산을 유리한 가격에 사고/팔아 실현 변동성을 축적하며, 경제성은 실현 변동성 대 내재 변동성, 옵션의 세타 감소, 수수료·슬리피지·헤지 오차에 좌우된다. 이 설명은 시장 표준 논리이지 수익 보장이 아니다.
