@@ -46,7 +46,11 @@ class KISTrack2OptionIVSource:
             source=observation.source,
         )
         key_expiry = record.expiry.replace("-", "")[:8]
-        self._observations[(key_expiry, record.option_type, record.strike)] = record
+        key = (key_expiry, record.option_type, record.strike)
+        previous = self._observations.get(key)
+        if previous is not None and record.observed_at < previous.observed_at:
+            return previous
+        self._observations[key] = record
         return record
 
     def get_iv(self, *, expiry: str, option_type: str, strike: Decimal) -> Decimal | None:

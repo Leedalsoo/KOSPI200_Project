@@ -1,3 +1,13 @@
+## 2026-11-30 No.1924 - S2 U17 option-IV event-time integrity
+
+- Test-first reproduced a Track2 IV-source defect: KISTrack2OptionIVSource.update_observation() overwrote a newer CALL/PUT IV observation when a delayed H0IOCNT0 packet for the same expiry/type/strike arrived with an older observed_hour. The new regression failed before the source fix.
+- Fixed infrastructure/kis/track2_option_iv_source.py: compare the incoming source event timestamp with the stored observation for the same expiry/type/strike; ignore strictly older packets and return the retained latest observation. Same-second updates remain accepted, matching No.1922's strictly-older event-time policy.
+- Added tests/infrastructure/test_track2_option_iv_source.py: stale IV cannot replace the newer value; same-second incremental IV update remains accepted.
+- Focused S2/Track2 suite: 417 passed, 0 skipped, 1330 deselected. Four U18 stop/trailing and U19 restart E2E tests were separately recovered and passed (4 passed). tests/validation_only: 159 passed. Compileall, scoped Ruff F401/F821/F841, git diff --check: PASS.
+- Missing accepted Runtime v2 and S2 sidecar inputs were compared with preserved Q25_A8_R10; all 8 required files matched their pinned SHA-256 values (runtime manifest/dates, sidecar manifest/quotes/candidate input, rebound exit manifest/quotes). Copies were temporary in the isolated worktree and removed after validation. Root/candidate originals unchanged.
+- This validates event-time ordering of the Track2 IV observation cache only. It does not approve IV units/basis, ATM aggregation, volatility lookback window, 0.85 WIDE/NARROW threshold, full listed strike grid/tick rounding, monthly holiday tradability, or KIS account/contract identity. No.1492 lower-strike ATM tie-break retained. S2 remains PSB_UNVERIFIED and new entry remains blocked.
+- No.1884 pending-aware group-scoped reservation release remains controlling; No.1885 remains OPEN / UNAPPROVED; S4 remains DRAFT / UNVERIFIED / UNAPPROVED / DISABLED. T4 X3 continues; T5 not started.
+- No KIS Live/account API, broker order/cancel/liquidation, collector/service/scheduler, new collection, or Raw/Canonical/accepted-source/manifest original mutation. No reset/clean/stash.
 ## 2026-11-30 No.1923 - S2 U17 exact-expiry identity validation
 
 - Test-first reproduced a contract identity expiry mismatch in Track2OptionContractSource.select() and resolve_identity(): a provider that ignored the requested expiry filter could return January contracts for a December request. Both regressions failed before the fix.
