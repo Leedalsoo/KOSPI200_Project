@@ -1932,6 +1932,36 @@ class VirtualMultiLegExecutionBridge:
             self.execution_result_callback(plan, result)
         return result
 
+    @staticmethod
+    def _validate_pending_query_identity(
+        client_order_id: str,
+        group_plan: MultiLegExecutionPlan,
+        leg: Any,
+        broker_command: BrokerOrderCommand,
+        report: Any,
+    ) -> None:
+        expected = {
+            "client_order_id": str(client_order_id),
+            "group_id": str(group_plan.group_id),
+            "leg_id": str(leg.leg_id),
+        }
+        command_strategy_id = (
+            getattr(broker_command, "strategy_id", None)
+            or getattr(broker_command, "track_id", None)
+        )
+        if command_strategy_id is not None and str(command_strategy_id) != str(group_plan.strategy_id):
+            raise RuntimeError("MULTI_LEG_PENDING_QUERY_IDENTITY_MISMATCH")
+        for field, value in expected.items():
+            command_value = getattr(broker_command, field, None)
+            if command_value is None or str(command_value) != value:
+                raise RuntimeError("MULTI_LEG_PENDING_QUERY_IDENTITY_MISMATCH")
+            report_value = getattr(report, field, None)
+            if field == "client_order_id":
+                if report_value is None or str(report_value) != value:
+                    raise RuntimeError("MULTI_LEG_PENDING_QUERY_IDENTITY_MISMATCH")
+            elif report_value not in (None, "") and str(report_value) != value:
+                raise RuntimeError("MULTI_LEG_PENDING_QUERY_IDENTITY_MISMATCH")
+
     def cancel_pending_order(
         self, client_order_id: str, *, reason: str = "MANUAL"
     ) -> MultiLegExecutionResult:
@@ -1952,6 +1982,10 @@ class VirtualMultiLegExecutionBridge:
         else:
             cancel(client_order_id)
         confirmed = query(client_order_id)
+        if confirmed is not None:
+            self._validate_pending_query_identity(
+                client_order_id, group_plan, leg, broker_command, confirmed,
+            )
         status = str(getattr(confirmed, "status", "")).upper() if confirmed is not None else ""
         if status not in {"CANCELLED", "FILLED", "REJECTED"}:
             raise RuntimeError("VIRTUAL_CANCEL_TERMINAL_RECONCILIATION_REQUIRED")
@@ -1981,6 +2015,9 @@ class VirtualMultiLegExecutionBridge:
                 continue
             if latest is None:
                 continue
+            self._validate_pending_query_identity(
+                client_order_id, group_plan, leg, broker_command, latest,
+            )
             prior = next(
                 (
                     report for report in self.groups.get(group_plan.group_id, ())

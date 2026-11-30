@@ -4,6 +4,8 @@ from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
+
+import pytest
 from application.composition.track7_order_timeout_source import Track7OrderTimeoutRuntimeSource
 from contracts.track7_order_timeout import Track7OrderTimeoutPolicy
 from core.strategy.strategy_execution_proposal import StrategyExecutionProposal
@@ -120,7 +122,17 @@ def test_positive_multi_leg_virtual_execution_group_lifecycle():
     assert len(bridge.position_groups.snapshot(plan.group_id).legs) == 2
 
 
-def test_pending_virtual_order_fill_is_reconciled_to_callback_and_position():
+@pytest.mark.parametrize(
+    ("identity_field", "foreign_value"),
+    (
+        ("client_order_id", "FOREIGN-CLIENT-ORDER"),
+        ("group_id", "FOREIGN-GROUP"),
+        ("leg_id", "FOREIGN-LEG"),
+    ),
+)
+def test_pending_query_identity_mismatch_does_not_corrupt_valid_reconciliation(
+    monkeypatch, identity_field, foreign_value,
+):
     adapter = SyntheticReplayAdapter(DATASET)
     master = build_synthetic_option_master(DATASET, validation_only_adapter=adapter)
     tick = next(
@@ -184,6 +196,30 @@ def test_pending_virtual_order_fill_is_reconciled_to_callback_and_position():
     assert initial.pending_legs == 1 and initial.reports[0].status == "NEW"
     assert len(bridge.pending_legs) == 1
     assert bridge.position_lot_store.open_lots() == ()
+    position_group_before = bridge.position_groups.snapshot(plan.group_id)
+
+    client_order_id = initial.reports[0].client_order_id
+    vssf.order_book.update_bid_ask(
+        float(limit_price - Decimal("0.01")), float(limit_price), identity.instrument_id,
+    )
+    vssf.clock.sleep_policy(3)
+    vssf.process_pending_orders()
+    valid_report = bridge.ack.broker.query(client_order_id)
+    assert str(valid_report.status).upper() == "FILLED"
+    foreign_report = replace(valid_report, **{identity_field: foreign_value})
+    monkeypatch.setattr(
+        bridge.ack.broker, "query", lambda _client_order_id: foreign_report,
+    )
+    with pytest.raises(
+        RuntimeError,
+        match="MULTI_LEG_PENDING_QUERY_IDENTITY_MISMATCH",
+    ):
+        bridge.process_pending_quotes()
+    assert len(bridge.pending_legs) == 1
+    assert bridge.position_lot_store.open_lots() == ()
+    assert bridge.fee_ledger.snapshot(run_id=bridge.run_id) == ()
+    assert bridge.position_groups.snapshot(plan.group_id) == position_group_before
+    monkeypatch.undo()
 
     improved = __import__("dataclasses").replace(
         tick, timestamp=(datetime.fromisoformat(tick.timestamp) + __import__("datetime").timedelta(seconds=1)).isoformat(),
