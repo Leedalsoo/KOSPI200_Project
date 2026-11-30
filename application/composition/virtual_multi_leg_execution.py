@@ -1963,6 +1963,28 @@ class VirtualMultiLegExecutionBridge:
                 raise RuntimeError("MULTI_LEG_PENDING_QUERY_IDENTITY_MISMATCH")
 
     @staticmethod
+    def _validate_pending_query_quantity_conservation(
+        report: Any, broker_command: BrokerOrderCommand,
+    ) -> None:
+        try:
+            ordered_quantity = int(getattr(broker_command, "quantity", 0))
+            filled_quantity = int(getattr(report, "filled_quantity", 0))
+            remaining_quantity = int(getattr(report, "remaining_quantity", 0))
+        except (TypeError, ValueError):
+            raise RuntimeError(
+                "MULTI_LEG_PENDING_QUERY_QUANTITY_CONSERVATION_MISMATCH"
+            ) from None
+        if (
+            ordered_quantity <= 0
+            or filled_quantity < 0
+            or remaining_quantity < 0
+            or filled_quantity + remaining_quantity != ordered_quantity
+        ):
+            raise RuntimeError(
+                "MULTI_LEG_PENDING_QUERY_QUANTITY_CONSERVATION_MISMATCH"
+            )
+
+    @staticmethod
     def _pending_query_fill_signature(report: Any) -> tuple:
         fills = tuple(getattr(report, "execution_fills", ()) or ())
         if fills:
@@ -2027,6 +2049,7 @@ class VirtualMultiLegExecutionBridge:
             self._validate_pending_query_identity(
                 client_order_id, group_plan, leg, broker_command, confirmed,
             )
+            self._validate_pending_query_quantity_conservation(confirmed, broker_command)
             prior_reports = tuple(
                 report for report in self.groups.get(group_plan.group_id, ())
                 if report.client_order_id == client_order_id
@@ -2064,6 +2087,7 @@ class VirtualMultiLegExecutionBridge:
             self._validate_pending_query_identity(
                 client_order_id, group_plan, leg, broker_command, latest,
             )
+            self._validate_pending_query_quantity_conservation(latest, broker_command)
             prior_reports = tuple(
                 report for report in self.groups.get(group_plan.group_id, ())
                 if report.client_order_id == client_order_id

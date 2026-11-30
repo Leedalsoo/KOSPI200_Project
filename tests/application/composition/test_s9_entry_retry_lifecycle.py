@@ -28,7 +28,14 @@ def _bridge_with_pending_order(submitted_at, *, expiry="20261112", cancel_filled
     client_id = "S9-CALL-ORDER"
     report = ExecutionReport(client_id, "BROKER-1", None, "NEW", 0, 2, None, None,
                              submitted_at=submitted_at, group_id=plan.group_id, leg_id="call")
-    bridge.pending_legs = {client_id: (plan, call, SimpleNamespace(client_order_id=client_id, group_id=plan.group_id, leg_id=call.leg_id, strategy_id=plan.strategy_id))}
+    command = SimpleNamespace(
+        client_order_id=client_id,
+        group_id=plan.group_id,
+        leg_id=call.leg_id,
+        strategy_id=plan.strategy_id,
+        quantity=call.quantity,
+    )
+    bridge.pending_legs = {client_id: (plan, call, command)}
     bridge.groups = {plan.group_id: [report]}
     bridge._s9_retry_schedule = {}
     bridge._s9_retry_attempts = {}

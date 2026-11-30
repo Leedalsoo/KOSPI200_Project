@@ -1444,3 +1444,30 @@ def test_pending_query_duplicate_cumulative_fill_snapshot_is_rejected(monkeypatc
     assert bridge.fee_ledger.snapshot(run_id=bridge.run_id) == fees_before
     assert bridge.position_groups.snapshot(plan.group_id) == snapshot_before
     assert bridge.pending_legs[client_order_id][0].group_id == plan.group_id
+
+    # A partial-fill report cannot claim zero remaining quantity for a 2-unit order.
+    inconsistent_partial = replace(partial_report, remaining_quantity=0)
+    monkeypatch.setattr(
+        bridge.ack.broker, "query", lambda _client_order_id: inconsistent_partial,
+    )
+    with pytest.raises(
+        RuntimeError,
+        match="MULTI_LEG_PENDING_QUERY_QUANTITY_CONSERVATION_MISMATCH",
+    ):
+        bridge.process_pending_quotes()
+    assert bridge.position_groups.snapshot(plan.group_id) == snapshot_before
+    assert bridge.position_lot_store.history() == history_before
+    assert bridge.fee_ledger.snapshot(run_id=bridge.run_id) == fees_before
+    assert client_order_id in bridge.pending_legs
+
+    # The same quantity-conservation guard must run before a cancel response is applied.
+    monkeypatch.setattr(bridge.ack.broker, "cancel", lambda *_args, **_kwargs: None)
+    with pytest.raises(
+        RuntimeError,
+        match="MULTI_LEG_PENDING_QUERY_QUANTITY_CONSERVATION_MISMATCH",
+    ):
+        bridge.cancel_pending_order(client_order_id)
+    assert bridge.position_groups.snapshot(plan.group_id) == snapshot_before
+    assert bridge.position_lot_store.history() == history_before
+    assert bridge.fee_ledger.snapshot(run_id=bridge.run_id) == fees_before
+    assert client_order_id in bridge.pending_legs
