@@ -405,7 +405,14 @@ def test_each_standard_strategy_routes_validation_scenario_through_shared_runtim
 
 
 
-def test_two_strategies_share_one_account_without_cross_strategy_position_close(_synthetic_scenario):
+@pytest.mark.parametrize(
+    "capital_mode",
+    ("standard", "s1_first_limited", "s8_first_limited"),
+    ids=("standard-capital", "shared-capital-s1-first", "shared-capital-s8-first"),
+)
+def test_two_strategies_share_one_account_without_cross_strategy_position_close(
+    _synthetic_scenario, capital_mode,
+):
     scenario = _synthetic_scenario
     option_master = scenario["option_master"]
     s1_key = next(key for key in STANDARD_STRATEGY_KEYS if key[0] == "TRACK1_TAIL_DEFENSE")
@@ -418,9 +425,10 @@ def test_two_strategies_share_one_account_without_cross_strategy_position_close(
     s8_exit = scenario["s2_progress_tick_2"]
 
     sources = SyntheticRuntimeSources()
+    initial_capital = 250_000_000.0 if capital_mode == "standard" else 4_340_000.0
     bootstrap = create_virtual_runtime_bootstrap(
         option_master=option_master,
-        initial_capital=250_000_000.0,
+        initial_capital=initial_capital,
         risk_guard_status_source=sources,
     )
     original_loop = bootstrap.automated_loop
@@ -428,7 +436,7 @@ def test_two_strategies_share_one_account_without_cross_strategy_position_close(
         bootstrap.bundle.market.unsubscribe(original_loop.on_tick)
 
     run_id = "R9-SHARED-E2E-CONCURRENT-S1-S8"
-    strategy_keys = (s1_key, s8_key)
+    strategy_keys = (s8_key, s1_key) if capital_mode == "s8_first_limited" else (s1_key, s8_key)
     loop = attach_standard_automated_loop(
         bootstrap,
         strategy_keys=strategy_keys,
@@ -547,6 +555,21 @@ def test_two_strategies_share_one_account_without_cross_strategy_position_close(
         if phase_index == 0:
             assert result.signals == 2
             assert result.approved == 2
+            if capital_mode != "standard":
+                assert result.routed == 1
+                assert result.filled == 1
+                assert result.rejected == 1
+                limited_open_lots = tuple(
+                    lot for lot in loop.multi_leg_bridge.position_lot_store.open_lots()
+                    if lot.run_id == run_id and lot.remaining_quantity > 0
+                )
+                assert len(limited_open_lots) == 1
+                assert limited_open_lots[0].strategy_id == strategy_keys[0][0]
+                account_snapshot = bootstrap.bundle.account.snapshot()
+                used_margin = Decimal(str(account_snapshot.balances["margin_used"]))
+                total_balance = Decimal(str(account_snapshot.balances["cash"]))
+                assert used_margin / total_balance <= Decimal("0.85")
+                return
             assert result.routed == 2
             assert result.filled == 2
             open_lots = tuple(
