@@ -103,6 +103,69 @@ def test_bridge_rejects_group_id_reuse_by_another_strategy_before_runtime_access
     assert bridge.groups == {}
 
 
+def test_bridge_rejects_conflicting_group_owner_projections_even_when_owner_map_matches_request():
+    bridge = _bridge()
+    group_id = "CONFLICTING-GROUP-OWNER"
+    bridge.groups = {}
+    bridge._group_strategy_by_id = {
+        group_id: "track8_macro_regime_monthly_strangle",
+    }
+    bridge._group_plans = {
+        group_id: SimpleNamespace(strategy_id="TRACK1_TAIL_DEFENSE"),
+    }
+    bridge.position_groups = SimpleNamespace(
+        all=lambda: {
+            group_id: SimpleNamespace(strategy_id="TRACK1_TAIL_DEFENSE"),
+        },
+    )
+    plan = MultiLegExecutionPlan(
+        group_id=group_id,
+        strategy_id="track8_macro_regime_monthly_strangle",
+        purpose="S8_GROUP_OWNER_PROJECTION_CONFLICT_TEST",
+        legs=(ExecutionLeg("call", "BUY", 1, option_type="CALL", strike=Decimal("500")),),
+    )
+
+    with pytest.raises(
+        RuntimeError,
+        match="MULTI_LEG_GROUP_ID_STRATEGY_COLLISION_RECONCILIATION_REQUIRED",
+    ):
+        bridge.execute(plan)
+
+    assert bridge._group_strategy_by_id[group_id] == "track8_macro_regime_monthly_strangle"
+    assert bridge._group_plans[group_id].strategy_id == "TRACK1_TAIL_DEFENSE"
+    assert bridge.position_groups.all()[group_id].strategy_id == "TRACK1_TAIL_DEFENSE"
+
+
+def test_bridge_rejects_conflicting_retained_plan_and_position_group_owners():
+    bridge = _bridge()
+    group_id = "CONFLICTING-PLAN-REGISTRY-OWNER"
+    bridge.groups = {}
+    bridge._group_strategy_by_id = {}
+    bridge._group_plans = {
+        group_id: SimpleNamespace(strategy_id="track8_macro_regime_monthly_strangle"),
+    }
+    bridge.position_groups = SimpleNamespace(
+        all=lambda: {
+            group_id: SimpleNamespace(strategy_id="TRACK1_TAIL_DEFENSE"),
+        },
+    )
+    plan = MultiLegExecutionPlan(
+        group_id=group_id,
+        strategy_id="track8_macro_regime_monthly_strangle",
+        purpose="S8_GROUP_OWNER_PROJECTION_CONFLICT_TEST",
+        legs=(ExecutionLeg("call", "BUY", 1, option_type="CALL", strike=Decimal("500")),),
+    )
+
+    with pytest.raises(
+        RuntimeError,
+        match="MULTI_LEG_GROUP_ID_STRATEGY_COLLISION_RECONCILIATION_REQUIRED",
+    ):
+        bridge.execute(plan)
+
+    assert bridge._group_strategy_by_id == {}
+    assert bridge._group_plans[group_id].strategy_id == "track8_macro_regime_monthly_strangle"
+
+
 def test_bridge_applies_each_partial_execution_to_distinct_position_lots_and_fee_rows():
     bridge = _bridge()
     plan, leg, identity, command, report = _inputs()

@@ -1260,15 +1260,20 @@ class VirtualMultiLegExecutionBridge:
         if not isinstance(owners, dict):
             owners = {}
             self._group_strategy_by_id = owners
-        prior_strategy_id = owners.get(group_id)
-        if prior_strategy_id is None:
-            prior_plan = getattr(self, "_group_plans", {}).get(group_id)
-            prior_strategy_id = getattr(prior_plan, "strategy_id", None)
-        if prior_strategy_id is None:
-            registry = getattr(self, "position_groups", None)
-            prior_group = registry.all().get(group_id) if registry is not None else None
-            prior_strategy_id = getattr(prior_group, "strategy_id", None)
-        if prior_strategy_id is not None and str(prior_strategy_id) != strategy_id:
+        prior_strategy_ids = []
+        mapped_strategy_id = owners.get(group_id)
+        if mapped_strategy_id is not None:
+            prior_strategy_ids.append(str(mapped_strategy_id))
+        prior_plan = getattr(self, "_group_plans", {}).get(group_id)
+        planned_strategy_id = getattr(prior_plan, "strategy_id", None)
+        if planned_strategy_id is not None:
+            prior_strategy_ids.append(str(planned_strategy_id))
+        registry = getattr(self, "position_groups", None)
+        prior_group = registry.all().get(group_id) if registry is not None else None
+        registered_strategy_id = getattr(prior_group, "strategy_id", None)
+        if registered_strategy_id is not None:
+            prior_strategy_ids.append(str(registered_strategy_id))
+        if any(prior_id != strategy_id for prior_id in prior_strategy_ids):
             raise RuntimeError("MULTI_LEG_GROUP_ID_STRATEGY_COLLISION_RECONCILIATION_REQUIRED")
         owners.setdefault(group_id, strategy_id)
 
