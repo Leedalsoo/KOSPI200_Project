@@ -2654,3 +2654,11 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - This is process-local ordering only. Partial StrategyHub mutation followed by exception, process crash/restart, durable outbox, cross-process exactly-once and broker authority/ACK remain unresolved. No Live/account API, real broker action, collector/service/scheduler, new data collection or Raw/Canonical/accepted-source/manifest original mutation. No combined S7/S8/S9 adapter Runtime acceptance claimed.
 - Notion Q&A: https://app.notion.com/p/4265f4f6eaa181a69070d5a5cc7cfab4
 - Next: No.1913 - synthetic S7/S8 callback and reservation-release failure/retry ordering comparison, preserving No.1884/1885 boundaries.
+
+## 2026-11-30 No.1920 - S1 validation checkpoint
+
+- S1 validation-input + Track1 specification + shared R4 single-order/multi-leg Virtual Runtime plumbing: **21 passed**. These are separate coverage slices, not natural S1 full lifecycle or Production acceptance.
+- Preserved P5 synthetic fixture candidate Q25_A8_R10 manifest hash 47D6746BFD7ABFEA9D52016434CA06F097CA117E6724F96C522B58EB8E5590F5 and all 65 file hashes matched. Temporary isolated-worktree copy removed after tests; Root/candidate originals untouched.
+- S1 remains PLUMBING_ONLY; actual Track1 natural signal→option order→fill→flat, authoritative identity, costs/margin/account risk and Live mapping remain unverified. S15A adapter remains signal-generation-only and contract identity authority NONE.
+- No Production defect reproduced; no source changes. compileall, Ruff F821/F841, diff-check PASS. Two pre-existing Ruff F401 imports in unmodified S1 tests were noted and left untouched.
+- No.1884 retained; No.1885 OPEN / UNAPPROVED. T4 X3 in progress; T5 not started.

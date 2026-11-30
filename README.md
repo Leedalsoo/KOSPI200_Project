@@ -2552,3 +2552,7 @@ Detail: <mention url="https://app.notion.com/p/4265f4f6eaa181c29e4cf989ae171452"
 - Synthetic/stub only; no Live/account API, actual broker action, collector/service/scheduler or new collection.
 - Notion Q&A: https://app.notion.com/p/4265f4f6eaa181c7b5fff9fc0b43e4c6
 - Next: end-to-end partial fill -> cancel -> retry -> late fill, checking StrategyHub, reservation, Fee Ledger and PositionLot consistency under overfill fail-closed.
+
+## 2026-11-30 No.1920 - S1 validation checkpoint
+
+S1 validation-input/spec and shared single-order/multi-leg Virtual Runtime plumbing: **21 passed**. P5 synthetic fixture was SHA-256 verified against preserved Q25_A8_R10 (65 files), temporarily used in the isolated worktree, then removed. No Production defect reproduced and no Production source changed. S1 remains PLUMBING_ONLY; natural S1 signal-to-order-to-fill-to-flat and authoritative Live/account criteria remain unverified. No.1884 retained; No.1885 OPEN / UNAPPROVED. See Notion No.1920 for full evidence.
