@@ -719,3 +719,66 @@ def test_multi_fill_report_preflights_all_fee_conflicts_before_any_projection_mu
     assert bridge.execution_legs == {}
     assert bridge.provenance == {}
     assert bridge._applied_execution_fingerprints == {}
+
+
+@pytest.mark.parametrize("missing_projection", ["bridge_fingerprint", "position_lot", "fee_ledger", "execution_legs", "provenance"])
+def test_replay_rejects_incomplete_execution_projection_without_mutation(missing_projection):
+    bridge = _bridge()
+    plan, leg, identity, command, report = _inputs()
+    first = report.execution_fills[0]
+    first_report = replace(
+        report,
+        execution_id=first.execution_id,
+        filled_quantity=first.filled_quantity,
+        fee=first.fee,
+        execution_price=first.execution_price,
+        execution_timestamp=first.execution_timestamp,
+        execution_fills=(first,),
+    )
+    bridge._apply_reconciled_execution(
+        plan=plan, leg=leg, identity=identity,
+        broker_command=command, report=first_report,
+    )
+    assert bridge.leg_positions[identity.instrument_id].qty == 1
+    assert len(bridge.position_lot_store.history()) == 1
+    assert len(bridge.fee_ledger.query(run_id=bridge.run_id)) == 1
+
+    # Synthetic restored-state inconsistency: ledger/aggregate rows survived,
+    # but the Bridge execution fingerprint index did not.
+    if missing_projection == "bridge_fingerprint":
+        bridge._applied_execution_fingerprints.pop(first.execution_id)
+    elif missing_projection == "position_lot":
+        bridge.position_lot_store._executions.pop(first.execution_id)
+        bridge.position_lot_store._lots.pop(first.execution_id)
+        bridge.position_lot_store._history = [
+            lot for lot in bridge.position_lot_store._history
+            if lot.execution_id != first.execution_id
+        ]
+    elif missing_projection == "fee_ledger":
+        bridge.fee_ledger._records.pop(first.execution_id)
+    elif missing_projection == "execution_legs":
+        bridge.execution_legs.pop(first.execution_id)
+    elif missing_projection == "provenance":
+        bridge.provenance.pop(first.execution_id)
+    before = (
+        bridge.position_lot_store.history(),
+        bridge.fee_ledger.snapshot(run_id=bridge.run_id),
+        bridge.leg_positions[identity.instrument_id].qty,
+        dict(bridge.execution_legs),
+        dict(bridge.provenance),
+    )
+
+    with pytest.raises(RuntimeError, match="MULTI_LEG_EXECUTION_PROJECTION_DIVERGENCE_RECONCILIATION_REQUIRED"):
+        bridge._apply_reconciled_execution(
+            plan=plan, leg=leg, identity=identity,
+            broker_command=command, report=report,
+        )
+
+    after = (
+        bridge.position_lot_store.history(),
+        bridge.fee_ledger.snapshot(run_id=bridge.run_id),
+        bridge.leg_positions[identity.instrument_id].qty,
+        dict(bridge.execution_legs),
+        dict(bridge.provenance),
+    )
+    assert after == before

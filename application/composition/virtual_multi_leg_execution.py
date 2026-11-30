@@ -1101,11 +1101,6 @@ class VirtualMultiLegExecutionBridge:
                 fill_report.group_id, fill_report.leg_id,
             )
             prior_fingerprint = self._applied_execution_fingerprints.get(execution_id)
-            if prior_fingerprint is not None:
-                if prior_fingerprint != fingerprint:
-                    raise RuntimeError("MULTI_LEG_EXECUTION_ID_CONFLICT_RECONCILIATION_REQUIRED")
-                continue
-
             lot = PositionLotProvenance(
                 run_id=self.run_id, instrument_id=identity.instrument_id,
                 strategy_id=plan.strategy_id, group_id=plan.group_id,
@@ -1130,8 +1125,65 @@ class VirtualMultiLegExecutionBridge:
                 executed_at=fill_report.execution_timestamp,
                 source="VSSF:CanonicalExecutionReport.fee",
             )
-            self.position_lot_store.validate_execution(lot)
-            self.fee_ledger.validate_record(fee_record)
+            stored_lot_fingerprint = self.position_lot_store._executions.get(execution_id)
+            stored_fee_record = self.fee_ledger._records.get(execution_id)
+            if prior_fingerprint is None:
+                # Preserve the specific duplicate-payload conflict errors, then
+                # reject an otherwise-identical ledger row whose Bridge index
+                # is absent: its aggregate may already have been applied.
+                self.position_lot_store.validate_execution(lot)
+                self.fee_ledger.validate_record(fee_record)
+                if stored_lot_fingerprint is not None or stored_fee_record is not None:
+                    raise RuntimeError("MULTI_LEG_EXECUTION_PROJECTION_DIVERGENCE_RECONCILIATION_REQUIRED")
+            else:
+                if prior_fingerprint != fingerprint:
+                    raise RuntimeError("MULTI_LEG_EXECUTION_ID_CONFLICT_RECONCILIATION_REQUIRED")
+                stored_execution_metadata = self.execution_legs.get(execution_id)
+                stored_provenance = self.provenance.get(execution_id)
+                stored_lot_core = (
+                    stored_lot_fingerprint[0], stored_lot_fingerprint[1],
+                    stored_lot_fingerprint[2], stored_lot_fingerprint[3],
+                    stored_lot_fingerprint[4], stored_lot_fingerprint[8],
+                ) if stored_lot_fingerprint is not None else None
+                expected_lot_core = (
+                    lot.run_id, lot.instrument_id, lot.side, lot.opened_quantity,
+                    lot.execution_timestamp, lot.client_order_id,
+                )
+                expected_fee_record = (
+                    replace(
+                        fee_record,
+                        strategy_id=stored_fee_record.strategy_id,
+                        group_id=stored_fee_record.group_id,
+                        leg_id=stored_fee_record.leg_id,
+                    ) if stored_fee_record is not None else None
+                )
+                stored_role = (
+                    getattr(stored_lot_fingerprint[9], "value", stored_lot_fingerprint[9])
+                    if stored_lot_fingerprint is not None else None
+                )
+                if (
+                    stored_lot_fingerprint is None
+                    or stored_fee_record is None
+                    or stored_lot_core != expected_lot_core
+                    or stored_fee_record != expected_fee_record
+                    or stored_lot_fingerprint[5] != stored_fee_record.strategy_id
+                    or stored_lot_fingerprint[6] != stored_fee_record.group_id
+                    or stored_lot_fingerprint[7] != stored_fee_record.leg_id
+                    or stored_lot_fingerprint[8] != stored_fee_record.client_order_id
+                    or stored_execution_metadata is None
+                    or stored_provenance is None
+                    or stored_execution_metadata.get("strategy_id") != stored_fee_record.strategy_id
+                    or stored_execution_metadata.get("side") != stored_lot_fingerprint[2]
+                    or stored_execution_metadata.get("position_role") != stored_role
+                    or stored_provenance.get("strategy_id") != stored_fee_record.strategy_id
+                    or stored_provenance.get("group_id") != stored_fee_record.group_id
+                    or stored_provenance.get("leg_id") != stored_fee_record.leg_id
+                    or stored_provenance.get("client_order_id") != stored_fee_record.client_order_id
+                    or stored_provenance.get("execution_id") != execution_id
+                    or stored_provenance.get("instrument_id") != identity.instrument_id
+                ):
+                    raise RuntimeError("MULTI_LEG_EXECUTION_PROJECTION_DIVERGENCE_RECONCILIATION_REQUIRED")
+                continue
 
             # Apply to a private candidate in event order; no shared projection
             # changes until every fill and every derived aggregate has validated.
