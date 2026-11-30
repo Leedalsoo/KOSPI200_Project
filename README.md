@@ -2653,3 +2653,15 @@ Detail: <mention url="https://app.notion.com/p/4265f4f6eaa181c29e4cf989ae171452"
 ## 2026-11-30 No.1920 - S1 validation checkpoint
 
 S1 validation-input/spec and shared single-order/multi-leg Virtual Runtime plumbing: **21 passed**. P5 synthetic fixture was SHA-256 verified against preserved Q25_A8_R10 (65 files), temporarily used in the isolated worktree, then removed. No Production defect reproduced and no Production source changed. S1 remains PLUMBING_ONLY; natural S1 signal-to-order-to-fill-to-flat and authoritative Live/account criteria remain unverified. No.1884 retained; No.1885 OPEN / UNAPPROVED. See Notion No.1920 for full evidence.
+
+## 2026-11-30 No.1929 - S2/S3/S5 StrategyHub callback replay after partial mutation
+
+- Reconciled No.1916 direct strategy callback replay, No.1917 S6 Factory/StrategyHub retry fix, No.1918/1919 S4 Bridge callback boundaries, No.1920/1921 S1 results, No.1928, Current Baseline and controlling No.1884/1885.
+- Extended `tests/application/composition/test_s2_s3_s5_callback_replay.py` with actual `StrategyHub` → `StrategyOrchestrator` → registered strategy callback delivery for S2 `TRAP_CLOSE`, S3 `CLOSE_STAT_ARB`, and S5 `TRACK5_GAP_HEDGE_TERMINAL_EXIT`.
+- Each synthetic callback mutates the selected terminal strategy state, then raises before returning to the caller. The same execution result is delivered again through StrategyHub. All three selected terminal states remain unchanged on replay; each callback is invoked twice. Existing direct-callback tests remain.
+- No Production source defect reproduced in these three selected callback states. No Production source change was made. This does not prove all purposes/states are idempotent, Factory callback exactly-once, durable receipt/outbox, process restart, cross-process ownership/lease/fencing, broker reconciliation or ACK.
+- Focused S2/S3/S5/StrategyHub regression: **525 passed, 4 skipped, 1242 deselected**. `tests/validation_only`: **159 passed**. Compileall, scoped Ruff F401/F821/F841 and `git diff --check`: PASS.
+- The new cases are synthetic and data-independent; no missing dataset was treated as a code failure. No Raw/Canonical/accepted-source/manifest data was copied or changed.
+- S2 remains `PSB_UNVERIFIED`; S3 remains validation-only; S5 remains close-only pending R6 D1-D8 approval. No.1884 retained; No.1885 OPEN / UNAPPROVED; S4 DRAFT / UNVERIFIED / UNAPPROVED / DISABLED. T4 X3 continues; T5 not started.
+- No KIS Live/account API, broker order/cancel/liquidation, collector/service/scheduler, new collection or original market-data mutation.
+- Next: continue T4 X3 with an uncovered shared Runtime/execution-projection boundary; do not infer No.1885 persistence, ownership, retry or ACK policy.
