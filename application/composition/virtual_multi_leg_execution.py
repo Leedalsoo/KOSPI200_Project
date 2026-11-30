@@ -1088,6 +1088,10 @@ class VirtualMultiLegExecutionBridge:
         if leg_position is None:
             leg_position = VirtualPositionAggregate(instrument_id=identity.instrument_id)
 
+        # Prepare and validate every new fill in the report before publishing any
+        # sibling projection. A conflict in a later fill must not leave earlier
+        # fills from the same broker report partially committed.
+        prepared = []
         for fill_report in fill_reports:
             execution_id = fill_report.execution_id
             fingerprint = (
@@ -1126,12 +1130,11 @@ class VirtualMultiLegExecutionBridge:
                 executed_at=fill_report.execution_timestamp,
                 source="VSSF:CanonicalExecutionReport.fee",
             )
-            # Preflight every execution-keyed projection before mutating either one.
-            # A conflicting fee record must not leave a newly applied PositionLot.
             self.position_lot_store.validate_execution(lot)
             self.fee_ledger.validate_record(fee_record)
-            # Build every fallible derived value before mutating the sibling
-            # execution projections. The published aggregate is a candidate copy.
+
+            # Apply to a private candidate in event order; no shared projection
+            # changes until every fill and every derived aggregate has validated.
             candidate_position = replace(leg_position)
             VirtualPositionFillAdapter(candidate_position).apply(broker_command, fill_report)
             execution_metadata = {
@@ -1151,6 +1154,19 @@ class VirtualMultiLegExecutionBridge:
                 "contract_multiplier": str(identity.contract_multiplier),
                 "identity_source": identity.identity_source or "",
             }
+            prepared.append((lot, fee_record, execution_id, fingerprint,
+                             execution_metadata, provenance_metadata, candidate_position))
+            leg_position = candidate_position
+
+        if not prepared:
+            return
+
+        # Each fill keeps its existing independent commit/replay boundary, but
+        # all fill identities and both ledger validations have already completed
+        # above. A conflict in a later fill therefore cannot partially apply an
+        # earlier fill from this same canonical report.
+        for (lot, fee_record, execution_id, fingerprint,
+             execution_metadata, provenance_metadata, candidate_position) in prepared:
             missing = object()
             publication = (
                 (self.leg_positions, identity.instrument_id, self.leg_positions.get(identity.instrument_id, missing), candidate_position),
@@ -1158,9 +1174,6 @@ class VirtualMultiLegExecutionBridge:
                 (self.execution_legs, execution_id, self.execution_legs.get(execution_id, missing), execution_metadata),
                 (self.provenance, execution_id, self.provenance.get(execution_id, missing), provenance_metadata),
             )
-            # Keep a rollback image for both stores as well as the bridge indexes.
-            # Store values are immutable records; shallow container copies preserve
-            # the exact pre-event projection while avoiding mutation of originals.
             lot_store_before = (
                 dict(self.position_lot_store._lots),
                 list(self.position_lot_store._history),
@@ -1185,7 +1198,6 @@ class VirtualMultiLegExecutionBridge:
                     else:
                         mapping[key] = previous
                 raise
-            leg_position = candidate_position
 
     def execute(
         self,

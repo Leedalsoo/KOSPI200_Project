@@ -11,6 +11,7 @@ from application.composition.virtual_multi_leg_execution import VirtualMultiLegE
 from contracts.position_provenance import PositionRole
 from contracts.types import ExecutionFill, ExecutionLeg, ExecutionReport, MultiLegExecutionPlan, OptionInstrumentIdentity
 from environments.virtual.authoritative_vssf.track9_fee_ledger import VirtualTrack9FeeLedger
+from contracts.track9_fee_ledger import Track9FeeRecord
 from environments.virtual.position.virtual_position_lot_store import VirtualPositionLotStore
 from application.composition.track2_u19_recovery import ValidationOnlyTrack2U19RecoveryCoordinator
 from core.oms.track2_u19_recovery import (
@@ -683,3 +684,38 @@ def test_second_fill_publication_failure_preserves_first_fill_and_replays_only_s
     assert set(bridge._applied_execution_fingerprints) == {"S8-FILL-001", "S8-FILL-002"}
     assert set(bridge.execution_legs) == {"S8-FILL-001", "S8-FILL-002"}
     assert set(bridge.provenance) == {"S8-FILL-001", "S8-FILL-002"}
+
+
+def test_multi_fill_report_preflights_all_fee_conflicts_before_any_projection_mutation():
+    bridge = _bridge()
+    plan, leg, identity, command, report = _inputs()
+    second = report.execution_fills[1]
+    bridge.fee_ledger.record(Track9FeeRecord(
+        run_id=bridge.run_id,
+        strategy_id=plan.strategy_id,
+        group_id=plan.group_id,
+        leg_id=leg.leg_id,
+        client_order_id=command.client_order_id,
+        execution_id=second.execution_id,
+        instrument_id=identity.instrument_id,
+        fee_amount=Decimal("9.99"),
+        executed_quantity=second.filled_quantity,
+        executed_price=second.execution_price,
+        executed_at=second.execution_timestamp,
+        source="SYNTHETIC:PREEXISTING_CONFLICT",
+    ))
+    fees_before = bridge.fee_ledger.snapshot(run_id=bridge.run_id)
+
+    with pytest.raises(ValueError, match="TRACK9_FEE_DUPLICATE_CONFLICT"):
+        bridge._apply_reconciled_execution(
+            plan=plan, leg=leg, identity=identity,
+            broker_command=command, report=report,
+        )
+
+    assert bridge.position_lot_store.history() == ()
+    assert bridge.position_lot_store.open_lots() == ()
+    assert bridge.fee_ledger.snapshot(run_id=bridge.run_id) == fees_before
+    assert bridge.leg_positions == {}
+    assert bridge.execution_legs == {}
+    assert bridge.provenance == {}
+    assert bridge._applied_execution_fingerprints == {}
