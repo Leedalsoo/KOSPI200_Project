@@ -249,6 +249,34 @@ class VirtualRuntimeDataProvider:
                     ),
                 )
                 opposite_age, opposite_error = observation_age_seconds(opposite_observation, opposite_type)
+                opposite_source_is_synthetic_validation = (
+                    bool(getattr(self.track2_option_iv_source, "validation_only", False))
+                    and not bool(getattr(self.track2_option_iv_source, "production_runtime_eligible", True))
+                    and str(getattr(opposite_observation, "source", "")).startswith("SYNTHETIC:")
+                )
+                if not opposite_source_is_synthetic_validation:
+                    find_identity = getattr(self.option_master, "find_contract_identity", None)
+                    if not callable(find_identity):
+                        opposite_error = "OPTION_IV_OPTION_MASTER_UNAVAILABLE"
+                    else:
+                        try:
+                            master_identity = find_identity(
+                                str(tick.expiry), opposite_type, strike
+                            )
+                        except (AttributeError, TypeError, ValueError):
+                            master_identity = None
+                        if master_identity is None:
+                            opposite_error = "OPTION_IV_IDENTITY_MISMATCH"
+                        elif (
+                            str(getattr(master_identity, "shrn_iscd", "")).strip()
+                            != str(getattr(opposite_observation, "symbol", "")).strip()
+                            or str(getattr(master_identity, "expiry", "")).replace("-", "")
+                            != str(tick.expiry).replace("-", "")
+                            or str(getattr(master_identity, "option_type", "")).upper()
+                            != opposite_type
+                            or Decimal(str(getattr(master_identity, "strike", "-1"))) != strike
+                        ):
+                            opposite_error = "OPTION_IV_IDENTITY_MISMATCH"
                 if current_observation is not None and opposite_observation is not None:
                     current_source = str(getattr(current_observation, "source", ""))
                     opposite_source = str(getattr(opposite_observation, "source", ""))

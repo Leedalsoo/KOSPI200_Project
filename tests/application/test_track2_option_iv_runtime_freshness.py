@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 from decimal import Decimal
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
@@ -14,6 +14,13 @@ class _Scenario:
     def active_config():
         return {}
 
+
+class _OptionMaster:
+    def find_contract_identity(self, expiry, option_type, strike):
+        symbol = "CALL350" if option_type == "CALL" else "PUT350"
+        return SimpleNamespace(
+            shrn_iscd=symbol, expiry=expiry, option_type=option_type, strike=strike,
+        )
 
 class _IVSource:
     def __init__(self, call_at, put_at):
@@ -46,7 +53,7 @@ def _snapshot(as_of, source, max_age_seconds=None):
     )
     market = SimpleNamespace(recent_ticks=[tick], underlying_history=[], scenario=_Scenario())
     return VirtualRuntimeDataProvider(
-        market, track2_option_iv_source=source,
+        market, option_master=_OptionMaster(), track2_option_iv_source=source,
         track2_option_iv_max_age_seconds=max_age_seconds,
     ).snapshot(tick)
 
@@ -120,7 +127,7 @@ def test_track2_synthetic_iv_pair_preserves_synthetic_provenance_in_runtime_stat
     source.set_tick(tick)
     market = SimpleNamespace(recent_ticks=[tick], underlying_history=[], scenario=_Scenario())
     runtime = VirtualRuntimeDataProvider(
-        market, track2_option_iv_source=source, track2_option_iv_max_age_seconds=0,
+        market, option_master=_OptionMaster(), track2_option_iv_source=source, track2_option_iv_max_age_seconds=0,
     ).snapshot(tick)
     assert runtime.option_iv is not None and runtime.put_iv is not None
     assert runtime.status["iv_greeks"].source.startswith("SYNTHETIC:")
