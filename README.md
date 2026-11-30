@@ -1,3 +1,15 @@
+## 2026-11-30 No.1923 - S2 U17 exact-expiry identity validation
+
+- Test-first reproduced a contract identity expiry mismatch in Track2OptionContractSource.select() and resolve_identity(): a provider that ignored the requested expiry filter could return January contracts for a December request. Both regressions failed before the fix.
+- Fixed application/composition/track2_option_contract_source.py: validate each returned identity exact expiry against the requested canonical expiry; reject mismatched-only rows with TRACK2_OPTION_EXPIRY_IDENTITY_MISMATCH; ignore unrelated expiry rows when the exact pair exists; nearest_expiry() now parses exact expiry rather than truncating the first eight characters.
+- Four new regressions cover select mismatch, resolve mismatch, malformed expiry and a provider returning both correct and unrelated expiries. Track2 monthly contract source: 24 passed.
+- Rechecked preserved No.1860 sidecar from Q25_A8_R10: 21 candidates / 84 quote rows; all four roles present per candidate; 13 NARROW geometries (inner ?2.5 / outer ?7.5), 8 WIDE geometries (inner ?5 / outer ?10); role/type/expiry/timestamp parity. Manifest/quote/candidate input SHA-256: 13580E010C34C74A1787BFFB6B6B72ADEBDC4964F848937C0894BFA0FD4918B7 / 466C796C536D48A91FD548E6C61C597DA4BDE558BD56A079CC8956A9F882786E / D2D96B35D0402C1BDF8A6B07E771E9BDC593772985610DC68D3FD74F615B5A32. Sidecar authority remains SYNTHETIC_ONLY_NOT_KIS_MASTER.
+- Eight missing accepted Runtime v2/S2 sidecar inputs were recovered only from SHA-matched Q25_A8_R10, copied temporarily to the isolated worktree, used for validation, then removed. Root/candidate originals unchanged.
+- S2 selected suite py -m pytest tests -k "track2 or s2": 415 passed, 0 skipped, 1330 deselected; tests/validation_only: 159 passed; compileall, scoped Ruff F401/F821/F841 and diff-check PASS.
+- U17 exact-expiry matching code path is validated. S2 remains PSB_UNVERIFIED: IV/volatility basis/source/window/threshold, 0.85 operating threshold, complete authoritative listed strike grid/tick rounding, monthly holiday calendar/tradability, KIS contract/account identity and operating risk limits remain unapproved. No.1492 lower-strike ATM tie-break remains unchanged; No.1860 13/8 geometry does not validate the WIDE/NARROW regime trigger.
+- No.1884 remains controlling; No.1885 OPEN / UNAPPROVED; S4 remains disabled. T4 X3 continues; T5 not started. No Live/account API, broker actions, collector/service/scheduler, new collection or original market-data mutation.
+- Notion: [https://app.notion.com/p/4285f4f6eaa18117a667d43a5ab6b306](https://app.notion.com/p/4285f4f6eaa18117a667d43a5ab6b306)
+
 ## 2026-11-30 No.1922 - S2 volatility-input ordering fix
 
 - Test-first reproduced a stale KIS H0IFCNT0 futures event (older `observed_hour`, higher cumulative volume) contaminating Track2 price/volume windows and changing BBW/active/base volatility.

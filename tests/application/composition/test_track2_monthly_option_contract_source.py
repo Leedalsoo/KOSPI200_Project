@@ -388,3 +388,68 @@ def test_kis_official_monthly_product_spec_fails_closed_for_untrusted_source_url
         Track2OptionContractSource(Master((item,))).nearest_expiry(
             as_of=date(2026, 11, 10)
         )
+
+class UnfilteredMaster(Master):
+    """Synthetic provider deliberately ignores the requested expiry filter."""
+
+    def list_contract_identities(self, expiry=None):
+        return self.rows
+
+
+def test_select_rejects_contract_rows_from_a_different_exact_expiry():
+    source = Track2OptionContractSource(UnfilteredMaster((
+        identity("P490-JAN", "20270114", "PUT", 490),
+        identity("C490-JAN", "20270114", "CALL", 490),
+    )))
+
+    with pytest.raises(ValueError, match="TRACK2_OPTION_EXPIRY_IDENTITY_MISMATCH"):
+        source.select(expiry="20261210", current_price=Decimal("490"))
+
+
+def test_resolve_identity_rejects_contract_row_from_a_different_exact_expiry():
+    source = Track2OptionContractSource(UnfilteredMaster((
+        identity("P490-JAN", "20270114", "PUT", 490),
+    )))
+
+    with pytest.raises(ValueError, match="TRACK2_OPTION_EXPIRY_IDENTITY_MISMATCH"):
+        source.resolve_identity(
+            expiry="20261210", option_type="PUT", strike=Decimal("490")
+        )
+def test_nearest_expiry_ignores_non_exact_expiry_identity_values():
+    from types import SimpleNamespace
+
+    malformed = SimpleNamespace(
+        shrn_iscd="BAD-EXPIRY",
+        expiry="20261210-extra",
+        option_type="PUT",
+        strike=Decimal("490"),
+        contract_multiplier=Decimal("250000"),
+        instrument_family="STANDARD",
+        product_series="MONTHLY",
+        expiry_source="KIS_REST:FUTS_LAST_TR_DATE",
+        expiry_master_sha256="a" * 64,
+        master_sha256="a" * 64,
+        expiry_endpoint="/uapi/domestic-futureoption/v1/quotations/inquire-price",
+        expiry_tr_id="FHMIF10000000",
+        expiry_response_sha256="c" * 64,
+        expiry_observed_at="2026-11-09T00:00:00+00:00",
+    )
+    master = Master((malformed,))
+
+    with pytest.raises(ValueError, match="TRACK2_OPTION_EXPIRY_NOT_FOUND"):
+        Track2OptionContractSource(master).nearest_expiry(as_of=date(2026, 12, 1))
+
+
+def test_select_uses_exact_expiry_pair_when_provider_also_returns_other_expiries():
+    source = Track2OptionContractSource(UnfilteredMaster((
+        identity("P490-JAN", "20270114", "PUT", 490),
+        identity("C490-JAN", "20270114", "CALL", 490),
+        identity("P490-DEC", "20261210", "PUT", 490),
+        identity("C490-DEC", "20261210", "CALL", 490),
+    )))
+
+    selected = source.select(expiry="20261210", current_price=Decimal("490"))
+
+    assert selected.expiry == "20261210"
+    assert selected.put.shrn_iscd == "P490-DEC"
+    assert selected.call.shrn_iscd == "C490-DEC"

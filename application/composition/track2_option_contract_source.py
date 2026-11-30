@@ -34,6 +34,14 @@ class Track2OptionContractSource:
         text = str(value or "").strip().lower()
         return len(text) == 64 and all(ch in "0123456789abcdef" for ch in text)
 
+    @staticmethod
+    def _identity_matches_exact_expiry(identity: Any, exact_expiry: str) -> bool:
+        try:
+            identity_expiry = require_exact_option_expiry(str(getattr(identity, "expiry", "")))
+        except CanonicalOptionExpiryError:
+            return False
+        return identity_expiry == exact_expiry
+
     @classmethod
     def _has_exact_expiry_provenance(cls, identity: Any) -> bool:
         source = str(getattr(identity, "expiry_source", "") or "").strip().upper()
@@ -69,15 +77,22 @@ class Track2OptionContractSource:
     def nearest_expiry(self, *, as_of: date) -> str:
         if self.option_master is None:
             raise ValueError("TRACK2_OPTION_MASTER_REQUIRED")
-        expiries = sorted({
-            str(identity.expiry).replace("-", "")[:8]
-            for identity in self.option_master.list_contract_identities()
-            if getattr(identity, "expiry", None)
-            and getattr(identity, "shrn_iscd", "")
-            and str(getattr(identity, "instrument_family", "") or "").upper() == "STANDARD"
-            and str(getattr(identity, "product_series", "") or "").upper() == "MONTHLY"
-            and self._has_exact_expiry_provenance(identity)
-        })
+        expiries_set: set[str] = set()
+        for identity in self.option_master.list_contract_identities():
+            if (
+                not getattr(identity, "expiry", None)
+                or not getattr(identity, "shrn_iscd", "")
+                or str(getattr(identity, "instrument_family", "") or "").upper() != "STANDARD"
+                or str(getattr(identity, "product_series", "") or "").upper() != "MONTHLY"
+                or not self._has_exact_expiry_provenance(identity)
+            ):
+                continue
+            try:
+                exact_expiry = require_exact_option_expiry(str(identity.expiry))
+            except CanonicalOptionExpiryError:
+                continue
+            expiries_set.add(exact_expiry)
+        expiries = sorted(expiries_set)
         if not expiries:
             raise ValueError("TRACK2_OPTION_EXPIRY_NOT_FOUND")
         candidates = [value for value in expiries if value >= as_of.strftime("%Y%m%d")]
@@ -94,16 +109,25 @@ class Track2OptionContractSource:
         if normalized_type not in {"PUT", "CALL"}:
             raise ValueError("TRACK2_OPTION_TYPE_INVALID")
         target_strike = Decimal(str(strike))
-        matches = [
-            identity for identity in self.option_master.list_contract_identities(exact_expiry)
-            if str(getattr(identity, "instrument_family", "") or "").upper() == "STANDARD"
-            and str(getattr(identity, "product_series", "") or "").upper() == "MONTHLY"
-            and self._has_exact_expiry_provenance(identity)
-            and str(getattr(identity, "option_type", "") or "").upper() == normalized_type
-            and getattr(identity, "strike", None) is not None
-            and Decimal(str(identity.strike)) == target_strike
-            and str(getattr(identity, "shrn_iscd", "") or "").strip()
-        ]
+        expiry_mismatch = False
+        matches = []
+        for identity in self.option_master.list_contract_identities(exact_expiry):
+            if (
+                str(getattr(identity, "instrument_family", "") or "").upper() != "STANDARD"
+                or str(getattr(identity, "product_series", "") or "").upper() != "MONTHLY"
+                or not self._has_exact_expiry_provenance(identity)
+                or str(getattr(identity, "option_type", "") or "").upper() != normalized_type
+                or getattr(identity, "strike", None) is None
+                or Decimal(str(identity.strike)) != target_strike
+                or not str(getattr(identity, "shrn_iscd", "") or "").strip()
+            ):
+                continue
+            if not self._identity_matches_exact_expiry(identity, exact_expiry):
+                expiry_mismatch = True
+                continue
+            matches.append(identity)
+        if not matches and expiry_mismatch:
+            raise ValueError("TRACK2_OPTION_EXPIRY_IDENTITY_MISMATCH")
         if len(matches) != 1:
             raise ValueError("TRACK2_MONTHLY_LISTED_CONTRACT_NOT_UNIQUE")
         identity = matches[0]
@@ -122,9 +146,11 @@ class Track2OptionContractSource:
         if current_price is None or Decimal(str(current_price)) <= 0:
             raise ValueError("TRACK2_UNDERLYING_PRICE_REQUIRED")
 
-        identities = tuple(self.option_master.list_contract_identities(expiry))
+        exact_expiry = require_exact_option_expiry(str(expiry))
+        identities = tuple(self.option_master.list_contract_identities(exact_expiry))
         calls: dict[Decimal, list[Any]] = {}
         puts: dict[Decimal, list[Any]] = {}
+        expiry_mismatch = False
         for identity in identities:
             if (
                 str(getattr(identity, "instrument_family", "") or "").upper() != "STANDARD"
@@ -139,10 +165,15 @@ class Track2OptionContractSource:
             strike = Decimal(str(strike))
             if strike <= 0 or not str(getattr(identity, "shrn_iscd", "") or "").strip():
                 continue
+            if not self._identity_matches_exact_expiry(identity, exact_expiry):
+                expiry_mismatch = True
+                continue
             (calls if option_type == "CALL" else puts).setdefault(strike, []).append(identity)
 
         listed_strikes = sorted(set(calls) & set(puts))
         if not listed_strikes:
+            if expiry_mismatch:
+                raise ValueError("TRACK2_OPTION_EXPIRY_IDENTITY_MISMATCH")
             raise ValueError("TRACK2_LISTED_STRIKE_NOT_FOUND")
         underlying = Decimal(str(current_price))
         atm = min(listed_strikes, key=lambda strike: (abs(strike - underlying), strike))
