@@ -1324,3 +1324,123 @@ def test_t25_four_leg_partial_fill_cancel_race_exactly_once(tmp_path):
     assert len(reopened.execution_events) == 8
     assert bridge.position_lot_store.history() == history_before_replay
     assert bridge.fee_ledger.snapshot(run_id=bridge.run_id) == fees_before_replay
+
+def test_pending_query_duplicate_cumulative_fill_snapshot_is_rejected(monkeypatch):
+    adapter = SyntheticReplayAdapter(DATASET)
+    master = build_synthetic_option_master(DATASET, validation_only_adapter=adapter)
+    tick = next(
+        item for item in HighSpeedReplayRunner(DATASET, synthetic_adapter=adapter).events()
+        if str(item.option_type).upper() == "CALL"
+        and Decimal(str(item.bid_price)) > 0
+        and Decimal(str(item.ask_price)) > Decimal(str(item.bid_price))
+    )
+    identity = _fixture_identity(tick, master)
+    limit_price = Decimal(str(tick.bid_price)) - Decimal("1.00")
+    sources = SyntheticRuntimeSources()
+    bootstrap = create_virtual_runtime_bootstrap(
+        option_master=master, initial_capital=250_000_000.0,
+        risk_guard_status_source=sources,
+    )
+    if bootstrap.automated_loop is not None:
+        bootstrap.bundle.market.unsubscribe(bootstrap.automated_loop.on_tick)
+    loop = attach_standard_automated_loop(
+        bootstrap, strategy_keys=(("TRACK1_TAIL_DEFENSE", "1.2.0"),),
+        run_id="Q25-PENDING-DUPLICATE-CUMULATIVE-FILL",
+        synthetic_runtime_sources=sources, track4_greeks_provider=sources,
+        risk_guard_status_source=sources,
+    )
+    bootstrap.bundle.market.unsubscribe(loop.on_tick)
+    bridge = loop.multi_leg_bridge
+    vssf = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
+
+    def freshness(_plan, _leg, _identity, command):
+        observed = datetime.fromisoformat(tick.timestamp)
+        return FreshnessVerdict(
+            status=FreshnessStatus.FRESH, reason="Q25_SYNTHETIC_DUPLICATE_FILL_ONLY",
+            policy_version="Q25-PENDING-DUPLICATE-FILL-v1",
+            source="DERIVED_SCENARIO_TEST_FIXTURE", tr_id="SYNTHETIC-REPLAY-TEST",
+            environment="VIRTUAL_VALIDATION_ONLY", instrument_id=command.instrument_id,
+            symbol=command.broker_symbol, source_instant=observed, received_at=observed,
+            evidence_sha256=sha256(
+                f"{observed.isoformat()}|{command.instrument_id}|DUPLICATE".encode()
+            ).hexdigest(),
+        )
+
+    bridge.freshness_verdict_provider = freshness
+    _publish_contract_scoped_replay_quote(
+        tick, option_master=master, market=bootstrap.bundle.market,
+        order_book=vssf.order_book,
+    )
+    sources.set_tick(tick)
+    bootstrap.bundle.market.publish_replay_tick(tick)
+    plan = MultiLegExecutionPlan(
+        group_id="Q25-PENDING-DUPLICATE-FILL-GROUP",
+        strategy_id="TRACK1_TAIL_DEFENSE",
+        purpose="Q25_PENDING_DUPLICATE_CUMULATIVE_FILL",
+        legs=(ExecutionLeg(
+            "call-leg", "BUY", 2, option_type="CALL", strike=identity.strike,
+            requested_price=limit_price, instrument_identity=identity,
+        ),),
+    )
+    initial = bridge.execute(plan)
+    assert initial.pending_legs == 1
+    assert initial.reports[0].status == "NEW"
+    client_order_id = initial.reports[0].client_order_id
+    partial_report = replace(
+        initial.reports[0],
+        status="PARTIALLY_FILLED",
+        filled_quantity=1,
+        remaining_quantity=1,
+        execution_id="SYNTHETIC-PENDING-PARTIAL-EXEC-1",
+        execution_price=limit_price,
+        execution_timestamp=datetime.fromisoformat(tick.timestamp),
+        fee=Decimal("1"),
+    )
+    monkeypatch.setattr(bridge.ack.broker, "query", lambda _client_order_id: partial_report)
+    partial_results = bridge.process_pending_quotes()
+    assert len(partial_results) == 1
+    confirmed_partial = next(
+        report for report in bridge.group_reports(plan.group_id)
+        if report.status == "PARTIALLY_FILLED"
+    )
+    assert confirmed_partial.filled_quantity == 1
+    assert confirmed_partial.remaining_quantity == 1
+    assert len(bridge.position_lot_store.open_lots()) == 1
+    assert len(bridge.fee_ledger.snapshot(run_id=bridge.run_id)) == 1
+    snapshot_before = bridge.position_groups.snapshot(plan.group_id)
+    history_before = bridge.position_lot_store.history()
+    fees_before = bridge.fee_ledger.snapshot(run_id=bridge.run_id)
+
+    # A delayed initial NEW snapshot is already known and must not roll back
+    # the previously accepted partial-fill projections.
+    monkeypatch.setattr(bridge.ack.broker, "query", lambda _client_order_id: initial.reports[0])
+    with pytest.raises(
+        RuntimeError,
+        match="MULTI_LEG_PENDING_QUERY_CUMULATIVE_FILL_REGRESSION",
+    ):
+        bridge.process_pending_quotes()
+    assert bridge.position_groups.snapshot(plan.group_id) == snapshot_before
+    assert bridge.position_lot_store.history() == history_before
+    assert bridge.fee_ledger.snapshot(run_id=bridge.run_id) == fees_before
+
+    # Same cumulative filled quantity with a different execution identity is
+    # not a new fill; it is a conflicting broker snapshot.
+    duplicate_partial = replace(
+        partial_report,
+        execution_id="SYNTHETIC-PENDING-DUPLICATE-EXEC-2",
+        execution_timestamp=datetime.fromisoformat(tick.timestamp) + timedelta(seconds=1),
+    )
+    monkeypatch.setattr(
+        bridge.ack.broker, "query", lambda _client_order_id: duplicate_partial,
+    )
+    with pytest.raises(
+        RuntimeError,
+        match="MULTI_LEG_PENDING_QUERY_CUMULATIVE_FILL_CONFLICT",
+    ):
+        bridge.process_pending_quotes()
+
+    assert len(bridge.position_lot_store.history()) == len(history_before)
+    assert bridge.position_lot_store.history() == history_before
+    assert bridge.fee_ledger.snapshot(run_id=bridge.run_id) == fees_before
+    assert bridge.position_groups.snapshot(plan.group_id) == snapshot_before
+    assert bridge.pending_legs[client_order_id][0].group_id == plan.group_id

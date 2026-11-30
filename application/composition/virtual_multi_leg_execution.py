@@ -1962,6 +1962,47 @@ class VirtualMultiLegExecutionBridge:
             elif report_value not in (None, "") and str(report_value) != value:
                 raise RuntimeError("MULTI_LEG_PENDING_QUERY_IDENTITY_MISMATCH")
 
+    @staticmethod
+    def _pending_query_fill_signature(report: Any) -> tuple:
+        fills = tuple(getattr(report, "execution_fills", ()) or ())
+        if fills:
+            return (
+                "fills",
+                tuple(sorted((
+                    str(getattr(fill, "execution_id", getattr(fill, "exec_id", "")) or ""),
+                    int(getattr(fill, "filled_quantity", getattr(fill, "quantity", getattr(fill, "executed_qty", 0))) or 0),
+                    str(getattr(fill, "execution_price", getattr(fill, "executed_price", None))),
+                    str(getattr(fill, "execution_timestamp", getattr(fill, "timestamp", None))),
+                    str(getattr(fill, "fee", None)),
+                ) for fill in fills)),
+            )
+        return (
+            "single",
+            str(getattr(report, "execution_id", None) or ""),
+            int(getattr(report, "filled_quantity", 0) or 0),
+            str(getattr(report, "execution_price", None)),
+            str(getattr(report, "execution_timestamp", None)),
+            str(getattr(report, "fee", None)),
+        )
+
+    @classmethod
+    def _validate_pending_query_fill_progression(
+        cls, report: Any, prior_reports: Sequence[ExecutionReport],
+    ) -> None:
+        latest_filled = int(getattr(report, "filled_quantity", 0) or 0)
+        prior_filled = [int(getattr(prior, "filled_quantity", 0) or 0) for prior in prior_reports]
+        if prior_filled and latest_filled < max(prior_filled):
+            raise RuntimeError("MULTI_LEG_PENDING_QUERY_CUMULATIVE_FILL_REGRESSION")
+        if latest_filled <= 0:
+            return
+        same_quantity = [
+            prior for prior in prior_reports
+            if int(getattr(prior, "filled_quantity", 0) or 0) == latest_filled
+        ]
+        signature = cls._pending_query_fill_signature(report)
+        if any(cls._pending_query_fill_signature(prior) != signature for prior in same_quantity):
+            raise RuntimeError("MULTI_LEG_PENDING_QUERY_CUMULATIVE_FILL_CONFLICT")
+
     def cancel_pending_order(
         self, client_order_id: str, *, reason: str = "MANUAL"
     ) -> MultiLegExecutionResult:
@@ -1986,6 +2027,11 @@ class VirtualMultiLegExecutionBridge:
             self._validate_pending_query_identity(
                 client_order_id, group_plan, leg, broker_command, confirmed,
             )
+            prior_reports = tuple(
+                report for report in self.groups.get(group_plan.group_id, ())
+                if report.client_order_id == client_order_id
+            )
+            self._validate_pending_query_fill_progression(confirmed, prior_reports)
         status = str(getattr(confirmed, "status", "")).upper() if confirmed is not None else ""
         if status not in {"CANCELLED", "FILLED", "REJECTED"}:
             raise RuntimeError("VIRTUAL_CANCEL_TERMINAL_RECONCILIATION_REQUIRED")
@@ -2018,12 +2064,15 @@ class VirtualMultiLegExecutionBridge:
             self._validate_pending_query_identity(
                 client_order_id, group_plan, leg, broker_command, latest,
             )
-            prior = next(
-                (
-                    report for report in self.groups.get(group_plan.group_id, ())
-                    if report.client_order_id == client_order_id
-                ),
-                None,
+            prior_reports = tuple(
+                report for report in self.groups.get(group_plan.group_id, ())
+                if report.client_order_id == client_order_id
+            )
+            self._validate_pending_query_fill_progression(latest, prior_reports)
+            prior = max(
+                prior_reports,
+                key=lambda report: int(getattr(report, "filled_quantity", 0) or 0),
+                default=None,
             )
             if prior is not None and (
                 str(getattr(prior.status, "value", prior.status)).upper()
