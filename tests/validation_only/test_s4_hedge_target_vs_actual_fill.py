@@ -1957,7 +1957,7 @@ def test_s4_tick_to_vssf_and_bridge_execution_identity_lineage() -> None:
 
 
 def test_s4_execution_id_collision_scope_across_vssf_and_ledgers() -> None:
-    """Characterize existing per-order and per-ledger collision boundaries only."""
+    """Characterize VSSF order scope and reject PositionLot identity metadata collisions."""
     import json
     from datetime import UTC, datetime
     from pathlib import Path
@@ -2042,7 +2042,8 @@ def test_s4_execution_id_collision_scope_across_vssf_and_ledgers() -> None:
 
     lot_store = VirtualPositionLotStore()
     lot_store.apply_execution(lot("25000", "SYNTHETIC:IDENTITY-A"))
-    lot_store.apply_execution(lot("50000", "SYNTHETIC:IDENTITY-B"))
+    with pytest.raises(ValueError, match="POSITION_PROVENANCE_DUPLICATE_CONFLICT"):
+        lot_store.apply_execution(lot("50000", "SYNTHETIC:IDENTITY-B"))
     assert len(lot_store.history()) == 1
     assert lot_store.history()[0].contract_multiplier == Decimal("25000")
     assert lot_store.history()[0].identity_source == "SYNTHETIC:IDENTITY-A"
@@ -2066,11 +2067,14 @@ def test_s4_execution_id_collision_scope_across_vssf_and_ledgers() -> None:
     assert fixture["expected_observations"]["no_global_execution_identity_policy_is_inferred"] is True
 
 
-def test_s4_bridge_execution_fingerprint_omits_contract_multiplier_and_identity_source() -> None:
-    """Characterize Bridge duplicate handling when only identity metadata changes."""
+def test_s4_bridge_execution_fingerprint_rejects_contract_multiplier_and_identity_source_changes() -> None:
+    """Reject reuse of one execution ID when synthetic contract identity metadata changes."""
     import json
+    from dataclasses import replace
     from datetime import datetime, timezone
     from pathlib import Path
+
+    import pytest
 
     from contracts.futures_contract_spec import FuturesProductType
     from contracts.futures_identity_source_port import FuturesInstrumentIdentity
@@ -2095,6 +2099,18 @@ def test_s4_bridge_execution_fingerprint_omits_contract_multiplier_and_identity_
         instrument_id=scenario["instrument_id"], symbol="SYNTH-S4-BRIDGE",
         product_type=FuturesProductType.MINI,
         contract_multiplier=Decimal(scenario["identity_b"]["contract_multiplier"]),
+        identity_source=scenario["identity_b"]["identity_source"],
+    )
+    identity_multiplier_only = FuturesInstrumentIdentity(
+        instrument_id=scenario["instrument_id"], symbol="SYNTH-S4-BRIDGE",
+        product_type=FuturesProductType.MINI,
+        contract_multiplier=Decimal(scenario["identity_b"]["contract_multiplier"]),
+        identity_source=scenario["identity_a"]["identity_source"],
+    )
+    identity_source_only = FuturesInstrumentIdentity(
+        instrument_id=scenario["instrument_id"], symbol="SYNTH-S4-BRIDGE",
+        product_type=FuturesProductType.MINI,
+        contract_multiplier=Decimal(scenario["identity_a"]["contract_multiplier"]),
         identity_source=scenario["identity_b"]["identity_source"],
     )
 
@@ -2133,7 +2149,17 @@ def test_s4_bridge_execution_fingerprint_omits_contract_multiplier_and_identity_
     first_lot = bridge.position_lot_store.history()[0]
     assert first_lot.contract_multiplier == Decimal("25000")
     assert first_lot.identity_source == "SYNTHETIC:IDENTITY-A"
-    apply(identity_b)
+    with pytest.raises(
+        RuntimeError,
+        match="MULTI_LEG_EXECUTION_ID_CONFLICT_RECONCILIATION_REQUIRED",
+    ):
+        apply(identity_b)
+    for changed_identity in (identity_multiplier_only, identity_source_only):
+        with pytest.raises(
+            RuntimeError,
+            match="MULTI_LEG_EXECUTION_ID_CONFLICT_RECONCILIATION_REQUIRED",
+        ):
+            apply(changed_identity)
     assert len(bridge.position_lot_store.history()) == 1
     assert len(bridge.fee_ledger.snapshot(run_id=bridge.run_id)) == 1
     retained_lot = bridge.position_lot_store.history()[0]
@@ -2143,7 +2169,30 @@ def test_s4_bridge_execution_fingerprint_omits_contract_multiplier_and_identity_
     assert bridge._applied_execution_fingerprints[scenario["execution_id"]] == (
         scenario["client_order_id"], identity_a.instrument_id, "BUY", 1,
         Decimal("1000"), stamp, Decimal("0.10"), "SYNTHETIC-GROUP:BRIDGE-IDENTITY", "mini",
+        Decimal("25000"), "SYNTHETIC:IDENTITY-A",
     )
+
+    # The underlying PositionLot store must independently detect the same
+    # execution ID when only contract identity metadata changes.
+    conflicting_lot = replace(
+        first_lot,
+        contract_multiplier=Decimal("50000"),
+        instrument_identity=identity_b,
+        identity_source="SYNTHETIC:IDENTITY-B",
+    )
+    with pytest.raises(ValueError, match="POSITION_PROVENANCE_DUPLICATE_CONFLICT"):
+        bridge.position_lot_store.apply_execution(conflicting_lot)
+    assert len(bridge.position_lot_store.history()) == 1
+    for changed_identity in (identity_multiplier_only, identity_source_only):
+        changed_lot = replace(
+            first_lot,
+            contract_multiplier=changed_identity.contract_multiplier,
+            instrument_identity=changed_identity,
+            identity_source=changed_identity.identity_source,
+        )
+        with pytest.raises(ValueError, match="POSITION_PROVENANCE_DUPLICATE_CONFLICT"):
+            bridge.position_lot_store.apply_execution(changed_lot)
+    assert len(bridge.position_lot_store.history()) == 1
 
 
 def test_s4_bridge_duplicate_gate_precedes_projection_metadata_publication() -> None:

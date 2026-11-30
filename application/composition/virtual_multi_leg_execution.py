@@ -1078,6 +1078,7 @@ class VirtualMultiLegExecutionBridge:
                 fill_report.filled_quantity, fill_report.execution_price,
                 fill_report.execution_timestamp, fill_report.fee,
                 fill_report.group_id, fill_report.leg_id,
+                identity.contract_multiplier, identity.identity_source or "",
             )
             prior_fingerprint = self._applied_execution_fingerprints.get(execution_id)
             if prior_fingerprint is not None and prior_fingerprint != fingerprint:
@@ -1100,6 +1101,7 @@ class VirtualMultiLegExecutionBridge:
                 fill_report.filled_quantity, fill_report.execution_price,
                 fill_report.execution_timestamp, fill_report.fee,
                 fill_report.group_id, fill_report.leg_id,
+                identity.contract_multiplier, identity.identity_source or "",
             )
             prior_fingerprint = self._applied_execution_fingerprints.get(execution_id)
             lot = PositionLotProvenance(

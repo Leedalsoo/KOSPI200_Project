@@ -17,7 +17,8 @@ class VirtualPositionLotStore:
         lot.validate()
         fingerprint = (lot.run_id, lot.instrument_id, lot.side, lot.opened_quantity,
                        lot.execution_timestamp, lot.strategy_id, lot.group_id,
-                       lot.leg_id, lot.client_order_id, lot.position_role)
+                       lot.leg_id, lot.client_order_id, lot.position_role,
+                       lot.contract_multiplier, lot.identity_source)
         prior = self._executions.get(lot.execution_id)
         if prior is not None and prior != fingerprint:
             raise ValueError("POSITION_PROVENANCE_DUPLICATE_CONFLICT")
@@ -26,7 +27,8 @@ class VirtualPositionLotStore:
         self.validate_execution(lot)
         fingerprint = (lot.run_id, lot.instrument_id, lot.side, lot.opened_quantity,
                        lot.execution_timestamp, lot.strategy_id, lot.group_id,
-                       lot.leg_id, lot.client_order_id, lot.position_role)
+                       lot.leg_id, lot.client_order_id, lot.position_role,
+                       lot.contract_multiplier, lot.identity_source)
         prior = self._executions.get(lot.execution_id)
         if prior is not None:
             return
