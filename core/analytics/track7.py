@@ -4,7 +4,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Mapping
 
-from contracts.analytics import AnalyticsMetric, AnalyticsProvenance, AnalyticsRequest, AnalyticsStatus, MarketSnapshot
+from contracts.analytics import AnalyticsMetric, AnalyticsProvenance, AnalyticsStatus
 
 
 def _metric(request, snapshot, value, unit):
@@ -30,15 +30,15 @@ def _skew(snapshot, request):
     call_iv = snapshot.observations.get("call_iv")
     put_iv = snapshot.observations.get("put_iv")
     if call_iv is None or put_iv is None:
-        return _unavailable(request, snapshot, "iv-points")
-    return _metric(request, snapshot, Decimal(str(put_iv)) - Decimal(str(call_iv)), "iv-points")
+        return _unavailable(request, snapshot, "source-native-unverified")
+    return _metric(request, snapshot, Decimal(str(put_iv)) - Decimal(str(call_iv)), "source-native-unverified")
 
 
 def build_track7_evaluators() -> Mapping[str, object]:
     return {
         "price.last": _passthrough("current_price", "index-points"),
-        "options.call_iv": _passthrough("call_iv", "iv-points"),
-        "options.put_iv": _passthrough("put_iv", "iv-points"),
+        "options.call_iv": _passthrough("call_iv", "source-native-unverified"),
+        "options.put_iv": _passthrough("put_iv", "source-native-unverified"),
         "options.skew": _skew,
         "trend.ma_1m": _passthrough("ma_1m", "index-points"),
         "trend.ma_3m": _passthrough("ma_3m", "index-points"),

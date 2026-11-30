@@ -2,7 +2,7 @@
 from __future__ import annotations
 from decimal import Decimal
 from typing import Mapping
-from contracts.analytics import AnalyticsMetric, AnalyticsProvenance, AnalyticsRequest, AnalyticsStatus
+from contracts.analytics import AnalyticsMetric, AnalyticsProvenance, AnalyticsStatus
 
 
 def _metric(request, snapshot, value, unit):
@@ -48,9 +48,9 @@ def build_track8_evaluators() -> Mapping[str, object]:
     return {
         "options.dte": _passthrough("dte", "trading-days"),
         "options.expiry_date": _passthrough("expiry_date", "YYYYMMDD"),
-        "options.call_iv": _passthrough("call_iv", "iv-points"),
-        "options.put_iv": _passthrough("put_iv", "iv-points"),
-        "options.atm_iv": _passthrough("atm_iv", "iv-points"),
+        "options.call_iv": _passthrough("call_iv", "source-native-unverified"),
+        "options.put_iv": _passthrough("put_iv", "source-native-unverified"),
+        "options.atm_iv": _passthrough("atm_iv", "source-native-unverified"),
         "options.call_strike": _passthrough("call_strike", "index-points"),
         "options.put_strike": _passthrough("put_strike", "index-points"),
         "options.call_contract_multiplier": _passthrough("call_contract_multiplier", "contract-unit"),
