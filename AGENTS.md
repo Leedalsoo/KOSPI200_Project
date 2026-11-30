@@ -2866,3 +2866,12 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - No.1884 retained; No.1885 OPEN / UNAPPROVED; S4 DRAFT / UNVERIFIED / UNAPPROVED / DISABLED; T4 X3 continues; T5 not started.
 - Code/test commit `414fcc5ea87b960944afefa2200a974688cb6b61` ? `fix: validate pending query quantity conservation` (3 explicit files), committed on isolated branch `work/q25-a8-s7-group-bridge-20261127`. Not pushed or merged to `Project200`; awaiting explicit push approval per AGENTS.md.
 - Root pre-existing 203 dirty/untracked status entries preserved. Root HEAD and live `origin/Project200` remain `e0ea3324bf324d1bfff1afafc8832d90c8990266`; isolated worktree contains the local commit and is otherwise clean.
+
+
+## 2026-11-30 Validation workflow addendum
+
+- Missing, inconsistent, or unavailable data is not by itself an immediate project-wide BLOCK decision. First reconcile the latest active Notion decisions, the latest execution evidence, the actual Root/isolated worktree state, and preserved candidate manifests/sidecars. Classify data-path/fixture failures separately from source defects.
+- Before the real-account investment API is connected, use only provenance-labelled synthetic, derived-scenario, and validation-only fixtures/criteria. Reuse a preserved candidate only after manifest and relevant file SHA-256 checks; copy only into an isolated validation worktree and remove copies created for that run. Never mutate Raw, Canonical, accepted-source, manifest, or preserved candidate originals.
+- After authoritative real-account API inputs become available, rematch the complete affected code path against confirmed account/instrument identity, expiry, multiplier, units, fees, taxes, margin, event identity, and lifecycle contracts. Synthetic PASS never becomes Live/Production PASS by implication.
+- When a failing test reproduces a source-code defect: add/adjust the failing regression first, modify the actual source, rerun focused and relevant regression suites, run compileall/scoped Ruff/diff checks, explicitly stage only authored files, commit, non-force push to origin/Project200, then fetch and verify the live remote HEAD. A test-only or documentation-only record is not a substitute for a source fix.
+- Keep No.1884 pending-aware group-scoped reservation release. No.1885 durable restore/source-of-truth/ownership/lease-fencing/outbox/broker-reconciliation/restart-ACK policy remains OPEN / UNAPPROVED unless a newer approved Notion decision supersedes it.
