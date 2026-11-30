@@ -107,3 +107,30 @@ def test_track2_volatility_decimal_units_are_unchanged_by_iv_unit_reconciliation
 
     assert snapshot.get("volatility.active").unit == "decimal"
     assert snapshot.get("volatility.base").unit == "decimal"
+
+
+def test_track2_atm_iv_is_arithmetic_mean_of_same_strike_call_put_pair():
+    market = _market()
+    request = AnalyticsRequest(
+        "options.atm_iv", "tick", 1, ("call_iv", "put_iv"), 1.0, "authoritative", "1"
+    )
+    metric = build_track2_evaluators()["options.atm_iv"](market, request)
+    assert metric.value == (CALL_IV + PUT_IV) / Decimal("2")
+    assert metric.unit == EXPECTED_UNIT
+
+
+def test_track2_analytics_provider_exposes_same_strike_atm_iv_pair_average():
+    from types import SimpleNamespace
+    from application.composition.track2_analytics_provider import build_track2_analytics_snapshot
+
+    data = SimpleNamespace(
+        as_of=AS_OF, bbw_window=(Decimal("0.1"),), volume_window=(1, 2),
+        basis=Decimal("0.2"), put_iv=PUT_IV, option_iv=CALL_IV,
+        poc_price=Decimal("350"), option_bid_qtys=(1, 2, 3, 4, 5),
+        option_ask_qtys=(2, 3, 4, 5, 6), active_vol=Decimal("0.012"),
+        base_vol=Decimal("0.010"),
+    )
+    snapshot = build_track2_analytics_snapshot(data, run_id="S2-ATM-IV-PAIR")
+    metric = snapshot.get("options.atm_iv")
+    assert metric.value == (CALL_IV + PUT_IV) / Decimal("2")
+    assert metric.unit == EXPECTED_UNIT

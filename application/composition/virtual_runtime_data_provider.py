@@ -69,7 +69,7 @@ class VirtualRuntimeData:
 
 class VirtualRuntimeDataProvider:
     """Derive only from VMS observations and injected authoritative sources."""
-    def __init__(self, market: Any, *, history_size: int = 50, option_expiry_source: Any | None = None, track7_order_timeout_source: Any | None = None, trading_calendar: Any | None = None, option_master: Any | None = None, option_orderbook_source: OptionOrderBookSource | None = None, volume_profile_source: VolumeProfileSource | None = None, basis_source: BasisSource | None = None, track2_metrics_source: Track2MarketMetricsSource | None = None, track2_option_iv_source: Track2OptionIVSource | None = None, track2_option_iv_max_age_seconds: int | None = None, track9_iv_event_materializer: Track9IVEventMaterializer | None = None, track9_atm_iv_source: Track9ATMIVSource | None = None, track7_support_resistance_source: Track7AuthoritativeSupportResistanceSource | None = None, track4_greeks_provider: Any | None = None, kospi200_daily_source: KOSPI200DailySource | None = None, track6_volatility_source: Track6VolatilitySource | None = None) -> None:
+    def __init__(self, market: Any, *, history_size: int = 50, option_expiry_source: Any | None = None, track7_order_timeout_source: Any | None = None, trading_calendar: Any | None = None, option_master: Any | None = None, option_orderbook_source: OptionOrderBookSource | None = None, volume_profile_source: VolumeProfileSource | None = None, basis_source: BasisSource | None = None, track2_metrics_source: Track2MarketMetricsSource | None = None, track2_option_iv_source: Track2OptionIVSource | None = None, track2_option_iv_max_age_seconds: int | None = None, track2_option_iv_max_pair_skew_seconds: int | None = None, track9_iv_event_materializer: Track9IVEventMaterializer | None = None, track9_atm_iv_source: Track9ATMIVSource | None = None, track7_support_resistance_source: Track7AuthoritativeSupportResistanceSource | None = None, track4_greeks_provider: Any | None = None, kospi200_daily_source: KOSPI200DailySource | None = None, track6_volatility_source: Track6VolatilitySource | None = None) -> None:
         self.market = market
         self.history_size = history_size
         self.option_expiry_source = option_expiry_source
@@ -92,6 +92,13 @@ class VirtualRuntimeDataProvider:
         ):
             raise ValueError("TRACK2_OPTION_IV_MAX_AGE_SECONDS_INVALID")
         self.track2_option_iv_max_age_seconds = track2_option_iv_max_age_seconds
+        if track2_option_iv_max_pair_skew_seconds is not None and (
+            isinstance(track2_option_iv_max_pair_skew_seconds, bool)
+            or not isinstance(track2_option_iv_max_pair_skew_seconds, int)
+            or track2_option_iv_max_pair_skew_seconds < 0
+        ):
+            raise ValueError("TRACK2_OPTION_IV_MAX_PAIR_SKEW_SECONDS_INVALID")
+        self.track2_option_iv_max_pair_skew_seconds = track2_option_iv_max_pair_skew_seconds
         self.track9_iv_event_materializer = track9_iv_event_materializer
         self.track9_atm_iv_source = track9_atm_iv_source
         self.track4_greeks_provider = track4_greeks_provider
@@ -249,6 +256,11 @@ class VirtualRuntimeDataProvider:
                     ),
                 )
                 opposite_age, opposite_error = observation_age_seconds(opposite_observation, opposite_type)
+                current_source_is_synthetic_validation = (
+                    bool(getattr(self.track2_option_iv_source, "validation_only", False))
+                    and not bool(getattr(self.track2_option_iv_source, "production_runtime_eligible", True))
+                    and str(getattr(current_observation, "source", "")).startswith("SYNTHETIC:")
+                )
                 opposite_source_is_synthetic_validation = (
                     bool(getattr(self.track2_option_iv_source, "validation_only", False))
                     and not bool(getattr(self.track2_option_iv_source, "production_runtime_eligible", True))
@@ -295,14 +307,26 @@ class VirtualRuntimeDataProvider:
                     or opposite_age > self.track2_option_iv_max_age_seconds
                 ):
                     iv_unavailable_reason = "OPTION_IV_OBSERVATION_STALE"
-                elif current_type == "CALL":
-                    iv = current_observation.implied_volatility
-                    put_iv = opposite_observation.implied_volatility
-                    iv_unavailable_reason = None
                 else:
-                    put_iv = current_observation.implied_volatility
-                    iv = opposite_observation.implied_volatility
-                    iv_unavailable_reason = None
+                    pair_skew_limit = self.track2_option_iv_max_pair_skew_seconds
+                    if (
+                        pair_skew_limit is None
+                        and current_source_is_synthetic_validation
+                        and opposite_source_is_synthetic_validation
+                    ):
+                        pair_skew_limit = 0
+                    if pair_skew_limit is None:
+                        iv_unavailable_reason = "OPTION_IV_PAIR_SYNCHRONIZATION_WINDOW_UNAPPROVED"
+                    elif abs(current_age - opposite_age) > pair_skew_limit:
+                        iv_unavailable_reason = "OPTION_IV_PAIR_OBSERVATION_UNSYNCHRONIZED"
+                    elif current_type == "CALL":
+                        iv = current_observation.implied_volatility
+                        put_iv = opposite_observation.implied_volatility
+                        iv_unavailable_reason = None
+                    else:
+                        put_iv = current_observation.implied_volatility
+                        iv = opposite_observation.implied_volatility
+                        iv_unavailable_reason = None
         # Replay carries authoritative per-option analytics from MarketObservation.
         delta = getattr(tick, 'delta', None)
         gamma = getattr(tick, 'gamma', None)

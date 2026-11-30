@@ -57,6 +57,18 @@ def _obi(snapshot: MarketSnapshot, request: AnalyticsRequest) -> AnalyticsMetric
     return _metric(request, snapshot, value, "ratio")
 
 
+def _atm_iv(snapshot: MarketSnapshot, request: AnalyticsRequest) -> AnalyticsMetric:
+    call_iv = snapshot.observations.get("call_iv")
+    put_iv = snapshot.observations.get("put_iv")
+    if call_iv is None or put_iv is None:
+        return _metric(request, snapshot, None, "source-native-unverified")
+    call_value = Decimal(str(call_iv))
+    put_value = Decimal(str(put_iv))
+    if not call_value.is_finite() or not put_value.is_finite() or call_value <= 0 or put_value <= 0:
+        return _metric(request, snapshot, None, "source-native-unverified")
+    return _metric(request, snapshot, (call_value + put_value) / Decimal("2"), "source-native-unverified")
+
+
 def _passthrough(observation_key: str, unit: str):
     def evaluator(snapshot: MarketSnapshot, request: AnalyticsRequest) -> AnalyticsMetric:
         return _metric(request, snapshot, snapshot.observations[observation_key], unit)
@@ -71,6 +83,7 @@ def build_track2_evaluators() -> Mapping[str, object]:
         "futures.basis": _passthrough("basis", "index-points"),
         "options.put_iv": _passthrough("put_iv", "source-native-unverified"),
         "options.call_iv": _passthrough("call_iv", "source-native-unverified"),
+        "options.atm_iv": _atm_iv,
         "volume_profile.poc": _passthrough("poc_price", "index-points"),
         "volatility.active": _passthrough("active_vol", "decimal"),
         "volatility.base": _passthrough("base_vol", "decimal"),

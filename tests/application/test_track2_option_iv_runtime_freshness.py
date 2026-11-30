@@ -45,7 +45,7 @@ class _IVSource:
         return self.records.get((option_type, strike))
 
 
-def _snapshot(as_of, source, max_age_seconds=None):
+def _snapshot(as_of, source, max_age_seconds=None, pair_skew_seconds=None):
     tick = ReferenceCanonicalMarketTick(
         timestamp=as_of.isoformat(), underlying_price=350.0, strike_price=350.0,
         last_price=10.0, seq_id=1, expiry="20261210", symbol="CALL350",
@@ -55,6 +55,7 @@ def _snapshot(as_of, source, max_age_seconds=None):
     return VirtualRuntimeDataProvider(
         market, option_master=_OptionMaster(), track2_option_iv_source=source,
         track2_option_iv_max_age_seconds=max_age_seconds,
+        track2_option_iv_max_pair_skew_seconds=pair_skew_seconds,
     ).snapshot(tick)
 
 
@@ -89,7 +90,7 @@ def test_track2_same_session_iv_without_approved_freshness_window_is_not_exposed
 def test_track2_iv_pair_within_explicit_synthetic_age_window_is_available():
     as_of = datetime(2026, 11, 30, 10, 15, tzinfo=ZoneInfo("Asia/Seoul"))
     source = _IVSource(datetime(2026, 11, 30, 10, 14, 59), datetime(2026, 11, 30, 10, 14, 58))
-    runtime = _snapshot(as_of, source, max_age_seconds=2)
+    runtime = _snapshot(as_of, source, max_age_seconds=2, pair_skew_seconds=1)
     assert runtime.option_iv == Decimal("24.5")
     assert runtime.put_iv == Decimal("27.0")
     assert runtime.status["iv_greeks"].available is True
@@ -100,7 +101,7 @@ def test_track2_iv_pair_within_explicit_synthetic_age_window_is_available():
 def test_track2_iv_pair_outside_explicit_synthetic_age_window_is_not_available():
     as_of = datetime(2026, 11, 30, 10, 15, tzinfo=ZoneInfo("Asia/Seoul"))
     source = _IVSource(datetime(2026, 11, 30, 10, 14, 59), datetime(2026, 11, 30, 10, 14, 57))
-    runtime = _snapshot(as_of, source, max_age_seconds=2)
+    runtime = _snapshot(as_of, source, max_age_seconds=2, pair_skew_seconds=2)
     assert runtime.option_iv is None and runtime.put_iv is None
     assert runtime.status["iv_greeks"].fresh is False
     assert runtime.status["iv_greeks"].reason == "OPTION_IV_OBSERVATION_STALE"
@@ -109,7 +110,7 @@ def test_track2_iv_pair_outside_explicit_synthetic_age_window_is_not_available()
 def test_track2_synthetic_iv_pair_with_exact_tick_timestamp_accepts_zero_age_window():
     as_of = datetime(2026, 11, 30, 10, 15, tzinfo=ZoneInfo("Asia/Seoul"))
     source = _IVSource(datetime(2026, 11, 30, 10, 15), datetime(2026, 11, 30, 10, 15))
-    runtime = _snapshot(as_of, source, max_age_seconds=0)
+    runtime = _snapshot(as_of, source, max_age_seconds=0, pair_skew_seconds=0)
     assert runtime.option_iv == Decimal("24.5")
     assert runtime.put_iv == Decimal("27.0")
     assert runtime.status["iv_greeks"].fresh is True
@@ -128,8 +129,27 @@ def test_track2_synthetic_iv_pair_preserves_synthetic_provenance_in_runtime_stat
     market = SimpleNamespace(recent_ticks=[tick], underlying_history=[], scenario=_Scenario())
     runtime = VirtualRuntimeDataProvider(
         market, option_master=_OptionMaster(), track2_option_iv_source=source, track2_option_iv_max_age_seconds=0,
+        track2_option_iv_max_pair_skew_seconds=0,
     ).snapshot(tick)
     assert runtime.option_iv is not None and runtime.put_iv is not None
     assert runtime.status["iv_greeks"].source.startswith("SYNTHETIC:")
     assert runtime.status["iv_greeks"].available is True
     assert runtime.status["iv_greeks"].fresh is True
+
+
+def test_track2_iv_pair_without_approved_pair_skew_window_is_not_exposed():
+    as_of = datetime(2026, 11, 30, 10, 15, tzinfo=ZoneInfo("Asia/Seoul"))
+    source = _IVSource(datetime(2026, 11, 30, 10, 14, 59), datetime(2026, 11, 30, 10, 14, 59))
+    runtime = _snapshot(as_of, source, max_age_seconds=2)
+    assert runtime.option_iv is None and runtime.put_iv is None
+    assert runtime.status["iv_greeks"].available is False
+    assert runtime.status["iv_greeks"].reason == "OPTION_IV_PAIR_SYNCHRONIZATION_WINDOW_UNAPPROVED"
+
+
+def test_track2_iv_pair_rejects_observations_outside_synthetic_pair_skew_limit():
+    as_of = datetime(2026, 11, 30, 10, 15, tzinfo=ZoneInfo("Asia/Seoul"))
+    source = _IVSource(datetime(2026, 11, 30, 10, 14, 59), datetime(2026, 11, 30, 10, 14, 57))
+    runtime = _snapshot(as_of, source, max_age_seconds=3, pair_skew_seconds=1)
+    assert runtime.option_iv is None and runtime.put_iv is None
+    assert runtime.status["iv_greeks"].available is False
+    assert runtime.status["iv_greeks"].reason == "OPTION_IV_PAIR_OBSERVATION_UNSYNCHRONIZED"

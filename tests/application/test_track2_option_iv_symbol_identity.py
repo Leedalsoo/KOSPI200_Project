@@ -54,6 +54,7 @@ def _runtime(source, symbol="CALL350", option_master=None):
     return VirtualRuntimeDataProvider(
         market, option_master=option_master, track2_option_iv_source=source,
         track2_option_iv_max_age_seconds=2,
+        track2_option_iv_max_pair_skew_seconds=0,
     ).snapshot(tick)
 
 

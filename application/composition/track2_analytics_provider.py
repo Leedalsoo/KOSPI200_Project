@@ -36,6 +36,7 @@ def build_track2_analytics_snapshot(data, *, run_id: str, common_snapshot=None):
         ("futures.basis", ("basis",)),
         ("options.put_iv", ("put_iv",)),
         ("options.call_iv", ("call_iv",)),
+        ("options.atm_iv", ("call_iv", "put_iv")),
         ("volume_profile.poc", ("poc_price",)),
         ("volatility.active", ("active_vol",)),
         ("volatility.base", ("base_vol",)),
