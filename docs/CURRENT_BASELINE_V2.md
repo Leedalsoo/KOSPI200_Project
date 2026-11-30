@@ -1,3 +1,13 @@
+## 2026-11-30 No.1922 - S2 Track2 volatility input event-time integrity
+
+- Reconciled No.1921, No.1916, No.1853, No.1860/1859/1858, No.1538-1540/1549, No.1884/1885 and current Project200 source.
+- Test-first reproduced a stale KIS H0IFCNT0 futures packet with older `observed_hour` but increased cumulative volume. Existing code appended the old price and changed BBW, active/base volatility and volume windows. Fixed `infrastructure/kis/track2_market_metrics_source.py` to ignore strictly older per-symbol events before changing state; same-second advancing updates remain valid.
+- S2 focused regression **400 passed** (including current-code U18 stop-close, trailing-close and U19 validation-only E2E); `tests/validation_only` **159 passed**. Compileall, scoped Ruff F401/F821/F841, and `git diff --check` PASS.
+- Data gaps were resolved from hash-matched Q25_A8_R10 candidate inputs: accepted Runtime v2 manifest/partitions and S2 source/rebound sidecars. Temporary isolated copies were removed; Root/candidate originals unchanged.
+- A no-lookahead U17 diagnostic over KIS H0UPCNT0 index-spot accepted observations showed window-sensitive realized-volatility ratios; 2 pre-open candidates had no same-day prior input. This proxy is not KIS H0IFCNT0 futures metrics and does not authorize an operating volatility window or threshold. U17 remains OPEN.
+- S2 remains `PSB_UNVERIFIED`; all 12 operating risk limits remain null/fail-closed. No.1884 retained; No.1885 OPEN / UNAPPROVED; S4 DRAFT / UNVERIFIED / UNAPPROVED / DISABLED. T4 X3 continues; T5 not started. No Live/account API, broker actions, collector/service/scheduler, new collection or original data mutation.
+- Notion: [https://app.notion.com/p/4285f4f6eaa181b78b1ed11f2c437b7d](https://app.notion.com/p/4285f4f6eaa181b78b1ed11f2c437b7d)
+
 ## 2026-11-30 No.1921 - S1 current-code validation-only E2E and Bridge fix
 
 - Revalidated the preserved S1 R2 base-strangle scenario on current Project200. Natural Track1 signal produced long CALL 892.5, long PUT 867.5 and short-accumulation CALL 887.5; all 3 entry legs and all 3 synthetic terminal-close legs filled. DTE4 new short signals were blocked; final PositionGroup was complete with original entry leg IDs retained, zero remaining lots and zero non-zero account positions. FAST/DETAILED semantic parity passed.

@@ -1,3 +1,13 @@
+## 2026-11-30 No.1922 - S2 Track2 volatility-input event-time integrity
+
+- Reconciled No.1921, No.1916, No.1853, No.1860/1859/1858, No.1538-1540/1549 and controlling No.1884/1885 before selecting the next S2 validation slice.
+- Test-first reproduced an out-of-order KIS H0IFCNT0 futures tick with a higher cumulative volume but an older event time. The previous `KISTrack2MarketMetricsSource.update()` appended it to the price/volume windows and changed BBW, active/base volatility and volume metrics. The new regression failed before the fix.
+- Fixed `infrastructure/kis/track2_market_metrics_source.py`: strictly older per-symbol `observed_hour` packets are ignored before any state mutation, regardless of cumulative volume. Same-second updates with advancing cumulative volume remain accepted; existing cumulative-volume reset behavior is unchanged.
+- Tests: S2 focused **400 passed**, including 4 current-code U18 stop/trailing/U19 validation-only E2E tests; `tests/validation_only` **159 passed**. Compileall, scoped Ruff F401/F821/F841, and `git diff --check` PASS.
+- Accepted Runtime v2 and S2 sidecar were temporarily copied from hash-matched Q25_A8_R10 inputs into the isolated worktree, used for tests, then removed. Root/candidate originals were unchanged. U17 sensitivity analysis used only prior same-day KIS H0UPCNT0 index-spot observations; window sensitivity did not justify choosing an operating volatility window/threshold. Do not promote this index proxy to the KIS H0IFCNT0 futures metric source.
+- S2 remains `PSB_UNVERIFIED`; U17 volatility basis/window/threshold and other operating limits remain unresolved/fail-closed. No.1884 retained; No.1885 OPEN / UNAPPROVED; S4 remains disabled. No Live/account API, broker actions, collector/service/scheduler, new collection or original market-data mutation.
+- Notion: [https://app.notion.com/p/4285f4f6eaa181b78b1ed11f2c437b7d](https://app.notion.com/p/4285f4f6eaa181b78b1ed11f2c437b7d)
+
 ## 2026-11-30 No.1921 - S1 natural option signal / DTE4 terminal-close lineage
 
 - Reconciled No.1920, historical No.1561 R2 evidence, No.1901/1899, A8 roadmap/SSOT/Current Baseline, and controlling No.1884/1885. No.1920's close-unverified status was accurate for that Project200 checkpoint; No.1561 remained historical candidate evidence until revalidated on current code.

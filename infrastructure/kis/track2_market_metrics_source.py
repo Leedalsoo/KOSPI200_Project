@@ -34,6 +34,8 @@ class KISTrack2MarketMetricsSource:
             raise ValueError("AUTHORITATIVE_TRACK2_FUTURES_OBSERVATION_INVALID")
         previous = self._last_cumulative.get(symbol)
         previous_hour = self._last_observed_hour.get(symbol)
+        if previous_hour is not None and observation.observed_hour < previous_hour:
+            return
         if previous is not None and observation.volume < previous:
             if previous_hour is not None and observation.observed_hour <= previous_hour:
                 return

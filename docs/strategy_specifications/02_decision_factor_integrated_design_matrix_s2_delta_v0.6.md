@@ -1,3 +1,9 @@
+## Implementation evidence addendum - No.1922 (2026-11-30)
+
+- `KISTrack2MarketMetricsSource.update()` now ignores strictly older per-symbol KIS H0IFCNT0 event timestamps before mutating its price, cumulative-volume, and volume-delta windows. Same-second advancing cumulative-volume updates remain accepted. Regression: `tests/infrastructure/test_track2_market_metrics_source.py`.
+- This is an input-order integrity fix only. It does not approve U17 IV/volatility metric, lookback window, regime threshold, listed strike grid/tick rounding, monthly expiry authority, or Production/Live behavior. S2 remains `PSB_UNVERIFIED`; operational risk limits remain fail-closed.
+- Validation: S2 focused 400 passed; `tests/validation_only` 159 passed; compileall/Ruff/diff-check PASS. Details: [https://app.notion.com/p/4285f4f6eaa181b78b1ed11f2c437b7d](https://app.notion.com/p/4285f4f6eaa181b78b1ed11f2c437b7d).
+
 # Strategy 1–9 integrated decision matrix — Strategy 2 delta v0.6
 
 - 작성일: 2026-11-10

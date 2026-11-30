@@ -1,3 +1,11 @@
+## 2026-11-30 No.1922 - S2 volatility-input ordering fix
+
+- Test-first reproduced a stale KIS H0IFCNT0 futures event (older `observed_hour`, higher cumulative volume) contaminating Track2 price/volume windows and changing BBW/active/base volatility.
+- Fixed `infrastructure/kis/track2_market_metrics_source.py` to ignore strictly older per-symbol events before mutating any state; same-second incremental updates remain supported.
+- S2 focused regression **400 passed**, including U18 stop/trailing and U19 validation-only E2E; `tests/validation_only` **159 passed**. Compileall, scoped Ruff F401/F821/F841, and diff-check PASS.
+- Hash-matched accepted Runtime v2/S2 sidecar copies were temporary and removed after testing. Root/candidate originals unchanged. U17 active/base-volatility window and threshold remain unapproved; index-spot sensitivity analysis is not a replacement for KIS futures metrics. S2 remains `PSB_UNVERIFIED`; No.1884 retained, No.1885 OPEN / UNAPPROVED.
+- Notion: [https://app.notion.com/p/4285f4f6eaa181b78b1ed11f2c437b7d](https://app.notion.com/p/4285f4f6eaa181b78b1ed11f2c437b7d)
+
 ## 2026-11-30 No.1921 - S1 natural option signal and DTE4 terminal close
 
 - Revalidated the preserved S1 R2 base-strangle scenario on current Project200 using a validation-only synthetic Option Master/quote crosswalk and Virtual Runtime. Entry: long CALL 892.5 + long PUT 867.5 + short-accumulation CALL 887.5; 3/3 entry fills, 3/3 synthetic terminal-close fills, zero remaining PositionLots/account positions, FAST/DETAILED parity.
