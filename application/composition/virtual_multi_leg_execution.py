@@ -132,6 +132,7 @@ class VirtualMultiLegExecutionBridge:
         # Strategy 8 submits CALL then PUT as separate plans under one entry group.
         # Retain the group-level plan so PositionGroup/PnL reconciliation sees both legs.
         self._group_plans: dict[str, MultiLegExecutionPlan] = {}
+        self._group_strategy_by_id: dict[str, str] = {}
         self._track2_entry_progress_disabled_groups: set[str] = set()
         if not run_id.strip():
             raise ValueError("MULTI_LEG_RUN_ID_REQUIRED")
@@ -1251,6 +1252,26 @@ class VirtualMultiLegExecutionBridge:
                         mapping[key] = previous
                 raise
 
+    def _claim_group_strategy_identity(self, plan: MultiLegExecutionPlan) -> None:
+        """Prevent one run-local group key from mixing multiple strategies."""
+        group_id = str(plan.group_id)
+        strategy_id = str(plan.strategy_id)
+        owners = getattr(self, "_group_strategy_by_id", None)
+        if not isinstance(owners, dict):
+            owners = {}
+            self._group_strategy_by_id = owners
+        prior_strategy_id = owners.get(group_id)
+        if prior_strategy_id is None:
+            prior_plan = getattr(self, "_group_plans", {}).get(group_id)
+            prior_strategy_id = getattr(prior_plan, "strategy_id", None)
+        if prior_strategy_id is None:
+            registry = getattr(self, "position_groups", None)
+            prior_group = registry.all().get(group_id) if registry is not None else None
+            prior_strategy_id = getattr(prior_group, "strategy_id", None)
+        if prior_strategy_id is not None and str(prior_strategy_id) != strategy_id:
+            raise RuntimeError("MULTI_LEG_GROUP_ID_STRATEGY_COLLISION_RECONCILIATION_REQUIRED")
+        owners.setdefault(group_id, strategy_id)
+
     def execute(
         self,
         plan: MultiLegExecutionPlan,
@@ -1260,6 +1281,7 @@ class VirtualMultiLegExecutionBridge:
         reconciled_reports: dict[str, ExecutionReport] | None = None,
         reconciled_commands: dict[str, BrokerOrderCommand] | None = None,
     ) -> MultiLegExecutionResult:
+        self._claim_group_strategy_identity(plan)
         if group_plan is None:
             group_plan = plan
             if (plan.strategy_id == "track9_event_overnight_insurance" and str(plan.purpose or "").upper() == "OVERNIGHT_INSURANCE"):

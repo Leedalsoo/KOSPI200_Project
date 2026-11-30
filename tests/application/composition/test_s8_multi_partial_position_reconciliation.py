@@ -85,6 +85,24 @@ def _inputs():
     return plan, leg, identity, command, report
 
 
+def test_bridge_rejects_group_id_reuse_by_another_strategy_before_runtime_access():
+    bridge = _bridge()
+    bridge.groups = {}
+    bridge._group_strategy_by_id = {"SHARED-GROUP-ID": "TRACK1_TAIL_DEFENSE"}
+    plan = MultiLegExecutionPlan(
+        group_id="SHARED-GROUP-ID",
+        strategy_id="track8_macro_regime_monthly_strangle",
+        purpose="S8_GROUP_ID_COLLISION_TEST",
+        legs=(ExecutionLeg("call", "BUY", 1, option_type="CALL", strike=Decimal("500")),),
+    )
+
+    with pytest.raises(RuntimeError, match="MULTI_LEG_GROUP_ID_STRATEGY_COLLISION_RECONCILIATION_REQUIRED"):
+        bridge.execute(plan)
+
+    assert bridge._group_strategy_by_id == {"SHARED-GROUP-ID": "TRACK1_TAIL_DEFENSE"}
+    assert bridge.groups == {}
+
+
 def test_bridge_applies_each_partial_execution_to_distinct_position_lots_and_fee_rows():
     bridge = _bridge()
     plan, leg, identity, command, report = _inputs()
