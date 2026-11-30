@@ -1,0 +1,259 @@
+{
+  "schema": "q25-a8-r2-s1-base-strangle-validation-only-v1",
+  "dataset_id": "Q25_A8_R2_S1_BASE_STRANGLE_VALIDATION_ONLY_20261117",
+  "provenance": "DERIVED_SCENARIO",
+  "synthetic": true,
+  "validation_only": true,
+  "runtime_eligible": false,
+  "production_runtime_eligible": false,
+  "execution_enabled": false,
+  "orders_allowed": false,
+  "allow_kis_api": false,
+  "allow_live_orders": false,
+  "allow_real_account": false,
+  "source_mutation": false,
+  "created_by": "verification/build_q25_a8_r2_s1_base_strangle_fixture.py",
+  "mandatory_policy_references": {
+    "No.1534": "https://app.notion.com/p/4175f4f6eaa181268573ea21a5aef01f",
+    "No.1538": "https://app.notion.com/p/4185f4f6eaa181689b07c6e919b30fc4",
+    "No.1554": "https://app.notion.com/p/41a5f4f6eaa18188aac6dc511b1f87a5",
+    "No.1472": "https://app.notion.com/p/4125f4f6eaa181c183dee81b319dd48e"
+  },
+  "source_files": {
+    "entry_raw_20261021": {
+      "path": "data/kis_market_data_restart/20261021/kis_vts_websocket_raw.jsonl",
+      "sha256": "54cf62fa97f07384b55536fb433f239851acc67f372b41d062705234bbd3e252",
+      "tr_ids_used": [
+        "H0IOASP0",
+        "H0UPCNT0"
+      ]
+    },
+    "entry_master_20261021": {
+      "market_date_kst": "20261021",
+      "manifest_path": "data/reference/kis/index_master/fo_idx_code_mts_20261021_efb5b80b.json",
+      "manifest_sha256": "836605504c3816666b2cd98e12ad415460eae8a7a926b9ba25660e852b7e1a7a",
+      "archive_path": "data/reference/kis/index_master/fo_idx_code_mts_20261021_efb5b80b.zip",
+      "archive_sha256": "efb5b80be190971eea41a73f20573e7f4a4b33caeabf1fc47ca8298a315e43eb",
+      "archive_member_sha256": "9bbd2a023cf2ae6c36c3dbd2792c16c6dfd0c2af9808df39f7ce6637e652157c",
+      "row_count": 8117,
+      "option_contract_row_count": 4478,
+      "selected_contract_rows": {
+        "B01611887": "5|B01611887|KR4B016B8873|C 202611   887.5|2|00887.50| |2001|KOSPI200",
+        "B01611892": "5|B01611892|KR4B016B8923|C 202611   892.5|1|00892.50| |2001|KOSPI200",
+        "C01611867": "6|C01611867|KR4C016B8673|P 202611   867.5|3|00867.50| |2001|KOSPI200"
+      }
+    },
+    "exit_raw_20261106": {
+      "path": "data/kis_market_data_restart/20261106/kis_vts_websocket_raw.jsonl",
+      "sha256": "225ae936762ef1623c2e4fbaa43302192fe36ce29f74fb02c764f362177bc283",
+      "tr_ids_used": [
+        "H0IOASP0",
+        "H0UPCNT0"
+      ]
+    },
+    "exit_master_20261106": {
+      "market_date_kst": "20261106",
+      "manifest_path": "data/reference/kis/index_master/fo_idx_code_mts_20261106_1563a051.json",
+      "manifest_sha256": "f668017718b3f5ddbae3a08603856b35eab7ddfc13a62346ee96b770195ca26c",
+      "archive_path": "data/reference/kis/index_master/fo_idx_code_mts_20261106_1563a051.zip",
+      "archive_sha256": "1563a05156dc59f1dd2ecec4c4cf5acdb4f5b4430801d000dddfee7e5f1d55d0",
+      "archive_member_sha256": "e3a4b172576db032d25218c6842dbe4bd656a54ed6e0965c25a4ea1eb02d3af5",
+      "row_count": 8055,
+      "option_contract_row_count": 4542,
+      "selected_contract_rows": {
+        "B01611810": "5|B01611810|KR4B016B8105|C 202611   810.0|2|00810.00| |2001|KOSPI200",
+        "B01611887": "5|B01611887|KR4B016B8873|C 202611   887.5|3|00887.50| |2001|KOSPI200",
+        "B01611892": "5|B01611892|KR4B016B8923|C 202611   892.5|3|00892.50| |2001|KOSPI200",
+        "C01611810": "6|C01611810|KR4C016B8103|P 202611   810.0|3|00810.00| |2001|KOSPI200",
+        "C01611867": "6|C01611867|KR4C016B8673|P 202611   867.5|2|00867.50| |2001|KOSPI200"
+      }
+    },
+    "expiry_cache_B01611887": {
+      "path": "data/reference/kis/option_expiry/expiry_B01611887_dc100cd8.json",
+      "sha256": "dc100cd8d218a2fde77406d4761c0acce617f3d5088c0d951796ce7f9595234f",
+      "symbol": "B01611887",
+      "expiry_yyyymmdd": "20261112",
+      "master_sha256": "efb5b80be190971eea41a73f20573e7f4a4b33caeabf1fc47ca8298a315e43eb",
+      "raw_response_sha256": "9aef52b824cdcce05a89dd54df10d7ff37e981e9f048f40e1ec1828f17229dc5",
+      "source": "KIS_REST:futs_last_tr_date",
+      "crosswalk_scope": "EXACT_FOR_B01611887; SAME_MONTHLY_SERIES_ONLY_FOR_BASE_CALL_AND_PUT"
+    },
+    "s15b_reference_manifest": {
+      "path": "config/validation_only/q25_a5_s15b_observed_s1_call_alignment/manifest.json",
+      "sha256": "509a05f6b15b5eb01e62c874f3c3ad4f1ebedb8aabe2b9093ebce79598c9a6ff",
+      "source_raw_file_sha256": "54cf62fa97f07384b55536fb433f239851acc67f372b41d062705234bbd3e252"
+    },
+    "s15b_reference_report": {
+      "path": "reports/synth/Q25_A5_S15B_OBSERVED_S1_CALL_ALIGNMENT_20261109.json",
+      "sha256": "4414c937e7e3b711432d98d92e9100bbe984b9ee474aa515b0a8ab1c70e92aaf",
+      "verdict": "PLUMBING_ONLY_OBSERVED_SIGNAL_TO_OPTION_PLAN_AND_VIRTUAL_ORDERBOOK_INGESTION"
+    },
+    "calendar_draft": {
+      "path": "data/reference/calendar/holidays_2026_draft.json",
+      "sha256": "cbb7455e71bb44685c3a99a09cd00fbbeb9df1c434ac9d7c408bca6dab4a1c19",
+      "authority": "DRAFT_REFERENCE_ONLY_NOT_AN_APPROVED_OPERATING_CALENDAR",
+      "approval_state": "DRAFT_USER_REVIEW_REQUIRED",
+      "runtime_eligible": false
+    }
+  },
+  "source_contract_crosswalk": {
+    "base_call": {
+      "instrument_id": "SYNTHETIC_CONTRACT:A8R2:S1:BASE_CALL_892_5",
+      "source_symbol": "B01611892",
+      "option_type": "CALL",
+      "strike": "892.5",
+      "expiry": "20261112",
+      "product_series": "MONTHLY",
+      "entry_master_row": "5|B01611892|KR4B016B8923|C 202611   892.5|1|00892.50| |2001|KOSPI200",
+      "exit_master_row": "5|B01611892|KR4B016B8923|C 202611   892.5|3|00892.50| |2001|KOSPI200",
+      "entry_master_archive_sha256": "efb5b80be190971eea41a73f20573e7f4a4b33caeabf1fc47ca8298a315e43eb",
+      "exit_master_archive_sha256": "1563a05156dc59f1dd2ecec4c4cf5acdb4f5b4430801d000dddfee7e5f1d55d0",
+      "identity_source": "SYNTHETIC:DERIVED_SCENARIO:KIS_MASTER_CROSSWALK_ONLY",
+      "contract_multiplier": "250000",
+      "multiplier_source": "KRX_KOSPI200_STANDARD_OPTION_PRODUCT_SPECIFICATION",
+      "multiplier_validation_only": true,
+      "expiry_basis": "SAME_202611_MONTHLY_SERIES_CROSSWALK_ONLY",
+      "expiry_validation_only": true
+    },
+    "base_put": {
+      "instrument_id": "SYNTHETIC_CONTRACT:A8R2:S1:BASE_PUT_867_5",
+      "source_symbol": "C01611867",
+      "option_type": "PUT",
+      "strike": "867.5",
+      "expiry": "20261112",
+      "product_series": "MONTHLY",
+      "entry_master_row": "6|C01611867|KR4C016B8673|P 202611   867.5|3|00867.50| |2001|KOSPI200",
+      "exit_master_row": "6|C01611867|KR4C016B8673|P 202611   867.5|2|00867.50| |2001|KOSPI200",
+      "entry_master_archive_sha256": "efb5b80be190971eea41a73f20573e7f4a4b33caeabf1fc47ca8298a315e43eb",
+      "exit_master_archive_sha256": "1563a05156dc59f1dd2ecec4c4cf5acdb4f5b4430801d000dddfee7e5f1d55d0",
+      "identity_source": "SYNTHETIC:DERIVED_SCENARIO:KIS_MASTER_CROSSWALK_ONLY",
+      "contract_multiplier": "250000",
+      "multiplier_source": "KRX_KOSPI200_STANDARD_OPTION_PRODUCT_SPECIFICATION",
+      "multiplier_validation_only": true,
+      "expiry_basis": "SAME_202611_MONTHLY_SERIES_CROSSWALK_ONLY",
+      "expiry_validation_only": true
+    },
+    "short_call": {
+      "instrument_id": "SYNTHETIC_CONTRACT:A8R2:S1:SHORT_CALL_887_5",
+      "source_symbol": "B01611887",
+      "option_type": "CALL",
+      "strike": "887.5",
+      "expiry": "20261112",
+      "product_series": "MONTHLY",
+      "entry_master_row": "5|B01611887|KR4B016B8873|C 202611   887.5|2|00887.50| |2001|KOSPI200",
+      "exit_master_row": "5|B01611887|KR4B016B8873|C 202611   887.5|3|00887.50| |2001|KOSPI200",
+      "entry_master_archive_sha256": "efb5b80be190971eea41a73f20573e7f4a4b33caeabf1fc47ca8298a315e43eb",
+      "exit_master_archive_sha256": "1563a05156dc59f1dd2ecec4c4cf5acdb4f5b4430801d000dddfee7e5f1d55d0",
+      "identity_source": "SYNTHETIC:DERIVED_SCENARIO:KIS_MASTER_CROSSWALK_ONLY",
+      "contract_multiplier": "250000",
+      "multiplier_source": "KRX_KOSPI200_STANDARD_OPTION_PRODUCT_SPECIFICATION",
+      "multiplier_validation_only": true,
+      "expiry_basis": "EXACT_KIS_REST_EXPIRY_CACHE_FOR_B01611887",
+      "expiry_validation_only": true
+    }
+  },
+  "reference_point": {
+    "value": "880.0",
+    "observed_open": "878.83",
+    "basis": "KIS_PROBE_NEAREST_LISTED_STRIKE_FROM_OBSERVED_OPEN_878.83",
+    "validation_only": true,
+    "monthly_start_policy_approved": false
+  },
+  "entry_event": {
+    "timestamp": "2026-10-21T00:01:32.411583+00:00",
+    "timestamp_kst": "2026-10-21T09:01:32.411583+09:00",
+    "underlying_price": "875.32",
+    "underlying_received_at": "2026-10-21T00:01:32.411583+00:00",
+    "underlying_payload_sha256": "834f7589b24453f66c12fdc0f99a5f11c80aaa1ff0b1a1096768b78ca429716f",
+    "strategy_dte_input": 22.0,
+    "strategy_dte_basis": "CALENDAR_DAY_VALIDATION_FIXTURE_NOT_APPROVED_OPERATING_DTE",
+    "expected_natural_short_signal": "SELL CALL 887.5 x 1",
+    "base_strangle": [
+      {
+        "role": "base_call",
+        "side": "BUY",
+        "option_type": "CALL",
+        "strike": "892.5",
+        "quantity": 1
+      },
+      {
+        "role": "base_put",
+        "side": "BUY",
+        "option_type": "PUT",
+        "strike": "867.5",
+        "quantity": 1
+      }
+    ],
+    "natural_short_leg": {
+      "role": "short_call",
+      "side": "SELL",
+      "option_type": "CALL",
+      "strike": "887.5",
+      "quantity": 1,
+      "strategy_code_version": "1.2.0"
+    }
+  },
+  "exit_event": {
+    "timestamp": "2026-11-06T06:11:52.816072+00:00",
+    "timestamp_kst": "2026-11-06T15:11:52.816072+09:00",
+    "underlying_price": "779.95",
+    "underlying_received_at": "2026-11-06T06:11:52.816072+00:00",
+    "underlying_payload_sha256": "6b7330f11c622aaf3478aaaacf3d1e2aa0c3432c5165abb6587f1d2e8443f42a",
+    "dte_trigger": 4.0,
+    "dte_basis": "VALIDATION_ONLY_DTE4_BOUNDARY_FIXTURE; DRAFT_CALENDAR_CROSSWALK_ONLY_NOT_PRODUCTION_AUTHORITY",
+    "draft_calendar_sessions_to_expiry": [
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12"
+    ],
+    "draft_calendar_session_count": 4,
+    "close_purpose": "S1_DTE4_TERMINAL_CLOSE",
+    "all_group_legs_must_close": true
+  },
+  "synthetic_identity_policy": {
+    "namespace": "SYNTHETIC_CONTRACT:A8R2:S1:",
+    "source_symbols_are_provenance_only": true,
+    "actual_kis_identity_claimed": false,
+    "expiry": "20261112",
+    "expiry_crosswalk_is_contract_specific_for_all_legs": false,
+    "contract_multiplier": "250000",
+    "contract_multiplier_operating_authority": false
+  },
+  "quote_generation_policy": {
+    "max_anchor_age_seconds": 893,
+    "max_anchor_age_source": "No.1538 market-calibrated sidecar precedent",
+    "timestamp_basis": "COLLECTOR_RECEIVED_AT_ONLY",
+    "H0IOASP0_observed_hour_semantics_verified": false,
+    "future_observation_count": 0,
+    "entry": "same-contract observed bid/ask midpoint plus same-contract intraday median spread",
+    "exit": "Black-Scholes reprice from nearest available same-type same-series observed anchor; same-anchor intraday median spread and L1 depth proxy",
+    "exit_model": "BLACK_SCHOLES_EUROPEAN_ZERO_RATE_DIVIDEND_ACT365_V1",
+    "actual_last_trade_used": false,
+    "five_level_depth_claimed": false,
+    "depth_basis": "L1 observed anchor quantity median proxy"
+  },
+  "fee_model": {
+    "status": "SYNTHETIC_VALIDATION_ONLY",
+    "model": "FIXED_PER_CONTRACT_PER_SIDE",
+    "fee_per_contract_per_side_krw": 1000,
+    "actual_kis_fee_schedule_verified": false,
+    "tax_slippage_margin_operating_values_verified": false
+  },
+  "quote_rows": 6,
+  "quote_rows_path": "data/derived_scenario/q25_a8_r2_s1_base_strangle_validation_only_20261117/quotes.jsonl",
+  "quote_rows_sha256": "68fe5a947702cf98a1a6ba1181f353ad3abadb0662a075a6f5f43db29a2adf1f",
+  "max_observed_anchor_age_seconds": 442.497072,
+  "future_observation_count": 0,
+  "safety": {
+    "validation_only": true,
+    "production_runtime_eligible": false,
+    "orders_allowed": false,
+    "kis_api_called": false,
+    "real_vts_or_live_called": false,
+    "account_or_order_api_called": false,
+    "new_data_collection": false,
+    "collector_restart": false,
+    "original_raw_modified": false
+  }
+}

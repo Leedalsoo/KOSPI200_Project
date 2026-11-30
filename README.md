@@ -1,3 +1,11 @@
+## 2026-11-30 No.1921 - S1 natural option signal and DTE4 terminal close
+
+- Revalidated the preserved S1 R2 base-strangle scenario on current Project200 using a validation-only synthetic Option Master/quote crosswalk and Virtual Runtime. Entry: long CALL 892.5 + long PUT 867.5 + short-accumulation CALL 887.5; 3/3 entry fills, 3/3 synthetic terminal-close fills, zero remaining PositionLots/account positions, FAST/DETAILED parity.
+- Test-first reproduced and fixed a Bridge PositionGroup lineage defect: terminal S1 close replaced entry leg IDs with close-order IDs. `application/composition/virtual_multi_leg_execution.py` now recognizes the exact S1 DTE4 terminal-close purpose, checks full-group flatness, and preserves entry-leg provenance in the terminal snapshot.
+- Synthetic gross/fees/net: +13,537,500 / 6,000 / +13,531,500 KRW. Synthetic multiplier 250,000 and fee 1,000 KRW per contract per side are not KIS/account authorities; PositionGroup fees/net fields remain null. Automatic DTE operating policy, strategy performance and Live readiness are not certified.
+- Tests: S1/S15B/R2 **40 passed**; `tests/validation_only` **159 passed**; data-independent Bridge **30 passed**; S7/S8/S9/shared Bridge **26 passed**. Compileall, scoped Ruff and diff-check PASS. Missing fixtures were hash-reconciled to preserved candidates, copied temporarily to the isolated worktree, then removed; originals unchanged.
+- S1 remains `PLUMBING_ONLY` with this scoped `VALIDATION_ONLY_PASS`; not all-strategy/Production acceptance. No.1884 retained; No.1885 OPEN / UNAPPROVED; T4 X3 continues, T5 not started. No Live/account API, broker action or new collection.
+- Notion: [https://app.notion.com/p/4285f4f6eaa18181a6cbec41093227be](https://app.notion.com/p/4285f4f6eaa18181a6cbec41093227be)
 ## 2026-11-30 No.1919 - S4 Bridge callback exception / explicit re-entry boundary
 
 - Reconciled latest No.1918, Current Baseline, A8 roadmap/SSOT, No.1881/1880/1854/1842/1841/1834, No.1872, and No.1884/1885 before selecting the remaining common Runtime/Bridge boundary.

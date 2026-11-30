@@ -320,10 +320,32 @@ class VirtualMultiLegExecutionBridge:
         )
 
     def _position_flat_for_result(self, plan: MultiLegExecutionPlan) -> bool:
-        """Return flatness for the closed leg scope; S8 keeps full-group semantics."""
+        """Return flatness for the closed leg scope; terminal S1/S8 paths keep full-group semantics."""
         if self._has_pending_group_orders(plan):
             return False
         purpose = str(plan.purpose or "").strip().upper()
+        if plan.strategy_id == "TRACK1_TAIL_DEFENSE" and purpose == "S1_DTE4_TERMINAL_CLOSE":
+            group = self.position_groups.all().get(plan.group_id)
+            if group is None:
+                return False
+            instrument_ids = {leg.instrument_id for leg in group.legs}
+            if not instrument_ids:
+                return False
+            if any(
+                lot.run_id == self.run_id
+                and lot.strategy_id == plan.strategy_id
+                and lot.group_id == plan.group_id
+                and lot.instrument_id in instrument_ids
+                and lot.remaining_quantity > 0
+                for lot in self.position_lot_store.open_lots()
+            ):
+                return False
+            vssf = self.bundle.execution._authoritative_execute.__self__.vssf_runtime
+            return not any(
+                Decimal(str(position.get("qty", 0))) > 0
+                for instrument_id, position in vssf.account.positions.items()
+                if instrument_id in instrument_ids
+            )
         if plan.strategy_id == "track6_daily_tail_insurance" and (
             purpose == "DAILY_TAIL_INSURANCE_FORCE_CLOSE"
             or purpose in {"DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", "DAILY_TAIL_INSURANCE_TRAILING_CLOSE_CALL"}
@@ -351,6 +373,8 @@ class VirtualMultiLegExecutionBridge:
 
     def _is_terminal_execution_plan(self, plan: MultiLegExecutionPlan) -> bool:
         purpose = str(plan.purpose or "").strip().upper()
+        if plan.strategy_id == "TRACK1_TAIL_DEFENSE":
+            return purpose == "S1_DTE4_TERMINAL_CLOSE"
         if plan.strategy_id == "track6_daily_tail_insurance":
             return purpose == "DAILY_TAIL_INSURANCE_FORCE_CLOSE" or purpose in {
                 "DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT",

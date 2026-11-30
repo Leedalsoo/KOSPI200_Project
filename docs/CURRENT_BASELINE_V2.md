@@ -1,3 +1,17 @@
+## 2026-11-30 No.1921 - S1 current-code validation-only E2E and Bridge fix
+
+- Revalidated the preserved S1 R2 base-strangle scenario on current Project200. Natural Track1 signal produced long CALL 892.5, long PUT 867.5 and short-accumulation CALL 887.5; all 3 entry legs and all 3 synthetic terminal-close legs filled. DTE4 new short signals were blocked; final PositionGroup was complete with original entry leg IDs retained, zero remaining lots and zero non-zero account positions. FAST/DETAILED semantic parity passed.
+- Test-first reproduced a Bridge bug: S1 terminal close overwrote entry leg IDs in the final PositionGroup snapshot with close-order IDs. Fixed `application/composition/virtual_multi_leg_execution.py` to recognize exact S1 terminal-close purpose, require full-group flatness and preserve entry-leg execution provenance.
+- Synthetic gross PnL 13,537,500 KRW; synthetic fees 6,000 KRW; synthetic net PnL 13,531,500 KRW. Multiplier 250,000 and fee 1,000 KRW/contract/side are fixture-only. Group snapshot fees/net remain null. No actual KIS/account fee, multiplier, margin, DTE operating policy, automatic exit scheduling, strategy performance or Production/Live readiness is certified.
+- S1/S15B/R2 focused 40 passed; `tests/validation_only` 159 passed; data-independent Bridge 30 passed; S7/S8/S9/shared Bridge 26 passed. Compileall, scoped Ruff F401/F821/F841 and diff-check passed.
+- Missing fixtures were reconciled against No.1838/1872/1901/1563 and preserved candidate data. Only hash-matching temporary copies were used in the isolated worktree and then removed. Root originals and the Root's 203 pre-existing dirty/untracked entries were preserved.
+- S1 remains `PLUMBING_ONLY`; this R2 slice is `VALIDATION_ONLY_PASS`, not all-strategy or Production acceptance. No.1884 remains controlling; No.1885 OPEN / UNAPPROVED; S4 remains DRAFT / UNVERIFIED / UNAPPROVED / DISABLED. T4 X3 continues; T5 not started. No Live/account API, broker action, collector/service/scheduler or new data collection.
+- Notion: [https://app.notion.com/p/4285f4f6eaa18181a6cbec41093227be](https://app.notion.com/p/4285f4f6eaa18181a6cbec41093227be)
+
+## 2026-11-30 No.1920 — S1 validation-only signal and shared Runtime plumbing
+
+- S1 validation-input/spec and shared single-order/multi-leg Virtual Runtime plumbing: **21 passed**. P5 fixture manifest SHA-256 `47D6746BFD7ABFEA9D52016434CA06F097CA117E6724F96C522B58EB8E5590F5`; all 65 candidate files matched and temporary copies were removed.
+- No Production defect was reproduced at that checkpoint. S1 remained `PLUMBING_ONLY`; natural S1 signal-to-order-to-fill-to-flat and authoritative Live/account criteria were unverified. No.1884 retained; No.1885 OPEN / UNAPPROVED. See [No.1920](https://app.notion.com/p/4285f4f6eaa18193ac41e457ac5a7c2b).
 ## 2026-11-30 No.1919 - S4 Bridge callback exception / explicit re-entry boundary
 
 - Reconciled latest No.1918, Current Baseline, A8 roadmap/SSOT, No.1881/1880/1854/1842/1841/1834, No.1872, and No.1884/1885 before selecting the remaining common Runtime/Bridge boundary.
