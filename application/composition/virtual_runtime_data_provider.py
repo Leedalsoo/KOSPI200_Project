@@ -198,9 +198,18 @@ class VirtualRuntimeDataProvider:
                     else observed_at
                 )
 
-                def observation_age_seconds(record: Any, option_type: str) -> tuple[float | None, str | None]:
+                def observation_age_seconds(
+                    record: Any,
+                    option_type: str,
+                    *,
+                    expected_symbols: tuple[str, ...] | None = None,
+                ) -> tuple[float | None, str | None]:
                     if record is None:
                         return None, "OPTION_CHAIN_UNAVAILABLE"
+                    if expected_symbols is not None:
+                        allowed_symbols = {value.strip() for value in expected_symbols if value.strip()}
+                        if not allowed_symbols or str(getattr(record, "symbol", "")).strip() not in allowed_symbols:
+                            return None, "OPTION_IV_IDENTITY_MISMATCH"
                     if (
                         not (
                             str(getattr(record, "source", "")) == "KIS:H0IOCNT0"
@@ -230,7 +239,15 @@ class VirtualRuntimeDataProvider:
                         return None, "OPTION_IV_EVENT_AFTER_RUNTIME_AS_OF"
                     return age_seconds, None
 
-                current_age, current_error = observation_age_seconds(current_observation, current_type)
+                current_age, current_error = observation_age_seconds(
+                    current_observation,
+                    current_type,
+                    expected_symbols=(
+                        str(getattr(tick, "symbol", "") or ""),
+                        str(getattr(tick, "instrument_id", "") or ""),
+                        str(getattr(tick, "source_instrument_code", "") or ""),
+                    ),
+                )
                 opposite_age, opposite_error = observation_age_seconds(opposite_observation, opposite_type)
                 if current_observation is not None and opposite_observation is not None:
                     current_source = str(getattr(current_observation, "source", ""))
