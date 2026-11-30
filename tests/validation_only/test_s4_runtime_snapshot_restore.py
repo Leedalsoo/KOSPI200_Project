@@ -393,6 +393,85 @@ def test_snapshot_rejects_cross_group_bridge_state_before_serialization() -> Non
         )
 
 
+def test_snapshot_rejects_cross_strategy_group_plan_before_serialization() -> None:
+    from contracts.types import ExecutionLeg, MultiLegExecutionPlan
+    from core.strategy.track4_gamma_scalping import Track4GammaScalping
+    from environments.virtual.authoritative_vssf.firm_runtime import VirtualSecuritiesFirmRuntime
+
+    run_id = "SYNTHETIC:S4:RUN:STRATEGY-GROUP-DRIFT"
+    candidate_id = "SYNTHETIC:S4:CANDIDATE:STRATEGY-GROUP-DRIFT"
+    strategy_id = "track4_gamma_scalping"
+    group_id = "SYNTHETIC:S4:GROUP:STRATEGY-GROUP-DRIFT"
+    runtime = VirtualSecuritiesFirmRuntime(
+        initial_capital=1_000_000_000, validation_run_id=run_id,
+        validation_candidate_id=candidate_id,
+    )
+    bridge = _build_synthetic_bridge(run_id, group_id, strategy_id)
+    bridge._group_plans[group_id] = MultiLegExecutionPlan(
+        group_id=group_id, strategy_id="track8_macro_regime_monthly_strangle",
+        legs=(ExecutionLeg(leg_id="call", side="BUY", quantity=1),),
+    )
+    strategy = Track4GammaScalping(
+        enabled=True, capital_gate_min=Decimal(1000), risk_limits_available=True,
+    )
+    adapter = ValidationOnlyS4RuntimeSnapshotAdapter(
+        source_namespace="SYNTHETIC:S4:SNAPSHOT", account_id="SYNTHETIC:ACCOUNT:STRATEGY-GROUP",
+        execution_source_id="SYNTHETIC:VSSF:ENGINE:STRATEGY-GROUP",
+    )
+
+    with pytest.raises(ValueError, match="S4_RUNTIME_SNAPSHOT_GROUP_STRATEGY_SCOPE_MISMATCH"):
+        adapter.snapshot(
+            runtime=runtime, bridge=bridge, strategy=strategy, run_id=run_id,
+            strategy_id=strategy_id, group_id=group_id,
+        )
+
+
+def test_snapshot_rejects_cross_strategy_position_group_and_snapshot_before_serialization() -> None:
+    from core.oms.position_group import PositionGroup, PositionGroupLeg, PositionGroupSnapshot
+    from core.strategy.track4_gamma_scalping import Track4GammaScalping
+    from environments.virtual.authoritative_vssf.firm_runtime import VirtualSecuritiesFirmRuntime
+
+    run_id = "SYNTHETIC:S4:RUN:POSITION-GROUP-STRATEGY-DRIFT"
+    candidate_id = "SYNTHETIC:S4:CANDIDATE:POSITION-GROUP-STRATEGY-DRIFT"
+    strategy_id = "track4_gamma_scalping"
+    other_strategy_id = "track8_macro_regime_monthly_strangle"
+    group_id = "SYNTHETIC:S4:GROUP:POSITION-GROUP-STRATEGY-DRIFT"
+    strategy = Track4GammaScalping(
+        enabled=True, capital_gate_min=Decimal(1000), risk_limits_available=True,
+    )
+    adapter = ValidationOnlyS4RuntimeSnapshotAdapter(
+        source_namespace="SYNTHETIC:S4:SNAPSHOT", account_id="SYNTHETIC:ACCOUNT:POSITION-GROUP",
+        execution_source_id="SYNTHETIC:VSSF:ENGINE:POSITION-GROUP",
+    )
+
+    for state_kind in ("position_group", "position_group_snapshot"):
+        runtime = VirtualSecuritiesFirmRuntime(
+            initial_capital=1_000_000_000, validation_run_id=run_id,
+            validation_candidate_id=candidate_id,
+        )
+        bridge = _build_synthetic_bridge(run_id, group_id, strategy_id)
+        bridge.position_groups.register(PositionGroup(
+            group_id=group_id,
+            strategy_id=(other_strategy_id if state_kind == "position_group" else strategy_id),
+            direction="MULTI_LEG",
+            legs=(PositionGroupLeg(
+                leg_id="mini", group_id=group_id, instrument_id="SYNTHETIC:MINI",
+                side="BUY", quantity=1, contract_multiplier=Decimal(1), identity_source="SYNTHETIC",
+            ),),
+        ))
+        if state_kind == "position_group_snapshot":
+            bridge.position_groups.update_snapshot(PositionGroupSnapshot(
+                group_id=group_id, strategy_id=other_strategy_id, complete=False, legs=(),
+                realized_pnl=0.0, unrealized_pnl=0.0, total_pnl=0.0,
+            ))
+
+        with pytest.raises(ValueError, match="S4_RUNTIME_SNAPSHOT_GROUP_STRATEGY_SCOPE_MISMATCH"):
+            adapter.snapshot(
+                runtime=runtime, bridge=bridge, strategy=strategy, run_id=run_id,
+                strategy_id=strategy_id, group_id=group_id,
+            )
+
+
 def test_restore_rejects_strategy_configuration_drift_before_mutating_runtime() -> None:
     from core.strategy.track4_gamma_scalping import Track4GammaScalping
     from environments.virtual.authoritative_vssf.firm_runtime import (

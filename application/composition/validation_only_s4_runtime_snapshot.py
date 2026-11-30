@@ -204,6 +204,15 @@ class ValidationOnlyS4RuntimeSnapshotAdapter:
         group_ids = set(bridge.groups) | set(bridge._group_plans) | set(bridge.position_groups.all())
         if group_ids - {group_id}:
             raise ValueError("S4_RUNTIME_SNAPSHOT_GROUP_SCOPE_MISMATCH")
+        group_plan = bridge._group_plans.get(group_id)
+        if group_plan is not None and str(group_plan.strategy_id) != strategy_id:
+            raise ValueError("S4_RUNTIME_SNAPSHOT_GROUP_STRATEGY_SCOPE_MISMATCH")
+        position_group = bridge.position_groups.all().get(group_id)
+        if position_group is not None and str(position_group.strategy_id) != strategy_id:
+            raise ValueError("S4_RUNTIME_SNAPSHOT_GROUP_STRATEGY_SCOPE_MISMATCH")
+        position_group_snapshot = bridge.position_groups._snapshots.get(group_id)
+        if position_group_snapshot is not None and str(position_group_snapshot.strategy_id) != strategy_id:
+            raise ValueError("S4_RUNTIME_SNAPSHOT_GROUP_STRATEGY_SCOPE_MISMATCH")
         if any(
             lot.run_id != run_id or lot.strategy_id != strategy_id or lot.group_id != group_id
             for lot in bridge.position_lot_store.history()
