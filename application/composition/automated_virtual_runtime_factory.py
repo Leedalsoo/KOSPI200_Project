@@ -711,6 +711,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             if track6_validation_gate_evidence is not None else None
         ),
         track2_option_iv_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else track2_option_iv_source),
+        track2_option_iv_max_age_seconds=(0 if synthetic_runtime_sources is not None else None),
         track4_greeks_provider=track4_greeks_provider,
         option_orderbook_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else historical_observation_option_source),
         volume_profile_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else track2_volume_profile_source),

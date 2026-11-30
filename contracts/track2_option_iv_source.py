@@ -30,9 +30,18 @@ class Track2OptionIVSource(Protocol):
         self, *, expiry: str, option_type: str, strike: Decimal
     ) -> Decimal | None: ...
 
+    def get_observation(
+        self, *, expiry: str, option_type: str, strike: Decimal
+    ) -> Track2OptionIVObservation | None: ...
+
 
 class UnavailableTrack2OptionIVSource:
     def get_iv(
         self, *, expiry: str, option_type: str, strike: Decimal
     ) -> Decimal | None:
+        return None
+
+    def get_observation(
+        self, *, expiry: str, option_type: str, strike: Decimal
+    ) -> Track2OptionIVObservation | None:
         return None

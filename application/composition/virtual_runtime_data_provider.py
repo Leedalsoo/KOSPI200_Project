@@ -4,8 +4,9 @@ from contracts.trading_date import format_trading_date
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from decimal import Decimal
-from math import erf, exp, log, sqrt
+from math import erf, log, sqrt
 from typing import Any
 
 from contracts.option_orderbook_source import OptionOrderBookSource
@@ -68,7 +69,7 @@ class VirtualRuntimeData:
 
 class VirtualRuntimeDataProvider:
     """Derive only from VMS observations and injected authoritative sources."""
-    def __init__(self, market: Any, *, history_size: int = 50, option_expiry_source: Any | None = None, track7_order_timeout_source: Any | None = None, trading_calendar: Any | None = None, option_master: Any | None = None, option_orderbook_source: OptionOrderBookSource | None = None, volume_profile_source: VolumeProfileSource | None = None, basis_source: BasisSource | None = None, track2_metrics_source: Track2MarketMetricsSource | None = None, track2_option_iv_source: Track2OptionIVSource | None = None, track9_iv_event_materializer: Track9IVEventMaterializer | None = None, track9_atm_iv_source: Track9ATMIVSource | None = None, track7_support_resistance_source: Track7AuthoritativeSupportResistanceSource | None = None, track4_greeks_provider: Any | None = None, kospi200_daily_source: KOSPI200DailySource | None = None, track6_volatility_source: Track6VolatilitySource | None = None) -> None:
+    def __init__(self, market: Any, *, history_size: int = 50, option_expiry_source: Any | None = None, track7_order_timeout_source: Any | None = None, trading_calendar: Any | None = None, option_master: Any | None = None, option_orderbook_source: OptionOrderBookSource | None = None, volume_profile_source: VolumeProfileSource | None = None, basis_source: BasisSource | None = None, track2_metrics_source: Track2MarketMetricsSource | None = None, track2_option_iv_source: Track2OptionIVSource | None = None, track2_option_iv_max_age_seconds: int | None = None, track9_iv_event_materializer: Track9IVEventMaterializer | None = None, track9_atm_iv_source: Track9ATMIVSource | None = None, track7_support_resistance_source: Track7AuthoritativeSupportResistanceSource | None = None, track4_greeks_provider: Any | None = None, kospi200_daily_source: KOSPI200DailySource | None = None, track6_volatility_source: Track6VolatilitySource | None = None) -> None:
         self.market = market
         self.history_size = history_size
         self.option_expiry_source = option_expiry_source
@@ -84,6 +85,13 @@ class VirtualRuntimeDataProvider:
         self.basis_source = basis_source
         self.track2_metrics_source = track2_metrics_source
         self.track2_option_iv_source = track2_option_iv_source
+        if track2_option_iv_max_age_seconds is not None and (
+            isinstance(track2_option_iv_max_age_seconds, bool)
+            or not isinstance(track2_option_iv_max_age_seconds, int)
+            or track2_option_iv_max_age_seconds < 0
+        ):
+            raise ValueError("TRACK2_OPTION_IV_MAX_AGE_SECONDS_INVALID")
+        self.track2_option_iv_max_age_seconds = track2_option_iv_max_age_seconds
         self.track9_iv_event_materializer = track9_iv_event_materializer
         self.track9_atm_iv_source = track9_atm_iv_source
         self.track4_greeks_provider = track4_greeks_provider
@@ -98,7 +106,7 @@ class VirtualRuntimeDataProvider:
     @classmethod
     def _implied_vol(cls, spot: Decimal, strike: Decimal, premium: Decimal,
                      expiry: str, observed_at: datetime) -> Decimal | None:
-        from contracts.option_expiry import CanonicalOptionExpiryError, require_exact_option_expiry
+        from contracts.option_expiry import require_exact_option_expiry
         try:
             exact_expiry = require_exact_option_expiry(expiry)
             exp_dt = datetime.strptime(exact_expiry, "%Y%m%d")
@@ -171,15 +179,85 @@ class VirtualRuntimeDataProvider:
         strike = Decimal(str(tick.strike_price))
         iv = None
         put_iv = None
+        iv_unavailable_reason = "OPTION_CHAIN_UNAVAILABLE"
+        iv_source_name = "OPTION_IV_SOURCE_UNAVAILABLE"
         if self.track2_option_iv_source is not None:
             current_type = str(getattr(tick, "option_type", "CALL")).upper()
-            current_iv = self.track2_option_iv_source.get_iv(expiry=tick.expiry, option_type=current_type, strike=strike)
             opposite_type = "PUT" if current_type == "CALL" else "CALL"
-            opposite_iv = self.track2_option_iv_source.get_iv(expiry=tick.expiry, option_type=opposite_type, strike=strike)
-            if current_type == "CALL":
-                iv, put_iv = current_iv, opposite_iv
-            else:
-                put_iv, iv = current_iv, opposite_iv
+            get_observation = getattr(self.track2_option_iv_source, "get_observation", None)
+            if current_type in {"CALL", "PUT"} and callable(get_observation):
+                current_observation = get_observation(
+                    expiry=tick.expiry, option_type=current_type, strike=strike
+                )
+                opposite_observation = get_observation(
+                    expiry=tick.expiry, option_type=opposite_type, strike=strike
+                )
+                as_of_kst = (
+                    observed_at.astimezone(ZoneInfo("Asia/Seoul")).replace(tzinfo=None)
+                    if observed_at.tzinfo is not None
+                    else observed_at
+                )
+
+                def observation_age_seconds(record: Any, option_type: str) -> tuple[float | None, str | None]:
+                    if record is None:
+                        return None, "OPTION_CHAIN_UNAVAILABLE"
+                    if (
+                        not (
+                            str(getattr(record, "source", "")) == "KIS:H0IOCNT0"
+                            or (
+                                bool(getattr(self.track2_option_iv_source, "validation_only", False))
+                                and not bool(getattr(self.track2_option_iv_source, "production_runtime_eligible", True))
+                                and str(getattr(record, "source", "")).startswith("SYNTHETIC:")
+                            )
+                        )
+                        or str(getattr(record, "option_type", "")).upper() != option_type
+                        or str(getattr(record, "expiry", "")).replace("-", "") != str(tick.expiry).replace("-", "")
+                        or Decimal(str(getattr(record, "strike", "-1"))) != strike
+                    ):
+                        return None, "OPTION_IV_IDENTITY_MISMATCH"
+                    record_at = getattr(record, "observed_at", None)
+                    if not isinstance(record_at, datetime):
+                        return None, "OPTION_IV_OBSERVATION_TIMESTAMP_UNAVAILABLE"
+                    record_kst = (
+                        record_at.astimezone(ZoneInfo("Asia/Seoul")).replace(tzinfo=None)
+                        if record_at.tzinfo is not None
+                        else record_at
+                    )
+                    if record_kst.date() != as_of_kst.date():
+                        return None, "OPTION_IV_PRIOR_SESSION_OBSERVATION"
+                    age_seconds = (as_of_kst - record_kst).total_seconds()
+                    if age_seconds < 0:
+                        return None, "OPTION_IV_EVENT_AFTER_RUNTIME_AS_OF"
+                    return age_seconds, None
+
+                current_age, current_error = observation_age_seconds(current_observation, current_type)
+                opposite_age, opposite_error = observation_age_seconds(opposite_observation, opposite_type)
+                if current_observation is not None and opposite_observation is not None:
+                    current_source = str(getattr(current_observation, "source", ""))
+                    opposite_source = str(getattr(opposite_observation, "source", ""))
+                    if current_source != opposite_source:
+                        current_error = "OPTION_IV_SOURCE_MISMATCH"
+                    else:
+                        iv_source_name = current_source
+                if current_error or opposite_error:
+                    iv_unavailable_reason = current_error or opposite_error or "OPTION_CHAIN_UNAVAILABLE"
+                elif self.track2_option_iv_max_age_seconds is None:
+                    iv_unavailable_reason = "OPTION_IV_FRESHNESS_WINDOW_UNAPPROVED"
+                elif (
+                    current_age is None
+                    or opposite_age is None
+                    or current_age > self.track2_option_iv_max_age_seconds
+                    or opposite_age > self.track2_option_iv_max_age_seconds
+                ):
+                    iv_unavailable_reason = "OPTION_IV_OBSERVATION_STALE"
+                elif current_type == "CALL":
+                    iv = current_observation.implied_volatility
+                    put_iv = opposite_observation.implied_volatility
+                    iv_unavailable_reason = None
+                else:
+                    put_iv = current_observation.implied_volatility
+                    iv = opposite_observation.implied_volatility
+                    iv_unavailable_reason = None
         # Replay carries authoritative per-option analytics from MarketObservation.
         delta = getattr(tick, 'delta', None)
         gamma = getattr(tick, 'gamma', None)
@@ -380,7 +458,12 @@ class VirtualRuntimeDataProvider:
                 "VMS.underlying_history",
                 None if moving_average_available else "TRACK7_MOVING_AVERAGE_HISTORY_COVERAGE_UNAVAILABLE",
             ),
-            "iv_greeks": RuntimeDataStatus(iv is not None and put_iv is not None, iv is not None and put_iv is not None, "VMS.option_quotes", "OPTION_CHAIN_UNAVAILABLE" if iv is None or put_iv is None else None),
+            "iv_greeks": RuntimeDataStatus(
+                iv is not None and put_iv is not None,
+                iv is not None and put_iv is not None,
+                iv_source_name,
+                iv_unavailable_reason,
+            ),
             "track9_iv_event": RuntimeDataStatus(iv_spike is not None and iv_crush is not None, iv_spike is not None and iv_crush is not None, "KIS:H0IOCNT0:Track9IVTimeSeries", "TRACK9_IV_EVENT_UNAVAILABLE" if iv_spike is None or iv_crush is None else None),
             "macro": RuntimeDataStatus(True, True, "VMS.scenario.active_config"),
             "event": RuntimeDataStatus(True, True, "VMS.scenario.shock_schedule"),

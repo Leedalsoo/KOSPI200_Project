@@ -5,7 +5,7 @@ They make the generated market dataset exercise existing Runtime contracts witho
 pretending that synthetic values are authoritative market evidence.
 """
 from __future__ import annotations
-from contracts.trading_date import format_trading_date, parse_trading_date
+from contracts.trading_date import parse_trading_date
 from contracts.clock import ClockProvider
 
 import json
@@ -15,7 +15,6 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from contracts.basis_source import BasisObservation
 from contracts.kis_kospi200_daily_source import KOSPI200DailyContext
 from contracts.option_orderbook_source import OptionOrderBookLevel, OptionOrderBookSnapshot
 from contracts.risk_guard import RiskGuardStatusSnapshot
@@ -56,6 +55,7 @@ class SyntheticRuntimeSources:
         self._clock = clock
         self._tick: Any | None = None
         self._iv: dict[tuple[str, str, Decimal], Decimal] = {}
+        self._iv_observations: dict[tuple[str, str, Decimal], Track2OptionIVObservation] = {}
         self._option_quote_cache: dict[str, dict[str, Any]] = {}
         self._history: deque[tuple[datetime, Decimal, Decimal]] = deque(maxlen=60)
         self._poc: Decimal | None = None
@@ -174,6 +174,15 @@ class SyntheticRuntimeSources:
         put_iv = max(Decimal("0.08"), iv - Decimal("0.01")) if int(tick.seq_id) % 17 == 0 else iv
         self._iv[(expiry, "CALL", strike)] = call_iv
         self._iv[(expiry, "PUT", strike)] = put_iv
+        synthetic_symbol = instrument_id or str(getattr(tick, "symbol", "") or "SYNTHETIC_OPTION")
+        self._iv_observations[(expiry, "CALL", strike)] = Track2OptionIVObservation(
+            symbol=synthetic_symbol, expiry=expiry, option_type="CALL", strike=strike,
+            implied_volatility=call_iv, observed_at=observed, source=SYNTHETIC_SOURCE,
+        )
+        self._iv_observations[(expiry, "PUT", strike)] = Track2OptionIVObservation(
+            symbol=synthetic_symbol, expiry=expiry, option_type="PUT", strike=strike,
+            implied_volatility=put_iv, observed_at=observed, source=SYNTHETIC_SOURCE,
+        )
         spot = Decimal(str(tick.underlying_price))
         self._basis = spot * Decimal("0.0008")
         # Synthetic POC is derived from the generated underlying path. It is
@@ -203,6 +212,14 @@ class SyntheticRuntimeSources:
         except CanonicalOptionExpiryError:
             return None
         return self._iv.get((exact_expiry, str(option_type).upper(), Decimal(str(strike))))
+
+    def get_observation(self, *, expiry: str, option_type: str, strike: Decimal) -> Track2OptionIVObservation | None:
+        from contracts.option_expiry import CanonicalOptionExpiryError, require_exact_option_expiry
+        try:
+            exact_expiry = require_exact_option_expiry(expiry)
+        except CanonicalOptionExpiryError:
+            return None
+        return self._iv_observations.get((exact_expiry, str(option_type).upper(), Decimal(str(strike))))
 
     def get_track6_volatility(self, *, expiry: str, current_price: Decimal, observed_at: datetime, option_master: Any) -> Track6VolatilitySnapshot | None:
         metrics = self._metrics
