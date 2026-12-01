@@ -1,3 +1,13 @@
+## 2026-12-01 A10 Stage 3-4 — S6 durable execution / broker boundary audit (No.1945)
+
+- Scope: S6 only, following the confirmed 1-D decision. Stage 3-4 is PARTIAL; required items remain OPEN. T4 is not complete and Stage 4 has not started.
+- Reused evidence: Track6ValidationStateStore is an append-only JSONL lifecycle snapshot store with per-run process lock, SHA-256 hash chain, fsync and torn-record validation. Existing tests cover cross-process writer exclusion and lock recovery. No.1915 covers replay from the last durable snapshot after a pre-append persistence failure; No.1917 covers same-process callback retry with process-local pending/applied fingerprints.
+- These are validation-only snapshot and process-local callback boundaries. They do not establish durable broker execution receipts/outbox, restart-persistent callback deduplication, broker reconciliation/ACK, or actual broker late-fill/terminal-close behavior.
+- Read-only source audit found no new reproducible Production source defect; no source/test code was changed and existing boundary tests were not rerun redundantly.
+- Still unresolved: 1-C account loss/allocation/concurrency limits; S6 first_rank (5/6) and timeout_split (per_order/shared_elapsed); durable execution receipt/outbox and restart callback deduplication; broker idempotency/reconciliation/ACK. No.1564's four configurations are validation-only and do not select an operational value. Keep null/fail-closed.
+- A local outbox alone cannot prove exactly-once external broker side effects; it must be paired with broker idempotency or authoritative order/execution reconciliation semantics. Actual provider contract checks remain Stage 6 and are prohibited before separate approval.
+- No.1885 (S7) and No.1869 (S4) remain outside the current S6-only candidate scope and remain OPEN/UNAPPROVED. No Live/REAL_VTS/account/order API, collector/service/scheduler, new collection, .env/operating config/token-cache or source-data mutation.
+- Detailed Notion record: https://app.notion.com/p/4295f4f6eaa181dda1dde99602f6dd9a (No.1945). Decision card addendum records S6 first_rank/timeout_split as explicit user decisions.
 ## 2026-12-01 A10 Stage 3-3 — S6 candidate T4 X3 status (No.1944)
 
 - A10 supersedes A9. Current 1-D decision is S6 only / first priority / S3 and S4 excluded. Stage 3-3 is PASS; T4 is NOT complete until Stage 3-4 required items are resolved. Stage 4 remains not started.
