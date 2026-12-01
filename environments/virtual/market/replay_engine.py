@@ -84,7 +84,16 @@ class HistoricalReplayEngine:
             or observation.contract.option_type is None
         ):
             raise ValueError("CANONICAL_QUOTE_REQUIRED_FIELDS_MISSING")
-        replay_time = observation.observed_at or observation.collected_at
+        provenance = dict(observation.provenance.metadata)
+        source_time_verified = provenance.get("source_time_semantics_verified")
+        # An unverified source clock may be only second-resolution and can collapse
+        # distinct market updates onto one timestamp. Replay in monotonic receipt order
+        # while preserving the candidate source timestamp in the observation provenance.
+        replay_time = (
+            observation.collected_at
+            if source_time_verified == "false"
+            else observation.observed_at or observation.collected_at
+        )
         return ReferenceCanonicalMarketTick(
             timestamp=replay_time.isoformat(),
             strike_price=float(observation.contract.strike),

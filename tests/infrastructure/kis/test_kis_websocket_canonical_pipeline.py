@@ -26,6 +26,7 @@ from infrastructure.kis.kis_option_expiry_source import (
 )
 from infrastructure.kis.kis_websocket_market_observation_normalizer import (
     KISWebSocketMarketObservationNormalizer,
+    WebSocketUnderlyingContext,
 )
 from infrastructure.kis.kis_websocket_option_identity_resolver import (
     KISWebSocketIdentityResolutionError,
@@ -365,6 +366,85 @@ def test_h0iocnt0_uses_exchange_event_time_and_unique_record_ids() -> None:
     assert metadata["candidate_source_to_receipt_lag_ms"] == "1000.000"
     assert metadata["receipt_timezone"] == "UTC"
 
+
+def test_h0iocnt0_replay_uses_receipt_order_when_source_clock_is_unverified() -> None:
+    normalizer = KISWebSocketMarketObservationNormalizer(_IdentityLookup())
+
+    def frame(price: str) -> str:
+        fields = ["0"] * 58
+        fields[0] = "B01611835"
+        fields[1] = "091501"
+        fields[2] = price
+        fields[10] = "1"
+        fields[33] = "10.0"
+        fields[41] = "12.40"
+        fields[42] = "12.20"
+        return "0|H0IOCNT0|1|" + "^".join(fields)
+
+    first_received = datetime(2026, 10, 12, 0, 15, 2, 100000, tzinfo=timezone.utc)
+    second_received = datetime(2026, 10, 12, 0, 15, 2, 800000, tzinfo=timezone.utc)
+    observations = (
+        normalizer.normalize_frame(
+            frame("12.30"),
+            received_at=first_received,
+            run_id="receipt-order-replay",
+            raw_id="raw-1",
+            session_date=date(2026, 10, 12),
+        )[0],
+        normalizer.normalize_frame(
+            frame("12.35"),
+            received_at=second_received,
+            run_id="receipt-order-replay",
+            raw_id="raw-2",
+            session_date=date(2026, 10, 12),
+        )[0],
+    )
+
+    ticks = [
+        HistoricalReplayEngine.project_observation(item, seq_id=index)
+        for index, item in enumerate(observations, start=1)
+    ]
+
+    assert ticks[0].timestamp == first_received.isoformat()
+    assert ticks[1].timestamp == second_received.isoformat()
+    assert ticks[0].timestamp != ticks[1].timestamp
+    assert ticks[0].option_observed_hour == ticks[1].option_observed_hour == "091501"
+
+def test_historical_iv_replay_uses_receipt_time_when_source_clock_is_unverified() -> None:
+    from infrastructure.kis.historical_observation_sources import (
+        HistoricalObservationOptionSource,
+    )
+
+    normalizer = KISWebSocketMarketObservationNormalizer(_IdentityLookup())
+
+    def observation(iv: str, received_at: datetime, raw_id: str):
+        fields = ["0"] * 58
+        fields[0] = "B01611835"
+        fields[1] = "091501"
+        fields[2] = "12.30"
+        fields[10] = "1"
+        fields[33] = iv
+        fields[41] = "12.40"
+        fields[42] = "12.20"
+        return normalizer.normalize_frame(
+            "0|H0IOCNT0|1|" + "^".join(fields),
+            received_at=received_at,
+            run_id="receipt-time-iv-history",
+            raw_id=raw_id,
+            session_date=date(2026, 10, 12),
+        )[0]
+
+    first_received = datetime(2026, 10, 12, 0, 15, 2, 100000, tzinfo=timezone.utc)
+    second_received = datetime(2026, 10, 12, 0, 15, 2, 800000, tzinfo=timezone.utc)
+    first = observation("10.0", first_received, "raw-1")
+    second = observation("20.0", second_received, "raw-2")
+    source = HistoricalObservationOptionSource([first, second])
+
+    source.set_as_of(datetime(2026, 10, 12, 0, 15, 2, 500000, tzinfo=timezone.utc))
+
+    assert source.get_iv(expiry="20261112", option_type="CALL", strike=Decimal("835.00")) == (
+        first.analytics.implied_volatility
+    )
 
 def test_historical_master_override_is_explicit_and_date_scoped(monkeypatch, tmp_path: Path) -> None:
     from dataclasses import replace

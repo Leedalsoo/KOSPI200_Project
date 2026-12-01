@@ -21,6 +21,13 @@ class HistoricalObservationOptionSource(Track2OptionIVSource):
         semantics are independently verified and a freshness threshold is approved.
         """
         return None
+
+    @staticmethod
+    def _replay_timestamp(observation: MarketObservation) -> datetime | None:
+        metadata = dict(getattr(getattr(observation, "provenance", None), "metadata", ()) or ())
+        if metadata.get("source_time_semantics_verified") == "false":
+            return observation.collected_at
+        return observation.observed_at or observation.collected_at
     def __init__(self, observations: Sequence[MarketObservation]) -> None:
         self._as_of: datetime | None = None
         self._iv: dict[tuple[str, str, Decimal], list[tuple[datetime, Decimal]]] = {}
@@ -37,7 +44,7 @@ class HistoricalObservationOptionSource(Track2OptionIVSource):
         self._delta_by_instrument_times: dict[str, list[datetime]] = {}
         self._book_times: dict[str, list[datetime]] = {}
         for observation in observations:
-            observed_at = observation.observed_at or observation.collected_at
+            observed_at = self._replay_timestamp(observation)
             if observed_at is None:
                 continue
             freshness_at = self._freshness_timestamp(observation)
@@ -117,7 +124,7 @@ class HistoricalObservationOptionSource(Track2OptionIVSource):
             return None
         eligible = []
         for observation in self._observations_by_symbol.get(key, ()):
-            observed_at = observation.observed_at or observation.collected_at
+            observed_at = self._replay_timestamp(observation)
             if observed_at is None:
                 continue
             try:
