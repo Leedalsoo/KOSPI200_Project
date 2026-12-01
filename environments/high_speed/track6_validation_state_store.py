@@ -55,21 +55,30 @@ class Track6ValidationStateStore:
                 "TRACK6_VALIDATION_STATE_WRITER_LOCKED"
             ) from exc
 
-    def append(self, snapshot: dict[str, Any]) -> str:
-        return self._append(snapshot, required_receipts=None)
+    def append(
+        self, snapshot: dict[str, Any], *, expected_sequence: int | None = None,
+    ) -> str:
+        return self._append(
+            snapshot, required_receipts=None, expected_sequence=expected_sequence,
+        )
 
     def append_if_receipts_unseen(
-        self, snapshot: dict[str, Any], receipts: dict[str, str],
+        self, snapshot: dict[str, Any], receipts: dict[str, str], *,
+        expected_sequence: int | None = None,
     ) -> str | None:
         if not isinstance(receipts, dict) or not receipts:
             raise ValueError("TRACK6_VALIDATION_STATE_RECEIPTS_REQUIRED")
         normalized = {str(key): str(value) for key, value in receipts.items()}
         if any(not key or not value for key, value in normalized.items()):
             raise ValueError("TRACK6_VALIDATION_STATE_RECEIPT_INVALID")
-        return self._append(snapshot, required_receipts=normalized)
+        return self._append(
+            snapshot, required_receipts=normalized, expected_sequence=expected_sequence,
+        )
 
     def _append(
-        self, snapshot: dict[str, Any], *, required_receipts: dict[str, str] | None,
+        self, snapshot: dict[str, Any], *,
+        required_receipts: dict[str, str] | None,
+        expected_sequence: int | None,
     ) -> str | None:
         if str(snapshot.get("run_id", "")) != self.run_id:
             raise Track6ValidationStateStoreError("TRACK6_VALIDATION_RUN_ID_MISMATCH")
@@ -79,6 +88,7 @@ class Track6ValidationStateStore:
         try:
             prior = self.load_latest() if self.path.exists() else self._last_record
             prior_snapshot = prior.get("snapshot", {}) if prior else {}
+            prior_sequence = int(prior.get("sequence", 0)) if prior else 0
             prior_receipts = prior_snapshot.get("applied_close_execution_receipts", {})
             if not isinstance(prior_receipts, dict):
                 raise Track6ValidationStateStoreError("TRACK6_VALIDATION_STATE_RECEIPTS_INVALID")
@@ -93,6 +103,14 @@ class Track6ValidationStateStore:
                                 "TRACK6_VALIDATION_STATE_RECEIPT_IDENTITY_CONFLICT"
                             )
                         return None
+
+            if expected_sequence is not None:
+                if isinstance(expected_sequence, bool) or not isinstance(expected_sequence, int) or expected_sequence < 0:
+                    raise ValueError("TRACK6_VALIDATION_STATE_EXPECTED_SEQUENCE_INVALID")
+                if expected_sequence != prior_sequence:
+                    raise Track6ValidationStateStoreError(
+                        "TRACK6_VALIDATION_STATE_STALE_SNAPSHOT"
+                    )
 
             snapshot_to_write = dict(snapshot)
             snapshot_receipts = snapshot_to_write.get("applied_close_execution_receipts", {})

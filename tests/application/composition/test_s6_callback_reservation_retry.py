@@ -36,6 +36,7 @@ def _strategy_with_two_open_legs(tmp_path):
         lifecycle_config=config, lifecycle_state_store=store, lifecycle_run_id=run_id,
     )
     strategy.lifecycle = lifecycle
+    strategy._lifecycle_store_sequence = store.load_latest()["sequence"]
     strategy.state = Track6State(is_active=True, bought_date="20261102", put_open=True, call_open=True)
     return strategy, store
 

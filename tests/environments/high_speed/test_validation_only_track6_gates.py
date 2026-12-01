@@ -139,7 +139,7 @@ def test_track6_lifecycle_wraps_state_store_oserror_as_critical_persistence_fail
     strategy.lifecycle = SimpleNamespace(export_snapshot=lambda: {"run_id": "SYNTHETIC-TRACK6"})
 
     class _BrokenStore:
-        def append(self, _snapshot):
+        def append(self, _snapshot, **_kwargs):
             raise OSError("simulated state-store fsync failure")
 
     strategy.lifecycle_state_store = _BrokenStore()

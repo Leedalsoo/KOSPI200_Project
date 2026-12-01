@@ -362,6 +362,49 @@ def test_track6_validation_state_store_atomically_deduplicates_callback_receipts
 
 
 
+def test_track6_validation_state_store_rejects_stale_distinct_callback_snapshot(tmp_path):
+    import pytest
+
+    run_id = "S6-RUN-DISTINCT-STALE-CALLBACK"
+    initial = {
+        "run_id": run_id,
+        "closed_legs": [],
+        "applied_close_execution_receipts": {},
+    }
+    seed = Track6ValidationStateStore(tmp_path, run_id=run_id)
+    seed.append(initial)
+
+    put_writer = Track6ValidationStateStore(tmp_path, run_id=run_id)
+    call_writer = Track6ValidationStateStore(tmp_path, run_id=run_id)
+    put_writer.load_latest()
+    call_writer.load_latest()
+
+    put_snapshot = {
+        **initial,
+        "closed_legs": ["put"],
+        "applied_close_execution_receipts": {"put-event": "put-fingerprint"},
+    }
+    call_snapshot = {
+        **initial,
+        "closed_legs": ["call"],
+        "applied_close_execution_receipts": {"call-event": "call-fingerprint"},
+    }
+    put_writer.append_if_receipts_unseen(
+        put_snapshot, {"put-event": "put-fingerprint"}, expected_sequence=1,
+    )
+    with pytest.raises(Track6ValidationStateStoreError, match="STALE_SNAPSHOT"):
+        call_writer.append_if_receipts_unseen(
+            call_snapshot, {"call-event": "call-fingerprint"}, expected_sequence=1,
+        )
+
+    latest = seed.load_latest()
+    assert latest["sequence"] == 2
+    assert latest["snapshot"]["closed_legs"] == ["put"]
+    assert latest["snapshot"]["applied_close_execution_receipts"] == {
+        "put-event": "put-fingerprint",
+    }
+
+
 def test_track6_validation_state_store_deduplicates_receipt_from_second_process(tmp_path):
     context = multiprocessing.get_context("spawn")
     run_id = "S6-RUN-RECEIPT-CROSS-PROCESS"

@@ -113,6 +113,7 @@ class Track6DailyTailInsurance:
         self._pending_close_execution_results: dict[str, str] = {}
         self._applied_close_execution_results: dict[str, str] = {}
         self._durable_applied_close_execution_results: dict[str, str] = {}
+        self._lifecycle_store_sequence = 0
         self.restart_reconciliation_provider = None
         self.restart_reconciliation_restore_provider = None
 
@@ -127,6 +128,7 @@ class Track6DailyTailInsurance:
         self.lifecycle_state_store = state_store
         self.lifecycle_run_id = run_id
         self.lifecycle = None
+        self._lifecycle_store_sequence = 0
 
     @staticmethod
     def _close_execution_callback_fingerprint(
@@ -188,6 +190,7 @@ class Track6DailyTailInsurance:
             if self.lifecycle_state_store is not None:
                 try:
                     latest = self.lifecycle_state_store.load_latest()
+                    self._lifecycle_store_sequence = int(latest["sequence"]) if latest is not None else 0
                     if latest is not None:
                         prior = latest["snapshot"]
                         receipts = prior.get("applied_close_execution_receipts", {})
@@ -224,9 +227,12 @@ class Track6DailyTailInsurance:
             if self._pending_close_execution_results:
                 appended = self.lifecycle_state_store.append_if_receipts_unseen(
                     snapshot, self._pending_close_execution_results,
+                    expected_sequence=self._lifecycle_store_sequence,
                 )
             else:
-                appended = self.lifecycle_state_store.append(snapshot)
+                appended = self.lifecycle_state_store.append(
+                    snapshot, expected_sequence=self._lifecycle_store_sequence,
+                )
             if appended is None:
                 # Another process already committed this exact callback. Reload its
                 # lifecycle snapshot instead of appending this process's stale state.
@@ -236,6 +242,7 @@ class Track6DailyTailInsurance:
                         "TRACK6_LIFECYCLE_RECEIPT_RELOAD_FAILED"
                     )
                 prior = latest["snapshot"]
+                self._lifecycle_store_sequence = int(latest["sequence"])
                 receipts = prior.get("applied_close_execution_receipts", {})
                 if not isinstance(receipts, dict):
                     raise Track6LifecycleRecoveryError("TRACK6_CLOSE_EXECUTION_RECEIPTS_INVALID")
@@ -246,12 +253,46 @@ class Track6DailyTailInsurance:
                 self._applied_close_execution_results.update(self._durable_applied_close_execution_results)
                 self._pending_close_execution_results.clear()
                 return False
+            self._lifecycle_store_sequence += 1
             self._durable_applied_close_execution_results.update(self._pending_close_execution_results)
             self._applied_close_execution_results.update(self._pending_close_execution_results)
             return True
         except Track6LifecycleRecoveryError:
             raise
         except Exception as exc:
+            if "STALE_SNAPSHOT" in str(exc):
+                try:
+                    latest = self.lifecycle_state_store.load_latest()
+                    if latest is None:
+                        raise Track6LifecyclePersistenceError(
+                            "TRACK6_LIFECYCLE_STALE_SNAPSHOT_RELOAD_FAILED"
+                        )
+                    prior = latest["snapshot"]
+                    receipts = prior.get("applied_close_execution_receipts", {})
+                    if not isinstance(receipts, dict):
+                        raise Track6LifecycleRecoveryError(
+                            "TRACK6_CLOSE_EXECUTION_RECEIPTS_INVALID"
+                        )
+                    self.lifecycle = Track6OrderLifecycle.restore_snapshot(
+                        self.lifecycle_config, prior,
+                    )
+                    self._lifecycle_store_sequence = int(latest["sequence"])
+                    self._durable_applied_close_execution_results = {
+                        str(key): str(value) for key, value in receipts.items()
+                    }
+                    self._applied_close_execution_results = dict(
+                        self._durable_applied_close_execution_results
+                    )
+                    self._pending_close_execution_results.clear()
+                except Track6LifecycleRecoveryError:
+                    raise
+                except Exception as reload_exc:
+                    raise Track6LifecyclePersistenceError(
+                        "TRACK6_LIFECYCLE_STALE_SNAPSHOT_RELOAD_FAILED"
+                    ) from reload_exc
+                raise Track6LifecyclePersistenceError(
+                    "TRACK6_LIFECYCLE_STALE_SNAPSHOT_RELOADED"
+                ) from exc
             if "RECEIPT_IDENTITY_CONFLICT" in str(exc):
                 raise Track6LifecycleRecoveryError(
                     "TRACK6_CLOSE_EXECUTION_IDENTITY_CONFLICT"
