@@ -98,3 +98,80 @@ def test_strategyhub_callback_retry_after_reservation_sync_failure_is_idempotent
     assert strategy.state.put_open is False
     assert strategy.state.call_open is True
     assert store.load_latest()["snapshot"]["open_quantity"] == {"put": 0, "call": 1}
+
+
+def test_s6_close_callback_receipt_survives_restart_and_deduplicates_replay(tmp_path):
+    strategy, store = _strategy_with_two_open_legs(tmp_path)
+    result = type("SyntheticResult", (), {})()
+    result.group_complete = True
+    result.position_flat = False
+    result.pending_legs = 0
+    result.reports = (type("SyntheticReport", (), {
+        "status": "FILLED",
+        "filled_quantity": 1,
+        "client_order_id": "PUT-CLOSE-DURABLE-1",
+        "execution_id": "SYNTHETIC-S6-DURABLE-CLOSE-001",
+        "group_id": "S6-STRATEGYHUB-GROUP",
+        "leg_id": "put",
+        "instrument_id": "SYNTHETIC:PUT-1",
+    })(),)
+
+    strategy.on_execution_result("DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", result)
+    first_snapshot = store.load_latest()["snapshot"]
+    assert first_snapshot["open_quantity"] == {"put": 0, "call": 1}
+
+    restored = Track6DailyTailInsurance(
+        lifecycle_config=strategy.lifecycle_config,
+        lifecycle_state_store=store,
+        lifecycle_run_id=strategy.lifecycle_run_id,
+    )
+    lifecycle = restored._ensure_lifecycle("20261102")
+    assert lifecycle is not None
+    lifecycle.complete_restart_reconciliation(
+        open_orders={}, positions={"put": 0, "call": 1}, order_ids_match=True,
+    )
+    before_replay = lifecycle.export_snapshot()
+
+    restored.on_execution_result("DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", result)
+
+    assert lifecycle.export_snapshot() == before_replay
+    latest = store.load_latest()["snapshot"]
+    assert latest["open_quantity"] == {"put": 0, "call": 1}
+    assert latest["applied_close_execution_receipts"]
+
+
+
+def test_s6_replayed_execution_id_with_different_contract_identity_fails_closed(tmp_path):
+    import pytest
+    from core.strategy.track6_daily_tail_insurance import Track6LifecycleRecoveryError
+
+    strategy, store = _strategy_with_two_open_legs(tmp_path)
+    result = type("SyntheticResult", (), {})()
+    result.group_complete = True
+    result.position_flat = False
+    result.pending_legs = 0
+    report = type("SyntheticReport", (), {
+        "status": "FILLED",
+        "filled_quantity": 1,
+        "client_order_id": "PUT-CLOSE-IDENTITY-1",
+        "execution_id": "SYNTHETIC-S6-IDENTITY-CLOSE-001",
+        "group_id": "S6-STRATEGYHUB-GROUP",
+        "leg_id": "put",
+        "instrument_id": "SYNTHETIC:PUT-1",
+    })()
+    result.reports = (report,)
+    strategy.on_execution_result("DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", result)
+
+    restored = Track6DailyTailInsurance(
+        lifecycle_config=strategy.lifecycle_config,
+        lifecycle_state_store=store,
+        lifecycle_run_id=strategy.lifecycle_run_id,
+    )
+    lifecycle = restored._ensure_lifecycle("20261102")
+    lifecycle.complete_restart_reconciliation(
+        open_orders={}, positions={"put": 0, "call": 1}, order_ids_match=True,
+    )
+    report.instrument_id = "SYNTHETIC:OTHER-PUT"
+
+    with pytest.raises(Track6LifecycleRecoveryError, match="IDENTITY_CONFLICT"):
+        restored.on_execution_result("DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", result)

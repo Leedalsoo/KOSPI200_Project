@@ -1,6 +1,8 @@
 from contracts.trading_date import format_trading_date
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
+import hashlib
+import json
 from decimal import Decimal
 from typing import Any, Sequence
 
@@ -107,9 +109,10 @@ class Track6DailyTailInsurance:
         self.lifecycle_state_store = lifecycle_state_store
         self.lifecycle_run_id = lifecycle_run_id
         self.lifecycle: Track6OrderLifecycle | None = None
-        # Process-local retry fences; these do not provide durable exactly-once delivery.
-        self._pending_close_execution_results: set[tuple[str, str, str, str]] = set()
-        self._applied_close_execution_results: set[tuple[str, str, str, str]] = set()
+        # Local retry state plus a validation-only durable receipt; no broker exactly-once claim.
+        self._pending_close_execution_results: dict[str, str] = {}
+        self._applied_close_execution_results: dict[str, str] = {}
+        self._durable_applied_close_execution_results: dict[str, str] = {}
         self.restart_reconciliation_provider = None
         self.restart_reconciliation_restore_provider = None
 
@@ -124,6 +127,49 @@ class Track6DailyTailInsurance:
         self.lifecycle_state_store = state_store
         self.lifecycle_run_id = run_id
         self.lifecycle = None
+
+    @staticmethod
+    def _close_execution_callback_fingerprint(
+        purpose: str, report: object, group_id: str, leg_id: str,
+    ) -> tuple[str, str] | None:
+        client_order_id = str(getattr(report, "client_order_id", "") or "")
+        if not client_order_id:
+            return None
+        identity_fields = (
+            "instrument_id", "symbol", "expiry", "strike", "option_type",
+            "contract_multiplier", "identity_source", "contract_identity",
+        )
+        report_fields = (
+            "execution_id", "status", "filled_quantity", "remaining_quantity",
+            "execution_price", "fee", "execution_timestamp",
+        )
+        payload = {
+            "purpose": purpose,
+            "group_id": group_id,
+            "client_order_id": client_order_id,
+            "leg_id": leg_id,
+            **{name: str(getattr(report, name, "") or "") for name in report_fields + identity_fields},
+        }
+        fills = tuple(getattr(report, "execution_fills", ()) or ())
+        payload["execution_fills"] = sorted(
+            tuple(str(getattr(fill, name, "") or "") for name in (
+                "execution_id", "filled_quantity", "quantity", "execution_price",
+                "execution_timestamp", "fee", "instrument_id", "contract_identity",
+            ))
+            for fill in fills
+        )
+        encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        fingerprint = hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+        event_identity = {
+            "purpose": purpose,
+            "group_id": group_id,
+            "client_order_id": client_order_id,
+            "execution_id": str(getattr(report, "execution_id", "") or ""),
+        }
+        event_key = hashlib.sha256(
+            json.dumps(event_identity, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        return event_key, fingerprint
 
     def _ensure_lifecycle(self, trading_date: str) -> Track6OrderLifecycle | None:
         if self.lifecycle_config is None or not self.lifecycle_run_id:
@@ -144,6 +190,13 @@ class Track6DailyTailInsurance:
                     latest = self.lifecycle_state_store.load_latest()
                     if latest is not None:
                         prior = latest["snapshot"]
+                        receipts = prior.get("applied_close_execution_receipts", {})
+                        if not isinstance(receipts, dict):
+                            raise ValueError("TRACK6_CLOSE_EXECUTION_RECEIPTS_INVALID")
+                        self._durable_applied_close_execution_results = {
+                            str(key): str(value) for key, value in receipts.items()
+                        }
+                        self._applied_close_execution_results.update(self._durable_applied_close_execution_results)
                         prior_flat = (
                             prior.get("status") in {"FLAT_CONFIRMED", "ENTRY_WINDOW_CLOSED"}
                             and not any(int(value) for value in prior.get("open_quantity", {}).values())
@@ -162,7 +215,16 @@ class Track6DailyTailInsurance:
     def _persist_lifecycle(self) -> None:
         if self.lifecycle is not None and self.lifecycle_state_store is not None:
             try:
-                self.lifecycle_state_store.append(self.lifecycle.export_snapshot())
+                snapshot = self.lifecycle.export_snapshot()
+                # Persist callback receipts in the same hash-chained record as the
+                # lifecycle mutation; a restart can then reject the same delivery.
+                snapshot["applied_close_execution_receipts"] = {
+                    **self._durable_applied_close_execution_results,
+                    **self._pending_close_execution_results,
+                }
+                self.lifecycle_state_store.append(snapshot)
+                self._durable_applied_close_execution_results.update(self._pending_close_execution_results)
+                self._applied_close_execution_results.update(self._pending_close_execution_results)
             except Exception as exc:
                 raise Track6LifecyclePersistenceError(
                     "TRACK6_LIFECYCLE_STATE_PERSISTENCE_FAILED"
@@ -272,30 +334,41 @@ class Track6DailyTailInsurance:
             if report is None or not bool(getattr(result, "group_complete", False)):
                 return
             leg_id = "put" if purpose.endswith("_PUT") else "call"
-            client_order_id = str(getattr(report, "client_order_id", "") or "")
-            execution_id = str(getattr(report, "execution_id", "") or "")
             group_id = str(getattr(report, "group_id", "") or self.lifecycle.snapshot.group_id or "")
-            callback_key = (
-                (purpose, group_id, client_order_id, execution_id)
-                if client_order_id else None
+            callback_identity = self._close_execution_callback_fingerprint(
+                purpose, report, group_id, leg_id,
             )
-            if callback_key is not None and callback_key in self._applied_close_execution_results:
-                return
+            callback_key, callback_fingerprint = callback_identity if callback_identity is not None else (None, None)
+            persisted_fingerprint = (
+                self._durable_applied_close_execution_results.get(callback_key)
+                or self._applied_close_execution_results.get(callback_key)
+                if callback_key is not None else None
+            )
+            pending_fingerprint = (
+                self._pending_close_execution_results.get(callback_key)
+                if callback_key is not None else None
+            )
+            prior_fingerprint = persisted_fingerprint or pending_fingerprint
+            if prior_fingerprint is not None:
+                if prior_fingerprint != callback_fingerprint:
+                    raise Track6LifecycleRecoveryError("TRACK6_CLOSE_EXECUTION_IDENTITY_CONFLICT")
+                if persisted_fingerprint is not None:
+                    return
             if callback_key is not None and callback_key in self._pending_close_execution_results:
                 # The lifecycle mutation already happened, but its durable append failed.
                 # Retry persistence without applying the same close fill a second time.
                 self._persist_lifecycle()
-                self._pending_close_execution_results.discard(callback_key)
-                self._applied_close_execution_results.add(callback_key)
+                self._pending_close_execution_results.pop(callback_key, None)
+                self._applied_close_execution_results[callback_key] = callback_fingerprint
                 action_kind = self.lifecycle.snapshot.status.value
             else:
                 action = self.lifecycle.close_leg_filled(leg_id=leg_id, filled_quantity=1)
                 if callback_key is not None and action.kind in {"LEG_CLOSED", "FLAT_CONFIRMED"}:
-                    self._pending_close_execution_results.add(callback_key)
+                    self._pending_close_execution_results[callback_key] = callback_fingerprint
                 self._persist_lifecycle()
                 if callback_key is not None and callback_key in self._pending_close_execution_results:
-                    self._pending_close_execution_results.discard(callback_key)
-                    self._applied_close_execution_results.add(callback_key)
+                    self._pending_close_execution_results.pop(callback_key, None)
+                    self._applied_close_execution_results[callback_key] = callback_fingerprint
                 action_kind = action.kind
             if action_kind in {"LEG_CLOSED", "FLAT_CONFIRMED", "SINGLE_LEG_HELD"}:
                 snapshot = self.lifecycle.snapshot
