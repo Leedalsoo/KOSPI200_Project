@@ -872,12 +872,42 @@ def test_s9_reservation_release_failure_retries_release_without_redelivering_str
 
 
 def test_s9_partial_fill_cancel_retry_late_fill_fails_closed_across_strategy_reservation_and_ledgers(
-    monkeypatch, tmp_path,
+    monkeypatch, tmp_path, request,
 ):
     dataset, manifest = _retry_dataset(tmp_path, include_replay_tail=False)
     bridges = []
     brokers = []
+    risk_profile = json.loads(RISK.read_text(encoding="utf-8"))
+    risk_profile["limits"]["max_quantity_per_leg"] = 2
+    risk_profile_path = (
+        ROOT / "config/validation_only" /
+        f"s9_partial_fill_risk_profile_{tmp_path.name}.json"
+    )
+    risk_profile_bytes = (json.dumps(risk_profile, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    risk_profile_path.write_bytes(risk_profile_bytes)
+    request.addfinalizer(lambda: risk_profile_path.unlink(missing_ok=True))
+    manifest_data = json.loads(manifest.read_text(encoding="utf-8"))
+    manifest_data["risk_profile_path"] = risk_profile_path.relative_to(ROOT).as_posix()
+    manifest_data["risk_profile_sha256"] = hashlib.sha256(risk_profile_bytes).hexdigest()
+    manifest_bytes = json.dumps(manifest_data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    manifest.write_bytes(manifest_bytes)
+    manifest.with_name("manifest.json.sha256").write_text(
+        f"{hashlib.sha256(manifest_bytes).hexdigest()}  manifest.json\n", encoding="utf-8"
+    )
     original_init = VirtualMultiLegExecutionBridge.__init__
+    original_execute = VirtualMultiLegExecutionBridge.execute
+
+    def patched_execute(self, plan, *args, **kwargs):
+        if (
+            not getattr(self, "_s9_test_initial_quantity_adjusted", False)
+            and any(leg.leg_id == "call" for leg in plan.legs)
+        ):
+            plan = replace(
+                plan,
+                legs=tuple(replace(leg, quantity=2) for leg in plan.legs),
+            )
+            self._s9_test_initial_quantity_adjusted = True
+        return original_execute(self, plan, *args, **kwargs)
 
     def patched_init(self, **kwargs):
         original_init(self, **kwargs)
@@ -887,6 +917,7 @@ def test_s9_partial_fill_cancel_retry_late_fill_fails_closed_across_strategy_res
         bridges.append(self)
 
     monkeypatch.setattr(VirtualMultiLegExecutionBridge, "__init__", patched_init)
+    monkeypatch.setattr(VirtualMultiLegExecutionBridge, "execute", patched_execute)
     runner = HighSpeedVirtualRuntimeReplayRunner(
         dataset,
         run_id="S9-PARTIAL-CANCEL-RETRY-LATE-FILL-E2E",
@@ -894,7 +925,7 @@ def test_s9_partial_fill_cancel_retry_late_fill_fails_closed_across_strategy_res
         validation_only_synthetic=True,
         validation_only_synthetic_manifest=manifest,
         validation_only_s9_contract_profile=CONTRACT,
-        validation_only_s9_risk_profile=RISK,
+        validation_only_s9_risk_profile=risk_profile_path,
         log_mode=ReplayLogMode.FAST,
     )
     runner.run(max_events=2)
