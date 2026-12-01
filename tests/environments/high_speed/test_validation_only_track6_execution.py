@@ -141,3 +141,33 @@ def test_synthetic_execution_gate_releases_group_only_when_runtime_confirms_flat
     assert group.group_id in gate._group_premium_by_leg
     gate.release_group(group.group_id)
     assert group.group_id not in gate._group_premium_by_leg
+
+
+def test_virtual_runtime_uses_keyword_only_default_track6_risk_profile(monkeypatch):
+    from environments.high_speed import virtual_runtime_replay as replay_module
+
+    class StopAfterGate(RuntimeError):
+        pass
+
+    def stop_after_gate(*args, **kwargs):
+        raise StopAfterGate("TRACK6_GATE_INITIALIZED")
+
+    monkeypatch.setattr(replay_module, "build_synthetic_option_master", stop_after_gate)
+    runner = replay_module.HighSpeedVirtualRuntimeReplayRunner(
+        ROOT / "data" / "derived_scenario" / "q25_a3_1_s6_budget_fit",
+        run_id="TEST-S6-DEFAULT-RISK-PROFILE",
+        strategy_keys=(("track6_daily_tail_insurance", "1.0"),),
+        validation_only_synthetic=True,
+        validation_only_synthetic_manifest=(
+            ROOT / "reports" / "synth" / "Q25_A3_1_S6_BUDGET_FIT_MANIFEST_20261105.json"
+        ),
+        validation_only_track6_execution_mode=True,
+    )
+
+    with pytest.raises(StopAfterGate, match="TRACK6_GATE_INITIALIZED"):
+        runner.run(max_events=0)
+
+    assert runner.track6_synthetic_execution_gate is not None
+    assert runner.track6_synthetic_execution_gate.risk_profile_path == (
+        ROOT / "config" / "validation_only" / "q25_s6_v1" / "risk_profile.json"
+    )

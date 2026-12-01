@@ -327,11 +327,16 @@ class HighSpeedVirtualRuntimeReplayRunner:
             self.s9_validation_runtime_adapter.bind_run_id(self.run_id)
             self.initial_capital = float(self.s9_validation_runtime_adapter.evidence.initial_capital_krw)
         if self.validation_only_track6_execution_mode:
-            from environments.high_speed.validation_only_track6_execution import Track6SyntheticExecutionGate
+            from environments.high_speed.validation_only_track6_execution import (
+                DEFAULT_VALIDATION_RISK_PROFILE,
+                Track6SyntheticExecutionGate,
+            )
             self.track6_synthetic_execution_gate = Track6SyntheticExecutionGate(
-                dataset=self.dataset, manifest_path=self.validation_only_synthetic_manifest,
-                risk_profile_path=(self.validation_only_track6_risk_profile
-                                   or Track6SyntheticExecutionGate.__init__.__defaults__[1]),
+                dataset=self.dataset,
+                manifest_path=self.validation_only_synthetic_manifest,
+                risk_profile_path=(
+                    self.validation_only_track6_risk_profile or DEFAULT_VALIDATION_RISK_PROFILE
+                ),
             )
             self.track6_synthetic_execution_gate.bind_run_id(self.run_id)
             self.initial_capital = float(self.track6_synthetic_execution_gate.evidence.configured_capital_krw)
