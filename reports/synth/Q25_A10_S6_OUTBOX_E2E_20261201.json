@@ -1,0 +1,355 @@
+{
+  "authority": "VALIDATION_ONLY_SYNTHETIC_NON_AUTHORITATIVE",
+  "comparison_fields": [
+    "events",
+    "signals",
+    "approved",
+    "routed",
+    "filled",
+    "rejected",
+    "execution_ids",
+    "multi_leg_decisions",
+    "strategy_signal_counts",
+    "strategy_status",
+    "realized_pnl",
+    "unrealized_pnl",
+    "net_pnl"
+  ],
+  "dataset": "data\\derived_scenario\\q25_a3_1_s6_budget_fit",
+  "detailed_trace_tag_counts": {
+    "force_close_1510": 1,
+    "trailing_close_call": 1,
+    "trailing_close_put": 0
+  },
+  "fast_detailed_equivalent": true,
+  "flat_confirmed": true,
+  "force_close_1510_observed": true,
+  "manifest": "reports\\synth\\Q25_A3_1_S6_BUDGET_FIT_MANIFEST_20261105.json",
+  "matrix": "FAST vs DETAILED; first_rank=5; timeout_split=per_order",
+  "max_events": 4632,
+  "no_rejected_orders": true,
+  "no_runtime_failures": true,
+  "outbox": {
+    "DETAILED": {
+      "event_counts": {
+        "CANCEL_INTENT": 0,
+        "RESULT_OBSERVED": 0,
+        "SUBMIT_INTENT": 4,
+        "TERMINAL_RESULT_APPLIED": 4
+      },
+      "outbox_path": "reports\\synth\\q25_s6_runtime_outbox\\A10-S6-OUTBOX-DETAILED-20261201.jsonl",
+      "outbox_sha256": "bcde4cbc7570381d824dd2adaabfc09d5cb32dcf73575034ec9f3eb8d99bd547",
+      "record_count": 8,
+      "unresolved_client_order_ids": []
+    },
+    "FAST": {
+      "event_counts": {
+        "CANCEL_INTENT": 0,
+        "RESULT_OBSERVED": 0,
+        "SUBMIT_INTENT": 4,
+        "TERMINAL_RESULT_APPLIED": 4
+      },
+      "outbox_path": "reports\\synth\\q25_s6_runtime_outbox\\A10-S6-OUTBOX-FAST-20261201.jsonl",
+      "outbox_sha256": "b48a8a4f167e4ebe5a5fda08c0197a7ccbe506c05dcdeaf3a6caa7cd75f7b083",
+      "record_count": 8,
+      "unresolved_client_order_ids": []
+    }
+  },
+  "outbox_durable_before_submit": true,
+  "risk_profile": "config\\validation_only\\q25_s6_v1\\risk_profile.json",
+  "runs": {
+    "DETAILED": {
+      "approved": 4,
+      "dataset": "q25_a3_1_s6_budget_fit",
+      "elapsed_seconds": 13.818413999862969,
+      "events": 4632,
+      "events_per_second": 335.20489399477634,
+      "execution_ids": [
+        "EXEC-000001",
+        "EXEC-000002",
+        "EXEC-000003",
+        "EXEC-000004"
+      ],
+      "execution_observer_summary": {
+        "execution_reports_observed": 4,
+        "fill_records_status": "CANONICAL_FILLS_OBSERVED",
+        "fills_observed": 4,
+        "order_commands_observed": 4,
+        "order_records_status": "OBSERVED_READ_ONLY",
+        "status": "CONNECTED",
+        "trace_write_errors": []
+      },
+      "exhausted": false,
+      "filled": 4,
+      "multi_leg_decisions": 4,
+      "net_pnl": 9494500.0,
+      "pnl_status": "VSSF_ACCOUNT_PNL_CONNECTED",
+      "realized_pnl": 9494500.0,
+      "rejected": 0,
+      "routed": 4,
+      "run_id": "A10-S6-OUTBOX-DETAILED-20261201",
+      "signals": 4,
+      "strategy_signal_counts": [
+        [
+          "track6_daily_tail_insurance",
+          4
+        ]
+      ],
+      "strategy_status": [
+        {
+          "approved": 0,
+          "decision_rejected": 0,
+          "execution_signals": 0,
+          "filled_quantity": 0,
+          "non_execution_signals": 0,
+          "reaction_signals": 0,
+          "risk_rejected": 0,
+          "routed": 0,
+          "runtime_failures": 0,
+          "strategy_id": "TRACK1_TAIL_DEFENSE",
+          "unavailable": 0
+        },
+        {
+          "approved": 0,
+          "decision_rejected": 0,
+          "execution_signals": 0,
+          "filled_quantity": 0,
+          "non_execution_signals": 0,
+          "reaction_signals": 0,
+          "risk_rejected": 0,
+          "routed": 0,
+          "runtime_failures": 0,
+          "strategy_id": "track2_asymmetric_trap",
+          "unavailable": 0
+        },
+        {
+          "approved": 0,
+          "decision_rejected": 0,
+          "execution_signals": 0,
+          "filled_quantity": 0,
+          "non_execution_signals": 0,
+          "reaction_signals": 0,
+          "risk_rejected": 0,
+          "routed": 0,
+          "runtime_failures": 0,
+          "strategy_id": "track4_gamma_scalping",
+          "unavailable": 0
+        },
+        {
+          "approved": 0,
+          "decision_rejected": 0,
+          "execution_signals": 0,
+          "filled_quantity": 0,
+          "non_execution_signals": 0,
+          "reaction_signals": 0,
+          "risk_rejected": 0,
+          "routed": 0,
+          "runtime_failures": 0,
+          "strategy_id": "track5_gap_divergence",
+          "unavailable": 0
+        },
+        {
+          "approved": 4,
+          "decision_rejected": 0,
+          "execution_signals": 4,
+          "filled_quantity": 4,
+          "non_execution_signals": 0,
+          "reaction_signals": 4,
+          "risk_rejected": 0,
+          "routed": 4,
+          "runtime_failures": 0,
+          "strategy_id": "track6_daily_tail_insurance",
+          "unavailable": 0
+        },
+        {
+          "approved": 0,
+          "decision_rejected": 0,
+          "execution_signals": 0,
+          "filled_quantity": 0,
+          "non_execution_signals": 0,
+          "reaction_signals": 0,
+          "risk_rejected": 0,
+          "routed": 0,
+          "runtime_failures": 0,
+          "strategy_id": "track7_volatility_skew_weekly_insurance",
+          "unavailable": 0
+        },
+        {
+          "approved": 0,
+          "decision_rejected": 0,
+          "execution_signals": 0,
+          "filled_quantity": 0,
+          "non_execution_signals": 0,
+          "reaction_signals": 0,
+          "risk_rejected": 0,
+          "routed": 0,
+          "runtime_failures": 0,
+          "strategy_id": "track8_macro_regime_monthly_strangle",
+          "unavailable": 0
+        }
+      ],
+      "trace_status": "CONNECTED",
+      "unrealized_pnl": 0.0
+    },
+    "FAST": {
+      "approved": 4,
+      "dataset": "q25_a3_1_s6_budget_fit",
+      "elapsed_seconds": 11.834940100088716,
+      "events": 4632,
+      "events_per_second": 391.38347645420515,
+      "execution_ids": [
+        "EXEC-000001",
+        "EXEC-000002",
+        "EXEC-000003",
+        "EXEC-000004"
+      ],
+      "execution_observer_summary": {
+        "status": "DISABLED_FAST_MODE"
+      },
+      "exhausted": false,
+      "filled": 4,
+      "multi_leg_decisions": 4,
+      "net_pnl": 9494500.0,
+      "pnl_status": "VSSF_ACCOUNT_PNL_CONNECTED",
+      "realized_pnl": 9494500.0,
+      "rejected": 0,
+      "routed": 4,
+      "run_id": "A10-S6-OUTBOX-FAST-20261201",
+      "signals": 4,
+      "strategy_signal_counts": [
+        [
+          "track6_daily_tail_insurance",
+          4
+        ]
+      ],
+      "strategy_status": [
+        {
+          "approved": 0,
+          "decision_rejected": 0,
+          "execution_signals": 0,
+          "filled_quantity": 0,
+          "non_execution_signals": 0,
+          "reaction_signals": 0,
+          "risk_rejected": 0,
+          "routed": 0,
+          "runtime_failures": 0,
+          "strategy_id": "TRACK1_TAIL_DEFENSE",
+          "unavailable": 0
+        },
+        {
+          "approved": 0,
+          "decision_rejected": 0,
+          "execution_signals": 0,
+          "filled_quantity": 0,
+          "non_execution_signals": 0,
+          "reaction_signals": 0,
+          "risk_rejected": 0,
+          "routed": 0,
+          "runtime_failures": 0,
+          "strategy_id": "track2_asymmetric_trap",
+          "unavailable": 0
+        },
+        {
+          "approved": 0,
+          "decision_rejected": 0,
+          "execution_signals": 0,
+          "filled_quantity": 0,
+          "non_execution_signals": 0,
+          "reaction_signals": 0,
+          "risk_rejected": 0,
+          "routed": 0,
+          "runtime_failures": 0,
+          "strategy_id": "track4_gamma_scalping",
+          "unavailable": 0
+        },
+        {
+          "approved": 0,
+          "decision_rejected": 0,
+          "execution_signals": 0,
+          "filled_quantity": 0,
+          "non_execution_signals": 0,
+          "reaction_signals": 0,
+          "risk_rejected": 0,
+          "routed": 0,
+          "runtime_failures": 0,
+          "strategy_id": "track5_gap_divergence",
+          "unavailable": 0
+        },
+        {
+          "approved": 4,
+          "decision_rejected": 0,
+          "execution_signals": 4,
+          "filled_quantity": 4,
+          "non_execution_signals": 0,
+          "reaction_signals": 4,
+          "risk_rejected": 0,
+          "routed": 4,
+          "runtime_failures": 0,
+          "strategy_id": "track6_daily_tail_insurance",
+          "unavailable": 0
+        },
+        {
+          "approved": 0,
+          "decision_rejected": 0,
+          "execution_signals": 0,
+          "filled_quantity": 0,
+          "non_execution_signals": 0,
+          "reaction_signals": 0,
+          "risk_rejected": 0,
+          "routed": 0,
+          "runtime_failures": 0,
+          "strategy_id": "track7_volatility_skew_weekly_insurance",
+          "unavailable": 0
+        },
+        {
+          "approved": 0,
+          "decision_rejected": 0,
+          "execution_signals": 0,
+          "filled_quantity": 0,
+          "non_execution_signals": 0,
+          "reaction_signals": 0,
+          "risk_rejected": 0,
+          "routed": 0,
+          "runtime_failures": 0,
+          "strategy_id": "track8_macro_regime_monthly_strangle",
+          "unavailable": 0
+        }
+      ],
+      "trace_status": "DISABLED_FAST_MODE",
+      "unrealized_pnl": 0.0
+    }
+  },
+  "schema_version": 1,
+  "state": {
+    "DETAILED": {
+      "available_candidate_ranks": [
+        5
+      ],
+      "last_reason": null,
+      "open_quantity": {
+        "call": 0,
+        "put": 0
+      },
+      "record_sha256": "9902a10f472db6f2917a143d38860e8e71f933ffabb5f75137d882f6454966ed",
+      "selected_rank": 5,
+      "sequence": 7,
+      "status": "FLAT_CONFIRMED"
+    },
+    "FAST": {
+      "available_candidate_ranks": [
+        5
+      ],
+      "last_reason": null,
+      "open_quantity": {
+        "call": 0,
+        "put": 0
+      },
+      "record_sha256": "42e5bd20f7ecb791c1d3e461b6d8e2d6792d0003081787777de14bb738a48cb2",
+      "selected_rank": 5,
+      "sequence": 7,
+      "status": "FLAT_CONFIRMED"
+    }
+  },
+  "trailing_exit_observed": true,
+  "verdict": "PSB_PASS"
+}

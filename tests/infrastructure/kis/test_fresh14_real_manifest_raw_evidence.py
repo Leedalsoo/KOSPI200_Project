@@ -57,3 +57,10 @@ def test_fresh14_real_20261002_manifest_lifecycle_mismatch_and_raw_sha256():
     assert actual_hash == daily_file_entry.get("sha256"), "raw content hash differs from daily manifest"
 
     # Hash consistency verifies bytes against recorded metadata, not official WS capability or ACK history.
+
+
+
+def test_fresh14_classifier_detects_manifest_raw_lifecycle_mismatch():
+    day_manifest = {"collectors": {"websocket": {"status": "NOT_STARTED"}}}
+    raw_manifest = {"record_count": 87741}
+    assert _classify(day_manifest, raw_manifest, raw_exists=True) == "MANIFEST_RAW_LIFECYCLE_MISMATCH"

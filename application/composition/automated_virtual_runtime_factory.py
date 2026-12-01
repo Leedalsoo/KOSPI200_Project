@@ -64,8 +64,20 @@ from environments.high_speed.validation_only_track6_execution import Track6Synth
 from environments.high_speed.validation_only_track7_execution import S7ValidationOnlyRuntimeAdapter
 from core.strategy.track6_order_lifecycle import Track6LifecycleConfig
 from environments.high_speed.track6_validation_state_store import Track6ValidationStateStore
+from environments.high_speed.track6_validation_outbox_store import Track6ValidationOutboxStore
 
 logger = logging.getLogger(__name__)
+
+
+def _enforce_track6_outbox_recovery_gate(outbox_store, runtime_stop_switch):
+    unresolved = tuple(outbox_store.unresolved_client_order_ids())
+    if not unresolved:
+        return ()
+    reason = f"X2_TRACK6_OUTBOX_RECONCILIATION_REQUIRED:{len(unresolved)}"
+    if runtime_stop_switch is None:
+        raise RuntimeError("TRACK6_OUTBOX_RECOVERY_REQUIRES_X2_STOP_SWITCH")
+    runtime_stop_switch.trip(reason)
+    return unresolved
 
 
 def _track9_execution_result_callback_key(plan, result) -> tuple:
@@ -247,12 +259,19 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             registry.get("track7_volatility_skew_weekly_insurance", "1.0"),
             synthetic_sources=synthetic_runtime_sources,
         )
+    track6_outbox_store = None
     if validation_only_track6_lifecycle_config is not None:
         if synthetic_runtime_sources is None or validation_only_track6_execution_gate is None:
             raise ValueError("TRACK6_SEQUENTIAL_LIFECYCLE_REQUIRES_VALIDATION_ONLY_SYNTHETIC_GATE")
         strategy = registry.get("track6_daily_tail_insurance", "1.0")
         state_store = Track6ValidationStateStore(
             Path("reports/synth/q25_s6_runtime_state"), run_id=run_id,
+        )
+        track6_outbox_store = Track6ValidationOutboxStore(
+            Path("reports/synth/q25_s6_runtime_outbox"), run_id=run_id,
+        )
+        _enforce_track6_outbox_recovery_gate(
+            track6_outbox_store, validation_only_runtime_stop_switch,
         )
         strategy.configure_validation_lifecycle(
             validation_only_track6_lifecycle_config, state_store=state_store, run_id=run_id,
@@ -601,6 +620,9 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                             }
                     if premiums:
                         validation_only_track6_execution_gate.sync_group_reservation(lifecycle.snapshot.group_id, premiums)
+        if track6_outbox_store is not None and plan.strategy_id == "track6_daily_tail_insurance":
+            for report in tuple(getattr(result, "reports", ()) or ()):
+                track6_outbox_store.record_execution_result(report)
 
         if is_s9:
             completed_s9_execution_results.add(callback_key)
@@ -638,6 +660,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         risk_guard_status_source=(risk_guard_status_source or synthetic_runtime_sources),
         execution_result_callback=on_multi_leg_execution_result,
         freshness_verdict_provider=freshness_verdict_provider,
+        validation_only_track6_outbox_store=track6_outbox_store,
         validation_only_track2_identity_validator=(
             validation_only_track2_runtime_adapter.validate_execution_identity
             if validation_only_track2_runtime_adapter is not None

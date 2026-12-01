@@ -54,11 +54,14 @@ class MultiLegExecutionResult:
 
 
 class _AckAdapter:
-    def __init__(self, broker: Any) -> None:
+    def __init__(self, broker: Any, *, before_submit: Callable[[BrokerOrderCommand], None] | None = None) -> None:
         self.broker = broker
+        self.before_submit = before_submit
         self.last_report = None
 
     def submit(self, command: BrokerOrderCommand, **kwargs: Any):
+        if self.before_submit is not None:
+            self.before_submit(command)
         try:
             report = self.broker.submit(command)
         except Exception:
@@ -111,13 +114,14 @@ class _AckAdapter:
 class VirtualMultiLegExecutionBridge:
     """Preserve group/leg identity while routing every leg through Risk -> OMS -> VSSF."""
 
-    def __init__(self, *, bundle: Any, run_id: str, option_master: IOptionContractMaster | None = None, futures_identity_source: FuturesIdentitySourcePort | None = None, option_expiry_source: Any | None = None, risk_config: RiskConfig | None = None, risk_guard_status_source: RiskGuardStatusSource | None = None, execution_result_callback: Callable[[MultiLegExecutionPlan, MultiLegExecutionResult], None] | None = None, freshness_verdict_provider: Callable[..., FreshnessVerdict | None] | None = None, validation_order_gate: Callable[[MultiLegExecutionPlan, list[tuple]], None] | None = None, validation_only_track2_identity_validator: Callable[[MultiLegExecutionPlan, OptionInstrumentIdentity, Any], bool] | None = None, validation_only_track2_pnl_evidence_provider: Callable[..., dict[str, Any]] | None = None) -> None:
+    def __init__(self, *, bundle: Any, run_id: str, option_master: IOptionContractMaster | None = None, futures_identity_source: FuturesIdentitySourcePort | None = None, option_expiry_source: Any | None = None, risk_config: RiskConfig | None = None, risk_guard_status_source: RiskGuardStatusSource | None = None, execution_result_callback: Callable[[MultiLegExecutionPlan, MultiLegExecutionResult], None] | None = None, freshness_verdict_provider: Callable[..., FreshnessVerdict | None] | None = None, validation_order_gate: Callable[[MultiLegExecutionPlan, list[tuple]], None] | None = None, validation_only_track2_identity_validator: Callable[[MultiLegExecutionPlan, OptionInstrumentIdentity, Any], bool] | None = None, validation_only_track2_pnl_evidence_provider: Callable[..., dict[str, Any]] | None = None, validation_only_track6_outbox_store: Any | None = None) -> None:
         self.bundle = bundle
         self.option_master = option_master or getattr(bundle, "option_master", None)
         self.futures_identity_source = futures_identity_source
         self.option_expiry_source = option_expiry_source
         self.fsm = OrderStateMachine()
-        self.ack = _AckAdapter(bundle.broker)
+        self.validation_only_track6_outbox_store = validation_only_track6_outbox_store
+        self.ack = _AckAdapter(bundle.broker, before_submit=self._record_validation_only_submit_intent)
         self.router = StandardOrderRouter(order_state_machine=self.fsm, broker_adapter=self.ack)
         vssf = bundle.execution._authoritative_execute.__self__.vssf_runtime
         self.risk_gate = RiskGate(RiskEngine(risk_config or RiskConfig(), margin_engine=vssf.margin_engine), risk_guard_status_source=risk_guard_status_source)
@@ -156,6 +160,11 @@ class VirtualMultiLegExecutionBridge:
         ] = {}
         self._s9_retry_attempts: dict[tuple[str, str], int] = {}
         self._pending_attempt_ids: dict[str, str | None] = {}
+
+    def _record_validation_only_submit_intent(self, command: BrokerOrderCommand) -> None:
+        store = getattr(self, "validation_only_track6_outbox_store", None)
+        if store is not None and str(getattr(command, "strategy_id", "") or "") == "track6_daily_tail_insurance":
+            store.record_submit_intent(command)
 
     @staticmethod
     def _track2_mid_quote(quote: Any, instrument_id: str) -> tuple[Decimal, Decimal, Decimal, datetime]:
@@ -2034,6 +2043,9 @@ class VirtualMultiLegExecutionBridge:
         if pending is None:
             raise ValueError("VIRTUAL_PENDING_ORDER_NOT_FOUND")
         group_plan, leg, broker_command = pending
+        outbox_store = getattr(self, "validation_only_track6_outbox_store", None)
+        if outbox_store is not None and group_plan.strategy_id == "track6_daily_tail_insurance":
+            outbox_store.record_cancel_intent(broker_command, reason=reason)
         cancel = getattr(self.ack.broker, "cancel", None)
         query = getattr(self.ack.broker, "query", None)
         if not callable(cancel) or not callable(query):
