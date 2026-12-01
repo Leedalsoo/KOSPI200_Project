@@ -2860,3 +2860,13 @@ S1 validation-input/spec and shared single-order/multi-leg Virtual Runtime plumb
 - Broker-authoritative exactly-once/idempotency/ACK/reconciliation and actual broker late-fill/terminal-close remain Stage 6 provider-contract checks; no Live or account API access before separate approval.
 - 1-C remains null/fail-closed; S6 first_rank and timeout_split require explicit user decision. No.1564 combinations remain validation-only.
 - No.1950: https://app.notion.com/p/4295f4f6eaa181b0b0c6c4b8a63879d2
+
+
+## A10 status update - 2026-12-01 (No.1952)
+
+- S6-only candidate scope. Stage 0-1~0-4 and Stage 2-1~2-6 complete; Stage 3-1~3-3 PASS; Stage 3-4 PARTIAL. T4 completion is not declared; Stage 4 is not started.
+- No.1951 validation-only durable outbox: VALIDATION_ONLY_PASS. Existing full regression: 1,808 passed / 0 skipped / 0 failed; validation_only: 161 passed / 0 skipped / 0 failed.
+- Remaining Stage 3-4 decision: S6 first_rank 5/6 and timeout_split per_order/shared_elapsed. No.1564 is validation-only; no operational candidate is selected.
+- 1-C account limits remain null/fail-closed as an allowed restriction; new entry remains blocked. External provider contract and official KIS field verification remain Stage 6 only.
+- Root / live origin/Project200 HEAD fd1d020cac897fb2ce4cd0f28b537d92206d37a4; Root dirty/untracked 203 preserved. No source or data changes in this recheck.
+- Notion: https://app.notion.com/p/4295f4f6eaa1810996efeeebdee3db83

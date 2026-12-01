@@ -2951,3 +2951,15 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - No.1885 Track7 restore and No.1869 S4 checkpoint remain out of current S6 candidate scope (OPEN/UNAPPROVED or DISABLED); multi-strategy allocator out of scope; DB error N/A because the S6 validation store has no DB backend.
 - 1-C account limits remain null/fail-closed, so new entry remains blocked. S6 first_rank and timeout_split remain null/fail-closed and are explicit Stage 3-4 completion decisions. Do not infer them from No.1564 validation-only combinations.
 - Full classification and user decision request: https://app.notion.com/p/4295f4f6eaa181b0b0c6c4b8a63879d2 (No.1950).
+
+
+## 2026-12-01 A10 continuous recheck - No.1952
+
+- Reconciled the latest A10 roadmap, No.1546 progress log, decision card 1-A~1-E, defect ledger, and No.1950/1951/1952 evidence. Candidate scope remains S6 only under 1-D; no strategy expansion.
+- Stage 0-1 through 0-4 are complete; Stage 2-1 through 2-6 are complete. Stage 3-1/3-2/3-3 remain PASS. Stage 3-4 remains PARTIAL; T4 is not complete and Stage 4 has not started.
+- No.1951 validation-only durable order-intent outbox is VALIDATION_ONLY_PASS. Reuse its 1,808 passed / 0 skipped / 0 failed full-suite evidence and 161 passed validation_only evidence; do not rerun proven boundaries without a materially new case.
+- Remaining Stage 3-4 user gate is S6 first_rank (5 or 6) and timeout_split (per_order or shared_elapsed). No.1564 combinations remain validation-only; do not promote one without explicit user adoption.
+- 1-C account daily-loss/allocation/concurrent-hold values remain null/fail-closed as an allowed restriction; new S6 entry stays blocked while unset. These values are not to be inferred from conventional quant practice.
+- External broker idempotency, authoritative ACK/receipt/reconciliation, actual broker late-fill/terminal-close, and official KIS identity/multiplier/tick/tradability/fee/tax/margin remain Stage 6 provider-contract work; no access before separate approval.
+- Current Root / live origin/Project200 HEAD: fd1d020cac897fb2ce4cd0f28b537d92206d37a4, ahead/behind 0/0. Root dirty/untracked 203 preserved. No source, test, data, or operational configuration changes in this recheck.
+- Notion: https://app.notion.com/p/4295f4f6eaa1810996efeeebdee3db83 (No.1952). Stage 4 starts only after the explicit S6 lifecycle decision gate and T4 termination criteria are satisfied.

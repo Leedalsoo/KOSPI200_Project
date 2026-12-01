@@ -2981,3 +2981,15 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - Stage 3-1/3-2/3-3 remain PASS. Stage 3-4 remains PARTIAL; T4 completion is not declared and Stage 4 is not started. Next blocking user decisions: choose first_rank 5 or 6 and timeout_split per_order or shared_elapsed, or explicitly adopt one No.1564 validation candidate as the operational candidate. Keep 1-C null/fail-closed unless numeric limits are supplied.
 - No Live/REAL_VTS/account/order API, collector restart, new data collection, .env/operating config/scheduler/token-cache change. Root raw/Canonical/manifest and preserved worktrees unchanged.
 - Notion record: https://app.notion.com/p/4295f4f6eaa181b0b0c6c4b8a63879d2 (No.1950).
+
+
+## A10 Stage 3-4 gate recheck - 2026-12-01 (No.1952)
+
+- Scope: S6 only, confirmed by 1-D. Stage 0-1~0-4 and Stage 2-1~2-6 complete; Stage 3-1/3-2/3-3 PASS; Stage 3-4 PARTIAL.
+- No.1951 durable outbound intent journal is VALIDATION_ONLY_PASS. It records submit/cancel intent before Virtual side effects and blocks unresolved restart intents without automatic resubmission. It does not establish provider idempotency or broker-authoritative ACK/reconciliation.
+- The latest full-suite evidence remains 1,808 passed / 0 skipped / 0 failed; tests/validation_only 161 passed / 0 skipped / 0 failed. No redundant rerun was performed during this status recheck.
+- The explicit Stage 3-4 user gate is S6 first_rank (5 or 6) and timeout_split (per_order or shared_elapsed). No.1564 combinations are validation-only and remain unselected.
+- 1-C account daily-loss/allocation/concurrency limits remain null/fail-closed as an allowed restriction; new entry is blocked while unset.
+- T4 completion is not declared and Stage 4 is not started. External broker/provider contract and official KIS field-by-field checks remain Stage 6-only.
+- Root and live origin/Project200 are aligned at fd1d020cac897fb2ce4cd0f28b537d92206d37a4; Root's 203 dirty/untracked entries are preserved. No source, test, raw/Canonical/manifest, or operational configuration was changed.
+- Notion progress: https://app.notion.com/p/4295f4f6eaa1810996efeeebdee3db83 (No.1952).
