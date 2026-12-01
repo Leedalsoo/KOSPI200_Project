@@ -321,3 +321,66 @@ def test_track6_different_run_ids_have_independent_writer_locks(tmp_path):
         assert latest["snapshot"]["status"] == "INDEPENDENT"
     finally:
         handle.close()
+
+
+
+def _append_duplicate_receipt_in_child(root, run_id, snapshot, receipts, output):
+    store = Track6ValidationStateStore(root, run_id=run_id)
+    output.put(store.append_if_receipts_unseen(snapshot, receipts))
+
+
+def test_track6_validation_state_store_atomically_deduplicates_callback_receipts(tmp_path):
+    import pytest
+
+    store = Track6ValidationStateStore(tmp_path, run_id="S6-RUN-RECEIPT-ATOMIC")
+    first = {
+        "run_id": "S6-RUN-RECEIPT-ATOMIC",
+        "status": "LEG_CLOSED",
+        "applied_close_execution_receipts": {"event-key": "contract-fingerprint-a"},
+    }
+    assert store.append_if_receipts_unseen(
+        first, {"event-key": "contract-fingerprint-a"},
+    ) is not None
+
+    stale_writer = Track6ValidationStateStore(tmp_path, run_id="S6-RUN-RECEIPT-ATOMIC")
+    duplicate = {
+        "run_id": "S6-RUN-RECEIPT-ATOMIC",
+        "status": "STALE_DUPLICATE_MUTATION",
+        "applied_close_execution_receipts": {"event-key": "contract-fingerprint-a"},
+    }
+    assert stale_writer.append_if_receipts_unseen(
+        duplicate, {"event-key": "contract-fingerprint-a"},
+    ) is None
+    latest = store.load_latest()
+    assert latest["sequence"] == 1
+    assert latest["snapshot"]["status"] == "LEG_CLOSED"
+
+    with pytest.raises(Track6ValidationStateStoreError, match="RECEIPT_IDENTITY_CONFLICT"):
+        stale_writer.append_if_receipts_unseen(
+            duplicate, {"event-key": "contract-fingerprint-b"},
+        )
+
+
+
+def test_track6_validation_state_store_deduplicates_receipt_from_second_process(tmp_path):
+    context = multiprocessing.get_context("spawn")
+    run_id = "S6-RUN-RECEIPT-CROSS-PROCESS"
+    store = Track6ValidationStateStore(tmp_path, run_id=run_id)
+    snapshot = {
+        "run_id": run_id,
+        "status": "LEG_CLOSED",
+        "applied_close_execution_receipts": {"cross-process-event": "same-fingerprint"},
+    }
+    store.append_if_receipts_unseen(snapshot, {"cross-process-event": "same-fingerprint"})
+
+    output = context.Queue()
+    process = context.Process(
+        target=_append_duplicate_receipt_in_child,
+        args=(str(tmp_path), run_id, snapshot, {"cross-process-event": "same-fingerprint"}, output),
+    )
+    process.start()
+    process.join(10)
+    assert not process.is_alive()
+    assert process.exitcode == 0
+    assert output.get(timeout=2) is None
+    assert Track6ValidationStateStore(tmp_path, run_id=run_id).load_latest()["sequence"] == 1

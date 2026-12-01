@@ -242,15 +242,18 @@ def test_track6_close_callback_replays_from_last_durable_snapshot_after_persist_
     )
     first.lifecycle = lifecycle
     first.state = Track6State(is_active=True, bought_date="20261102", put_open=True, call_open=True)
-    real_append = store.append
+    real_append_if_receipts_unseen = store.append_if_receipts_unseen
 
-    def fail_before_append(_snapshot):
+    def fail_before_append(_snapshot, _receipts):
         raise OSError("synthetic persistence failure before durable append")
 
-    monkeypatch.setattr(store, "append", fail_before_append)
+    monkeypatch.setattr(store, "append_if_receipts_unseen", fail_before_append)
     result = SimpleNamespace(
         group_complete=True, position_flat=False, pending_legs=0,
-        reports=(SimpleNamespace(status="FILLED", filled_quantity=1),),
+        reports=(SimpleNamespace(
+            status="FILLED", filled_quantity=1, client_order_id="PUT-CLOSE-REPLAY-1",
+            execution_id="SYNTHETIC-S6-REPLAY-CLOSE-001", group_id="S6-GROUP", leg_id="put",
+        ),),
     )
     with pytest.raises(Track6LifecyclePersistenceError):
         first.on_execution_result("DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", result)
@@ -259,7 +262,7 @@ def test_track6_close_callback_replays_from_last_durable_snapshot_after_persist_
     assert first.state.put_open is True
     assert store.load_latest()["snapshot"]["open_quantity"] == {"put": 1, "call": 1}
 
-    monkeypatch.setattr(store, "append", real_append)
+    monkeypatch.setattr(store, "append_if_receipts_unseen", real_append_if_receipts_unseen)
     restarted = Track6DailyTailInsurance(
         lifecycle_config=config, lifecycle_state_store=store,
         lifecycle_run_id="S6-CALLBACK-REPLAY",
@@ -300,9 +303,9 @@ def test_track6_same_process_close_callback_retry_after_persist_failure_is_idemp
     )
     strategy.lifecycle = lifecycle
     strategy.state = Track6State(is_active=True, bought_date="20261102", put_open=True, call_open=True)
-    real_append = store.append
+    real_append_if_receipts_unseen = store.append_if_receipts_unseen
 
-    def fail_before_append(_snapshot):
+    def fail_before_append(_snapshot, _receipts):
         raise OSError("synthetic persistence failure before durable append")
 
     result = SimpleNamespace(
@@ -312,7 +315,7 @@ def test_track6_same_process_close_callback_retry_after_persist_failure_is_idemp
             execution_id="SYNTHETIC-S6-CLOSE-PUT-001", group_id="S6-SAME-GROUP", leg_id="put",
         ),),
     )
-    monkeypatch.setattr(store, "append", fail_before_append)
+    monkeypatch.setattr(store, "append_if_receipts_unseen", fail_before_append)
     with pytest.raises(Track6LifecyclePersistenceError):
         strategy.on_execution_result("DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", result)
 
@@ -320,7 +323,7 @@ def test_track6_same_process_close_callback_retry_after_persist_failure_is_idemp
     assert strategy.lifecycle.snapshot.status.value == "SINGLE_LEG_HELD"
     assert store.load_latest()["snapshot"]["open_quantity"] == {"put": 1, "call": 1}
 
-    monkeypatch.setattr(store, "append", real_append)
+    monkeypatch.setattr(store, "append_if_receipts_unseen", real_append_if_receipts_unseen)
     strategy.on_execution_result("DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", result)
 
     assert strategy.lifecycle.snapshot.open_quantity == {"put": 0, "call": 1}

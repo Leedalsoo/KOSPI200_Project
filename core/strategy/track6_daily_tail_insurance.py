@@ -212,23 +212,53 @@ class Track6DailyTailInsurance:
                     ) from exc
         return self.lifecycle
 
-    def _persist_lifecycle(self) -> None:
-        if self.lifecycle is not None and self.lifecycle_state_store is not None:
-            try:
-                snapshot = self.lifecycle.export_snapshot()
-                # Persist callback receipts in the same hash-chained record as the
-                # lifecycle mutation; a restart can then reject the same delivery.
-                snapshot["applied_close_execution_receipts"] = {
-                    **self._durable_applied_close_execution_results,
-                    **self._pending_close_execution_results,
+    def _persist_lifecycle(self) -> bool:
+        if self.lifecycle is None or self.lifecycle_state_store is None:
+            return True
+        try:
+            snapshot = self.lifecycle.export_snapshot()
+            snapshot["applied_close_execution_receipts"] = {
+                **self._durable_applied_close_execution_results,
+                **self._pending_close_execution_results,
+            }
+            if self._pending_close_execution_results:
+                appended = self.lifecycle_state_store.append_if_receipts_unseen(
+                    snapshot, self._pending_close_execution_results,
+                )
+            else:
+                appended = self.lifecycle_state_store.append(snapshot)
+            if appended is None:
+                # Another process already committed this exact callback. Reload its
+                # lifecycle snapshot instead of appending this process's stale state.
+                latest = self.lifecycle_state_store.load_latest()
+                if latest is None:
+                    raise Track6LifecyclePersistenceError(
+                        "TRACK6_LIFECYCLE_RECEIPT_RELOAD_FAILED"
+                    )
+                prior = latest["snapshot"]
+                receipts = prior.get("applied_close_execution_receipts", {})
+                if not isinstance(receipts, dict):
+                    raise Track6LifecycleRecoveryError("TRACK6_CLOSE_EXECUTION_RECEIPTS_INVALID")
+                self.lifecycle = Track6OrderLifecycle.restore_snapshot(self.lifecycle_config, prior)
+                self._durable_applied_close_execution_results = {
+                    str(key): str(value) for key, value in receipts.items()
                 }
-                self.lifecycle_state_store.append(snapshot)
-                self._durable_applied_close_execution_results.update(self._pending_close_execution_results)
-                self._applied_close_execution_results.update(self._pending_close_execution_results)
-            except Exception as exc:
-                raise Track6LifecyclePersistenceError(
-                    "TRACK6_LIFECYCLE_STATE_PERSISTENCE_FAILED"
+                self._applied_close_execution_results.update(self._durable_applied_close_execution_results)
+                self._pending_close_execution_results.clear()
+                return False
+            self._durable_applied_close_execution_results.update(self._pending_close_execution_results)
+            self._applied_close_execution_results.update(self._pending_close_execution_results)
+            return True
+        except Track6LifecycleRecoveryError:
+            raise
+        except Exception as exc:
+            if "RECEIPT_IDENTITY_CONFLICT" in str(exc):
+                raise Track6LifecycleRecoveryError(
+                    "TRACK6_CLOSE_EXECUTION_IDENTITY_CONFLICT"
                 ) from exc
+            raise Track6LifecyclePersistenceError(
+                "TRACK6_LIFECYCLE_STATE_PERSISTENCE_FAILED"
+            ) from exc
 
     def lifecycle_clock_action(self, now: datetime):
         if self.lifecycle is None:
@@ -338,35 +368,51 @@ class Track6DailyTailInsurance:
             callback_identity = self._close_execution_callback_fingerprint(
                 purpose, report, group_id, leg_id,
             )
-            callback_key, callback_fingerprint = callback_identity if callback_identity is not None else (None, None)
+            if callback_identity is None:
+                raise Track6LifecycleRecoveryError("TRACK6_CLOSE_EXECUTION_IDENTITY_MISSING")
+            callback_key, callback_fingerprint = callback_identity
             persisted_fingerprint = (
                 self._durable_applied_close_execution_results.get(callback_key)
                 or self._applied_close_execution_results.get(callback_key)
-                if callback_key is not None else None
             )
-            pending_fingerprint = (
-                self._pending_close_execution_results.get(callback_key)
-                if callback_key is not None else None
-            )
+            pending_fingerprint = self._pending_close_execution_results.get(callback_key)
             prior_fingerprint = persisted_fingerprint or pending_fingerprint
             if prior_fingerprint is not None:
                 if prior_fingerprint != callback_fingerprint:
                     raise Track6LifecycleRecoveryError("TRACK6_CLOSE_EXECUTION_IDENTITY_CONFLICT")
                 if persisted_fingerprint is not None:
                     return
-            if callback_key is not None and callback_key in self._pending_close_execution_results:
+            if callback_key in self._pending_close_execution_results:
                 # The lifecycle mutation already happened, but its durable append failed.
                 # Retry persistence without applying the same close fill a second time.
-                self._persist_lifecycle()
+                if not self._persist_lifecycle():
+                    snapshot = self.lifecycle.snapshot
+                    self.state = replace(
+                        self.state,
+                        put_open=snapshot.open_quantity.get("put", 0) > 0,
+                        call_open=snapshot.open_quantity.get("call", 0) > 0,
+                        put_exit_pending=False if leg_id == "put" else self.state.put_exit_pending,
+                        call_exit_pending=False if leg_id == "call" else self.state.call_exit_pending,
+                    )
+                    return
                 self._pending_close_execution_results.pop(callback_key, None)
                 self._applied_close_execution_results[callback_key] = callback_fingerprint
                 action_kind = self.lifecycle.snapshot.status.value
             else:
                 action = self.lifecycle.close_leg_filled(leg_id=leg_id, filled_quantity=1)
-                if callback_key is not None and action.kind in {"LEG_CLOSED", "FLAT_CONFIRMED"}:
+                if action.kind in {"LEG_CLOSED", "FLAT_CONFIRMED"}:
                     self._pending_close_execution_results[callback_key] = callback_fingerprint
-                self._persist_lifecycle()
-                if callback_key is not None and callback_key in self._pending_close_execution_results:
+                if not self._persist_lifecycle():
+                    snapshot = self.lifecycle.snapshot
+                    self.state = replace(
+                        self.state,
+                        put_open=snapshot.open_quantity.get("put", 0) > 0,
+                        call_open=snapshot.open_quantity.get("call", 0) > 0,
+                        put_exit_pending=False if leg_id == "put" else self.state.put_exit_pending,
+                        call_exit_pending=False if leg_id == "call" else self.state.call_exit_pending,
+                    )
+                    return
+                if callback_key in self._pending_close_execution_results:
                     self._pending_close_execution_results.pop(callback_key, None)
                     self._applied_close_execution_results[callback_key] = callback_fingerprint
                 action_kind = action.kind

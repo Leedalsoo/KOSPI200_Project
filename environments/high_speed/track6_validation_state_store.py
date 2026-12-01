@@ -56,17 +56,62 @@ class Track6ValidationStateStore:
             ) from exc
 
     def append(self, snapshot: dict[str, Any]) -> str:
+        return self._append(snapshot, required_receipts=None)
+
+    def append_if_receipts_unseen(
+        self, snapshot: dict[str, Any], receipts: dict[str, str],
+    ) -> str | None:
+        if not isinstance(receipts, dict) or not receipts:
+            raise ValueError("TRACK6_VALIDATION_STATE_RECEIPTS_REQUIRED")
+        normalized = {str(key): str(value) for key, value in receipts.items()}
+        if any(not key or not value for key, value in normalized.items()):
+            raise ValueError("TRACK6_VALIDATION_STATE_RECEIPT_INVALID")
+        return self._append(snapshot, required_receipts=normalized)
+
+    def _append(
+        self, snapshot: dict[str, Any], *, required_receipts: dict[str, str] | None,
+    ) -> str | None:
         if str(snapshot.get("run_id", "")) != self.run_id:
             raise Track6ValidationStateStoreError("TRACK6_VALIDATION_RUN_ID_MISMATCH")
         self.root.mkdir(parents=True, exist_ok=True)
-        # Serialize the read/validate/sequence/append transaction across processes.
-        # The non-blocking lock makes a second writer fail closed rather than
-        # append a duplicate sequence against a stale chain head.
+        # Receipt uniqueness and hash-chain append share the same cross-process lock.
         lock_handle = self._acquire_writer_lock()
         try:
-            # Revalidate the persisted append-only chain before every append.
-            # A cached in-memory head must not bypass on-disk integrity checks.
             prior = self.load_latest() if self.path.exists() else self._last_record
+            prior_snapshot = prior.get("snapshot", {}) if prior else {}
+            prior_receipts = prior_snapshot.get("applied_close_execution_receipts", {})
+            if not isinstance(prior_receipts, dict):
+                raise Track6ValidationStateStoreError("TRACK6_VALIDATION_STATE_RECEIPTS_INVALID")
+            prior_receipts = {str(key): str(value) for key, value in prior_receipts.items()}
+
+            if required_receipts is not None:
+                for key, fingerprint in required_receipts.items():
+                    existing = prior_receipts.get(key)
+                    if existing is not None:
+                        if existing != fingerprint:
+                            raise Track6ValidationStateStoreError(
+                                "TRACK6_VALIDATION_STATE_RECEIPT_IDENTITY_CONFLICT"
+                            )
+                        return None
+
+            snapshot_to_write = dict(snapshot)
+            snapshot_receipts = snapshot_to_write.get("applied_close_execution_receipts", {})
+            if not isinstance(snapshot_receipts, dict):
+                raise Track6ValidationStateStoreError("TRACK6_VALIDATION_STATE_RECEIPTS_INVALID")
+            merged_receipts = dict(prior_receipts)
+            for key, value in snapshot_receipts.items():
+                key, value = str(key), str(value)
+                existing = merged_receipts.get(key)
+                if existing is not None and existing != value:
+                    raise Track6ValidationStateStoreError(
+                        "TRACK6_VALIDATION_STATE_RECEIPT_IDENTITY_CONFLICT"
+                    )
+                merged_receipts[key] = value
+            if required_receipts is not None:
+                merged_receipts.update(required_receipts)
+            if prior_receipts or snapshot_receipts or required_receipts is not None:
+                snapshot_to_write["applied_close_execution_receipts"] = merged_receipts
+
             sequence = int(prior.get("sequence", 0)) + 1 if prior else 1
             previous_hash = str(prior.get("record_sha256", "")) if prior else None
             body = {
@@ -74,7 +119,7 @@ class Track6ValidationStateStore:
                 "run_id": self.run_id,
                 "sequence": sequence,
                 "previous_record_sha256": previous_hash,
-                "snapshot": snapshot,
+                "snapshot": snapshot_to_write,
             }
             digest = hashlib.sha256(self._canonical(body)).hexdigest()
             record = dict(body, record_sha256=digest)
@@ -89,7 +134,7 @@ class Track6ValidationStateStore:
             self._last_record = {
                 "sequence": sequence,
                 "record_sha256": digest,
-                "snapshot": snapshot,
+                "snapshot": snapshot_to_write,
             }
             return digest
         finally:

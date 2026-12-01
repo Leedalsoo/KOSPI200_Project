@@ -175,3 +175,71 @@ def test_s6_replayed_execution_id_with_different_contract_identity_fails_closed(
 
     with pytest.raises(Track6LifecycleRecoveryError, match="IDENTITY_CONFLICT"):
         restored.on_execution_result("DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", result)
+
+
+
+def test_s6_stale_runtime_instance_does_not_append_duplicate_callback_snapshot(tmp_path):
+    strategy_a, store = _strategy_with_two_open_legs(tmp_path)
+    strategy_b = Track6DailyTailInsurance(
+        lifecycle_config=strategy_a.lifecycle_config,
+        lifecycle_state_store=store,
+        lifecycle_run_id=strategy_a.lifecycle_run_id,
+    )
+    lifecycle_b = strategy_b._ensure_lifecycle("20261102")
+    assert lifecycle_b is not None
+    lifecycle_b.complete_restart_reconciliation(
+        open_orders={}, positions={"put": 1, "call": 1}, order_ids_match=True,
+    )
+    strategy_b.state = Track6State(
+        is_active=True, bought_date="20261102", put_open=True, call_open=True,
+    )
+    result = type("SyntheticResult", (), {})()
+    result.group_complete = True
+    result.position_flat = False
+    result.pending_legs = 0
+    result.reports = (type("SyntheticReport", (), {
+        "status": "FILLED",
+        "filled_quantity": 1,
+        "client_order_id": "PUT-CLOSE-CONCURRENT-1",
+        "execution_id": "SYNTHETIC-S6-CONCURRENT-CLOSE-001",
+        "group_id": "S6-STRATEGYHUB-GROUP",
+        "leg_id": "put",
+        "instrument_id": "SYNTHETIC:PUT-1",
+    })(),)
+
+    strategy_a.on_execution_result("DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", result)
+    first_sequence = store.load_latest()["sequence"]
+    strategy_b.on_execution_result("DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", result)
+
+    latest = store.load_latest()
+    assert latest["sequence"] == first_sequence
+    assert latest["snapshot"]["open_quantity"] == {"put": 0, "call": 1}
+    assert strategy_b.lifecycle.snapshot.open_quantity == {"put": 0, "call": 1}
+    assert strategy_b.lifecycle.snapshot.status.value == "RECONCILIATION_REQUIRED"
+    assert strategy_b.state.put_open is False
+    assert strategy_b.state.call_open is True
+
+
+
+def test_s6_close_callback_without_stable_order_identity_fails_closed(tmp_path):
+    import pytest
+    from core.strategy.track6_daily_tail_insurance import Track6LifecycleRecoveryError
+
+    strategy, store = _strategy_with_two_open_legs(tmp_path)
+    result = type("SyntheticResult", (), {})()
+    result.group_complete = True
+    result.position_flat = False
+    result.pending_legs = 0
+    result.reports = (type("SyntheticReport", (), {
+        "status": "FILLED",
+        "filled_quantity": 1,
+        "group_id": "S6-STRATEGYHUB-GROUP",
+        "leg_id": "put",
+    })(),)
+    before = store.load_latest()
+
+    with pytest.raises(Track6LifecycleRecoveryError, match="IDENTITY_MISSING"):
+        strategy.on_execution_result("DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", result)
+
+    assert store.load_latest()["record_sha256"] == before["record_sha256"]
+    assert strategy.lifecycle.snapshot.open_quantity == {"put": 1, "call": 1}
