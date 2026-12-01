@@ -2954,3 +2954,18 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - Code/test commit 90cb7d7cb90686d62e7e23bedc28c67b94df4bcf ? fix: include contract identity in execution fingerprints. Exactly 3 source/test files committed and non-force pushed to origin/Project200; post-push fetch and live ls-remote both verified 90cb7d7cb90686d62e7e23bedc28c67b94df4bcf.
 - No.1938 push correction: after explicit user approval, code/test commit 414fcc5ea87b960944afefa2200a974688cb6b61 and documentation commit 8858615b336b41e4e634deccf0423c323ae958a8 were non-force pushed. The No.1939 code commit above is the current remote head.
 - Root was subsequently fast-forwarded after confirming no overlap with the 203 pre-existing dirty/untracked paths. Root / isolated worktree / origin/Project200 were aligned after the No.1939 documentation update; the final live SHA was verified after the last non-force push. The 203 pre-existing status entries were identical before and after fast-forward. The isolated worktree is clean.
+
+## 2026-12-01 A10 Stage 3-4 OPEN classification refresh - No.1950
+
+- Reconciled latest A10 roadmap, decision card 1-A~1-E, No.1546, No.1941-1949, No.1564, and Project200 source/tests. Candidate scope remains S6 only (1-D); no strategy scope expansion.
+- No.1945's local callback receipt/restart/concurrency OPEN statements are superseded by No.1947-1949: D-019 durable receipt in lifecycle snapshot; D-020 atomic cross-process receipt uniqueness; D-021 stable client-order identity fail-closed; D-022 expected-sequence guard for distinct PUT/CALL callbacks. These are VALIDATION_ONLY_PASS, not broker-authoritative execution guarantees.
+- Latest regression evidence: focused S6/lifecycle/state-store/validation-only 232 passed; full py -m pytest -q -rs 1,795 passed / 0 skipped / 0 failed; compileall, scoped Ruff F821/F841 and git diff --check PASS. Do not rerun proven boundaries without a materially new case.
+- OPEN classification:
+  - External broker exactly-once/provider idempotency, authoritative execution receipt/outbox ACK, reconciliation watermark, and actual broker late-fill/terminal-close: Stage 6 provider-contract checks, required before any real order; not implementable by inventing synthetic provider semantics.
+  - 1-C account loss/allocation/concurrency values: null/fail-closed allowed restriction; new entry remains blocked.
+  - S6 first_rank and timeout_split: explicit Stage 3-4 user decision gate; remain null/fail-closed until selected. No.1564's four combinations are validation-only and are not operational selection.
+  - No.1885 Track7 reservation restore: outside current S6 scope, OPEN/UNAPPROVED; required before S7 re-entry. No.1869 S4 checkpoint: outside scope while S4 is DISABLED. Multi-strategy allocator: outside single-S6 scope. DB error: N/A, no DB backend in S6 validation store.
+  - KIS identity/multiplier/tick/tradability/fees/tax/margin: Stage 6 official field-by-field verification.
+- Stage 3-1/3-2/3-3 remain PASS. Stage 3-4 remains PARTIAL; T4 completion is not declared and Stage 4 is not started. Next blocking user decisions: choose first_rank 5 or 6 and timeout_split per_order or shared_elapsed, or explicitly adopt one No.1564 validation candidate as the operational candidate. Keep 1-C null/fail-closed unless numeric limits are supplied.
+- No Live/REAL_VTS/account/order API, collector restart, new data collection, .env/operating config/scheduler/token-cache change. Root raw/Canonical/manifest and preserved worktrees unchanged.
+- Notion record: https://app.notion.com/p/4295f4f6eaa181b0b0c6c4b8a63879d2 (No.1950).

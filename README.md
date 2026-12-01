@@ -2840,3 +2840,11 @@ S1 validation-input/spec and shared single-order/multi-leg Virtual Runtime plumb
 - Code/test commit 90cb7d7cb90686d62e7e23bedc28c67b94df4bcf ? fix: include contract identity in execution fingerprints. Exactly 3 source/test files committed and non-force pushed to origin/Project200; post-push fetch and live ls-remote both verified 90cb7d7cb90686d62e7e23bedc28c67b94df4bcf.
 - No.1938 push correction: after explicit user approval, code/test commit 414fcc5ea87b960944afefa2200a974688cb6b61 and documentation commit 8858615b336b41e4e634deccf0423c323ae958a8 were non-force pushed. The No.1939 code commit above is the current remote head.
 - Root was subsequently fast-forwarded after confirming no overlap with the 203 pre-existing dirty/untracked paths. Root / isolated worktree / origin/Project200 were aligned after the No.1939 documentation update; the final live SHA was verified after the last non-force push. The 203 pre-existing status entries were identical before and after fast-forward. The isolated worktree is clean.
+
+## A10 Stage 3-4 status - 2026-12-01 (No.1950)
+
+- Current candidate: S6 only. Stage 3-1/3-2/3-3 PASS; Stage 3-4 PARTIAL; T4 completion and Stage 4 entry not declared.
+- Local validation lifecycle receipt/restart/concurrency gaps D-019-D-022 are fixed and VALIDATION_ONLY_PASS (No.1947-1949). Full pytest: 1,795 passed / 0 skipped / 0 failed.
+- Broker-authoritative exactly-once/idempotency/ACK/reconciliation and actual broker late-fill/terminal-close remain Stage 6 provider-contract checks; no Live or account API access before separate approval.
+- 1-C remains null/fail-closed; S6 first_rank and timeout_split require explicit user decision. No.1564 combinations remain validation-only.
+- No.1950: https://app.notion.com/p/4295f4f6eaa181b0b0c6c4b8a63879d2

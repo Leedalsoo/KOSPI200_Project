@@ -2930,3 +2930,12 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - After authoritative real-account API inputs become available, rematch the complete affected code path against confirmed account/instrument identity, expiry, multiplier, units, fees, taxes, margin, event identity, and lifecycle contracts. Synthetic PASS never becomes Live/Production PASS by implication.
 - When a failing test reproduces a source-code defect: add/adjust the failing regression first, modify the actual source, rerun focused and relevant regression suites, run compileall/scoped Ruff/diff checks, explicitly stage only authored files, commit, non-force push to origin/Project200, then fetch and verify the live remote HEAD. A test-only or documentation-only record is not a substitute for a source fix.
 - Keep No.1884 pending-aware group-scoped reservation release. No.1885 durable restore/source-of-truth/ownership/lease-fencing/outbox/broker-reconciliation/restart-ACK policy remains OPEN / UNAPPROVED unless a newer approved Notion decision supersedes it.
+
+## A10 Stage 3-4 current gate - No.1950 (2026-12-01)
+
+- S6-only scope. Stage 3-1/3-2/3-3 remain PASS; Stage 3-4 PARTIAL. Do not declare T4 complete or start Stage 4 until the remaining explicit user decision gate is resolved.
+- No.1947-1949 supersede No.1945's earlier local callback gap: local durable receipt across restart, cross-process atomic receipt uniqueness, stable-order identity fail-closed, and stale distinct callback sequence guard are VALIDATION_ONLY_PASS. Latest full pytest: 1,795 passed / 0 skipped / 0 failed; focused S6/lifecycle/state-store/validation-only: 232 passed.
+- External broker exactly-once/provider idempotency, broker-authoritative receipt/outbox ACK/reconciliation, and actual broker late-fill/terminal-close are Stage 6 provider-contract checks. Do not invent provider semantics or attempt those checks before separate Stage 6 approval.
+- No.1885 Track7 restore and No.1869 S4 checkpoint remain out of current S6 candidate scope (OPEN/UNAPPROVED or DISABLED); multi-strategy allocator out of scope; DB error N/A because the S6 validation store has no DB backend.
+- 1-C account limits remain null/fail-closed, so new entry remains blocked. S6 first_rank and timeout_split remain null/fail-closed and are explicit Stage 3-4 completion decisions. Do not infer them from No.1564 validation-only combinations.
+- Full classification and user decision request: https://app.notion.com/p/4295f4f6eaa181b0b0c6c4b8a63879d2 (No.1950).
