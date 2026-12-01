@@ -1,3 +1,14 @@
+## 2026-12-01 A10 Stage 3-4 S6 cross-process receipt atomicity and identity fail-closed (No.1948)
+
+- Follow-up to No.1947: S6 local callback receipt uniqueness now executes inside the same per-run cross-process writer lock as hash-chain append. A duplicate event with the same fingerprint is not appended; the strategy reloads the latest durable lifecycle snapshot rather than writing stale in-memory state. A changed fingerprint for the same event key is rejected.
+- D-020 (high): stale runtime instance could append an older lifecycle snapshot after another process had already committed the same callback. Fixed by atomic receipt compare-and-append and latest-snapshot restoration.
+- D-021 (high): a close callback without stable client-order identity could mutate lifecycle without a durable receipt key. It now fails closed with `TRACK6_CLOSE_EXECUTION_IDENTITY_MISSING` before lifecycle mutation.
+- Tests: multiprocessing duplicate receipt test, stale runtime-instance replay test, identity-missing no-mutation test, same-process persistence retry regressions. S6/lifecycle/state-store/validation-only focused suite **243 passed**; full `py -m pytest -q -rs` **1,793 passed / 0 skipped / 0 failed** (115.32s). Compileall, scoped Ruff F821/F841, and `git diff --check` PASS.
+- Validation input recovery reused the No.1534 / No.1944 procedure: 98 preserved replay/synthetic files temporarily copied after source/destination SHA and pinned manifest verification, then removed. Root and preserved source trees unchanged.
+- Code commit `e449e3a8d808377a483907aab116b20f46441ef0` (`fix: atomically deduplicate S6 callback receipts`), five explicitly staged source/test files, non-force pushed to `origin/Project200`. Root fast-forwarded; Root dirty/untracked 203 preserved.
+- This proves local validation-store receipt uniqueness across process instances; it does NOT prove external broker side-effect exactly-once, provider idempotency, authoritative broker receipt/ACK, reconciliation watermark, or actual KIS late-fill/terminal-close. Those provider semantics remain Stage 6-only.
+- 1-C account daily-loss/allocation/priority/concurrent-hold values and S6 `first_rank` (5/6) / `timeout_split` (`per_order` / `shared_elapsed`) remain null/fail-closed. **Stage 3-4 PARTIAL; T4 completion not declared; Stage 4 not started.** Detailed record: https://app.notion.com/p/4295f4f6eaa181c78ec0d4d6919afd80 (No.1948).
+
 ## 2026-12-01 A10 Stage 3-4 S6 durable callback receipt implementation (No.1947)
 
 - Scope: confirmed 1-D S6-only candidate; Stage 3-4 implementation is validation-only. No Live/REAL_VTS/account/order API, collector restart, new collection, .env/operating config/scheduler/token-cache access.
