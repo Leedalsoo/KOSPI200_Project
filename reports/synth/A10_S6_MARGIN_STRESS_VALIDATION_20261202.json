@@ -1,0 +1,158 @@
+{
+    "schema_version":  "a10-s6-margin-stress-validation-v1",
+    "date_kst":  "2026-12-02",
+    "base_project200_head":  "e2f8920ae94316034cfdd9e54d325be62969f5b0",
+    "work_branch":  "work/a10-s6-margin-stress-20261202",
+    "scope":  "A10 Stage 6-8 S6 validation-only margin sensitivity",
+    "validation_only":  true,
+    "runtime_eligible":  false,
+    "allow_kis_api":  false,
+    "allow_live_orders":  false,
+    "allow_real_account":  false,
+    "margin_model_status":  "SYNTHETIC_ASSUMPTION_ONLY",
+    "account_specific_margin_required_krw":  null,
+    "broker_margin_schedule_verified":  false,
+    "fee_model_id":  "KIS_STANDARD_BRANCH_ONLINE_KOSPI200_OPTION_2025_10_27",
+    "fee_source_url":  "https://m.koreainvestment.com/main/customer/guide/_static/TF04ae010000.jsp?tab=3",
+    "synthetic_contract_multiplier_krw":  250000,
+    "synthetic_quantity_per_leg":  1,
+    "entry_pair":  [
+                       {
+                           "leg":  "PUT",
+                           "premium_points":  "1.15"
+                       },
+                       {
+                           "leg":  "CALL",
+                           "premium_points":  "1.26"
+                       }
+                   ],
+    "model":  {
+                  "funding_floor_formula":  "gross option premium + public-reference entry fee + conservative exit-fee reserve",
+                  "hypothetical_overlay_formula":  "gross option premium * user-independent synthetic add-on rate",
+                  "total_sensitivity_formula":  "funding floor + hypothetical additional margin overlay",
+                  "overlay_rates":  [
+                                        "0",
+                                        "0.10",
+                                        "0.25",
+                                        "0.50",
+                                        "0.75",
+                                        "1.00",
+                                        "2.00"
+                                    ],
+                  "overlay_semantics":  "hypothetical collateral add-on only; not an exchange or broker margin rate",
+                  "currency":  "KRW"
+              },
+    "not_used_as_authority":  {
+                                  "virtual_futures_margin_engine":  true,
+                                  "broker_margin_schedule_or_account_snapshot":  true,
+                                  "account_capital_or_available_cash":  true,
+                                  "operational_risk_profile":  true
+                              },
+    "not_modeled":  {
+                        "actual_option_buyer_margin_or_premium_settlement_rule":  true,
+                        "broker_account_specific_initial_or_maintenance_margin":  true,
+                        "portfolio_offset_or_spread_margin_benefit":  true,
+                        "intraday_margin_change_or_margin_call":  true,
+                        "tax":  true,
+                        "actual_contract_multiplier_and_tradability":  true
+                    },
+    "cases":  [
+                  {
+                      "hypothetical_additional_margin_rate_of_gross_premium":  "0",
+                      "gross_premium_krw":  "602500.00",
+                      "entry_fee_reserve_krw":  2383,
+                      "conservative_exit_fee_reserve_krw":  2383,
+                      "premium_and_fee_funding_floor_krw":  "607266.00",
+                      "hypothetical_additional_margin_krw":  "0.00",
+                      "hypothetical_total_funding_sensitivity_krw":  "607266.00",
+                      "operational_admission":  "NOT_EVALUATED"
+                  },
+                  {
+                      "hypothetical_additional_margin_rate_of_gross_premium":  "0.10",
+                      "gross_premium_krw":  "602500.00",
+                      "entry_fee_reserve_krw":  2383,
+                      "conservative_exit_fee_reserve_krw":  2383,
+                      "premium_and_fee_funding_floor_krw":  "607266.00",
+                      "hypothetical_additional_margin_krw":  "60250.00",
+                      "hypothetical_total_funding_sensitivity_krw":  "667516.00",
+                      "operational_admission":  "NOT_EVALUATED"
+                  },
+                  {
+                      "hypothetical_additional_margin_rate_of_gross_premium":  "0.25",
+                      "gross_premium_krw":  "602500.00",
+                      "entry_fee_reserve_krw":  2383,
+                      "conservative_exit_fee_reserve_krw":  2383,
+                      "premium_and_fee_funding_floor_krw":  "607266.00",
+                      "hypothetical_additional_margin_krw":  "150625.00",
+                      "hypothetical_total_funding_sensitivity_krw":  "757891.00",
+                      "operational_admission":  "NOT_EVALUATED"
+                  },
+                  {
+                      "hypothetical_additional_margin_rate_of_gross_premium":  "0.50",
+                      "gross_premium_krw":  "602500.00",
+                      "entry_fee_reserve_krw":  2383,
+                      "conservative_exit_fee_reserve_krw":  2383,
+                      "premium_and_fee_funding_floor_krw":  "607266.00",
+                      "hypothetical_additional_margin_krw":  "301250.00",
+                      "hypothetical_total_funding_sensitivity_krw":  "908516.00",
+                      "operational_admission":  "NOT_EVALUATED"
+                  },
+                  {
+                      "hypothetical_additional_margin_rate_of_gross_premium":  "0.75",
+                      "gross_premium_krw":  "602500.00",
+                      "entry_fee_reserve_krw":  2383,
+                      "conservative_exit_fee_reserve_krw":  2383,
+                      "premium_and_fee_funding_floor_krw":  "607266.00",
+                      "hypothetical_additional_margin_krw":  "451875.00",
+                      "hypothetical_total_funding_sensitivity_krw":  "1059141.00",
+                      "operational_admission":  "NOT_EVALUATED"
+                  },
+                  {
+                      "hypothetical_additional_margin_rate_of_gross_premium":  "1.00",
+                      "gross_premium_krw":  "602500.00",
+                      "entry_fee_reserve_krw":  2383,
+                      "conservative_exit_fee_reserve_krw":  2383,
+                      "premium_and_fee_funding_floor_krw":  "607266.00",
+                      "hypothetical_additional_margin_krw":  "602500.00",
+                      "hypothetical_total_funding_sensitivity_krw":  "1209766.00",
+                      "operational_admission":  "NOT_EVALUATED"
+                  },
+                  {
+                      "hypothetical_additional_margin_rate_of_gross_premium":  "2.00",
+                      "gross_premium_krw":  "602500.00",
+                      "entry_fee_reserve_krw":  2383,
+                      "conservative_exit_fee_reserve_krw":  2383,
+                      "premium_and_fee_funding_floor_krw":  "607266.00",
+                      "hypothetical_additional_margin_krw":  "1205000.00",
+                      "hypothetical_total_funding_sensitivity_krw":  "1812266.00",
+                      "operational_admission":  "NOT_EVALUATED"
+                  }
+              ],
+    "interpretation":  [
+                           "The premium-and-fee funding floor is a synthetic calculation using the existing validation-only public fee reference and synthetic multiplier.",
+                           "The add-on rates are stress assumptions only; they are not observed, official, or recommended operating margin rates.",
+                           "No account capital, free cash, broker margin requirement, or operational admission decision is inferred or evaluated.",
+                           "The generic Virtual futures MarginEngine is deliberately not reused as an option margin authority.",
+                           "Actual broker margin and option premium settlement remain OPEN; null is not treated as zero."
+                       ],
+    "final_status":  "VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE",
+    "test_data_registry":  {
+                               "registry_sha256":  "5D3EA7B6FA4201495D5A2357B93209087C2E77A0E58EB72309CFE673876A5709",
+                               "entries":  99,
+                               "sha256_matches":  99,
+                               "temporary_materialized":  97,
+                               "existing_tracked":  2,
+                               "temporary_removed":  97,
+                               "mismatches":  0,
+                               "source_files_modified":  false
+                           },
+    "tests":  {
+                  "focused":  "12 passed",
+                  "validation_only":  "161 passed",
+                  "full_pytest":  "1873 passed / 0 skipped / 0 failed",
+                  "compileall":  "PASS",
+                  "ruff":  "PASS",
+                  "json_parse":  "PASS",
+                  "git_diff_check":  "PASS"
+              }
+}
