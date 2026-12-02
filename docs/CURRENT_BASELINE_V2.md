@@ -3088,3 +3088,12 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - 다음 A10 단계는 Stage 6 별도 Notion 서면 승인 대기다. Stage 6-1~6-10, Live/REAL_VTS/실계좌/provider/order API는 별도 승인 범위 전까지 시작하지 않는다.
 - `NOT_READY_FOR_LIVE / BLOCKED_BY_SEPARATE_STAGE6_APPROVAL` 유지. 계좌 위험값 null/fail-closed, authoritative contract/cost/provider inputs OPEN.
 - 상세 기록: Notion No.1965.
+
+## A10 Stage 6 Validation-only 진행 업데이트 — 2026-12-02 (No.1966)
+
+- 사용자 승인: Stage 6-1~6-10 Validation-only. No.1965의 별도 승인 대기 문구는 이 범위에 한해 No.1966 승인으로 대체됐다. 실계좌/Live/REAL_VTS/실제 주문/provider API/신규 실시간 수집/collector restart/.env/token cache/scheduler/운영설정은 계속 금지.
+- No.1964의 완료 검증은 재사용하고 반복하지 않는다.
+- 6-3: stale expiry row 선택 결함 D-025 재현·수정. 코드 커밋 cce17baec922504c0f3dc20c56116a2c5b7287cd; 계약 소스 6 passed, 하위 S6 회귀 25 passed. 실제 KIS contract binding/multiplier/tick/tradability는 OPEN.
+- 6-5: synthetic fail-closed 검증 결과 재사용. 실제 1-C 계좌 위험값 null/fail-closed.
+- 6-8: KIS 영업점 온라인 수수료표 및 파생상품 양도소득세 법정 10% 근거 확인. 실제 계좌별 수수료, 슬리피지, 증거금 및 S6 비용 포함 max-loss 모델은 OPEN.
+- 현재 판정 VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE. 상세는 Notion No.1966 및 결함 대장 D-025.

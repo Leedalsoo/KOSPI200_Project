@@ -3048,3 +3048,12 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - 다음 A10 단계는 Stage 6 별도 Notion 서면 승인이다. 승인 범위가 특정되기 전 Stage 6-1~6-10, Live/REAL_VTS/실계좌/provider/order API는 시작하지 않는다.
 - 최종 판정 `NOT_READY_FOR_LIVE`; 상태 `BLOCKED_BY_SEPARATE_STAGE6_APPROVAL`. 1-C 계좌 위험값 및 V6-3/V6-5/V6-8 authoritative inputs는 null/OPEN fail-closed.
 - 최신 기록: Notion No.1965 `[No.1965 답변내용요약] A10 재개 요청 기준선 재확인 및 다음 단계 승인 게이트 (2026-12-02)`.
+
+## A10 Stage 6 approval update — No.1966 (2026-12-02)
+
+- Stage 6-1~6-10 Validation-only is explicitly user-approved. This supersedes No.1965's previous approval-wait status for the Validation-only scope only. Real account/Live/REAL_VTS/order API/provider/new real-time collection/collector restart/.env/token cache/scheduler/operational config remain prohibited.
+- Continue from No.1964's incomplete boundaries only; reuse completed validation evidence and do not repeat it.
+- Stage 6-3 D-025 stale-expiry contract selection defect fixed and pushed: `cce17baec922504c0f3dc20c56116a2c5b7287cd`; 6 contract-source tests and 25 downstream S6 regression tests passed.
+- Stage 6-5 synthetic risk gate evidence reused; actual 1-C account risk values remain null/fail-closed.
+- Stage 6-8 public KIS branch-account fee schedule and statutory derivatives capital-gains rate checked. Actual account fee tier, slippage, margin and S6 fee-inclusive max-loss integration remain OPEN.
+- Current verdict: `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`. Details: `docs/A10_V6_VALIDATION_ONLY_REPORT_20261202.md`, Notion No.1966, defect ledger D-025.

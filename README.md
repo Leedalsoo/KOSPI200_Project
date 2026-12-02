@@ -2963,3 +2963,11 @@ S1 validation-input/spec and shared single-order/multi-leg Virtual Runtime plumb
 - A10 다음 단계는 Stage 6 별도 Notion 서면 승인 대기. 승인 전 Live/REAL_VTS/실계좌/provider/order API 작업 금지.
 - 판정 `NOT_READY_FOR_LIVE`; 상태 `BLOCKED_BY_SEPARATE_STAGE6_APPROVAL`. 기존 완료 검증은 중복 실행하지 않는다.
 - 근거: Notion No.1965 `[No.1965 답변내용요약] A10 재개 요청 기준선 재확인 및 다음 단계 승인 게이트 (2026-12-02)`.
+
+## A10 Stage 6 Validation-only 진행 — 2026-12-02 (No.1966)
+
+- Stage 6-1~6-10 Validation-only scope is explicitly user-approved. This supersedes No.1965's earlier wait-for-approval status only for validation-only tasks.
+- No.1964 completed evidence is reused. D-025 stale-expiry Option Master row selection defect fixed; code commit `cce17baec922504c0f3dc20c56116a2c5b7287cd` pushed to Project200; contract tests 6 passed and downstream S6 regression 25 passed.
+- 1-C actual account risk values remain null/fail-closed. Public KIS standard branch fee schedule and derivatives capital-gains tax rate are documented; account-specific fee, actual slippage/margin and S6 fee-inclusive max-loss remain OPEN.
+- No Live/REAL_VTS/account/order API/provider/new real-time collection/collector restart/.env/token cache/scheduler/operational configuration changes.
+- Current verdict: `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`. See No.1966 and `docs/A10_V6_VALIDATION_ONLY_REPORT_20261202.md`.
