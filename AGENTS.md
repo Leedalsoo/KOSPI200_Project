@@ -1,3 +1,14 @@
+## 2026-12-02 A10 Stage 6-8 follow-up - S6 synthetic slippage sensitivity (No.1971)
+
+- Added a reproducible validation-only BUY-entry slippage stress grid using relative premium bps (0/25/50/100/250/300/350/500); values are synthetic sensitivity inputs, not observed spreads, tick sizes, or operational thresholds.
+- Sample pair: synthetic 1.15P/1.26P, multiplier KRW 250,000 per leg, quantity 1, validation max-loss cap KRW 622,500. Existing public branch-account fee reference and conservative exit-fee reserve are recalculated at each adjusted entry premium.
+- Results: 250 bps -> fee-inclusive max-loss reserve **KRW 622,448.50** (KRW 51.50 headroom); 300 bps -> **KRW 625,483.00** (KRW 2,983.00 over cap). Higher stress levels fail the synthetic cap; no threshold is promoted to an operational setting.
+- Exit slippage, observed bid/ask spread, market impact, actual contract multiplier, account-specific fee tier, broker margin, and tax remain unmodeled/OPEN. `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE` unchanged.
+- Tests: slippage stress **7 passed**; full pytest **1,851 passed / 0 skipped / 0 failed** (127.39s). 99 registry inputs SHA-256 verified; 97 temporary copies restored then removed, 2 existing tracked inputs retained; mismatch 0. Ruff, compileall, JSON parse, and diff-check PASS.
+- Evidence: `reports/synth/A10_S6_SLIPPAGE_STRESS_VALIDATION_20261202.json`; SHA-256 `F21E10599C8A54BF6FDDA860395E5897528F01AC7F30D20CA9E1B5101858FF86`. Reproduction script: `verification/s6_slippage_stress_validation_20261202.py`.
+- Validation commit `9895217d643056652d748d368df8cc626739c8c2` pushed non-force; `origin/Project200` HEAD verified. Notion No.1971.
+- No Live/REAL_VTS/real account/order API/new collection/collector restart/.env/token cache/scheduler/operating config changes. Root's 204 dirty/untracked entries preserved.
+
 ## 2026-12-02 A10 Stage 6-8 follow-up - S6 contract quantity integrity (No.1970)
 
 - D-029 (medium): S6 validation-only fee and admission paths silently coerced fractional/bool contract quantities with `int(quantity)`, allowing premium, fee, and stored reservation quantity to disagree.

@@ -1,3 +1,12 @@
+## 2026-12-02 Post-report follow-up - S6 synthetic slippage sensitivity (No.1971)
+
+- A reproducible validation-only sensitivity grid applies synthetic adverse BUY-entry premium uplift at 0/25/50/100/250/300/350/500 bps. This is a relative premium basis, not a tick-size assumption or observed execution slippage.
+- Synthetic 1.15P/1.26P pair, KRW 250,000 multiplier per leg, quantity 1, and KRW 622,500 validation cap: 250 bps produces KRW 622,448.50 max-loss reserve (KRW 51.50 headroom); 300 bps produces KRW 625,483.00 (KRW 2,983.00 over cap). This is stress evidence only, not an operating threshold.
+- Existing public branch fee reference and conservative exit-fee reserve are recalculated at each adjusted entry premium. Exit slippage, observed spread, market impact, actual multiplier, account fee tier, broker margin, and tax remain unmodeled/OPEN.
+- Slippage tests **7 passed**; full pytest **1,851 passed / 0 skipped / 0 failed** (127.39s). 99 registry inputs SHA-256 verified, 97 restored temporarily and removed, 2 existing tracked retained, mismatch 0. Ruff, compileall, JSON parse, and diff-check PASS.
+- Evidence JSON `reports/synth/A10_S6_SLIPPAGE_STRESS_VALIDATION_20261202.json`, SHA-256 `F21E10599C8A54BF6FDDA860395E5897528F01AC7F30D20CA9E1B5101858FF86`; reproduction script `verification/s6_slippage_stress_validation_20261202.py`.
+- Validation commit `9895217d643056652d748d368df8cc626739c8c2` pushed non-force; Notion No.1971. Stage 6-8 remains PARTIAL and `NOT_READY_FOR_LIVE`.
+
 ## 2026-12-02 Post-report validation-only follow-up - S6 contract quantity integrity (No.1970)
 
 - D-029 (medium): the S6 fee calculator and entry gate used `int(quantity)`, silently accepting fractional and boolean quantities. Gross premium could use the original quantity while fee and persisted reservation quantity used the truncated integer.
