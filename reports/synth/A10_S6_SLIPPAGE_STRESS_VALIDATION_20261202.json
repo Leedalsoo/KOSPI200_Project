@@ -1,0 +1,301 @@
+{
+  "schema_version": "a10-s6-slippage-stress-validation-v1",
+  "validation_only": true,
+  "runtime_eligible": false,
+  "allow_kis_api": false,
+  "allow_live_orders": false,
+  "fee_model_id": "KIS_STANDARD_BRANCH_ONLINE_KOSPI200_OPTION_2025_10_27",
+  "fee_source_url": "https://m.koreainvestment.com/main/customer/guide/_static/TF04ae010000.jsp?tab=3",
+  "scenario_provenance": "synthetic sensitivity grid; no observed spread, fills, or slippage samples",
+  "synthetic_contract_multiplier_krw": 250000,
+  "synthetic_quantity_per_leg": 1,
+  "base_pair": [
+    {
+      "leg": "PUT",
+      "premium_points": "1.15"
+    },
+    {
+      "leg": "CALL",
+      "premium_points": "1.26"
+    }
+  ],
+  "slippage_model": {
+    "side": "BUY entry only",
+    "unit": "relative basis points of option premium",
+    "scenarios_bps": [
+      0,
+      25,
+      50,
+      100,
+      250,
+      300,
+      350,
+      500
+    ],
+    "not_a_tick_size_or_operational_threshold": true
+  },
+  "not_modeled": {
+    "observed_bid_ask_spread": true,
+    "exit_slippage": true,
+    "market_impact": true,
+    "account_specific_fee_tier": true,
+    "authoritative_contract_multiplier": true,
+    "broker_margin": true,
+    "tax": true
+  },
+  "cases": [
+    {
+      "slippage_bps": 0,
+      "slippage_semantics": "synthetic BUY entry premium uplift; bps of premium, not ticks",
+      "gross_premium_krw": "602500.00",
+      "entry_slippage_cost_krw": "0.00",
+      "entry_fee_reserve_krw": 2383,
+      "conservative_exit_fee_reserve_krw": 2383,
+      "max_loss_reserve_krw": "607266.00",
+      "validation_max_loss_cap_krw": "622500",
+      "headroom_krw": "15234.00",
+      "cap_overage_krw": "0.00",
+      "within_validation_cap": true,
+      "legs": [
+        {
+          "leg": "PUT",
+          "base_premium_points": "1.15",
+          "synthetic_adverse_entry_premium_points": "1.15",
+          "gross_premium_krw": "287500.00",
+          "entry_fee_krw": 1137,
+          "conservative_exit_fee_reserve_krw": 1137
+        },
+        {
+          "leg": "CALL",
+          "base_premium_points": "1.26",
+          "synthetic_adverse_entry_premium_points": "1.26",
+          "gross_premium_krw": "315000.00",
+          "entry_fee_krw": 1246,
+          "conservative_exit_fee_reserve_krw": 1246
+        }
+      ]
+    },
+    {
+      "slippage_bps": 25,
+      "slippage_semantics": "synthetic BUY entry premium uplift; bps of premium, not ticks",
+      "gross_premium_krw": "604006.25",
+      "entry_slippage_cost_krw": "1506.25",
+      "entry_fee_reserve_krw": 2389,
+      "conservative_exit_fee_reserve_krw": 2389,
+      "max_loss_reserve_krw": "608784.25",
+      "validation_max_loss_cap_krw": "622500",
+      "headroom_krw": "13715.75",
+      "cap_overage_krw": "0.00",
+      "within_validation_cap": true,
+      "legs": [
+        {
+          "leg": "PUT",
+          "base_premium_points": "1.15",
+          "synthetic_adverse_entry_premium_points": "1.152875",
+          "gross_premium_krw": "288218.75",
+          "entry_fee_krw": 1140,
+          "conservative_exit_fee_reserve_krw": 1140
+        },
+        {
+          "leg": "CALL",
+          "base_premium_points": "1.26",
+          "synthetic_adverse_entry_premium_points": "1.263150",
+          "gross_premium_krw": "315787.50",
+          "entry_fee_krw": 1249,
+          "conservative_exit_fee_reserve_krw": 1249
+        }
+      ]
+    },
+    {
+      "slippage_bps": 50,
+      "slippage_semantics": "synthetic BUY entry premium uplift; bps of premium, not ticks",
+      "gross_premium_krw": "605512.50",
+      "entry_slippage_cost_krw": "3012.50",
+      "entry_fee_reserve_krw": 2395,
+      "conservative_exit_fee_reserve_krw": 2395,
+      "max_loss_reserve_krw": "610302.50",
+      "validation_max_loss_cap_krw": "622500",
+      "headroom_krw": "12197.50",
+      "cap_overage_krw": "0.00",
+      "within_validation_cap": true,
+      "legs": [
+        {
+          "leg": "PUT",
+          "base_premium_points": "1.15",
+          "synthetic_adverse_entry_premium_points": "1.15575",
+          "gross_premium_krw": "288937.50",
+          "entry_fee_krw": 1143,
+          "conservative_exit_fee_reserve_krw": 1143
+        },
+        {
+          "leg": "CALL",
+          "base_premium_points": "1.26",
+          "synthetic_adverse_entry_premium_points": "1.26630",
+          "gross_premium_krw": "316575.00",
+          "entry_fee_krw": 1252,
+          "conservative_exit_fee_reserve_krw": 1252
+        }
+      ]
+    },
+    {
+      "slippage_bps": 100,
+      "slippage_semantics": "synthetic BUY entry premium uplift; bps of premium, not ticks",
+      "gross_premium_krw": "608525.00",
+      "entry_slippage_cost_krw": "6025.00",
+      "entry_fee_reserve_krw": 2407,
+      "conservative_exit_fee_reserve_krw": 2407,
+      "max_loss_reserve_krw": "613339.00",
+      "validation_max_loss_cap_krw": "622500",
+      "headroom_krw": "9161.00",
+      "cap_overage_krw": "0.00",
+      "within_validation_cap": true,
+      "legs": [
+        {
+          "leg": "PUT",
+          "base_premium_points": "1.15",
+          "synthetic_adverse_entry_premium_points": "1.1615",
+          "gross_premium_krw": "290375.00",
+          "entry_fee_krw": 1149,
+          "conservative_exit_fee_reserve_krw": 1149
+        },
+        {
+          "leg": "CALL",
+          "base_premium_points": "1.26",
+          "synthetic_adverse_entry_premium_points": "1.2726",
+          "gross_premium_krw": "318150.00",
+          "entry_fee_krw": 1258,
+          "conservative_exit_fee_reserve_krw": 1258
+        }
+      ]
+    },
+    {
+      "slippage_bps": 250,
+      "slippage_semantics": "synthetic BUY entry premium uplift; bps of premium, not ticks",
+      "gross_premium_krw": "617562.50",
+      "entry_slippage_cost_krw": "15062.50",
+      "entry_fee_reserve_krw": 2443,
+      "conservative_exit_fee_reserve_krw": 2443,
+      "max_loss_reserve_krw": "622448.50",
+      "validation_max_loss_cap_krw": "622500",
+      "headroom_krw": "51.50",
+      "cap_overage_krw": "0.00",
+      "within_validation_cap": true,
+      "legs": [
+        {
+          "leg": "PUT",
+          "base_premium_points": "1.15",
+          "synthetic_adverse_entry_premium_points": "1.17875",
+          "gross_premium_krw": "294687.50",
+          "entry_fee_krw": 1166,
+          "conservative_exit_fee_reserve_krw": 1166
+        },
+        {
+          "leg": "CALL",
+          "base_premium_points": "1.26",
+          "synthetic_adverse_entry_premium_points": "1.29150",
+          "gross_premium_krw": "322875.00",
+          "entry_fee_krw": 1277,
+          "conservative_exit_fee_reserve_krw": 1277
+        }
+      ]
+    },
+    {
+      "slippage_bps": 300,
+      "slippage_semantics": "synthetic BUY entry premium uplift; bps of premium, not ticks",
+      "gross_premium_krw": "620575.00",
+      "entry_slippage_cost_krw": "18075.00",
+      "entry_fee_reserve_krw": 2454,
+      "conservative_exit_fee_reserve_krw": 2454,
+      "max_loss_reserve_krw": "625483.00",
+      "validation_max_loss_cap_krw": "622500",
+      "headroom_krw": "-2983.00",
+      "cap_overage_krw": "2983.00",
+      "within_validation_cap": false,
+      "legs": [
+        {
+          "leg": "PUT",
+          "base_premium_points": "1.15",
+          "synthetic_adverse_entry_premium_points": "1.1845",
+          "gross_premium_krw": "296125.00",
+          "entry_fee_krw": 1171,
+          "conservative_exit_fee_reserve_krw": 1171
+        },
+        {
+          "leg": "CALL",
+          "base_premium_points": "1.26",
+          "synthetic_adverse_entry_premium_points": "1.2978",
+          "gross_premium_krw": "324450.00",
+          "entry_fee_krw": 1283,
+          "conservative_exit_fee_reserve_krw": 1283
+        }
+      ]
+    },
+    {
+      "slippage_bps": 350,
+      "slippage_semantics": "synthetic BUY entry premium uplift; bps of premium, not ticks",
+      "gross_premium_krw": "623587.50",
+      "entry_slippage_cost_krw": "21087.50",
+      "entry_fee_reserve_krw": 2467,
+      "conservative_exit_fee_reserve_krw": 2467,
+      "max_loss_reserve_krw": "628521.50",
+      "validation_max_loss_cap_krw": "622500",
+      "headroom_krw": "-6021.50",
+      "cap_overage_krw": "6021.50",
+      "within_validation_cap": false,
+      "legs": [
+        {
+          "leg": "PUT",
+          "base_premium_points": "1.15",
+          "synthetic_adverse_entry_premium_points": "1.19025",
+          "gross_premium_krw": "297562.50",
+          "entry_fee_krw": 1177,
+          "conservative_exit_fee_reserve_krw": 1177
+        },
+        {
+          "leg": "CALL",
+          "base_premium_points": "1.26",
+          "synthetic_adverse_entry_premium_points": "1.30410",
+          "gross_premium_krw": "326025.00",
+          "entry_fee_krw": 1290,
+          "conservative_exit_fee_reserve_krw": 1290
+        }
+      ]
+    },
+    {
+      "slippage_bps": 500,
+      "slippage_semantics": "synthetic BUY entry premium uplift; bps of premium, not ticks",
+      "gross_premium_krw": "632625.00",
+      "entry_slippage_cost_krw": "30125.00",
+      "entry_fee_reserve_krw": 2502,
+      "conservative_exit_fee_reserve_krw": 2502,
+      "max_loss_reserve_krw": "637629.00",
+      "validation_max_loss_cap_krw": "622500",
+      "headroom_krw": "-15129.00",
+      "cap_overage_krw": "15129.00",
+      "within_validation_cap": false,
+      "legs": [
+        {
+          "leg": "PUT",
+          "base_premium_points": "1.15",
+          "synthetic_adverse_entry_premium_points": "1.2075",
+          "gross_premium_krw": "301875.00",
+          "entry_fee_krw": 1194,
+          "conservative_exit_fee_reserve_krw": 1194
+        },
+        {
+          "leg": "CALL",
+          "base_premium_points": "1.26",
+          "synthetic_adverse_entry_premium_points": "1.3230",
+          "gross_premium_krw": "330750.00",
+          "entry_fee_krw": 1308,
+          "conservative_exit_fee_reserve_krw": 1308
+        }
+      ]
+    }
+  ],
+  "interpretation": [
+    "At 250 bps, the synthetic fee-inclusive reserve remains within the validation cap by KRW 51.50.",
+    "At 300 bps, the synthetic fee-inclusive reserve exceeds the validation cap by KRW 2,983.00.",
+    "These results are sensitivity evidence only; they do not establish actual slippage, tick validity, margin, account fee tier, or live eligibility."
+  ]
+}
