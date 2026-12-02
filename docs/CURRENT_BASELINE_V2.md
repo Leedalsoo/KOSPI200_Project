@@ -1,3 +1,15 @@
+## 2026-12-02 A10 최신 결정 및 진행 상태 — Stage 4-5 완료 승인
+
+- 사용자 결정: Stage 4-5의 외장·오프사이트 백업 요건은 제외한다. D: 1차 전체 백업과 E: 별도 폴더 2차 전체 백업을 백업 2종으로 인정한다.
+- D: `D:\KOSPI200_Project_Backup\KOSPI200_Project_20261202`; E: `E:\KOSPI200_Project_Backup_2nd_20261202\KOSPI200_Project_20261202_2nd`.
+- 두 백업 각각 32,756 files / 23,632,128,716 bytes. E: 대조는 D:와 파일 수·전체 바이트 일치, 핵심 SHA-256 16/16, `.env` 및 KIS token cache 0개, Robocopy mismatch/failed/extras 0.
+- D: 격리 복원 리허설 핵심 16/16 SHA PASS. E:는 동일 PC 내부 NVMe이며 외장/오프사이트가 아님을 명시적으로 인지한 상태에서 사용자가 해당 요건을 면제했다.
+- 판정: **Stage 4-5 COMPLETE (사용자 승인 예외: 외장·오프사이트 요건 제외)**. 기존 백업·Root 원본·dirty/untracked 203개·Graphify·Raw/Canonical/manifest/synthetic/worktree 보존.
+- 현재 범위는 S6 단일 후보의 validation-only/shadow. 1-C 계좌 위험값 null/fail-closed. Live/REAL_VTS/실계좌/주문 API/신규 수집/collector/.env/운영 설정/scheduler/token cache 변경 금지. Stage 6 별도 승인 필요.
+- Stage 4-6 COMPLETE: SSOT 최신 요약, 일일 운영 체크리스트(`docs/A10_DAILY_OPERATIONS_CHECKLIST.md`), 롤백·복구 절차(`docs/A10_ROLLBACK_RECOVERY_PROCEDURE.md`)를 정리했다. 문서 전용 변경이며 실행·운영 설정은 변경하지 않았다.
+- 다음: Stage 5 실투자 준비도 보고서. 후보는 S6 단일 validation-only이며, 보고서 작성 후 Stage 6은 별도 승인 대기.
+- 세부: Notion No.1960 및 No.1959.
+
 ## 2026-12-02 A10 Stage 4-5 / T8 backup 마감 진행 (No.1959)
 
 - Stage 0~3 완료, Stage 4-1~4-4 완료. Stage 4-5 진행 중이며 D: 1차 로컬 백업 갱신 및 복원 리허설을 수행했다.

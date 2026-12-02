@@ -1,0 +1,41 @@
+# A10 Stage 4-6 — 일일 운영 체크리스트 (문서 전용)
+
+- 기준: A10 / 2026-12-02 사용자 승인 최신 상태 / S6 단일 후보 / VALIDATION_ONLY
+- 본 체크리스트는 장래 validation·shadow 작업의 기록 표준이다. Live/REAL_VTS/실계좌/주문 API를 활성화하지 않는다.
+
+## 1. 실행 전
+
+- [ ] 승인된 작업 범위·승인자·단계·목적을 확인한다.
+- [ ] Project200 branch/commit SHA, 격리 worktree clean 상태, 원본 Root의 dirty/untracked 보존 상태를 기록한다.
+- [ ] run_id, strategy_id(S6 only), mode(VALIDATION_ONLY 또는 SHADOW_REPLAY), timezone(KST)을 기록한다.
+- [ ] 보존 입력·manifest·SHA-256·provenance를 확인한다. 원본 데이터는 수정하지 않는다.
+- [ ] Option Master↔Quote의 symbol/expiry/strike/PUT-CALL/multiplier/identity source 일치를 확인한다.
+- [ ] timestamp 역전·중복·결측, quote freshness, bid/ask 누락·crossed 상태를 확인한다.
+- [ ] IV 단위·정규화·만기·pair 동기 조건이 미확정이면 IV 입력을 사용하지 않고 UNKNOWN으로 기록한다.
+- [ ] 계좌 위험값 null 상태에서는 신규 진입이 fail-closed인지 확인한다. 합성 입력은 validation-only임을 표시한다.
+- [ ] M-001 전역 시작 잠금/lease 미해결 시 다중 인스턴스를 시작하지 않는다.
+
+## 2. 실행 중
+
+- [ ] stale/missing/mismatched identity, timestamp 역전, quote 품질 이상을 감시한다.
+- [ ] signal→risk→virtual order→fill→PositionLot/Group→ledger→close→flat→trace를 추적한다.
+- [ ] 누적체결·부분체결 잔량·중복 callback·미해결 outbox intent를 감시한다.
+- [ ] unresolved intent, non-flat recovery, identity mismatch, risk gate 위반 시 즉시 HALTED로 분류한다.
+- [ ] 자동 재제출·자동 재개를 하지 않는다. 알림 실패도 장애로 기록한다.
+
+## 3. 종료 후
+
+- [ ] 주문/체결 수량, PositionLot/Group, fee/PnL ledger, close/flat 및 trace를 대사한다.
+- [ ] 미해결 intent·미청산 leg·비평탄 수량·누락 trace를 확인한다.
+- [ ] 신호·승인·거절·Virtual 주문·체결·정지 이벤트를 요약한다.
+- [ ] 합성 보완 데이터, 미검증 identity/multiplier/tick/IV/fee/tax/margin을 분리 표기한다.
+- [ ] 입력·출력 SHA-256, manifest, report SHA-256을 기록한다.
+- [ ] 결함은 번호·영역·원인·수정 커밋·재발 방지 테스트·심각도로 결함 대장에 기록한다.
+- [ ] PASS/WARN/BLOCKED_* 판정을 기록하고 WARN/BLOCKED를 PASS로 승격하지 않는다.
+
+## 4. 종료 판정
+
+- `VALIDATION_ONLY_PASS(scope=...)`는 해당 합성/보존 입력 배관 범위만 의미한다.
+- synthetic PnL은 수익성·거래 가능성 증거가 아니다.
+- 1-C 계좌 위험값은 미확정/null/fail-closed로 유지한다.
+- Stage 6의 공식 KIS 필드 대조·실계좌/provider 검증은 별도 서면 승인 전 금지한다.

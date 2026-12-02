@@ -1,0 +1,37 @@
+# A10 Stage 4-6 — 롤백 및 복구 절차 (문서 전용)
+
+## 1. 적용 원칙
+
+- 롤백은 코드/문서 변경을 이전 검증된 커밋으로 되돌리는 절차이며, Raw/Canonical/manifest/합성 원본이나 사용자 Root 작업물을 덮어쓰는 절차가 아니다.
+- Live/REAL_VTS/실계좌/주문 API/collector/scheduler/운영 설정/.env/token cache에는 이 문서만으로 접근하거나 변경하지 않는다.
+- Root의 기존 dirty/untracked 203개와 Graphify 자료는 보존한다. 수정은 격리 worktree에서 수행한다.
+
+## 2. 이상 발생 시 즉시 조치
+
+1. 해당 validation run을 HALTED로 기록하고 신규 진입·자동 재제출·자동 재개를 차단한다.
+2. run_id, branch/commit, error code, timestamp, strategy/group/leg, 관련 trace와 로그 위치를 기록한다.
+3. Raw/Canonical/manifest 및 기존 결과를 수정·삭제하지 않고 SHA-256을 기록한다.
+4. unresolved outbox intent, working order, non-flat lifecycle snapshot이 있으면 자동 복구·재제출하지 않는다. 사람 대사 전 재개하지 않는다.
+
+## 3. 코드 변경 롤백
+
+1. 격리 worktree에서 현재 HEAD, 변경 파일, 테스트 결과, 직전 검증 커밋을 확인한다.
+2. 롤백이 필요한 결함을 실패 테스트로 재현한다. 원인과 영향 범위를 특정한다.
+3. 승인된 수정 또는 revert를 격리 worktree에서 수행하고 관련 회귀 테스트를 실행한다.
+4. 변경 파일만 명시적으로 stage/commit한다. Root의 미커밋 자료를 stage하지 않는다.
+5. non-force fast-forward 방식으로 Project200에 반영하고 origin/Project200 HEAD를 재조회한다.
+6. Root는 원격 변경을 fast-forward할 때도 기존 dirty/untracked 상태를 사전·사후 비교해 보존한다.
+
+## 4. 데이터·백업 복구
+
+- 복구 입력은 D: `D:\KOSPI200_Project_Backup\KOSPI200_Project_20261202` 또는 E: `E:\KOSPI200_Project_Backup_2nd_20261202\KOSPI200_Project_20261202_2nd`의 보존 사본을 사용한다.
+- 복원 전에 manifest 및 핵심 파일 SHA-256을 대조한다. 불일치 시 해당 사본을 사용하지 않고 다른 보존본과 No.1534/최신 Notion 기록을 대조한다.
+- 복원 리허설은 별도 격리 경로에만 수행한다. Root나 기존 백업에 직접 덮어쓰지 않는다.
+- `.env`, `.kis_token_cache_real.json`, `.kis_token_cache_vts.json`은 복구/복사 대상으로 취급하지 않는다.
+- 두 백업은 동일 PC의 내부 디스크다. 사용자 승인으로 외장·오프사이트 요건을 면제했지만, 단일 PC/물리 장애에 대한 독립 재해복구 보장은 제공하지 않는다.
+
+## 5. 재개 승인
+
+- 원인·영향·복구 증거·회귀 테스트·Git SHA·백업 SHA를 기록한다.
+- 모든 미해결 HIGH 결함과 recovery gate 상태를 확인한다.
+- 사람의 명시적 승인 후 PRECHECK부터 다시 시작한다. 자동 재개는 금지한다.
