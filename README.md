@@ -2947,3 +2947,10 @@ S1 validation-input/spec and shared single-order/multi-leg Virtual Runtime plumb
 - 1-C account daily-loss/allocation/concurrent-hold values remain null/fail-closed; S6 new entry remains blocked. No.1885 S7 restore and No.1869 S4 checkpoint remain out of current S6-only candidate scope. External broker exactly-once/provider idempotency/authoritative ACK/reconciliation/actual late-fill/terminal-close remain Stage 6 provider-contract requirements.
 - **Next waiting stage: Stage 4-1 / T5 shadow replay. Not started.** Read-only preflight of preserved 2026-11-13 VTS WS Raw found 142,161 records: H0IOASP0 118,828 and H0UPCNT0 23,333; 56 option symbols; no H0IOCNT0 trade/IV frames. Payload SHA mismatches 0; receive-time reversals 0; quote adapter valid 118,828; top bid/ask both nonzero 118,658; one-sided 170; crossed 0. H0IOASP0 HHMMSS remains an unverified timestamp candidate. The actual data alone cannot evaluate No.966 ATM CALL/PUT IV active/base trigger. T5 must keep this gap explicit and use separately provenance-labelled synthetic supplements only for validation plumbing.
 - Detailed Notion record: https://app.notion.com/p/4295f4f6eaa181c89824e29011120b6a (No.1953). Decision card and No.1546 progress log updated. Root's 203 dirty/untracked entries and all Raw/Canonical/manifest/synthetic/Graphify originals remain protected.
+
+## A10 Validation-only 보완 작업 (2026-12-02)
+
+- 별도 승인된 S6-only Validation-only 작업 V6-1~V6-10 결과: `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`.
+- M-001 global runtime admission 결함 수정: `2d23be24201aab740f962a27236775cc0475e169`.
+- 실제 KIS 계약·비용·provider·계좌 위험 게이트는 미확인. 실계좌/API/Live/실제 주문은 포함하지 않음.
+- 상세 보고서: `docs/A10_V6_VALIDATION_ONLY_REPORT_20261202.md`.

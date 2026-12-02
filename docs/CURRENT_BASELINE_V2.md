@@ -3069,3 +3069,12 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - T4 completion is not declared and Stage 4 is not started. External broker/provider contract and official KIS field-by-field checks remain Stage 6-only.
 - Root and live origin/Project200 are aligned at fd1d020cac897fb2ce4cd0f28b537d92206d37a4; Root's 203 dirty/untracked entries are preserved. No source, test, raw/Canonical/manifest, or operational configuration was changed.
 - Notion progress: https://app.notion.com/p/4295f4f6eaa1810996efeeebdee3db83 (No.1952).
+
+## 2026-12-02 A10 Validation-only 보완 작업 결과
+
+- 별도 사용자 승인 범위 V6-1~V6-10을 진행했다. A10 원문 Stage 6-1~6-10을 대체하지 않으며, 원문 Stage 6의 실계좌/API/provider/파일럿/Go-No-Go는 NOT STARTED / NOT APPROVED다.
+- 범위는 S6 단일 전략. V6-1/2/4/6/7/9/10 COMPLETE, V6-3/5/8 PARTIAL. 최종 `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`.
+- M-001 서로 다른 run_id runtime 동시 시작 결함을 root 단위 process admission lock으로 수정. Code commit `2d23be24201aab740f962a27236775cc0475e169` non-force push 완료.
+- S6 관련 테스트 99 passed, `tests/core` 402 passed, `tests/environments/high_speed` 110 passed. 전체 pytest 완료 판정은 하지 않았다.
+- 실제 KIS contract binding/multiplier/tradability, IV 정규화, fee/tax/slippage/margin, provider ACK/idempotency/reconciliation/late-fill, 1-C 계좌 위험값은 OPEN/null-fail-closed 유지.
+- 상세: `docs/A10_V6_VALIDATION_ONLY_REPORT_20261202.md`; Notion 승인·진행 기록: No.1964.
