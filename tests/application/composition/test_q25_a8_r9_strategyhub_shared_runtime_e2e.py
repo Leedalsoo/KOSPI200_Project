@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from datetime import datetime
 from decimal import Decimal
-import json
 from hashlib import sha256
 from itertools import islice
 from pathlib import Path
@@ -11,12 +11,18 @@ from pathlib import Path
 import pytest
 
 from application.bootstrap import create_virtual_runtime_bootstrap
-from application.composition.automated_virtual_runtime_factory import attach_standard_automated_loop
+from application.composition.automated_virtual_runtime_factory import (
+    attach_standard_automated_loop,
+)
 from application.strategy_hub.hub import StrategyHub
 from contracts.market_data_freshness import FreshnessStatus, FreshnessVerdict
 from contracts.risk_guard import RiskGuardStatusSnapshot
 from contracts.trading_state import SensorLevel
-from contracts.types import ExecutionLeg, MultiLegExecutionPlan, OptionInstrumentIdentity
+from contracts.types import (
+    ExecutionLeg,
+    MultiLegExecutionPlan,
+    OptionInstrumentIdentity,
+)
 from core.oms.multi_leg_plan import build_trap_plan
 from core.strategy.contracts import Signal, SignalKind
 from core.strategy.registry import StrategyRegistry
@@ -28,8 +34,9 @@ from environments.high_speed.synthetic_runtime_sources import (
     SyntheticRuntimeSources,
     build_synthetic_option_master,
 )
-from environments.high_speed.virtual_runtime_replay import _publish_contract_scoped_replay_quote
-
+from environments.high_speed.virtual_runtime_replay import (
+    _publish_contract_scoped_replay_quote,
+)
 
 DATASET = "data/derived_scenario/p5_run_20261026_trend_up_seed20261026"
 S2_ID = "track2_asymmetric_trap"
@@ -736,3 +743,316 @@ def test_shared_runtime_fault_injection_never_routes_unapproved_risk(fault, _syn
         if lot.run_id == run_id and lot.remaining_quantity > 0
     )
     assert open_lots == ()
+
+def _build_s6_s9_shared_runtime(scenario, *, capital_mode="standard", order="s6_first", close_order=None):
+    """Validation-only shared-account orchestration; strategy signals are deterministic test drivers."""
+    from hashlib import sha256
+
+    option_master = scenario["option_master"]
+    s6_key = next(key for key in STANDARD_STRATEGY_KEYS if key[0] == "track6_daily_tail_insurance")
+    s9_key = next(key for key in STANDARD_STRATEGY_KEYS if key[0] == "track9_event_overnight_insurance")
+    s6_id, s6_version = s6_key
+    s9_id, s9_version = s9_key
+    s6_entry = scenario["entry_tick"]
+    s9_call = scenario["entry_tick"]
+    s9_put = scenario["hedge_tick"]
+    s6_exit = scenario["exit_tick"]
+    s9_exit = scenario["s2_progress_tick_2"]
+    s6_master_identity = option_master.get_contract_identity(s6_entry.instrument_id)
+    s9_call_master_identity = option_master.get_contract_identity(s9_call.instrument_id)
+    s9_put_master_identity = option_master.get_contract_identity(s9_put.instrument_id)
+    assert s6_master_identity and s9_call_master_identity and s9_put_master_identity
+
+    def bind_identity(master_identity):
+        return OptionInstrumentIdentity(
+            instrument_id=master_identity.shrn_iscd,
+            symbol=master_identity.shrn_iscd,
+            expiry=str(master_identity.expiry).replace("-", "")[:8],
+            option_type=str(master_identity.option_type).upper(),
+            strike=Decimal(str(master_identity.strike)),
+            contract_multiplier=Decimal(str(master_identity.contract_multiplier)),
+            identity_source="OPTION_MASTER",
+        )
+
+    s6_identity = bind_identity(s6_master_identity)
+    s9_call_identity = bind_identity(s9_call_master_identity)
+    s9_put_identity = bind_identity(s9_put_master_identity)
+    s6_cost = Decimal(str(s6_entry.ask_price)) * Decimal(str(s6_identity.contract_multiplier))
+    s9_cost = (
+        Decimal(str(s9_call.ask_price)) * Decimal(str(s9_call_identity.contract_multiplier))
+        + Decimal(str(s9_put.ask_price)) * Decimal(str(s9_put_identity.contract_multiplier))
+    )
+    if capital_mode == "limited":
+        initial_capital = float(max(s6_cost, s9_cost) / Decimal("0.85") + Decimal("1000"))
+    else:
+        initial_capital = 250_000_000.0
+
+    sources = SyntheticRuntimeSources()
+    bootstrap = create_virtual_runtime_bootstrap(
+        option_master=option_master,
+        initial_capital=initial_capital,
+        risk_guard_status_source=sources,
+    )
+    original_loop = bootstrap.automated_loop
+    if original_loop is not None:
+        bootstrap.bundle.market.unsubscribe(original_loop.on_tick)
+
+    run_id = f"A10-S25-S6-S9-{capital_mode}-{order}-{close_order or 'entry-only'}"
+    strategy_keys = (s6_key, s9_key) if order == "s6_first" else (s9_key, s6_key)
+    loop = attach_standard_automated_loop(
+        bootstrap,
+        strategy_keys=strategy_keys,
+        run_id=run_id,
+        synthetic_runtime_sources=sources,
+        track4_greeks_provider=sources,
+        risk_guard_status_source=sources,
+    )
+
+    s6_phases = [(s6_entry, "BUY", "S25_S6_ENTRY")]
+    s9_phases = [(s9_call, "BUY", "S25_S9_ENTRY")]
+    if close_order == "s6_first":
+        s6_phases.extend(((s6_exit, "SELL", "S25_S6_EXIT"), (s9_exit, None, None)))
+        s9_phases.extend(((s6_exit, None, None), (s9_exit, "SELL", "S25_S9_EXIT")))
+    elif close_order == "s9_first":
+        s6_phases.extend(((s9_exit, None, None), (s6_exit, "SELL", "S25_S6_EXIT")))
+        s9_phases.extend(((s9_exit, "SELL", "S25_S9_EXIT"), (s6_exit, None, None)))
+    elif close_order == "simultaneous":
+        s6_phases.append((s6_exit, "SELL", "S25_S6_EXIT"))
+        s9_phases.append((s6_exit, "SELL", "S25_S9_EXIT"))
+    registry = StrategyRegistry()
+    registry.register(_ScenarioLifecycleStrategy(s6_id, s6_version, tuple(s6_phases)))
+    registry.register(_ScenarioLifecycleStrategy(s9_id, s9_version, tuple(s9_phases)))
+    loop.strategy_hub = StrategyHub(registry, strategy_keys)
+
+    def plan_resolver(evaluation, canonical):
+        proposal = evaluation.result.execution_proposal
+        if proposal is None:
+            raise AssertionError("A10_S25_EXECUTION_PROPOSAL_REQUIRED")
+        strategy_id = str(evaluation.context.strategy_id)
+        if str(proposal.side).upper() == "SELL":
+            return loop.multi_leg_bridge.build_close_plan_from_open_lots(
+                strategy_id=strategy_id,
+                purpose=f"A10_S25_{'S6' if strategy_id == s6_id else 'S9'}_ISOLATED_CLOSE",
+                asset_type="OPTION",
+            )
+        if strategy_id == s6_id:
+            return MultiLegExecutionPlan(
+                group_id=f"{run_id}-{s6_id}-ENTRY",
+                strategy_id=s6_id,
+                purpose="A10_S25_S6_SINGLE_LEG_ENTRY",
+                legs=(ExecutionLeg(
+                    "S6_ENTRY", "BUY", 1, "CALL", Decimal(str(s6_entry.strike_price)),
+                    requested_price=Decimal(str(s6_entry.ask_price)),
+                    instrument_identity=s6_identity,
+                ),),
+            )
+        return MultiLegExecutionPlan(
+            group_id=f"{run_id}-{s9_id}-ENTRY",
+            strategy_id=s9_id,
+            purpose="A10_S25_S9_ATM_PUT_CALL_BUY_BUY",
+            legs=(
+                ExecutionLeg(
+                    "S9_PUT", "BUY", 1, "PUT", Decimal(str(s9_put.strike_price)),
+                    requested_price=Decimal(str(s9_put.ask_price)),
+                    instrument_identity=s9_put_identity,
+                ),
+                ExecutionLeg(
+                    "S9_CALL", "BUY", 1, "CALL", Decimal(str(s9_call.strike_price)),
+                    requested_price=Decimal(str(s9_call.ask_price)),
+                    instrument_identity=s9_call_identity,
+                ),
+            ),
+        )
+
+    loop.multi_leg_plan_resolver = plan_resolver
+    target_identities = {s6_id: s6_identity, s9_id: s9_call_identity}
+    current_tick = {"value": s6_entry}
+    original_context_builder = loop.context_builder
+
+    def fixture_context_builder(tick, state):
+        contexts = original_context_builder(tick, state)
+        observed_at = datetime.fromisoformat(tick.timestamp)
+        for strategy_id, identity in target_identities.items():
+            verdict = FreshnessVerdict(
+                status=FreshnessStatus.FRESH,
+                reason="A10_S25_SYNTHETIC_FIXTURE_ONLY",
+                policy_version="A10-S25-TEST-FIXTURE-v1",
+                source="DERIVED_SCENARIO_TEST_FIXTURE",
+                tr_id="SYNTHETIC-REPLAY-TEST",
+                environment="VIRTUAL_VALIDATION_ONLY",
+                instrument_id=identity.instrument_id,
+                symbol=identity.instrument_id,
+                source_instant=observed_at,
+                received_at=observed_at,
+                evidence_sha256=sha256(
+                    f"{tick.timestamp}|{identity.instrument_id}|{strategy_id}|A10-S25".encode()
+                ).hexdigest(),
+            )
+            contexts[strategy_id] = replace(contexts[strategy_id], input=None, freshness_verdict=verdict)
+        return contexts
+
+    loop.context_builder = fixture_context_builder
+
+    def freshness(plan, leg, identity, command):
+        observed_at = datetime.fromisoformat(current_tick["value"].timestamp)
+        instrument_id = str(getattr(command, "instrument_id", "") or identity.instrument_id)
+        return FreshnessVerdict(
+            status=FreshnessStatus.FRESH,
+            reason="A10_S25_SYNTHETIC_FIXTURE_ONLY",
+            policy_version="A10-S25-TEST-FIXTURE-v1",
+            source="DERIVED_SCENARIO_TEST_FIXTURE",
+            tr_id="SYNTHETIC-REPLAY-TEST",
+            environment="VIRTUAL_VALIDATION_ONLY",
+            instrument_id=instrument_id,
+            symbol=str(getattr(command, "broker_symbol", "") or instrument_id),
+            source_instant=observed_at,
+            received_at=observed_at,
+            evidence_sha256=sha256(
+                f"{observed_at.isoformat()}|{instrument_id}|{plan.strategy_id}|A10-S25".encode()
+            ).hexdigest(),
+        )
+
+    loop.multi_leg_bridge.freshness_verdict_provider = freshness
+    return bootstrap, loop, sources, run_id, (s6_id, s9_id), (s6_entry, s6_exit, s9_exit), s6_cost, s9_cost, initial_capital
+
+
+def _publish_s6_s9_phase(scenario, bootstrap, loop, sources, current_tick, tick):
+    current_tick["value"] = tick
+    sources.set_tick(tick)
+    vssf_runtime = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
+    for quote_tick in scenario["quote_sets"][tick.timestamp]:
+        _publish_contract_scoped_replay_quote(
+            quote_tick,
+            option_master=bootstrap.bundle.option_master,
+            market=bootstrap.bundle.market,
+            order_book=vssf_runtime.order_book,
+        )
+    bootstrap.bundle.market.publish_replay_tick(tick)
+    assert loop.last_result is not None
+    return loop.last_result
+
+
+@pytest.mark.parametrize("order", ("s6_first", "s9_first"))
+def test_a10_s25_s6_s9_shared_account_margin_admission_is_ordered_and_bounded(_synthetic_scenario, order):
+    scenario = _synthetic_scenario
+    bootstrap, loop, sources, run_id, strategy_ids, ticks, s6_cost, s9_cost, initial_capital = _build_s6_s9_shared_runtime(
+        scenario, capital_mode="limited", order=order,
+    )
+    current_tick = {"value": ticks[0]}
+    result = _publish_s6_s9_phase(scenario, bootstrap, loop, sources, current_tick, ticks[0])
+    lots = tuple(lot for lot in loop.multi_leg_bridge.position_lot_store.open_lots() if lot.run_id == run_id and lot.remaining_quantity > 0)
+    assert result.signals == 2 and result.approved == 2
+    assert len({lot.strategy_id for lot in lots}) == 1
+    expected_winner = strategy_ids[0] if order == "s6_first" else strategy_ids[1]
+    assert {lot.strategy_id for lot in lots} == {expected_winner}
+    assert s6_cost <= Decimal(str(bootstrap.bundle.account.snapshot().balances["cash"])) * Decimal("0.85") or expected_winner != strategy_ids[0]
+    assert s9_cost <= Decimal(str(bootstrap.bundle.account.snapshot().balances["cash"])) * Decimal("0.85") or expected_winner != strategy_ids[1]
+    assert Decimal(str(bootstrap.bundle.account.snapshot().balances["margin_used"])) / Decimal(str(bootstrap.bundle.account.snapshot().balances["cash"])) <= Decimal("0.85")
+
+
+@pytest.mark.parametrize("close_order", ("s6_first", "s9_first"))
+def test_a10_s25_s6_s9_shared_account_close_preserves_other_strategy_lots(_synthetic_scenario, close_order):
+    scenario = _synthetic_scenario
+    bootstrap, loop, sources, run_id, strategy_ids, ticks, _, _, _ = _build_s6_s9_shared_runtime(
+        scenario, capital_mode="standard", order="s6_first", close_order=close_order,
+    )
+    current_tick = {"value": ticks[0]}
+    _publish_s6_s9_phase(scenario, bootstrap, loop, sources, current_tick, ticks[0])
+    open_lots = tuple(lot for lot in loop.multi_leg_bridge.position_lot_store.open_lots() if lot.run_id == run_id and lot.remaining_quantity > 0)
+    assert {lot.strategy_id for lot in open_lots} == set(strategy_ids)
+
+    first_exit = ticks[1] if close_order == "s6_first" else ticks[2]
+    _publish_s6_s9_phase(scenario, bootstrap, loop, sources, current_tick, first_exit)
+    remaining = tuple(lot for lot in loop.multi_leg_bridge.position_lot_store.open_lots() if lot.run_id == run_id and lot.remaining_quantity > 0)
+    expected_remaining = strategy_ids[1] if close_order == "s6_first" else strategy_ids[0]
+    assert remaining and {lot.strategy_id for lot in remaining} == {expected_remaining}
+
+    second_exit = ticks[2] if close_order == "s6_first" else ticks[1]
+    _publish_s6_s9_phase(scenario, bootstrap, loop, sources, current_tick, second_exit)
+    final_lots = tuple(lot for lot in loop.multi_leg_bridge.position_lot_store.open_lots() if lot.run_id == run_id and lot.remaining_quantity > 0)
+    assert final_lots == ()
+
+
+def test_a10_s25_s6_s9_shared_account_standard_capital_holds_distinct_groups(_synthetic_scenario):
+    scenario = _synthetic_scenario
+    bootstrap, loop, sources, run_id, strategy_ids, ticks, _, _, _ = _build_s6_s9_shared_runtime(scenario)
+    current_tick = {"value": ticks[0]}
+    result = _publish_s6_s9_phase(scenario, bootstrap, loop, sources, current_tick, ticks[0])
+    lots = tuple(lot for lot in loop.multi_leg_bridge.position_lot_store.open_lots() if lot.run_id == run_id and lot.remaining_quantity > 0)
+    assert result.routed == 3 and result.filled == 3
+    assert {lot.strategy_id for lot in lots} == set(strategy_ids)
+    assert len({lot.group_id for lot in lots}) == 2
+    assert len([lot for lot in lots if lot.strategy_id == strategy_ids[0]]) == 1
+    assert len([lot for lot in lots if lot.strategy_id == strategy_ids[1]]) == 2
+
+
+def test_a10_s25_s6_s9_shared_group_id_collision_fails_before_projection(_synthetic_scenario):
+    from application.composition.virtual_multi_leg_execution import (
+        VirtualMultiLegExecutionBridge,
+    )
+    from environments.virtual.authoritative_vssf.track9_fee_ledger import (
+        VirtualTrack9FeeLedger,
+    )
+    from environments.virtual.position.virtual_position_lot_store import (
+        VirtualPositionLotStore,
+    )
+
+    bridge = object.__new__(VirtualMultiLegExecutionBridge)
+    bridge.run_id = "A10-S25-COLLISION"
+    bridge.execution_legs = {}
+    bridge.provenance = {}
+    bridge.leg_positions = {}
+    bridge._applied_execution_fingerprints = {}
+    bridge.position_lot_store = VirtualPositionLotStore()
+    bridge.fee_ledger = VirtualTrack9FeeLedger()
+    bridge.groups = {}
+    bridge._group_strategy_by_id = {"A10-S25-SHARED-GROUP": "track6_daily_tail_insurance"}
+    plan = MultiLegExecutionPlan(
+        group_id="A10-S25-SHARED-GROUP",
+        strategy_id="track9_event_overnight_insurance",
+        purpose="A10_S25_CROSS_STRATEGY_GROUP_COLLISION",
+        legs=(ExecutionLeg("S9_CALL", "BUY", 1, "CALL", Decimal("1030")),),
+    )
+    with pytest.raises(RuntimeError, match="MULTI_LEG_GROUP_ID_STRATEGY_COLLISION_RECONCILIATION_REQUIRED"):
+        bridge.execute(plan)
+    assert bridge._group_strategy_by_id == {"A10-S25-SHARED-GROUP": "track6_daily_tail_insurance"}
+    assert bridge.position_lot_store.open_lots() == ()
+
+
+def test_a10_s25_s6_s9_strategy_specific_validation_adapters_remain_isolated(_synthetic_scenario):
+    scenario = _synthetic_scenario
+    sources = SyntheticRuntimeSources()
+    bootstrap = create_virtual_runtime_bootstrap(
+        option_master=scenario["option_master"],
+        initial_capital=250_000_000.0,
+        risk_guard_status_source=sources,
+    )
+    original_loop = bootstrap.automated_loop
+    if original_loop is not None:
+        bootstrap.bundle.market.unsubscribe(original_loop.on_tick)
+    s6_key = next(key for key in STANDARD_STRATEGY_KEYS if key[0] == "track6_daily_tail_insurance")
+    s9_key = next(key for key in STANDARD_STRATEGY_KEYS if key[0] == "track9_event_overnight_insurance")
+    with pytest.raises(ValueError, match="S7_S8_S9_VALIDATION_ADAPTER_CANNOT_SHARE_TRACK6_GATES"):
+        attach_standard_automated_loop(
+            bootstrap,
+            strategy_keys=(s6_key, s9_key),
+            run_id="A10-S25-ISOLATION-GUARD",
+            synthetic_runtime_sources=sources,
+            validation_only_track6_execution_gate=object(),
+            validation_only_s9_runtime_adapter=object(),
+        )
+
+def test_a10_s25_s6_s9_simultaneous_terminal_closes_both_strategy_groups(_synthetic_scenario):
+    scenario = _synthetic_scenario
+    bootstrap, loop, sources, run_id, strategy_ids, ticks, _, _, _ = _build_s6_s9_shared_runtime(
+        scenario, capital_mode="standard", order="s6_first", close_order="simultaneous",
+    )
+    current_tick = {"value": ticks[0]}
+    _publish_s6_s9_phase(scenario, bootstrap, loop, sources, current_tick, ticks[0])
+    before_close = tuple(lot for lot in loop.multi_leg_bridge.position_lot_store.open_lots() if lot.run_id == run_id and lot.remaining_quantity > 0)
+    assert {lot.strategy_id for lot in before_close} == set(strategy_ids)
+
+    result = _publish_s6_s9_phase(scenario, bootstrap, loop, sources, current_tick, ticks[1])
+    after_close = tuple(lot for lot in loop.multi_leg_bridge.position_lot_store.open_lots() if lot.run_id == run_id and lot.remaining_quantity > 0)
+    assert result.signals == 2 and result.approved == 2
+    assert after_close == ()
