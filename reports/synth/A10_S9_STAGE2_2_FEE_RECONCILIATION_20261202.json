@@ -1,0 +1,83 @@
+{
+  "schema_version": "a10-s9-stage2-2-fee-reconciliation-v1",
+  "status": "PSB_PASS(validation-only)",
+  "validation_only": true,
+  "provenance": "DERIVED_SCENARIO + SYNTHETIC_FEE_ASSUMPTION",
+  "strategy_id": "track9_event_overnight_insurance",
+  "strategy_policy": "No.1661 independent ATM PUT+CALL BUY/BUY; next-session stop-loss scenario",
+  "fee_assumption": {
+    "type": "FIXED_SYNTHETIC_PER_EXECUTION_FILL",
+    "amount_krw": "125",
+    "note": "Plumbing-only fee injection; not KIS/broker fee schedule or operating value"
+  },
+  "inputs": {
+    "dataset_sha256": "e6947156a17886615b901b03ce59c7c89f662e2b1b39410463ac1179e16b944b",
+    "manifest_sha256": "a901ff355a3117a46448f3e75beefd973a454d0097f70960cc484702d410a047",
+    "contract_profile_sha256": "d7c7cb9be3383d033bdef10c27102f06946dc30b314fe2e92615658522b7f1bd",
+    "risk_profile_sha256": "cea09c560c3fd24ee3cb008a4191a3d6768f2d15c5e279269fa16184323379bf"
+  },
+  "official_data_status": {
+    "kis_live_order_access": "MISSING",
+    "official_contract_multiplier": "MISSING",
+    "official_next_session_open": "MISSING",
+    "official_option_quotes": "MISSING",
+    "official_previous_close": "MISSING",
+    "official_tradability": "MISSING",
+    "official_trading_calendar": "MISSING",
+    "official_virtual_account": "MISSING"
+  },
+  "runs": [
+    {
+      "log_mode": "fast",
+      "run_id": "A10-S9-STAGE2-2-FEE-fast",
+      "events": 4,
+      "signals": 2,
+      "routed": 4,
+      "filled": 4,
+      "rejected": 0,
+      "strategy_state": "OVERNIGHT_INSURANCE_CLOSED",
+      "open_lots": 0,
+      "account_positions": {},
+      "gross_pnl_krw": "-620000.0",
+      "fee_record_count": 4,
+      "fee_per_fill_krw": "125.0",
+      "fee_total_krw": "500",
+      "net_pnl_krw": "-620500.0",
+      "trace_status": "DISABLED_FAST_MODE",
+      "trace_sha256": null
+    },
+    {
+      "log_mode": "detailed",
+      "run_id": "A10-S9-STAGE2-2-FEE-detailed",
+      "events": 4,
+      "signals": 2,
+      "routed": 4,
+      "filled": 4,
+      "rejected": 0,
+      "strategy_state": "OVERNIGHT_INSURANCE_CLOSED",
+      "open_lots": 0,
+      "account_positions": {},
+      "gross_pnl_krw": "-620000.0",
+      "fee_record_count": 4,
+      "fee_per_fill_krw": "125.0",
+      "fee_total_krw": "500",
+      "net_pnl_krw": "-620500.0",
+      "trace_status": "CONNECTED",
+      "trace_sha256": "f18443aa6cb747fa56a9835b5085d13bdaaa1438eed402656a30898d24bd0df7"
+    }
+  ],
+  "acceptance": {
+    "natural_signal": "PASS",
+    "fee_ledger_execution_lineage": "PASS",
+    "fee_inclusive_net_pnl": "PASS",
+    "fast_detailed_semantic_parity": "PASS",
+    "final_flat": "PASS",
+    "official_kis_identity_multiplier_tick_tradability_quotes_calendar": "NOT_VERIFIED",
+    "account_specific_fee_margin_risk": "NOT_VERIFIED"
+  },
+  "production_runtime_eligible": false,
+  "kis_api_allowed": false,
+  "real_vts_allowed": false,
+  "live_orders_allowed": false,
+  "real_account_allowed": false
+}

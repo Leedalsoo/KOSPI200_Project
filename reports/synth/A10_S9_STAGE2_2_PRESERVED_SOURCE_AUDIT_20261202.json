@@ -1,0 +1,57 @@
+{
+  "schema_version": "a10-s9-stage2-2-preserved-source-audit-v1",
+  "source_reference": "Notion No.1534",
+  "audit_mode": "READ_ONLY",
+  "purpose": "Check preserved KIS VTS raw inputs before using synthetic fallback for S9 natural-signal validation",
+  "days": [
+    {
+      "trading_date": "20261106",
+      "raw_path": "data/kis_market_data_restart/20261106/kis_vts_websocket_raw.jsonl",
+      "raw_sha256": "225ae936762ef1623c2e4fbaa43302192fe36ce29f74fb02c764f362177bc283",
+      "raw_rows": 223609,
+      "tr_id_counts": {"H0IOASP0": 200302, "H0UPCNT0": 23307, "H0IOCNT0": 0},
+      "master_archive_sha256": "1563a05156dc59f1dd2ecec4c4cf5acdb4f5b4430801d000dddfee7e5f1d55d0",
+      "master_rows": 8055,
+      "kospi200_option_master_rows": 7294,
+      "raw_quote_symbols": 86,
+      "quote_symbols_mapped_to_master": 86,
+      "valid_h0ioasp0_quotes_at_150000": 12,
+      "h0upcnt0_first_observation": {"time_kst": "09:00:30", "price": "821.82"},
+      "h0upcnt0_at_150000": {"time_kst": "15:00:00", "price": "789.74"},
+      "h0upcnt0_last_regular_observation": {"time_kst": "15:30:30", "price": "783.25"},
+      "same_strike_quote_pair_at_nearest_790": false,
+      "available_same_strike_pair_at_150000": {"strike": "800.00", "put": "C01611800", "call": "B01611800"},
+      "other_150000_quote": {"strike": "795.00", "call": "B01611795", "put": null}
+    },
+    {
+      "trading_date": "20261109",
+      "raw_path": "data/kis_market_data_restart/20261109/kis_vts_websocket_raw.jsonl",
+      "raw_sha256": "005ae7dc17b20aa2daaf8af62d4419d7160a5e019219cc425ec18ce8917d45df",
+      "raw_rows": 217590,
+      "tr_id_counts": {"H0IOASP0": 194119, "H0UPCNT0": 23471, "H0IOCNT0": 0},
+      "master_archive_sha256": "1b752fd5ea59464cad987611a227e93f066980dc9a2e21feb970e1df802abf1b",
+      "master_rows": 8721,
+      "kospi200_option_master_rows": 7896,
+      "raw_quote_symbols": 46,
+      "quote_symbols_mapped_to_master": 46,
+      "valid_h0ioasp0_quotes_at_150000": 23,
+      "h0upcnt0_first_observation": {"time_kst": "09:00:30", "price": "780.01"},
+      "h0upcnt0_last_regular_observation": {"time_kst": "15:32:45", "price": "778.44"},
+      "same_strike_quote_pair_at_790_at_150000": true,
+      "available_pair": {"strike": "790.00", "put": "C01611790", "call": "B01611790"}
+    }
+  ],
+  "source_limitations": [
+    "Neither date contains H0IOCNT0 option execution frames; the preserved files contain H0IOASP0 option quotes and H0UPCNT0 underlying-index observations only.",
+    "H0IOASP0.HHMMSS is explicitly retained as CANDIDATE_ONLY / UNVERIFIED by the normalizer; source environment is UNKNOWN and VTS-labelled capture does not prove Live feed capability.",
+    "The 20261106 15:00 nearest 790 strike has no same-strike PUT+CALL quote pair; the only complete pair in the sampled 15:00 quotes is 800 strike, 10.26 index points away from the 789.74 underlying observation.",
+    "The 20261109 790 pair is on the next session and does not establish an entry pair for 20261106.",
+    "The parsed KIS option Master identity rows provide short code, standard code, side, series, month and strike but no contract multiplier. The 42-contract expiry cache does not contain the sampled 20261106 800 pair.",
+    "The 20261106 last regular H0UPCNT0 observation 783.25 and 20261109 first observation 780.01 imply -0.413661% between raw observations only; these are not certified official previous close / next-session official open fields."
+  ],
+  "fallback_decision": "Use existing manifest-bound DERIVED_SCENARIO synthetic inputs for the complete S9 natural-signal validation-only E2E. Preserve the raw source observations as audit evidence only; do not promote them to official contract, quote-time, multiplier, tradability, execution or close/open authority.",
+  "source_files_modified": false,
+  "new_collection_performed": false,
+  "provider_api_called": false,
+  "live_or_real_vts_used": false
+}

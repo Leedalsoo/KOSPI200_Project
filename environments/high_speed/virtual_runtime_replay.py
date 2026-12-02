@@ -5,22 +5,33 @@ import argparse
 import hashlib
 import json
 from dataclasses import dataclass, replace
-from pathlib import Path
-from uuid import uuid4
-from types import SimpleNamespace
 from decimal import Decimal
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+from uuid import uuid4
 
 from application.bootstrap import create_virtual_runtime_bootstrap
-from application.composition.automated_virtual_runtime_factory import attach_standard_automated_loop
-from environments.high_speed.replay_runner import HighSpeedReplayRunner
-from environments.high_speed.synthetic_runtime_sources import SyntheticRuntimeSources, build_synthetic_option_master
-from environments.high_speed.synthetic_replay_adapter import SyntheticReplayAdapter
-from environments.high_speed.validation_only_track6_execution import Track6SyntheticExecutionGate
-from environments.high_speed.validation_only_track7_execution import S7ValidationOnlyRuntimeAdapter
+from application.composition.automated_virtual_runtime_factory import (
+    attach_standard_automated_loop,
+)
+from contracts.clock import ClockProvider
 from contracts.strategy_runtime_status import StrategyRuntimeStatus
 from core.strategy.track6_order_lifecycle import Track6LifecycleConfig
-from contracts.clock import ClockProvider
-from environments.high_speed.replay_trace import ReplayExecutionObserver, ReplayLogMode, ReplayTraceController
+from environments.high_speed.replay_runner import HighSpeedReplayRunner
+from environments.high_speed.replay_trace import (
+    ReplayExecutionObserver,
+    ReplayLogMode,
+    ReplayTraceController,
+)
+from environments.high_speed.synthetic_replay_adapter import SyntheticReplayAdapter
+from environments.high_speed.synthetic_runtime_sources import (
+    SyntheticRuntimeSources,
+    build_synthetic_option_master,
+)
+from environments.high_speed.validation_only_track7_execution import (
+    S7ValidationOnlyRuntimeAdapter,
+)
 
 
 @dataclass(frozen=True)
@@ -48,11 +59,25 @@ class HighSpeedVirtualReplayReport:
     execution_observer_summary: dict[str, object] | None = None
 
 
+def _account_net_pnl(account, initial_capital: float) -> Decimal:
+    """Return account equity change, including execution-fee debits."""
+    return (
+        Decimal(str(account.balance))
+        - Decimal(str(initial_capital))
+        + Decimal(str(account.realized_pnl))
+        + Decimal(str(account.unrealized_pnl))
+    )
+
+
 def _publish_contract_scoped_replay_quote(tick, *, option_master, market, order_book) -> None:
     """Publish only the quote carried by this exact synthetic option-contract tick."""
-    from math import isfinite
     from decimal import Decimal
-    from contracts.option_expiry import CanonicalOptionExpiryError, require_exact_option_expiry
+    from math import isfinite
+
+    from contracts.option_expiry import (
+        CanonicalOptionExpiryError,
+        require_exact_option_expiry,
+    )
 
     synthetic_id = getattr(tick, "synthetic_contract_id", None)
     instrument_id = getattr(tick, "instrument_id", None)
@@ -242,7 +267,9 @@ class HighSpeedVirtualRuntimeReplayRunner:
         # P5 requires an explicit validation-only mode. Legacy replay keeps its existing
         # input contract and is never silently reinterpreted as a synthetic-ID dataset.
         if self.validation_only_track2_risk_profile is not None:
-            from environments.high_speed.validation_only_track2_runtime_adapter import Track2ValidationOnlyRuntimeAdapter
+            from environments.high_speed.validation_only_track2_runtime_adapter import (
+                Track2ValidationOnlyRuntimeAdapter,
+            )
             self.track2_validation_runtime_adapter = Track2ValidationOnlyRuntimeAdapter(
                 dataset=self.dataset,
                 manifest_path=self.validation_only_track2_manifest,
@@ -313,11 +340,15 @@ class HighSpeedVirtualRuntimeReplayRunner:
             selected_ids = {key[0] if isinstance(key, tuple) else str(key) for key in (self.strategy_keys or ())}
             if selected_ids != {"track8_macro_regime_monthly_strangle"}:
                 raise ValueError("S8_VALIDATION_RUN_MUST_SELECT_ONLY_STRATEGY8")
-            from environments.high_speed.validation_only_s8_runtime_adapter import S8ValidationOnlyRuntimeAdapter
+            from environments.high_speed.validation_only_s8_runtime_adapter import (
+                S8ValidationOnlyRuntimeAdapter,
+            )
             self.s8_validation_runtime_adapter = S8ValidationOnlyRuntimeAdapter(dataset=self.dataset, manifest_path=self.validation_only_synthetic_manifest, risk_profile_path=self.validation_only_s8_risk_profile)
             self.s8_validation_runtime_adapter.bind_run_id(self.run_id)
         if self.validation_only_s9_risk_profile is not None:
-            from application.composition.track9_validation_only_runtime_adapter import Track9ValidationOnlyRuntimeAdapter
+            from application.composition.track9_validation_only_runtime_adapter import (
+                Track9ValidationOnlyRuntimeAdapter,
+            )
             self.s9_validation_runtime_adapter = Track9ValidationOnlyRuntimeAdapter(
                 dataset=self.dataset,
                 manifest_path=self.validation_only_synthetic_manifest,
@@ -327,7 +358,9 @@ class HighSpeedVirtualRuntimeReplayRunner:
             self.s9_validation_runtime_adapter.bind_run_id(self.run_id)
             self.initial_capital = float(self.s9_validation_runtime_adapter.evidence.initial_capital_krw)
         if self.validation_only_track6_execution_mode:
-            from environments.high_speed.validation_only_track6_execution import Track6SyntheticExecutionGate
+            from environments.high_speed.validation_only_track6_execution import (
+                Track6SyntheticExecutionGate,
+            )
             self.track6_synthetic_execution_gate = Track6SyntheticExecutionGate(
                 dataset=self.dataset, manifest_path=self.validation_only_synthetic_manifest,
                 risk_profile_path=(self.validation_only_track6_risk_profile
@@ -377,7 +410,9 @@ class HighSpeedVirtualRuntimeReplayRunner:
         if replay_bridge is None:
             raise RuntimeError("HIGH_SPEED_REPLAY_MULTI_LEG_BRIDGE_REQUIRED")
         if self.validation_only_s9_restart_snapshot_path is not None:
-            from environments.high_speed.validation_only_s9_restart import restore_restart_snapshot
+            from environments.high_speed.validation_only_s9_restart import (
+                restore_restart_snapshot,
+            )
             vssf_for_restore = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
             self.s9_restart_restore_status = restore_restart_snapshot(
                 self.validation_only_s9_restart_snapshot_path, run_id=self.run_id,
@@ -549,7 +584,7 @@ class HighSpeedVirtualRuntimeReplayRunner:
                     "cumulative_strategy_signal_counts": dict(sorted(strategy_signal_counts.items())),
                     "realized_pnl": float(vssf_runtime.account.realized_pnl),
                     "unrealized_pnl": float(vssf_runtime.account.unrealized_pnl),
-                    "net_pnl": float(vssf_runtime.account.realized_pnl + vssf_runtime.account.unrealized_pnl),
+                    "net_pnl": float(_account_net_pnl(vssf_runtime.account, self.initial_capital)),
                     "order_records_status": (observer.summary()["order_records_status"] if observer is not None else "NOT_CAPTURED_FAST_MODE"),
                     "fill_records_status": (observer.summary()["fill_records_status"] if observer is not None else "AGGREGATE_ONLY"),
                     "execution_observer": (observer.summary() if observer is not None else {"status": "DISABLED_FAST_MODE"}),
@@ -584,7 +619,7 @@ class HighSpeedVirtualRuntimeReplayRunner:
             strategy_status=tuple(sorted(strategy_status.values(), key=lambda item: item.strategy_id)),
             realized_pnl=float(vssf_runtime.account.realized_pnl),
             unrealized_pnl=float(vssf_runtime.account.unrealized_pnl),
-            net_pnl=float(vssf_runtime.account.realized_pnl + vssf_runtime.account.unrealized_pnl),
+            net_pnl=float(_account_net_pnl(vssf_runtime.account, self.initial_capital)),
             trace_status=self.trace.status,
             execution_observer_summary=(observer.summary() if observer is not None else {"status": "DISABLED_FAST_MODE"}),
         )
@@ -622,7 +657,7 @@ class HighSpeedVirtualRuntimeReplayRunner:
                 "strategy_exit_reason": getattr(getattr(self.s9_strategy, "state", None), "exit_reason", None),
                 "realized_pnl": vssf_runtime.account.realized_pnl,
                 "unrealized_pnl": vssf_runtime.account.unrealized_pnl,
-                "net_pnl": vssf_runtime.account.realized_pnl + vssf_runtime.account.unrealized_pnl,
+                "net_pnl": _account_net_pnl(vssf_runtime.account, self.initial_capital),
                 "account_positions": {key: dict(value) for key, value in vssf_runtime.account.positions.items()},
                 "account_balance": vssf_runtime.account.balance,
                 "account_free_margin": vssf_runtime.account.free_margin,
