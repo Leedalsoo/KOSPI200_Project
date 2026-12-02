@@ -191,3 +191,59 @@ class Track6ValidationStateStore:
             raise Track6ValidationStateStoreError("TRACK6_VALIDATION_STATE_READ_FAILED") from exc
         self._last_record = latest
         return latest
+
+    def active_runs_requiring_reconciliation(self) -> tuple[tuple[str, str], ...]:
+        """Find every persisted run snapshot that is not known-safe and flat.
+
+        This includes the current run ID: a terminal order result can coexist
+        with an open position, so an active snapshot must block admission until
+        the Virtual position state has been independently reconciled.
+        """
+        if not self.root.exists():
+            return ()
+        safe_statuses = {"BLOCKED_CONFIG", "ENTRY_WINDOW_CLOSED", "FLAT_CONFIRMED"}
+        active: list[tuple[str, str]] = []
+        for path in sorted(self.root.glob("*.jsonl")):
+            run_id = path.name[:-len(".jsonl")]
+            prior_store = Track6ValidationStateStore(self.root, run_id=run_id)
+            latest = prior_store.load_latest()
+            if latest is None:
+                continue
+            snapshot = latest.get("snapshot")
+            if not isinstance(snapshot, dict):
+                raise Track6ValidationStateStoreError(
+                    "TRACK6_VALIDATION_STATE_RECOVERY_SNAPSHOT_INVALID"
+                )
+            status = str(snapshot.get("status") or "").upper()
+            open_quantity = snapshot.get("open_quantity")
+            if not isinstance(open_quantity, dict):
+                raise Track6ValidationStateStoreError(
+                    "TRACK6_VALIDATION_STATE_RECOVERY_QUANTITY_INVALID"
+                )
+            quantities: list[int] = []
+            for value in open_quantity.values():
+                if isinstance(value, bool):
+                    raise Track6ValidationStateStoreError(
+                        "TRACK6_VALIDATION_STATE_RECOVERY_QUANTITY_INVALID"
+                    )
+                try:
+                    quantity = int(value)
+                except (TypeError, ValueError) as exc:
+                    raise Track6ValidationStateStoreError(
+                        "TRACK6_VALIDATION_STATE_RECOVERY_QUANTITY_INVALID"
+                    ) from exc
+                if quantity < 0:
+                    raise Track6ValidationStateStoreError(
+                        "TRACK6_VALIDATION_STATE_RECOVERY_QUANTITY_INVALID"
+                    )
+                quantities.append(quantity)
+            working_client_order_id = str(
+                snapshot.get("working_client_order_id") or ""
+            ).strip()
+            if (
+                working_client_order_id
+                or any(quantity > 0 for quantity in quantities)
+                or status not in safe_statuses
+            ):
+                active.append((run_id, status or "STATUS_MISSING"))
+        return tuple(sorted(active))

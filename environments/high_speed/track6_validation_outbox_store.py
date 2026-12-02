@@ -244,6 +244,24 @@ class Track6ValidationOutboxStore:
         finally:
             lock.close()
 
+    def unresolved_intents_across_runs(self) -> tuple[tuple[str, str], ...]:
+        """Return unresolved S6 intents from every persisted runtime run.
+
+        A process restart creates a new RunContext UUID. Recovery must therefore
+        inspect prior run journals instead of looking only at the new run ID.
+        """
+        if not self.root.exists():
+            return ()
+        unresolved: list[tuple[str, str]] = []
+        for path in sorted(self.root.glob("*.jsonl")):
+            run_id = path.name[:-len(".jsonl")]
+            store = type(self)(self.root, run_id=run_id)
+            unresolved.extend(
+                (run_id, client_order_id)
+                for client_order_id in store.unresolved_client_order_ids()
+            )
+        return tuple(sorted(unresolved))
+
     def unresolved_client_order_ids(self) -> tuple[str, ...]:
         records = self._load_records()
         latest_by_id: dict[str, dict[str, Any]] = {}

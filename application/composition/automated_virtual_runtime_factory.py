@@ -69,15 +69,32 @@ from environments.high_speed.track6_validation_outbox_store import Track6Validat
 logger = logging.getLogger(__name__)
 
 
-def _enforce_track6_outbox_recovery_gate(outbox_store, runtime_stop_switch):
-    unresolved = tuple(outbox_store.unresolved_client_order_ids())
-    if not unresolved:
+def _enforce_track6_outbox_recovery_gate(
+    outbox_store, runtime_stop_switch, lifecycle_state_store=None,
+):
+    unresolved_pairs = tuple(outbox_store.unresolved_intents_across_runs())
+    unresolved = tuple(
+        client_order_id
+        if run_id == outbox_store.run_id
+        else f"{run_id}:{client_order_id}"
+        for run_id, client_order_id in unresolved_pairs
+    )
+    active_runs = (
+        tuple(lifecycle_state_store.active_runs_requiring_reconciliation())
+        if lifecycle_state_store is not None
+        else ()
+    )
+    active_lifecycle = tuple(
+        f"{run_id}:LIFECYCLE:{status}" for run_id, status in active_runs
+    )
+    recovery_items = tuple(sorted(set(unresolved + active_lifecycle)))
+    if not recovery_items:
         return ()
-    reason = f"X2_TRACK6_OUTBOX_RECONCILIATION_REQUIRED:{len(unresolved)}"
+    reason = f"X2_TRACK6_OUTBOX_RECONCILIATION_REQUIRED:{len(recovery_items)}"
     if runtime_stop_switch is None:
         raise RuntimeError("TRACK6_OUTBOX_RECOVERY_REQUIRES_X2_STOP_SWITCH")
     runtime_stop_switch.trip(reason)
-    return unresolved
+    return recovery_items
 
 
 def _track9_execution_result_callback_key(plan, result) -> tuple:
@@ -271,7 +288,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             Path("reports/synth/q25_s6_runtime_outbox"), run_id=run_id,
         )
         _enforce_track6_outbox_recovery_gate(
-            track6_outbox_store, validation_only_runtime_stop_switch,
+            track6_outbox_store, validation_only_runtime_stop_switch, state_store,
         )
         strategy.configure_validation_lifecycle(
             validation_only_track6_lifecycle_config, state_store=state_store, run_id=run_id,

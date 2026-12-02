@@ -175,3 +175,158 @@ def test_bridge_persists_cancel_intent_before_virtual_broker_cancel(tmp_path):
     assert store.unresolved_client_order_ids() == (command.client_order_id,)
     store.record_execution_result(Broker().query(command.client_order_id))
     assert store.unresolved_client_order_ids() == ()
+
+
+def test_new_runtime_run_id_detects_unresolved_intent_from_previous_process_run(tmp_path):
+    from application.composition.automated_virtual_runtime_factory import (
+        _enforce_track6_outbox_recovery_gate,
+    )
+
+    previous_process = Track6ValidationOutboxStore(tmp_path, run_id="S6-PREVIOUS-PROCESS")
+    previous_process.record_submit_intent(_command())
+
+    restarted_process = Track6ValidationOutboxStore(tmp_path, run_id="S6-NEW-PROCESS")
+
+    class StopSwitch:
+        reason = None
+
+        def trip(self, reason):
+            self.reason = reason
+
+    stop = StopSwitch()
+    unresolved = _enforce_track6_outbox_recovery_gate(restarted_process, stop)
+
+    assert unresolved == ("S6-PREVIOUS-PROCESS:S6-OUTBOX-PUT",)
+    assert stop.reason == "X2_TRACK6_OUTBOX_RECONCILIATION_REQUIRED:1"
+
+
+def test_new_runtime_run_id_blocks_previous_nonflat_lifecycle_snapshot(tmp_path):
+    from application.composition.automated_virtual_runtime_factory import (
+        _enforce_track6_outbox_recovery_gate,
+    )
+    from environments.high_speed.track6_validation_state_store import (
+        Track6ValidationStateStore,
+    )
+
+    state_root = tmp_path / "state"
+    previous_process = Track6ValidationStateStore(
+        state_root, run_id="S6-PREVIOUS-PROCESS",
+    )
+    previous_process.append({
+        "run_id": "S6-PREVIOUS-PROCESS",
+        "status": "PAIR_ACTIVE",
+        "open_quantity": {"put": 1, "call": 1},
+        "working_client_order_id": None,
+    })
+
+    current_outbox = Track6ValidationOutboxStore(
+        tmp_path / "outbox", run_id="S6-NEW-PROCESS",
+    )
+    current_state = Track6ValidationStateStore(
+        state_root, run_id="S6-NEW-PROCESS",
+    )
+
+    class StopSwitch:
+        reason = None
+
+        def trip(self, reason):
+            self.reason = reason
+
+    stop = StopSwitch()
+    recovery = _enforce_track6_outbox_recovery_gate(
+        current_outbox, stop, current_state,
+    )
+
+    assert recovery == ("S6-PREVIOUS-PROCESS:LIFECYCLE:PAIR_ACTIVE",)
+    assert stop.reason == "X2_TRACK6_OUTBOX_RECONCILIATION_REQUIRED:1"
+
+
+def test_new_runtime_run_id_allows_previous_flat_lifecycle_snapshot(tmp_path):
+    from application.composition.automated_virtual_runtime_factory import (
+        _enforce_track6_outbox_recovery_gate,
+    )
+    from environments.high_speed.track6_validation_state_store import (
+        Track6ValidationStateStore,
+    )
+
+    state_root = tmp_path / "state"
+    previous_process = Track6ValidationStateStore(
+        state_root, run_id="S6-PREVIOUS-FLAT",
+    )
+    previous_process.append({
+        "run_id": "S6-PREVIOUS-FLAT",
+        "status": "FLAT_CONFIRMED",
+        "open_quantity": {"put": 0, "call": 0},
+        "working_client_order_id": None,
+    })
+
+    current_outbox = Track6ValidationOutboxStore(
+        tmp_path / "outbox", run_id="S6-NEW-PROCESS",
+    )
+    current_state = Track6ValidationStateStore(
+        state_root, run_id="S6-NEW-PROCESS",
+    )
+
+    class StopSwitch:
+        reason = None
+
+        def trip(self, reason):
+            self.reason = reason
+
+    stop = StopSwitch()
+    recovery = _enforce_track6_outbox_recovery_gate(
+        current_outbox, stop, current_state,
+    )
+
+    assert recovery == ()
+    assert stop.reason is None
+
+
+def test_same_run_id_restart_blocks_nonflat_lifecycle_even_after_terminal_order(tmp_path):
+    from application.composition.automated_virtual_runtime_factory import (
+        _enforce_track6_outbox_recovery_gate,
+    )
+    from environments.high_speed.track6_validation_state_store import (
+        Track6ValidationStateStore,
+    )
+
+    state_root = tmp_path / "state"
+    state = Track6ValidationStateStore(state_root, run_id="S6-SAME-RUN")
+    state.append({
+        "run_id": "S6-SAME-RUN",
+        "status": "PAIR_ACTIVE",
+        "open_quantity": {"put": 1, "call": 1},
+        "working_client_order_id": None,
+    })
+    outbox = Track6ValidationOutboxStore(
+        tmp_path / "outbox", run_id="S6-SAME-RUN",
+    )
+    outbox.record_submit_intent(_command())
+    outbox.record_execution_result(SimpleNamespace(
+        client_order_id="S6-OUTBOX-PUT",
+        broker_order_id="VIRTUAL-ORDER-1",
+        execution_id="EXEC-S6-OPEN",
+        status="FILLED",
+        filled_quantity=1,
+        remaining_quantity=0,
+        execution_price="1.25",
+        execution_timestamp="2026-12-02T09:00:00+09:00",
+        fee="0",
+        rejected_reason=None,
+        group_id="S6-OUTBOX",
+        leg_id="put",
+        execution_fills=(),
+    ))
+    assert outbox.unresolved_client_order_ids() == ()
+
+    class StopSwitch:
+        reason = None
+
+        def trip(self, reason):
+            self.reason = reason
+
+    stop = StopSwitch()
+    recovery = _enforce_track6_outbox_recovery_gate(outbox, stop, state)
+
+    assert recovery == ("S6-SAME-RUN:LIFECYCLE:PAIR_ACTIVE",)
+    assert stop.reason == "X2_TRACK6_OUTBOX_RECONCILIATION_REQUIRED:1"
