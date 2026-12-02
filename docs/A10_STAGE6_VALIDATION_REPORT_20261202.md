@@ -1,3 +1,16 @@
+## 2026-12-02 Follow-up — S6 synthetic exit slippage sensitivity (No.1972)
+
+**Scope:** Validation-only synthetic sensitivity. Six assumed PUT/CALL exit-mark pairs (0.20/0.20, 0.41/0.41, 0.80/0.80, 1.15/1.26, 1.50/1.60, 2.47/2.47) crossed with 0/25/50/100/250/300/350/500 bps adverse SELL-close discounts (48 cases). Synthetic entry pair 1.15P/1.26P; multiplier KRW 250,000 per leg; quantity 1.
+
+**Method:** Net realized PnL = gross exit proceeds - gross entry cost - entry fees - exit fees. Each exit mark and slippage input is synthetic. bps is a relative discount from the assumed exit mark, not a tick size or observed spread/fill.
+
+**Selected results:** Near-entry marks 1.15P/1.26P produce net PnL KRW -4,766 at 0 bps, -19,769.50 at 250 bps, and -34,772 at 500 bps. Favorable marks 1.50P/1.60P produce KRW +167,052 / +147,753 / +128,455. Deep-decay marks 0.20P/0.20P produce KRW -505,291 / -507,783 / -510,273.
+
+**Validation:** Focused 10 passed; `tests/validation_only` 161 passed; full pytest 1,861 passed / 0 skipped / 0 failed twice in separate isolated worktrees. Registry 99 inputs SHA-verified; 97 temporary copies restored and removed; 2 already tracked; originals unchanged. Ruff (existing FURB157/TRY004 exclusions), compileall, JSON parse, diff-check PASS.
+
+**Evidence:** `reports/synth/A10_S6_EXIT_SLIPPAGE_STRESS_VALIDATION_20261202.json`, SHA-256 `3F6A9584EC58D8F43C9DC6C18D45CDF4AD6F22BDE19C61EF1AC64E523D3DDF24`.
+
+**Limitations:** This is realized-PnL sensitivity only; max-loss admission reserve and operating thresholds are unchanged. Actual bid/ask, observed fills/slippage, market impact, tick, authoritative multiplier, account-specific fee tier, margin, tax integration, and 1-C risk values remain OPEN/null/fail-closed. Stage 6-8 remains PARTIAL; `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`.
 ## 2026-12-02 Post-report follow-up - S6 synthetic slippage sensitivity (No.1971)
 
 - A reproducible validation-only sensitivity grid applies synthetic adverse BUY-entry premium uplift at 0/25/50/100/250/300/350/500 bps. This is a relative premium basis, not a tick-size assumption or observed execution slippage.

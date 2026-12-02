@@ -1,3 +1,14 @@
+## 2026-12-02 A10 Stage 6-8 follow-up - S6 synthetic exit slippage sensitivity (No.1972)
+
+- Added a validation-only SELL-close sensitivity grid: 6 assumed PUT/CALL exit-mark pairs x 8 adverse slippage levels (0/25/50/100/250/300/350/500 bps), 48 cases. Entry pair 1.15P/1.26P, synthetic multiplier KRW 250,000 per leg, quantity 1.
+- Net realized PnL = gross exit proceeds - gross entry cost - entry fees - exit fees. Slippage is a discount from an assumed synthetic exit mark, not ticks, observed spread, or measured fills.
+- Near-entry marks 1.15P/1.26P: net PnL at 0/250/500 bps = KRW -4,766 / -19,769.50 / -34,772. Favorable marks 1.50P/1.60P = KRW +167,052 / +147,753 / +128,455. Deep-decay marks 0.20P/0.20P = KRW -505,291 / -507,783 / -510,273.
+- This is realized-PnL sensitivity only. It does not alter max-loss admission reserve or set an operational slippage threshold. Actual bid/ask, fills, market impact, tick, authoritative multiplier, account fee tier, margin, tax integration, and 1-C risk values remain OPEN/null/fail-closed.
+- Tests: focused **10 passed**; tests/validation_only **161 passed**; full pytest **1,861 passed / 0 skipped / 0 failed** twice in separate isolated worktrees (145.48s, 140.82s). Registry 99 SHA inputs verified; 97 temporary copies restored then removed, 2 existing tracked inputs retained; originals unchanged. Ruff (excluding existing FURB157/TRY004 exceptions), compileall, JSON parse, and diff-check PASS.
+- Evidence JSON: `reports/synth/A10_S6_EXIT_SLIPPAGE_STRESS_VALIDATION_20261202.json`; SHA-256 `3F6A9584EC58D8F43C9DC6C18D45CDF4AD6F22BDE19C61EF1AC64E523D3DDF24`.
+- Final code commit / live `origin/Project200` HEAD: `750e469de184d400a0bf450d8d5e8ce265169578` (non-force push and live remote HEAD verified). Notion No.1972.
+- Root remains at `d21f6ab3450b58f03627feee05455cef1afd1cf6`; 204 dirty/untracked entries preserved; no Root fast-forward.
+- Overall `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`. No Live/REAL_VTS/real account/order/provider API/new collection/collector restart/.env/token cache/scheduler/operating configuration changes.
 ## 2026-12-02 A10 Stage 6-8 follow-up - S6 synthetic slippage sensitivity (No.1971)
 
 - Added a reproducible validation-only BUY-entry slippage stress grid using relative premium bps (0/25/50/100/250/300/350/500); values are synthetic sensitivity inputs, not observed spreads, tick sizes, or operational thresholds.
