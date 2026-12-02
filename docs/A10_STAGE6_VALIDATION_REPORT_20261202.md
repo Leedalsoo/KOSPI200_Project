@@ -1,3 +1,16 @@
+## 2026-12-02 Follow-up - S6 synthetic margin sensitivity (No.1973)
+
+**Scope:** Validation-only sensitivity for S6 only. No account snapshot, broker margin schedule, or live/provider API was queried. The generic Virtual futures `MarginEngine` was not reused as an option-margin authority.
+
+**Synthetic base:** BUY PUT 1.15P + BUY CALL 1.26P, synthetic multiplier KRW 250,000 per leg, quantity 1. Gross premium KRW 602,500; entry fee reference KRW 2,383; conservative exit-fee reserve KRW 2,383; premium-and-fee funding floor KRW 607,266.
+
+**Sensitivity:** Hypothetical additional collateral overlay as a percentage of gross premium: 0/10/25/50/75/100/200%. Resulting total funding sensitivities: KRW 607,266 / 667,516 / 757,891 / 908,516 / 1,059,141 / 1,209,766 / 1,812,266. Overlay percentages are arbitrary stress inputs only, not exchange/broker rates or operating recommendations. No account capital or admission decision is evaluated.
+
+**Validation:** Focused 12 passed; `tests/validation_only` 161 passed; full `py -m pytest -q -rs` 1,873 passed / 0 skipped / 0 failed. Registry 99/99 SHA verified against No.1534/preserved sources; 97 isolated temporary files removed after the run, 2 tracked inputs retained, originals unchanged. Ruff, compileall, JSON parse, `git diff --check` PASS.
+
+**Evidence:** `reports/synth/A10_S6_MARGIN_STRESS_VALIDATION_20261202.json`, SHA-256 `4466569464C7BF6399B805EB7B0EB76F0716EA779FD27F6401D98F89E10F4786`.
+
+**Limitations:** Actual option-buyer premium settlement, broker initial/maintenance margin, portfolio offsets, margin calls, account capital/free cash, account-specific fee tier, tax, authoritative multiplier/tick/tradability remain OPEN/null. Null is not zero. Stage 6-8 remains PARTIAL; `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`.
 ## 2026-12-02 Follow-up — S6 synthetic exit slippage sensitivity (No.1972)
 
 **Scope:** Validation-only synthetic sensitivity. Six assumed PUT/CALL exit-mark pairs (0.20/0.20, 0.41/0.41, 0.80/0.80, 1.15/1.26, 1.50/1.60, 2.47/2.47) crossed with 0/25/50/100/250/300/350/500 bps adverse SELL-close discounts (48 cases). Synthetic entry pair 1.15P/1.26P; multiplier KRW 250,000 per leg; quantity 1.

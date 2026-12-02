@@ -1,3 +1,14 @@
+## 2026-12-02 A10 Stage 6-8 follow-up - S6 synthetic margin sensitivity (No.1973)
+
+- Added a separate validation-only sensitivity model for a hypothetical collateral add-on over S6 synthetic premium and fee funding. It deliberately does not reuse the generic Virtual futures MarginEngine as an option-margin authority.
+- Synthetic entry pair PUT 1.15P + CALL 1.26P, multiplier KRW 250,000/leg, quantity 1. Gross premium KRW 602,500; public-reference entry fee KRW 2,383; conservative exit-fee reserve KRW 2,383; premium-and-fee funding floor KRW 607,266.
+- Hypothetical additional margin overlay rates 0/10/25/50/75/100/200% of gross premium yield total funding sensitivity KRW 607,266 / 667,516 / 757,891 / 908,516 / 1,059,141 / 1,209,766 / 1,812,266. These are stress assumptions, not observed, official, or recommended broker margin rates.
+- Actual option-buyer premium settlement, broker initial/maintenance margin, portfolio offsets, margin calls, account capital/free cash, account-specific fees, tax, authoritative multiplier/tick/tradability remain OPEN/null. No account admission decision is made; null is not zero.
+- Tests: focused 12 passed; tests/validation_only 161 passed; full pytest **1,873 passed / 0 skipped / 0 failed**. Registry 99/99 SHA verified against No.1534/preserved Root, Q25_A8_R10 and S7 bridge sources; 97 isolated temporary copies removed after testing, 2 tracked inputs retained; source files unchanged. Ruff, compileall, JSON parse, diff-check PASS.
+- Evidence JSON `reports/synth/A10_S6_MARGIN_STRESS_VALIDATION_20261202.json`, SHA-256 `4466569464C7BF6399B805EB7B0EB76F0716EA779FD27F6401D98F89E10F4786`.
+- Validation artifacts commit `f121d410c594142d27ef06fbbb9df7daf8b4497d`, non-force pushed; live `origin/Project200` verified at this commit before documentation update.
+- Root remains at `d21f6ab3450b58f03627feee05455cef1afd1cf6`; 204 dirty/untracked entries preserved; no Root fast-forward. No production source, operational config, Live/REAL_VTS/real account/order/provider API, collector, new collection, .env, token cache, or scheduler changes.
+- Stage 6-8 remains PARTIAL; overall `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`.
 ## 2026-12-02 A10 Stage 6-8 follow-up - S6 synthetic exit slippage sensitivity (No.1972)
 
 - Added a validation-only SELL-close sensitivity grid: 6 assumed PUT/CALL exit-mark pairs x 8 adverse slippage levels (0/25/50/100/250/300/350/500 bps), 48 cases. Entry pair 1.15P/1.26P, synthetic multiplier KRW 250,000 per leg, quantity 1.
