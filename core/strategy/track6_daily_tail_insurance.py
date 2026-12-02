@@ -109,6 +109,8 @@ class Track6DailyTailInsurance:
         self.lifecycle_state_store = lifecycle_state_store
         self.lifecycle_run_id = lifecycle_run_id
         self.lifecycle: Track6OrderLifecycle | None = None
+        self._runtime_admission_lock_handle = None
+        self._runtime_admission_closed = False
         # Local retry state plus a validation-only durable receipt; no broker exactly-once claim.
         self._pending_close_execution_results: dict[str, str] = {}
         self._applied_close_execution_results: dict[str, str] = {}
@@ -124,11 +126,24 @@ class Track6DailyTailInsurance:
     def configure_validation_lifecycle(self, config: Track6LifecycleConfig, *, state_store: Any, run_id: str) -> None:
         if not run_id or state_store is None:
             raise ValueError("TRACK6_VALIDATION_LIFECYCLE_STORE_AND_RUN_ID_REQUIRED")
+        if self._runtime_admission_lock_handle is not None or self._runtime_admission_closed:
+            raise ValueError("TRACK6_RUNTIME_ADMISSION_LOCK_HELD_OR_CLOSED")
         self.lifecycle_config = config
         self.lifecycle_state_store = state_store
         self.lifecycle_run_id = run_id
         self.lifecycle = None
         self._lifecycle_store_sequence = 0
+
+    def _release_runtime_admission_lock(self) -> None:
+        handle = self._runtime_admission_lock_handle
+        self._runtime_admission_lock_handle = None
+        if handle is not None:
+            handle.close()
+
+    def close_validation_lifecycle(self) -> None:
+        """Close this validation-only runtime and release its process-wide slot."""
+        self._runtime_admission_closed = True
+        self._release_runtime_admission_lock()
 
     @staticmethod
     def _close_execution_callback_fingerprint(
@@ -174,6 +189,8 @@ class Track6DailyTailInsurance:
         return event_key, fingerprint
 
     def _ensure_lifecycle(self, trading_date: str) -> Track6OrderLifecycle | None:
+        if self._runtime_admission_closed:
+            raise Track6LifecycleRecoveryError("TRACK6_VALIDATION_RUNTIME_ALREADY_CLOSED")
         if self.lifecycle_config is None or not self.lifecycle_run_id:
             return None
         if self.lifecycle is not None and self.lifecycle.snapshot.trading_date != trading_date:
@@ -189,6 +206,10 @@ class Track6DailyTailInsurance:
             )
             if self.lifecycle_state_store is not None:
                 try:
+                    if self._runtime_admission_lock_handle is None:
+                        self._runtime_admission_lock_handle = (
+                            self.lifecycle_state_store.acquire_runtime_admission_lock()
+                        )
                     latest = self.lifecycle_state_store.load_latest()
                     self._lifecycle_store_sequence = int(latest["sequence"]) if latest is not None else 0
                     if latest is not None:
@@ -210,8 +231,10 @@ class Track6DailyTailInsurance:
                                 self.lifecycle_config, prior,
                             )
                 except Exception as exc:
+                    self.lifecycle = None
+                    self._release_runtime_admission_lock()
                     raise Track6LifecycleRecoveryError(
-                        "TRACK6_LIFECYCLE_STATE_RECOVERY_FAILED"
+                        f"TRACK6_LIFECYCLE_STATE_RECOVERY_FAILED:{exc}"
                     ) from exc
         return self.lifecycle
 

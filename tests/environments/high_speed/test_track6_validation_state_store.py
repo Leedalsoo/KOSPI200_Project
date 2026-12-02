@@ -427,3 +427,81 @@ def test_track6_validation_state_store_deduplicates_receipt_from_second_process(
     assert process.exitcode == 0
     assert output.get(timeout=2) is None
     assert Track6ValidationStateStore(tmp_path, run_id=run_id).load_latest()["sequence"] == 1
+
+
+def _hold_track6_runtime_admission_lock(root, ready, release):
+    store = Track6ValidationStateStore(root, run_id="S6-ADMISSION-OWNER")
+    handle = store.acquire_runtime_admission_lock()
+    ready.set()
+    release.wait(10)
+    handle.close()
+
+
+def test_track6_runtime_admission_lock_serializes_distinct_run_ids_across_processes(tmp_path):
+    context = multiprocessing.get_context("spawn")
+    ready = context.Event()
+    release = context.Event()
+    process = context.Process(
+        target=_hold_track6_runtime_admission_lock,
+        args=(str(tmp_path), ready, release),
+    )
+    process.start()
+    try:
+        assert ready.wait(10), "first runtime did not acquire the global admission lock"
+        second = Track6ValidationStateStore(tmp_path, run_id="S6-ADMISSION-SECOND")
+        with pytest.raises(Track6ValidationStateStoreError, match="RUNTIME_ADMISSION_LOCKED"):
+            second.acquire_runtime_admission_lock()
+    finally:
+        release.set()
+        process.join(10)
+        if process.is_alive():
+            process.terminate()
+            process.join(5)
+    assert process.exitcode == 0
+    handle = Track6ValidationStateStore(
+        tmp_path, run_id="S6-ADMISSION-SECOND"
+    ).acquire_runtime_admission_lock()
+    handle.close()
+
+
+def test_track6_runtime_admission_blocks_prior_unresolved_run_until_flat(tmp_path):
+    prior = Track6ValidationStateStore(tmp_path, run_id="S6-PRIOR-ACTIVE")
+    prior.append({
+        "run_id": "S6-PRIOR-ACTIVE",
+        "status": "ORDER_WORKING",
+        "open_quantity": {"put": 1, "call": 0},
+        "working_client_order_id": "S6-PRIOR-ORDER",
+    })
+    next_run = Track6ValidationStateStore(tmp_path, run_id="S6-NEXT-RUN")
+    with pytest.raises(Track6ValidationStateStoreError, match="ACTIVE_RUNS_REQUIRE_RECONCILIATION"):
+        next_run.acquire_runtime_admission_lock()
+
+    prior.append({
+        "run_id": "S6-PRIOR-ACTIVE",
+        "status": "FLAT_CONFIRMED",
+        "open_quantity": {"put": 0, "call": 0},
+        "working_client_order_id": None,
+    })
+    handle = next_run.acquire_runtime_admission_lock()
+    handle.close()
+
+
+def test_track6_runtime_admission_lock_is_released_after_owner_process_crash(tmp_path):
+    context = multiprocessing.get_context("spawn")
+    ready = context.Event()
+    release = context.Event()
+    process = context.Process(
+        target=_hold_track6_runtime_admission_lock,
+        args=(str(tmp_path), ready, release),
+    )
+    process.start()
+    assert ready.wait(10), "runtime process did not acquire the global admission lock"
+    process.terminate()
+    process.join(10)
+    assert not process.is_alive()
+    assert process.exitcode is not None and process.exitcode != 0
+
+    handle = Track6ValidationStateStore(
+        tmp_path, run_id="S6-ADMISSION-AFTER-CRASH"
+    ).acquire_runtime_admission_lock()
+    handle.close()

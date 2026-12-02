@@ -11,6 +11,7 @@ from application.composition.automated_virtual_trading_loop import AutomatedVirt
 from core.risk.option_hedge_risk_config import DEFAULT_CONFIG_PATH
 from core.strategy.contracts import SignalKind
 from core.strategy.track6_daily_tail_insurance import (
+    Track6LifecycleRecoveryError,
     Track6DailyTailInsurance, Track6LifecyclePersistenceError,
 )
 from environments.high_speed.validation_only_track6_gates import (
@@ -154,7 +155,10 @@ def test_track6_lifecycle_recovery_failure_is_wrapped_and_preserves_cause():
 
     strategy = Track6DailyTailInsurance(
         lifecycle_config=Track6LifecycleConfig(),
-        lifecycle_state_store=SimpleNamespace(load_latest=lambda: (_ for _ in ()).throw(OSError("synthetic store read failure"))),
+        lifecycle_state_store=SimpleNamespace(
+            acquire_runtime_admission_lock=lambda: SimpleNamespace(close=lambda: None),
+            load_latest=lambda: (_ for _ in ()).throw(OSError("synthetic store read failure")),
+        ),
         lifecycle_run_id="SYNTHETIC-TRACK6-RECOVERY",
     )
     with pytest.raises(Track6LifecycleRecoveryError, match="TRACK6_LIFECYCLE_STATE_RECOVERY_FAILED") as error:
@@ -428,3 +432,27 @@ def test_track6_lifecycle_planning_persistence_error_trips_x2_before_strategy_an
         "signal_collection",
         "arbitration",
     ]
+
+
+def test_track6_strategy_holds_global_runtime_admission_lock_for_its_lifetime(tmp_path):
+    from core.strategy.track6_order_lifecycle import Track6LifecycleConfig
+    from environments.high_speed.track6_validation_state_store import Track6ValidationStateStore
+
+    config = Track6LifecycleConfig(first_rank=5, timeout_split="per_order")
+    first = Track6DailyTailInsurance(
+        lifecycle_config=config,
+        lifecycle_state_store=Track6ValidationStateStore(tmp_path, run_id="S6-RUNTIME-A"),
+        lifecycle_run_id="S6-RUNTIME-A",
+    )
+    second = Track6DailyTailInsurance(
+        lifecycle_config=config,
+        lifecycle_state_store=Track6ValidationStateStore(tmp_path, run_id="S6-RUNTIME-B"),
+        lifecycle_run_id="S6-RUNTIME-B",
+    )
+    first._ensure_lifecycle("20261202")
+    with pytest.raises(Track6LifecycleRecoveryError, match="RUNTIME_ADMISSION_LOCKED"):
+        second._ensure_lifecycle("20261202")
+
+    first.close_validation_lifecycle()
+    second._ensure_lifecycle("20261202")
+    second.close_validation_lifecycle()

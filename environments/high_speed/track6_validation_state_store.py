@@ -9,12 +9,42 @@ import hashlib
 import json
 import os
 import re
+import threading
 from pathlib import Path
 from typing import Any
 
 
 class Track6ValidationStateStoreError(RuntimeError):
     pass
+
+
+_RUNTIME_ADMISSION_LOCKS: dict[str, dict[str, Any]] = {}
+_RUNTIME_ADMISSION_LOCKS_GUARD = threading.RLock()
+
+
+class _Track6RuntimeAdmissionLease:
+    def __init__(self, root_key: str, run_id: str) -> None:
+        self.root_key = root_key
+        self.run_id = run_id
+        self._closed = False
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        with _RUNTIME_ADMISSION_LOCKS_GUARD:
+            entry = _RUNTIME_ADMISSION_LOCKS.get(self.root_key)
+            if entry is not None and entry["run_id"] == self.run_id:
+                entry["references"] -= 1
+                if entry["references"] <= 0:
+                    _RUNTIME_ADMISSION_LOCKS.pop(self.root_key, None)
+                    entry["handle"].close()
+        self._closed = True
+
+    def __del__(self) -> None:
+        try:
+            self.close()
+        except Exception:
+            pass
 
 
 class Track6ValidationStateStore:
@@ -54,6 +84,64 @@ class Track6ValidationStateStore:
             raise Track6ValidationStateStoreError(
                 "TRACK6_VALIDATION_STATE_WRITER_LOCKED"
             ) from exc
+
+    def acquire_runtime_admission_lock(self):
+        """Hold the S6 runtime slot across processes and reject other active runs."""
+        self.root.mkdir(parents=True, exist_ok=True)
+        root_key = str(self.root.resolve())
+        with _RUNTIME_ADMISSION_LOCKS_GUARD:
+            existing = _RUNTIME_ADMISSION_LOCKS.get(root_key)
+            if existing is not None:
+                if existing["run_id"] != self.run_id:
+                    raise Track6ValidationStateStoreError(
+                        "TRACK6_VALIDATION_RUNTIME_ADMISSION_LOCKED_BY_OTHER_RUN"
+                    )
+                existing["references"] += 1
+                return _Track6RuntimeAdmissionLease(root_key, self.run_id)
+
+            lock_path = self.root / ".track6-runtime-admission.lock"
+            handle = lock_path.open("a+b")
+            try:
+                handle.seek(0, os.SEEK_END)
+                if handle.tell() == 0:
+                    handle.write(b"0")
+                    handle.flush()
+                handle.seek(0)
+                if os.name == "nt":
+                    import msvcrt
+
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except (OSError, BlockingIOError) as exc:
+                handle.close()
+                raise Track6ValidationStateStoreError(
+                    "TRACK6_VALIDATION_RUNTIME_ADMISSION_LOCKED"
+                ) from exc
+
+            try:
+                active_runs = tuple(
+                    item for item in self.active_runs_requiring_reconciliation()
+                    if item[0] != self.run_id
+                )
+                if active_runs:
+                    detail = ",".join(
+                        f"{run_id}:{status}" for run_id, status in active_runs
+                    )
+                    raise Track6ValidationStateStoreError(
+                        f"TRACK6_VALIDATION_ACTIVE_RUNS_REQUIRE_RECONCILIATION:{detail}"
+                    )
+                _RUNTIME_ADMISSION_LOCKS[root_key] = {
+                    "run_id": self.run_id,
+                    "handle": handle,
+                    "references": 1,
+                }
+                return _Track6RuntimeAdmissionLease(root_key, self.run_id)
+            except Exception:
+                handle.close()
+                raise
 
     def append(
         self, snapshot: dict[str, Any], *, expected_sequence: int | None = None,
