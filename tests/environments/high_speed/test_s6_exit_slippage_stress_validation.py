@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 
 from verification.s6_exit_slippage_stress_validation_20261202 import (
     EXIT_MARK_SCENARIOS,
@@ -50,4 +50,4 @@ def test_report_is_validation_only_and_covers_every_mark_and_bps_pair():
     assert len(report["cases"]) == len(EXIT_MARK_SCENARIOS) * len(EXIT_SLIPPAGE_BPS_SCENARIOS)
     assert report["model"]["side"] == "SELL close only"
     assert report["not_modeled"]["observed_bid_ask_spread"] is True
-    assert report["not_modeled"]["market_impact"] is True\n
+    assert report["not_modeled"]["market_impact"] is True
