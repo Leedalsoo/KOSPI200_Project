@@ -1,20 +1,25 @@
 """Manifest-bound S9 synthetic Runtime input, quote freshness and Virtual order gate."""
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
 from hashlib import sha256
-import json
 from pathlib import Path
+from threading import RLock
 from typing import Any
 
+from application.composition.track9_validation_only_contract_adapter import (
+    Track9SyntheticContractProfile,
+)
 from contracts.market_data_freshness import FreshnessStatus, FreshnessVerdict
 from core.strategy.track9_independent_policy import (
-    Track9OpenLot, Track9RuntimeInput, Track9SyntheticQuote,
+    Track9OpenLot,
+    Track9RuntimeInput,
+    Track9SyntheticQuote,
     select_nearest_expiry_atm_pair,
 )
-from application.composition.track9_validation_only_contract_adapter import Track9SyntheticContractProfile
 
 STRATEGY_ID = "track9_event_overnight_insurance"
 SYNTHETIC_ID_PREFIX = "SYNTHETIC_CONTRACT:S9-"
@@ -70,6 +75,9 @@ class Track9ValidationOnlyRuntimeAdapter:
         self.run_id = "UNBOUND"
         self._last_input: Track9RuntimeInput | None = None
         self._reserved: dict[str, Decimal] = {}
+        # Serializes in-process synthetic reservation check-and-set only.
+        # This is not a cross-process or durable reservation mechanism.
+        self._reservation_lock = RLock()
         self.risk_audit_records: list[dict[str, Any]] = []
 
     @staticmethod
@@ -318,24 +326,25 @@ class Track9ValidationOnlyRuntimeAdapter:
                 raise ValueError("S9_VALIDATION_PUT_CALL_PAIR_REQUIRED")
         elif seen != set(expected_lots):
             raise ValueError("S9_VALIDATION_CLOSE_OPEN_LOTS_REQUIRED")
-        if purpose == "OVERNIGHT_INSURANCE":
-            if self._last_input is None:
-                raise ValueError("S9_VALIDATION_RUNTIME_INPUT_REQUIRED")
-            if group_id not in self._reserved and len(self._reserved) >= self.evidence.max_concurrent_groups:
-                raise ValueError("S9_VALIDATION_CONCURRENT_GROUP_LIMIT_EXCEEDED")
-            if gross > self.evidence.max_gross_premium_krw or gross > self.evidence.max_loss_krw:
-                raise ValueError("S9_VALIDATION_SYNTHETIC_PREMIUM_RISK_LIMIT_EXCEEDED")
-            if group_id not in self._reserved:
-                self._reserved[group_id] = gross
-        self.risk_audit_records.append({
-            "run_id": self.run_id, "scenario_id": self.evidence.scenario_id,
-            "manifest_sha256": self.evidence.manifest_sha256,
-            "dataset_sha256": self.evidence.dataset_sha256,
-            "risk_profile_sha256": self.evidence.risk_profile_sha256,
-            "group_id": group_id, "purpose": purpose, "gross_premium_krw": str(gross),
-            "max_gross_premium_krw": self.evidence.max_gross_premium_krw,
-            "max_loss_krw": self.evidence.max_loss_krw, "status": "ALLOW_VIRTUAL_ONLY",
-        })
+        with self._reservation_lock:
+            if purpose == "OVERNIGHT_INSURANCE":
+                if self._last_input is None:
+                    raise ValueError("S9_VALIDATION_RUNTIME_INPUT_REQUIRED")
+                if group_id not in self._reserved and len(self._reserved) >= self.evidence.max_concurrent_groups:
+                    raise ValueError("S9_VALIDATION_CONCURRENT_GROUP_LIMIT_EXCEEDED")
+                if gross > self.evidence.max_gross_premium_krw or gross > self.evidence.max_loss_krw:
+                    raise ValueError("S9_VALIDATION_SYNTHETIC_PREMIUM_RISK_LIMIT_EXCEEDED")
+                if group_id not in self._reserved:
+                    self._reserved[group_id] = gross
+            self.risk_audit_records.append({
+                "run_id": self.run_id, "scenario_id": self.evidence.scenario_id,
+                "manifest_sha256": self.evidence.manifest_sha256,
+                "dataset_sha256": self.evidence.dataset_sha256,
+                "risk_profile_sha256": self.evidence.risk_profile_sha256,
+                "group_id": group_id, "purpose": purpose, "gross_premium_krw": str(gross),
+                "max_gross_premium_krw": self.evidence.max_gross_premium_krw,
+                "max_loss_krw": self.evidence.max_loss_krw, "status": "ALLOW_VIRTUAL_ONLY",
+            })
 
     def freshness_verdict(self, *, plan: Any, identity: Any, command: Any,
                           option_master: Any, market: Any, synthetic_sources: Any) -> FreshnessVerdict:
@@ -380,7 +389,9 @@ class Track9ValidationOnlyRuntimeAdapter:
         return verdict(FreshnessStatus.FRESH, "S9_MANIFEST_BOUND_SYNTHETIC_QUOTE", observed, digest)
 
     def release_group(self, group_id: str) -> None:
-        self._reserved.pop(str(group_id), None)
+        with self._reservation_lock:
+            self._reserved.pop(str(group_id), None)
 
     def release_all_groups(self) -> None:
-        self._reserved.clear()
+        with self._reservation_lock:
+            self._reserved.clear()

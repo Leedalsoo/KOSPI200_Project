@@ -10,13 +10,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from application.strategy_hub.hub import StrategyHub
-from application.composition.virtual_multi_leg_execution import (
-    VirtualMultiLegExecutionBridge,
-)
 from application.composition.track9_validation_only_runtime_adapter import (
     Track9ValidationOnlyRuntimeAdapter,
 )
+from application.composition.virtual_multi_leg_execution import (
+    VirtualMultiLegExecutionBridge,
+)
+from application.strategy_hub.hub import StrategyHub
 from contracts.types import ExecutionFill, ExecutionReport
 from environments.high_speed.replay_trace import ReplayLogMode
 from environments.high_speed.virtual_runtime_replay import (
@@ -1022,3 +1022,70 @@ def test_s9_partial_fill_cancel_retry_late_fill_fails_closed_across_strategy_res
     assert strategy.state == strategy_before
     assert adapter._reserved == reservations_before
     assert group_id in adapter._reserved
+
+
+def test_s9_concurrent_group_reservations_respect_single_group_limit():
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from time import sleep
+
+    class YieldingLenDict(dict):
+        def __len__(self):
+            snapshot = super().__len__()
+            if snapshot == 0:
+                sleep(0.02)
+            return snapshot
+
+    runner = HighSpeedVirtualRuntimeReplayRunner(
+        DATA,
+        run_id="S9-CONCURRENT-RESERVATION-TEST",
+        strategy_keys=(("track9_event_overnight_insurance", "3.0"),),
+        validation_only_synthetic=True,
+        validation_only_synthetic_manifest=MANIFEST,
+        validation_only_s9_contract_profile=CONTRACT,
+        validation_only_s9_risk_profile=RISK,
+        log_mode=ReplayLogMode.FAST,
+    )
+    runner.run(max_events=2)
+    adapter = runner.s9_validation_runtime_adapter
+    assert adapter is not None
+    assert adapter.evidence.max_concurrent_groups == 1
+    adapter._reserved = YieldingLenDict()
+
+    prepared = []
+    for candidate in adapter._last_input.contract_candidates:
+        identity = SimpleNamespace(
+            option_type=candidate.option_type,
+            instrument_id=candidate.symbol,
+            contract_multiplier=candidate.contract_multiplier,
+            identity_source="SYNTHETIC:DERIVED_SCENARIO",
+        )
+        leg = SimpleNamespace(
+            quantity=1, position_role="OVERNIGHT_INSURANCE", side="BUY",
+        )
+        prepared.append((
+            leg, identity, f"ORDER-{candidate.option_type}", None, None,
+            Decimal("10"), Decimal("10.2"),
+        ))
+
+    start = Barrier(2)
+
+    def reserve(group_id):
+        start.wait(timeout=5)
+        plan = SimpleNamespace(
+            strategy_id="track9_event_overnight_insurance",
+            purpose="OVERNIGHT_INSURANCE",
+            group_id=group_id,
+        )
+        try:
+            adapter.validate_group(plan, prepared)
+            return "ACCEPTED"
+        except ValueError as exc:
+            return str(exc)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = tuple(pool.map(reserve, ("S9-CONCURRENT-A", "S9-CONCURRENT-B")))
+
+    assert outcomes.count("ACCEPTED") == 1
+    assert outcomes.count("S9_VALIDATION_CONCURRENT_GROUP_LIMIT_EXCEEDED") == 1
+    assert len(adapter._reserved) == 1
