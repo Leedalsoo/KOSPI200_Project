@@ -1,7 +1,20 @@
+## 2026-12-03 A10 Stage 3-3 - T4 X3 termination review
+
+- Verdict: `STAGE3_3_COMPLETE / VALIDATION_ONLY_PASS(scope=S6/S9 matrix + full repository regression) / T4_CLOSE_PENDING_STAGE3_4 / NOT_READY_FOR_LIVE`.
+- Matrix: 12 defect classes x S6/S9; unmapped cells 0. Three distinct post-D-032 rounds (identity/quote, lifecycle, recovery/persistence/concurrent writer) had zero new Medium/High defects. S6 prior rounds reused from No.1942.
+- Full pytest: 1,919 passed / 0 skipped / 0 failed (119.91s). `tests/validation_only`: 179 passed / 0 skipped / 0 failed (4.77s). Restored-data regression: 6 passed. compileall and diff-check PASS.
+- Missing clean-worktree inputs were not classified as code defects. No.1534 / No.1944 and No.1923 sources were SHA-verified; 96 temporary copies were removed after testing, six logs removed, two pre-existing FRESH61 manifest/report files preserved. Originals unchanged.
+- D-032 remains the only new Medium defect from Stage 3-2; no Stage 3-3 defect and no new defect-ledger row.
+- Pre-live required for Stage 3-4: S9 cross-process/durable reservation, retry timer/restore and lease/fencing; Stage 1-C account risk values remain null/fail-closed pending explicit numeric user decisions.
+- Allowed limitation: sequential S6 then S9, one strategy/one contract; no simultaneous adapter/allocator certification. Stage 6: official KIS/KRX identity, contract/quote/exec fields, costs/margin and real provider ACK/reconciliation. Out of scope: No.1885 Track7/S7, S4 checkpoint and non-candidates.
+- T4 is not fully closed until Stage 3-4 pre-live-required items are resolved. Stage 3-4 is next; it was not started here.
+- Report: `docs/A10_S6_S9_STAGE3_3_T4_TERMINATION_REPORT.md`; evidence: `reports/synth/A10_S6_S9_STAGE3_3_T4_TERMINATION_20261203.json`.
+- No Live/REAL_VTS/real account/order/provider API/collector restart/new collection/.env/token cache/scheduler/operating setting changes. Root HEAD `d21f6ab3450b58f03627feee05455cef1afd1cf6`; 204 dirty/untracked preserved.
+
 ## 2026-12-03 A10 Stage 3-2 to S6/S9 focused gap closure
 
 - Result: `STAGE3_2_COMPLETE_BOUNDED / VALIDATION_ONLY_PASS(scope=S9 in-process reservation atomicity) / CROSS_PROCESS_OPEN / T4_NOT_CLOSED`.
-- S6's three Stage 3-2 areas are reused from No.1942; prior S9 identity/fill/cancel/retry/restart/callback evidence from No.1663, No.1902to1912, No.1936to1938, No.1978to1980 was not duplicated.
+- S6's three Stage 3-2 areas are reused from No.1942; prior S9 identity/fill/cancel/retry/restart/callback evidence from No.1663, No.1902-1912, No.1936-1938, No.1978-1980 was not duplicated.
 - New Medium defect D-032: S9 validation adapter's unsynchronized reservation capacity check-and-set allowed two concurrent groups despite synthetic `max_concurrent_groups=1`. Test-first RED reproduced two accepted groups. Added process-local `RLock` around reserve/audit/release; regression now proves one accepted and one fail-closed.
 - Code/test commit `e9aa133def6e442ed547b2fbbb56c717c1990009`, exactly two files, non-force pushed; live `origin/Project200` HEAD verified.
 - Focused S9/related lifecycle/recovery/contract + `tests/validation_only`: 248 passed / 0 failed. Ruff I001/F821/F841, compileall, diff-check PASS. Full pytest remains Stage 3-3.
@@ -39,12 +52,12 @@
 - Detailed report: `docs/A10_S6_S9_STAGE2_5_SIMULTANEOUS_SCENARIOS.md`; evidence JSON: `reports/synth/A10_S6_S9_STAGE2_5_SIMULTANEOUS_VALIDATION_20261202.json`.
 - Root HEAD `d21f6ab3450b58f03627feee05455cef1afd1cf6`, 204 dirty/untracked entries preserved; no Root fast-forward.
 - Next: Stage 2-6 — composite strategy verdict table and SSOT section 4 refresh. Do not start until the next stage is approved.
-## 2026-12-02 A10 Stage 2-4 ? S9 spec/code/SSOT alignment complete
+## 2026-12-02 A10 Stage 2-4 -  S9 spec/code/SSOT alignment complete
 
 - Current authority: Notion No.1661; current spec `docs/strategy_specifications/strategy_9_event_overnight_insurance_spec_v0.3.md`. v0.2 is historical draft; S1-linked OTM PUT v0.5/v0.6 are SUPERSEDED/OBSOLETE.
 - Test-first defect D-031: raw timezone wall-clock comparison violated the 15:00 KST entry/next-session date boundary. Two RED tests reproduced UTC 06:00 (15:00 KST) being missed and UTC 15:00 (00:00 KST next day) being incorrectly accepted.
 - Fixed S9 policy timestamps by normalizing aware timestamps to Asia/Seoul and rejecting naive timestamps. Code commit `98e7e305f1ed1322b6943ae7f97420b34422b612`.
-- S9 focused policy/core/adapter/Runtime 81 passed; `tests/validation_only` 179 passed; compileall, Ruff I001/F821/F841 and diff-check PASS. Existing No.1451/1663/1903?1912/1936?1938 retry/fill evidence reused.
+- S9 focused policy/core/adapter/Runtime 81 passed; `tests/validation_only` 179 passed; compileall, Ruff I001/F821/F841 and diff-check PASS. Existing No.1451/1663/1903-1912/1936-1938 retry/fill evidence reused.
 - Overall S9 remains `S9_ACCEPTANCE_PARTIAL / NOT_READY_FOR_LIVE`; official KIS identity/multiplier/tick/tradability/calendar/close-open, account fee/tax/margin and Stage 1-C risk values, No.1885 durable reservation/provider ACK remain OPEN.
 - Stage 2-5 S6/S9 simultaneous scenarios are complete in bounded validation-only scope (8 passed). Next: Stage 2-6 composite verdict and SSOT section 4 refresh. Stage 2-3 is N/A because S5 is not a candidate.
 - No Live/REAL_VTS/account/order/provider API/collector restart/new collection/.env/token/scheduler/operating-setting changes.

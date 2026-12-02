@@ -1,0 +1,141 @@
+{
+  "stage": "A10_STAGE3_3",
+  "date_kst": "2026-12-03",
+  "verdict": "STAGE3_3_COMPLETE",
+  "scope": "S6/S9 defect matrix and full repository regression",
+  "t4_status": "CLOSE_PENDING_STAGE3_4",
+  "live_status": "NOT_READY_FOR_LIVE",
+  "matrix": {
+    "defect_classes": 12,
+    "candidates": [
+      "S6",
+      "S9"
+    ],
+    "unmapped_cells": 0
+  },
+  "clean_rounds_after_D032": [
+    {
+      "area": "identity_quote_contract_policy",
+      "modules": [
+        "tests/application/test_track9_option_contract_source.py",
+        "tests/application/test_track9_validation_only_contract_adapter.py",
+        "tests/core/test_track9_independent_policy.py"
+      ],
+      "new_medium_or_high_defects": 0,
+      "result": "PASS"
+    },
+    {
+      "area": "lifecycle_partial_fill_cancel_retry_terminal",
+      "modules": [
+        "tests/application/composition/test_s9_entry_retry_lifecycle.py"
+      ],
+      "new_medium_or_high_defects": 0,
+      "result": "PASS"
+    },
+    {
+      "area": "recovery_persistence_restart_concurrent_writer",
+      "modules": [
+        "tests/core/test_track9_independent_strategy_recovery.py",
+        "tests/application/composition/test_s9_partial_reject_runtime_e2e.py"
+      ],
+      "new_medium_or_high_defects": 0,
+      "result": "PASS"
+    }
+  ],
+  "tests": {
+    "full_pytest": {
+      "passed": 1919,
+      "skipped": 0,
+      "failed": 0,
+      "duration_seconds": 119.91
+    },
+    "validation_only": {
+      "passed": 179,
+      "skipped": 0,
+      "failed": 0,
+      "duration_seconds": 4.77
+    },
+    "restored_data_regression": {
+      "passed": 6,
+      "skipped": 0,
+      "failed": 0,
+      "duration_seconds": 4.54
+    },
+    "compileall": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "data_restore": {
+    "temporary_files_copied": 96,
+    "temporary_files_removed": 96,
+    "test_logs_removed": 6,
+    "preexisting_fresh61_manifest_report_preserved": 2,
+    "originals_modified": false,
+    "sources": [
+      "No.1534",
+      "No.1944",
+      "No.1923",
+      "Q25_A10_NEXT_VALIDATION_20261202",
+      "Root 2026-10-02 preserved raw"
+    ],
+    "sha256": {
+      "p5_manifest": "47D6746BFD7ABFEA9D52016434CA06F097CA117E6724F96C522B58EB8E5590F5",
+      "option_master": "E770A22A882E71E500260203276A067FC27940587D1D7EDCBD670548B36E20D9",
+      "underlying": "16CC2A913F7E7B02DFB5A82C859FF01E7ED028E005DE76751047E3644AF8D9EC",
+      "runtime_v2_manifest": "7657C90F13A81A7F98A8CCD075A259C8EC9795477A2A0541366094CD87E0360F",
+      "fresh61_manifest": "EF4808D3FD6D730D7C070E30196C8558CCECD5A2654ADB93CCB2547E6250B53C",
+      "fresh61_day_20261012": "56235743CA2688B0C3CEBD525393E31369E6D85F5A1318AA8551010847A5DCF4",
+      "fresh61_day_20261013": "23C78507448742701BFBB3A006E476BB5E2155595CEBFDC2713BA811ED9D6737",
+      "s2_base_manifest": "13580E010C34C74A1787BFFB6B6B72ADEBDC4964F848937C0894BFA0FD4918B7",
+      "s2_quotes": "466C796C536D48A91FD548E6C61C597DA4BDE558BD56A079CC8956A9F882786E",
+      "s2_candidate_inputs": "D2D96B35D0402C1BDF8A6B07E771E9BDC593772985610DC68D3FD74F615B5A32",
+      "s2_rebound_manifest": "B22628009C5ED2A06B5FA5CC4FDF28D29E7609B98997ADD96A2894F0BE898546",
+      "s2_rebound_quotes": "03DECB8449543FDF9027DDF5EE2013B78307386F192365B1F662C10C7208C4DC",
+      "fresh14_raw": "FBF4F362E24D28AE80D182C830E15CB567D7AC1F994D20E752F08E290BC1AB99"
+    }
+  },
+  "open_classification": {
+    "pre_live_required": [
+      "S9 cross-process writer serialization",
+      "S9 durable reservation ownership/source/restore",
+      "S9 retry timer persistence",
+      "S9 lease/fencing and restart recovery",
+      "Stage 1-C numeric account risk values"
+    ],
+    "allowed_limitation": [
+      "no simultaneous S6+S9 adapter or allocator; sequential one-strategy/one-contract only"
+    ],
+    "stage6": [
+      "official KIS/KRX contract/quote/exec fields",
+      "fees/tax/slippage/margin",
+      "provider ACK/idempotency and real broker late-fill/terminal close"
+    ],
+    "out_of_scope": [
+      "No.1885 Track7/S7",
+      "S4 durable checkpoint",
+      "non-candidate S1/S2/S5/S7/S8"
+    ],
+    "not_applicable": [
+      "DB error; no DB adapter in candidate validation path"
+    ]
+  },
+  "defects": {
+    "new_in_stage_3_3": 0,
+    "D032": "existing Medium defect; previously fixed and recorded"
+  },
+  "safety": {
+    "live_api": false,
+    "real_vts": false,
+    "real_account": false,
+    "order_api": false,
+    "collector_restart": false,
+    "new_collection": false,
+    "env_token_scheduler_operating_settings_changed": false
+  },
+  "git_baseline": {
+    "origin_project200_before_docs": "0c5392492744f60ff7feb377451a9556bfe24cb0",
+    "root_head": "d21f6ab3450b58f03627feee05455cef1afd1cf6",
+    "root_dirty_untracked": 204,
+    "root_fast_forward": false,
+    "isolated_worktree_clean_after_temp_cleanup": true
+  }
+}
