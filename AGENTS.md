@@ -1,3 +1,10 @@
+## 2026-12-03 A10 Stage 3-1 — S6/S9 T4 X3 defect matrix complete
+
+- Stage 2-6 is complete per Notion No.1982; do not repeat Stage 2-5/2-6. Current candidates remain S6 → S9, one strategy/one contract.
+- Stage 3-1 matrix: `docs/A10_S6_S9_STAGE3_1_DEFECT_CLASSIFICATION_MATRIX.md`; all 12 defect classes mapped for S6 and S9; unmapped cells 0. PARTIAL/OPEN/N/A remain explicit; this does not close T4.
+- Reused No.1941, No.1932/1933, No.1902–1912, No.1936–1938, No.1978–1982. No duplicate test run, no new source defect, no defect-ledger entry.
+- S9 cross-process writer/lease/fencing remains OPEN; durable retry timer/reservation restore remains OPEN/UNAPPROVED. Stage 1-C risk values null/fail-closed; operational allocator disabled.
+- Next waiting stage: Stage 3-2, only after separate approval. Stage 6 remains separately gated; NOT_READY_FOR_LIVE.
 ## 2026-12-03 A10 Stage 2-6 — S6/S9 composite verdict complete
 
 - Result: `STAGE2_6_COMPLETE / VALIDATION_ONLY_PASS(scope=individual natural-signal paths + bounded shared-runtime orchestration) / STRATEGY_ACCEPTANCE_PARTIAL / NOT_READY_FOR_LIVE`.
