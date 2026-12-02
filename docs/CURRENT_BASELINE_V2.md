@@ -3080,3 +3080,11 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - 상세: `docs/A10_V6_VALIDATION_ONLY_REPORT_20261202.md`; Notion 승인·진행 기록: No.1964.
 
 - Checkout synchronization (2026-12-02): `origin/Project200` and isolated worktree HEAD `9e8f173ad988d6cbecbcf9af55873f781a41f488`. Primary Root checkout remains `d21f6ab3450b58f03627feee05455cef1afd1cf6` because its pre-existing modified `tests/environments/high_speed/test_validation_only_track6_gates.py` overlaps the incoming commit. Root's 204 dirty/untracked entries were preserved; do not fast-forward/reset Root until that local edit is reconciled.
+
+## 2026-12-02 A10 재개 요청 기준선 재확인 (No.1965)
+
+- 최신 Notion No.1960~1964와 Project200 기준선을 대조했다. Stage 0~5 및 별도 승인된 V6 Validation-only 보완 작업은 완료/보고 상태다.
+- 완료된 검증과 동일한 경계의 재실행은 금지하며, 신규 미완료 Validation-only 항목은 이번 대조에서 확인되지 않았다.
+- 다음 A10 단계는 Stage 6 별도 Notion 서면 승인 대기다. Stage 6-1~6-10, Live/REAL_VTS/실계좌/provider/order API는 별도 승인 범위 전까지 시작하지 않는다.
+- `NOT_READY_FOR_LIVE / BLOCKED_BY_SEPARATE_STAGE6_APPROVAL` 유지. 계좌 위험값 null/fail-closed, authoritative contract/cost/provider inputs OPEN.
+- 상세 기록: Notion No.1965.

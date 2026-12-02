@@ -3040,3 +3040,11 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - 1-C account daily-loss/allocation/concurrent-hold values remain null/fail-closed; S6 new entry remains blocked. No.1885 S7 restore and No.1869 S4 checkpoint remain out of current S6-only candidate scope. External broker exactly-once/provider idempotency/authoritative ACK/reconciliation/actual late-fill/terminal-close remain Stage 6 provider-contract requirements.
 - **Next waiting stage: Stage 4-1 / T5 shadow replay. Not started.** Read-only preflight of preserved 2026-11-13 VTS WS Raw found 142,161 records: H0IOASP0 118,828 and H0UPCNT0 23,333; 56 option symbols; no H0IOCNT0 trade/IV frames. Payload SHA mismatches 0; receive-time reversals 0; quote adapter valid 118,828; top bid/ask both nonzero 118,658; one-sided 170; crossed 0. H0IOASP0 HHMMSS remains an unverified timestamp candidate. The actual data alone cannot evaluate No.966 ATM CALL/PUT IV active/base trigger. T5 must keep this gap explicit and use separately provenance-labelled synthetic supplements only for validation plumbing.
 - Detailed Notion record: https://app.notion.com/p/4295f4f6eaa181c89824e29011120b6a (No.1953). Decision card and No.1546 progress log updated. Root's 203 dirty/untracked entries and all Raw/Canonical/manifest/synthetic/Graphify originals remain protected.
+
+## 2026-12-02 A10 재개 요청 재대조 (No.1965)
+
+- 최신 Notion No.1960~1964 대조 결과 A10 Stage 0~5 및 별도 승인된 S6 V6 Validation-only 보완은 완료/보고 상태다.
+- 추가 미완료 Validation-only 작업은 확인되지 않았다. 완료된 E2E/T4/shadow/reproducibility/recovery 검증은 반복하지 않는다.
+- 다음 A10 단계는 Stage 6 별도 Notion 서면 승인이다. 승인 범위가 특정되기 전 Stage 6-1~6-10, Live/REAL_VTS/실계좌/provider/order API는 시작하지 않는다.
+- 최종 판정 `NOT_READY_FOR_LIVE`; 상태 `BLOCKED_BY_SEPARATE_STAGE6_APPROVAL`. 1-C 계좌 위험값 및 V6-3/V6-5/V6-8 authoritative inputs는 null/OPEN fail-closed.
+- 최신 기록: Notion No.1965 `[No.1965 답변내용요약] A10 재개 요청 기준선 재확인 및 다음 단계 승인 게이트 (2026-12-02)`.

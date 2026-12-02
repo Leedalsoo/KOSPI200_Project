@@ -2956,3 +2956,10 @@ S1 validation-input/spec and shared single-order/multi-leg Virtual Runtime plumb
 - 상세 보고서: `docs/A10_V6_VALIDATION_ONLY_REPORT_20261202.md`.
 
 - Root checkout remains at `d21f6ab3450b58f03627feee05455cef1afd1cf6` because a pre-existing local modification to `tests/environments/high_speed/test_validation_only_track6_gates.py` overlaps the incoming commits. Remote `Project200` and the isolated worktree are at `9e8f173ad988d6cbecbcf9af55873f781a41f488`; preserve the Root's 204 dirty/untracked entries and use an isolated worktree for further code changes.
+
+## A10 재개 요청 재대조 — 2026-12-02 (No.1965)
+
+- Stage 0~5 및 별도 승인된 S6 V6 Validation-only 보완은 완료/보고 상태이며, 신규 미완료 Validation-only 작업은 확인되지 않았다.
+- A10 다음 단계는 Stage 6 별도 Notion 서면 승인 대기. 승인 전 Live/REAL_VTS/실계좌/provider/order API 작업 금지.
+- 판정 `NOT_READY_FOR_LIVE`; 상태 `BLOCKED_BY_SEPARATE_STAGE6_APPROVAL`. 기존 완료 검증은 중복 실행하지 않는다.
+- 근거: Notion No.1965 `[No.1965 답변내용요약] A10 재개 요청 기준선 재확인 및 다음 단계 승인 게이트 (2026-12-02)`.
