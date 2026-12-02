@@ -203,10 +203,11 @@ class Track6SyntheticExecutionGate:
                 raise ValueError("TRACK6_SYNTHETIC_EXECUTION_EXIT_LEGS_REQUIRED")
             for leg, identity, _client_id, _command, _canonical, bid, ask in prepared:
                 instrument_id = str(getattr(identity, "instrument_id", ""))
+                quantity = getattr(leg, "quantity", None)
                 if (not instrument_id.startswith(SYNTHETIC_ID_PREFIX)
                         or str(getattr(identity, "identity_source", "")) != "OPTION_MASTER"
                         or str(getattr(leg, "side", "")).upper() != "SELL"
-                        or int(getattr(leg, "quantity", 0) or 0) <= 0
+                        or isinstance(quantity, bool) or not isinstance(quantity, int) or quantity <= 0
                         or str(getattr(identity, "option_type", "")).upper() not in {"PUT", "CALL"}
                         or Decimal(str(getattr(identity, "contract_multiplier", "0"))) <= 0
                         or Decimal(str(bid)) <= 0 or Decimal(str(ask)) < Decimal(str(bid))):
@@ -229,11 +230,12 @@ class Track6SyntheticExecutionGate:
             leg_id = str(getattr(leg, "leg_id", "")).lower()
             option_type = str(getattr(identity, "option_type", "")).upper()
             instrument_id = str(getattr(identity, "instrument_id", ""))
+            quantity = getattr(leg, "quantity", None)
             checks = {
                 "leg_id": leg_id in {"put", "call"} and leg_id not in seen,
                 "option_type": option_type == leg_id.upper(),
                 "side": str(getattr(leg, "side", "")).upper() == "BUY",
-                "quantity": int(getattr(leg, "quantity", 0)) == 1,
+                "quantity": isinstance(quantity, int) and not isinstance(quantity, bool) and quantity == 1,
                 "synthetic_id": instrument_id.startswith(SYNTHETIC_ID_PREFIX),
                 "identity_source": str(getattr(identity, "identity_source", "")) == "OPTION_MASTER",
             }
@@ -243,18 +245,18 @@ class Track6SyntheticExecutionGate:
                     "instrument_id": instrument_id,
                     "identity_source": str(getattr(identity, "identity_source", "")),
                     "side": str(getattr(leg, "side", "")),
-                    "quantity": int(getattr(leg, "quantity", 0)),
+                    "quantity": str(quantity),
                 }, sort_keys=True))
             seen.add(leg_id)
             price = Decimal(str(getattr(leg, "requested_price", None) or ask))
             multiplier = Decimal(str(getattr(identity, "contract_multiplier", "0")))
             if price <= 0 or multiplier <= 0 or bid <= 0 or ask < bid:
                 raise ValueError("TRACK6_SYNTHETIC_EXECUTION_QUOTE_INVALID")
-            premium = price * Decimal(str(leg.quantity)) * multiplier
-            fee_result = calculate_option_fee(price, multiplier, int(leg.quantity))
+            premium = price * Decimal(quantity) * multiplier
+            fee_result = calculate_option_fee(price, multiplier, quantity)
             entry_fee_krw = int(fee_result["total_fee_krw"])
             exit_fee_reserve_krw = calculate_conservative_exit_fee_reserve_krw(
-                price, multiplier, int(leg.quantity),
+                price, multiplier, quantity,
             )
             prior = updates.get(leg_id)
             if prior is not None:
@@ -271,7 +273,7 @@ class Track6SyntheticExecutionGate:
                     "premium_krw": str(premium),
                     "premium_points": str(price),
                     "contract_multiplier_krw": str(multiplier),
-                    "quantity": int(leg.quantity),
+                    "quantity": quantity,
                     "entry_fee_krw": entry_fee_krw,
                     # This tier-aware estimate bounds a losing close at prices up to
                     # the entry premium; it is not an observed execution fee.

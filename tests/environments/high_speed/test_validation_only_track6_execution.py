@@ -217,3 +217,30 @@ def test_track6_execution_fee_model_fails_closed_without_multiplier():
     command = SimpleNamespace(strategy_id="track6_daily_tail_insurance", asset_type="OPTION")
     with pytest.raises(ValueError, match="MULTIPLIER_REQUIRED"):
         calculate_track6_validation_execution_fee(command, "1.15", 1)
+
+@pytest.mark.parametrize("quantity", [1.5, True])
+def test_synthetic_execution_gate_rejects_non_integer_contract_quantity(gate, quantity):
+    leg = prepared_leg("put", price="0.4")
+    leg[0].quantity = quantity
+
+    with pytest.raises(ValueError, match="TRACK6_SYNTHETIC_EXECUTION_LEG_CONTRACT_INVALID"):
+        gate.validate_group(plan("S6-FRACTIONAL-QUANTITY"), [leg])
+
+
+@pytest.mark.parametrize("quantity", [1.5, True])
+def test_synthetic_execution_gate_rejects_non_integer_exit_quantity(gate, quantity):
+    exit_plan = SimpleNamespace(
+        strategy_id="track6_daily_tail_insurance",
+        purpose="DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT",
+    )
+    leg = SimpleNamespace(leg_id="close-put", side="SELL", quantity=quantity)
+    identity = SimpleNamespace(
+        instrument_id="SYNTHETIC_CONTRACT:SYNTH-S6-PUT",
+        identity_source="OPTION_MASTER", option_type="PUT",
+        contract_multiplier=Decimal("250000"),
+    )
+
+    with pytest.raises(ValueError, match="TRACK6_SYNTHETIC_EXECUTION_EXIT_LEG_INVALID"):
+        gate.validate_group(exit_plan, [
+            (leg, identity, "client-close-put", None, None, Decimal("0.4"), Decimal("0.5")),
+        ])

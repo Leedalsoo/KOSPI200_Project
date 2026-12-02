@@ -24,7 +24,9 @@ TEN_MILLION_KRW = Decimal("10000000")
 def calculate_option_fee(premium_points, contract_multiplier_krw, quantity=1) -> dict[str, Decimal | int | str]:
     premium = Decimal(str(premium_points))
     multiplier = Decimal(str(contract_multiplier_krw))
-    qty = int(quantity)
+    if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity <= 0:
+        raise ValueError("SYNTHETIC_OPTION_FEE_QUANTITY_MUST_BE_POSITIVE_INTEGER")
+    qty = quantity
     if premium <= 0 or multiplier <= 0 or qty <= 0:
         raise ValueError("SYNTHETIC_OPTION_FEE_INPUT_MUST_BE_POSITIVE")
 
@@ -68,7 +70,9 @@ def calculate_conservative_exit_fee_reserve_krw(premium_points, contract_multipl
     """
     premium = Decimal(str(premium_points))
     multiplier = Decimal(str(contract_multiplier_krw))
-    qty = int(quantity)
+    if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity <= 0:
+        raise ValueError("SYNTHETIC_OPTION_FEE_QUANTITY_MUST_BE_POSITIVE_INTEGER")
+    qty = quantity
     # Validate the same positive input contract as the execution fee model.
     calculate_option_fee(premium, multiplier, qty)
     epsilon = Decimal("0.00000001")

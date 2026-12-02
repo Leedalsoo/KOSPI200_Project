@@ -1,5 +1,7 @@
 from decimal import Decimal
 
+import pytest
+
 from environments.high_speed.validation_only_option_fee_model import (
     calculate_conservative_exit_fee_reserve_krw,
     calculate_option_fee,
@@ -46,3 +48,8 @@ def test_conservative_exit_fee_reserve_uses_entry_price_when_it_is_the_upper_bou
     entry_fee = calculate_option_fee("1.15", 250000, 1)["total_fee_krw"]
 
     assert calculate_conservative_exit_fee_reserve_krw("1.15", 250000, 1) == entry_fee
+
+@pytest.mark.parametrize("quantity", [1.5, True, Decimal("1.5")])
+def test_kospi200_fee_model_rejects_non_integer_quantities(quantity):
+    with pytest.raises(ValueError, match="SYNTHETIC_OPTION_FEE_QUANTITY_MUST_BE_POSITIVE_INTEGER"):
+        calculate_option_fee("1.00", 250000, quantity)
