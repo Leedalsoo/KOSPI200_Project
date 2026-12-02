@@ -397,3 +397,16 @@ No tests were run in this task. The above are test plans, not test results.
 ## Superseding clarification — confirmed S6 no-retry intent (2026-10-13)
 
 After 10 minutes without fills, if both CALL and PUT orders are confirmed cancelled and actual fills/positions have been reconciled, the strategy must not retry that day. A cancel request is not a cancellation confirmation. If either order state, late fill, partial fill or position is unknown, enter reconciliation-required/fail-closed state; do not submit replacement orders. Persist the daily no-retry fence across process restart. The policy is user-confirmed; persistence, broker race behavior and REAL_VTS replay remain NOT_RUN. S7 and S8 have separate retry windows and must not inherit S6's rule.
+
+
+## 2026-12-02 Validation-only fee reserve addendum
+
+This addendum changes only the S6 validation-only accounting path; it does not change the approved strategy definition or authorize live trading.
+
+- For synthetic S6 BUY/BUY admission, the validation-only known-cost reserve is gross entry premium plus the estimated entry fee for each leg.
+- The fee estimate references the Korea Investment & Securities public branch-online KOSPI200 option fee schedule. It is not the user's account-specific fee tier and must not be promoted to an operating value.
+- Restart reservation restoration must retain premium points, contract multiplier, and integer quantity; the product must exactly reconcile to stored premium_krw. Missing or inconsistent fee evidence fails closed.
+- Exit fees, slippage, margin, and tax are not included. Account-specific fees, margin and execution costs remain OPEN pending authoritative account/provider evidence.
+- Synthetic risk caps remain validation-only and do not establish production risk limits, profitability, contract tradability, or Live readiness.
+
+- Implementation reference: code commit `08e7695b9f219f3b955b1e13ca0fce5da61cc5d0` on `Project200`.
