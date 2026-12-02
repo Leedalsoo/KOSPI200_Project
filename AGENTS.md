@@ -1,3 +1,13 @@
+## 2026-12-02 A10 Stage 4-3 D-024 recovery snapshot schema guard (No.1957)
+
+- Independent pre-review found D-024 (HIGH): the S6 restart recovery scan used `int(value)`, which truncated a positive fractional quantity such as `0.5` to zero, and accepted a `FLAT_CONFIRMED` quantity map missing one of the PUT/CALL leg keys. Both malformed snapshots could be treated as safe-flat.
+- Test-first reproduction: both fractional-positive and missing-CALL regressions failed before the fix. The source now requires exactly `{"put", "call"}` and each quantity to be a non-boolean integer >= 0; malformed state raises `TRACK6_VALIDATION_STATE_RECOVERY_QUANTITY_INVALID` and fails closed.
+- Code commit `a146bff6b2140a4df630193cb1cbcda6e2960c85` (`fix: fail closed on malformed S6 recovery snapshots`); exactly two source/test files explicitly committed and non-force pushed to `origin/Project200`. Live `origin/Project200` HEAD verified as the same SHA.
+- Validation: Bridge + StateStore 30 passed; selected S6 regression set 109 passed; `tests/validation_only` 161 passed; compileall, scoped Ruff F821/F841 and `git diff --check` PASS.
+- Full pytest was attempted but collection was blocked by an active pytest registry lock in another worktree. No full-suite PASS is claimed; rerun full `py -m pytest -q -rs` after the concurrent session releases its lock.
+- **Stage 4-3 / T6 remains IN_PROGRESS / INDEPENDENT_REVIEW_PENDING.** This pre-review and fix are not the separate reviewer's final sign-off. Do not start Stage 4-4 until a separate reviewer reviews the updated diff and confirms unresolved high findings = 0.
+- S6 remains validation-only (`first_rank=5`, `timeout_split=per_order`); 1-C risk values remain null/fail-closed. Root's existing 203 dirty/untracked entries and Graphify/raw/Canonical/manifest/synthetic data remain preserved. No Live/REAL_VTS/account/order API/new collection/collector restart/.env/operating config/scheduler/token-cache access.
+- Notion: https://app.notion.com/p/42a5f4f6eaa181f9a06bcfc1e101db7b (No.1957); defect ledger D-024 updated.
 ## 2026-12-02 A10 Stage 4-3 / T6 pre-review status (No.1956)
 
 - Stage 4-1 (T5) and Stage 4-2 remain COMPLETE per No.1954/No.1955. T4 remains COMPLETE only within the S6 single-candidate validation-only X3 scope.
