@@ -1,3 +1,16 @@
+## 2026-12-02 A10 Stage 4-3 / T6 pre-review status (No.1956)
+
+- Stage 4-1 (T5) and Stage 4-2 remain COMPLETE per No.1954/No.1955. T4 remains COMPLETE only within the S6 single-candidate validation-only X3 scope.
+- T6 pre-review discovered D-023 (HIGH): a new process receives a new RunContext UUID, while S6 Outbox/StateStore recovery previously inspected only the current run_id. An earlier unresolved intent or non-flat lifecycle snapshot could therefore be missed on process restart.
+- Test-first reproduction against pre-fix Project200 parent a47c4a15: 4 regression failures / 6 existing passes. Fixed by scanning every persisted run's hash-chained Outbox journal and every lifecycle snapshot; unresolved intents, working orders, non-flat quantities, and non-safe lifecycle statuses trip X2 before runtime admission. No automatic resubmission.
+- Code commit b1b69b1635b8c74a5f4550f2ca79e7e61379de32 (fix: reconcile S6 recovery state across process restarts), exactly four source/test files staged and non-force pushed to origin/Project200.
+- Focused Outbox/StateStore/Bridge regression: **34 passed**. Related S6 lifecycle regression: **48 passed**. Full py -m pytest -q -rs: **1,820 passed / 0 skipped / 0 failed**. compileall, scoped Ruff F821/F841, and git diff --check: PASS.
+- Test data registry: 99 pinned inputs SHA-verified; 97 temporary inputs materialized, 2 already matched. Temporary files and registry marker removed after testing; preserved originals unchanged.
+- Root fast-forwarded to the same Project200 HEAD. Root's 203 dirty/untracked entries, including three tracked Graphify changes, remain preserved. Isolated worktree clean.
+- **Stage 4-3 / T6 remains IN_PROGRESS — INDEPENDENT_REVIEW_PENDING.** Internal review is not independent sign-off. Do not declare T6 PASS or start Stage 4-4 until a separate reviewer examines SSOT, diffs, tests, result matrix, and defect ledger and confirms unresolved high findings = 0.
+- S6 candidate remains first_rank=5, timeout_split=per_order, validation-only. 1-C account risk values remain null/fail-closed. Live, REAL_VTS, real account, order API, new collection, collector restart, .env/operational config/scheduler/token-cache changes remain prohibited until separate Stage 6 approval.
+- Detailed record: https://app.notion.com/p/42a5f4f6eaa181a4a7c1f1f7d7dfeef84 (No.1956).
+
 ## 2026-12-02 A10 Stage 4-1 / 4-2 completion — No.1955
 
 - Stage 4-1 (T5) S6-only shadow replay is VALIDATION_ONLY_PASS(scope=synthetic_premium_overlay_full_lifecycle) per No.1954: 59,475 events; 4 natural signals, 4 approvals, 4 Virtual orders, 4 fills, 0 rejects/runtime failures, final flat. Option premium/IV and execution economics were provenance-labelled synthetic supplements; the synthetic PnL is not profitability evidence. Raw SHA e1267bfe1e6d0638044f395f43a6ada525423c1c18920369f3ee0707ba2d8a40; KIS Master SHA eb78597df59de187cb198b2c65ea50bd5e4892ac92d1e2cc4577c98598b9e3c7; dataset SHA 72a04ed4e148885d046b14b7b927562ffc09a9b3077542549f3daba277291b1a; trace SHA fcffd4b5a3c3822ef6f5f8869c80cf23c1d158d14c98f90bc3017608f133a8f0; report SHA 82723c9f7ff8226be1b0f8cc168545b592517e8cd9a589e6be326e8f3c86c527. H0IOCNT0 IV/trade frames were absent; IV and option premiums were synthetic. No KIS API, Live, REAL_VTS, account, order API or new collection.
