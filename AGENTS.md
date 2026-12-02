@@ -1,3 +1,14 @@
+## 2026-12-02 A10 Stage 6-8 follow-up - S6 conservative exit-fee max-loss reserve (No.1969)
+
+- D-028 (medium): S6 validation-only max-loss admission and restart reservation restore included entry fees but omitted the cost of a losing close. This understated known transaction-cost exposure.
+- Added a conservative exit-fee reserve. It evaluates the entry premium and just-below public fee-schedule breakpoints (0.42P, 2.47P, and KRW 10m notional) over the possible losing-close price interval. The estimate is validation-only, not an observed execution fee or account-specific rate.
+- Admission and restart restore now calculate `gross premium + entry fee + conservative exit-fee reserve`; audit records expose entry, exit, and total fee reserves. Missing/inconsistent restored fee evidence remains fail-closed.
+- Example: the 1.15P/1.26P pair reserves KRW 602,500 premium + 2,383 entry fee + 2,383 exit reserve = KRW 607,266. A KRW 620,000 pair with KRW 2,452 each for entry/exit reserves is rejected at KRW 624,904 against the KRW 622,500 validation cap.
+- Tests: focused fee/risk/restart **23 passed**; `tests/validation_only` **161 passed**; full pytest **1,837 passed / 0 skipped / 0 failed**. `compileall`, JSON parse, scoped Ruff (`F821/F841`; baseline `FURB157/TRY004/BLE001` excluded), and `git diff --check` PASS.
+- Data: 99 registry inputs SHA-256 checked; 97 temporarily restored from preserved sources, 2 existing tracked inputs retained; 97 temporary copies removed after the run. Mismatch 0; preserved source originals unchanged.
+- Code commit `f1962eeaa49f4ffd9109e51843bd777e298f3cc2` pushed non-force to `origin/Project200`; remote HEAD verified. Stage 6-8 remains PARTIAL: account fee tier, slippage, margin, tax and authoritative KIS/provider values OPEN. `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`.
+- No Live/REAL_VTS/real account/order API/new collection/collector restart/.env/token cache/scheduler/operating config changes. Root's 204 dirty/untracked entries preserved.
+
 ## 2026-12-02 A10 Stage 6-8 follow-up - S6 entry/exit execution fee integration (No.1968)
 
 - D-027: VSSF `ExecutionEngine` hard-coded `CanonicalExecutionReport.fee=0.0`; S6 Virtual entry/exit fills therefore failed to carry the validation fee into execution reports and FeeLedger/PnL. Test-first reproduction failed before the change; source code was corrected.

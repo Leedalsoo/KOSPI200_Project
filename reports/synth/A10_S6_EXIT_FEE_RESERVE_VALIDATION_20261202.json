@@ -1,0 +1,72 @@
+{
+  "report_version": "A10-S6-CONSERVATIVE-EXIT-FEE-RESERVE-v1",
+  "date_kst": "2026-12-02",
+  "scope": "VALIDATION_ONLY",
+  "base_project200_head": "dba29234809d2a46398715af691c963e11fc9ebc",
+  "code_commit": "f1962eeaa49f4ffd9109e51843bd777e298f3cc2",
+  "work_branch": "work/a10-next-validation-20261202",
+  "finding": {
+    "defect": "S6 max-loss admission and restart reservation restore omitted exit fees, under-reserving a losing-close cost.",
+    "severity": "MEDIUM",
+    "fix": "Add a fee-tier-aware conservative exit-fee reserve over possible losing-close prices and include it with premium and entry fee in admission and restore calculations.",
+    "formula": "gross premium + estimated entry fee + conservative exit-fee reserve",
+    "reserve_method": {
+      "price_interval": "0 through entry premium",
+      "candidates": [
+        "entry premium",
+        "just below 0.42P",
+        "just below 2.47P",
+        "just below KRW 10,000,000 notional"
+      ],
+      "model_id": "KIS_STANDARD_BRANCH_ONLINE_KOSPI200_OPTION_2025_10_27",
+      "provenance": "VALIDATION_ONLY_PUBLIC_BRANCH_ACCOUNT_REFERENCE",
+      "note": "Conservative schedule estimate only; not an observed exit fee or account-specific rate."
+    }
+  },
+  "examples": [
+    {
+      "case": "1.15P + 1.26P pair",
+      "gross_premium_krw": 602500,
+      "entry_fee_reserve_krw": 2383,
+      "exit_fee_reserve_krw": 2383,
+      "max_loss_reserve_krw": 607266,
+      "validation_cap_krw": 622500,
+      "admission": "PASS"
+    },
+    {
+      "case": "1.24P + 1.24P pair",
+      "gross_premium_krw": 620000,
+      "entry_fee_reserve_krw": 2452,
+      "exit_fee_reserve_krw": 2452,
+      "max_loss_reserve_krw": 624904,
+      "validation_cap_krw": 622500,
+      "admission": "REJECT_MAX_LOSS_EXCEEDED"
+    }
+  ],
+  "tests": {
+    "focused_fee_risk_restart": "23 passed",
+    "validation_only_suite": "161 passed",
+    "full_pytest": "1837 passed / 0 skipped / 0 failed",
+    "compileall": "PASS",
+    "risk_profile_json": "PASS",
+    "ruff_select_F821_F841": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "test_data_registry": {
+    "entries": 99,
+    "sha256_matches": 99,
+    "temporary_materialized": 97,
+    "existing_tracked": 2,
+    "temporary_removed": 97,
+    "mismatches": 0,
+    "source_files_modified": false
+  },
+  "limitations": [
+    "Public fee schedule is validation-only, not the user's negotiated fee tier.",
+    "Actual KIS identity, multiplier, tick, tradability and account-specific fees remain OPEN.",
+    "Slippage, margin and tax integration remain OPEN.",
+    "No Live, REAL_VTS, real account, order API or new collection was used."
+  ],
+  "final_status": "VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE",
+  "root_checkout": "204 pre-existing dirty/untracked entries preserved; no Root reset/stash/delete/fast-forward."
+}

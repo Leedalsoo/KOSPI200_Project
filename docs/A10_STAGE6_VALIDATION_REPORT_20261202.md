@@ -1,4 +1,4 @@
-﻿# A10 Stage 6 Validation-only 최종 검증 보고서 — 2026-12-02
+# A10 Stage 6 Validation-only 최종 검증 보고서 — 2026-12-02
 
 ## 1. 최종 판정
 
@@ -24,7 +24,7 @@
 | 6-5 가상 위험 한도 | PARTIAL | synthetic hard-cap/provenance/fail-closed PASS. 1-C 실제 계좌 위험값 null/fail-closed |
 | 6-6 동시 실행·중복 방지 | COMPLETE | No.1964 M-001 수정 및 multiprocessing 회귀 증거 재사용 |
 | 6-7 장애·재시작·복구 | COMPLETE | No.1964 torn-state/crash/restart/reconciliation-required fail-closed 증거 재사용 |
-| 6-8 비용·세금·슬리피지·증거금 | PARTIAL | 공개 표준 수수료표·법정 세율 확인. 계좌별 요율, S6 fee-inclusive max-loss, 실측 slippage/margin OPEN |
+| 6-8 ?????????????? | PARTIAL | ?? ?? ??? ??? S6 Virtual entry/exit fee ? max-loss reserve(????+?? fee+??? ?? fee) ??. ??? ???slippage?margin?tax??? KIS ? OPEN |
 | 6-9 결과 비교·결함 수정 | COMPLETE | S6 범위 결과 비교 및 D-025 소스 수정·회귀·Project200 반영. 수익성 비교/주장 없음 |
 | 6-10 최종 보고 | COMPLETE | 본 보고서 작성 및 Notion/기준 문서 반영 |
 
@@ -106,3 +106,13 @@
 - Code commit: `e715f42ea2be62437378dabb1b0c86f29fccc8f8` (non-force pushed to `origin/Project200`; remote HEAD verified). Evidence JSON SHA-256: `726340B1FC3B48C14F187F0206EC2919E9A770EEFB0A91BD5BA5E7EC954FCB66`.
 - Stage 6-8 remains PARTIAL: actual account fee tier, slippage, margin, tax integration and authoritative KIS/provider inputs are OPEN. Overall `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`.
 - Notion: No.1968; defect ledger D-027. No Live/REAL_VTS/real account/order API/new collection used. Root's 204 pre-existing dirty/untracked entries preserved.
+
+## 10. 2026-12-02 ?? D-028 ? S6 conservative exit-fee reserve
+
+- **??:** S6 synthetic max-loss admission? restart reservation restore? `gross premium + entry fee`? ????, ?? fee? worst-case cost reserve?? ?? ???. ?? ? ?? assertions 3?? ????.
+- **??:** `calculate_conservative_exit_fee_reserve_krw()`? ??? losing-close price ??(0?? ?? premium??)?? ?? ????? entry price ? 0.42P / 2.47P / KRW 10m notional ?? ??? ??? ??? ?? fee reserve? ????. Admission ? restart restore ?? `premium + entry fee + exit-fee reserve`? ????.
+- **Audit:** `computed_entry_fee_reserve_krw`, `computed_exit_fee_reserve_krw`, `computed_total_fee_reserve_krw`? ?? ???? `exit_fees_included=true`? ????. ?? validation-only schedule estimate?? ?? ?? ???? ?? ???? ???.
+- **?? ??:** 1.15P/1.26P pair = gross premium 602,500? + entry fee 2,383? + exit reserve 2,383? = max-loss reserve 607,266?. 1.24P/1.24P pair = 620,000? + 2,452? + 2,452? = 624,904??? 622,500? cap? ??? ????.
+- ?? ?? D-028, ??? ?. ?? ??: `environments/high_speed/validation_only_option_fee_model.py`, `environments/high_speed/validation_only_track6_execution.py`, `config/validation_only/q25_s6_v1/risk_profile.json`, ?? ??? 3?.
+- ??: fee/risk/restart 23 passed; `tests/validation_only` 161 passed; ?? pytest 1,837 passed / 0 skipped / 0 failed. 99 registry SHA ??(97 ?? ??, 2 ?? tracked), ?? ? ??? 97? ??. compileall/JSON/scoped Ruff/diff-check PASS.
+- Code commit `f1962eeaa49f4ffd9109e51843bd777e298f3cc2`. Stage 6-8 PARTIAL ??: ?? ??? fee tier, slippage, margin, tax integration ? authoritative KIS/provider ??? OPEN. Overall `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`.\n
