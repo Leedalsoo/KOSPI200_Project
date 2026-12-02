@@ -33,3 +33,21 @@
 ## Stage 2-1 decision
 
 **COVERAGE_MATRIX_COMPLETE / S9_ACCEPTANCE_PARTIAL / VALIDATION_ONLY_SCOPE.** Existing S9 path cells are linked to evidence; the remaining gaps above are explicit. No.1663 and later S9 fault/replay results are reused, not repeated. Stage 2-2 is the next stage; it must fill only the remaining candidate-path gaps with natural signals and preserved/manifest-bound synthetic inputs. Stage 2-4 owns the specification reconciliation. No Live, REAL_VTS, real account, order/provider API, collector restart, new collection, `.env`, token cache, scheduler or operating-setting change was performed.
+## Stage 2-2 completion — natural-signal fee/PnL and source audit (No.1979)
+
+**PSB_PASS(validation-only; bounded S9 natural-signal path) / S9_ACCEPTANCE_PARTIAL.** S6 Stage 2-2 is already `PSB_PASS(validation-only)` in No.1940. S9 natural-signal evidence now covers the remaining fee-inclusive PnL and FAST/DETAILED parity gap.
+
+- Natural S9 runtime scenario: 4 events, 2 signals, 4 routed / 4 filled / 0 rejected; strategy state `OVERNIGHT_INSURANCE_CLOSED`; open lots 0; account positions `{}`.
+- Synthetic fee assumption: KRW 125 per execution fill x 4 = KRW 500. Gross PnL -KRW 620,000; fee-inclusive net PnL -KRW 620,500. FAST and DETAILED outputs and the detailed `replay_finished` trace agree.
+- Defect D-030: runner `net_pnl` omitted account-balance fee debits. Reproduced before fix; fixed in `environments/high_speed/virtual_runtime_replay.py`. Code commit `db3006fb83521ec81599203c665c156e2511fb9a`.
+- Regression: S9 focused 74 passed; `tests/validation_only` 179 passed; shared StrategyHub 15 passed after 63 preserved R10 dataset files and the KRX anchor were SHA-verified, temporarily restored to the isolated worktree, and removed after the run. Ruff/compileall/diff-check PASS.
+- Fee/PnL artifact SHA-256 `13414D776469CE50FEA0B9D34BDC439F071D1188E01D14CAAAFBCBBF27A15577`; DETAILED trace SHA-256 `f18443aa6cb747fa56a9835b5085d13bdaaa1438eed402656a30898d24bd0df7`.
+- No.1534 original-source audit: 2026-11-06/09 raw includes H0IOASP0 + H0UPCNT0, no H0IOCNT0 fills. On 11-06 at 15:00, nearest 790 strike had no same-strike PUT/CALL quote pair; only a complete 800 pair was present. 11-09 had a 790 pair but is not the entry date. H0IOASP0 source time is unverified, KIS Master multiplier is absent, and sampled expiry cache did not contain the 11-06 pair. Therefore raw inputs were retained as audit evidence, not promoted to execution truth; manifest-bound synthetic data remains the complete E2E input.
+- Detailed fee report: `docs/A10_S9_STAGE2_2_FEE_RECONCILIATION.md`; source audit: `reports/synth/A10_S9_STAGE2_2_PRESERVED_SOURCE_AUDIT_20261202.json` (SHA-256 `9B100320E74EDC74274623FF210592A3357C0499ECA7D90BB5C6C10F6B42E2AB`).
+
+### Remaining boundaries after Stage 2-2
+
+- Stage 2-2 candidate natural-signal criterion: S6 (No.1940) and S9 (No.1979) both `PSB_PASS(validation-only)`.
+- Overall S9 acceptance remains PARTIAL: official KIS identity/multiplier/tick/tradability/quote timestamp/calendar/official close-open, account-specific fees/margin, Stage 1-C risk values, No.1885 durable reservation restore/ownership/lease/fencing/outbox/broker ACK, external provider terminal-close/ACK and S9 spec reconciliation remain OPEN.
+- Next: Stage 2-4 spec/code/SSOT alignment to No.1661. Stage 2-3 is N/A because S5 is not in the Stage 1-D candidate set. Stage 2-5 allocator decisions still depend on 1-C; no operating values are inferred.
+- No Live/REAL_VTS/real account/order/provider API/new collection/collector restart/.env/token cache/scheduler/operating-setting changes. Root remains at `d21f6ab3450b58f03627feee05455cef1afd1cf6` with 204 dirty/untracked entries preserved.
