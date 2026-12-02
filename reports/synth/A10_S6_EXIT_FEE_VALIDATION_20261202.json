@@ -1,0 +1,37 @@
+{
+  "report_version": "A10-S6-EXIT-FEE-VALIDATION-v1",
+  "date_kst": "2026-12-02",
+  "scope": "VALIDATION_ONLY",
+  "base_project200_head": "33fe0a649d762f530f495e3f3c58309318150025",
+  "work_branch": "work/a10-next-validation-20261202",
+  "finding": {
+    "defect": "VSSF ExecutionEngine hard-coded CanonicalExecutionReport.fee to 0.0, so S6 virtual entry and exit fills did not carry the fee model into FeeLedger/PnL.",
+    "fix": "Added optional execution fee calculator; enabled only when the S6 validation-only execution gate is active; S6 OPTION entry and exit fills use the public KIS branch schedule reference; non-S6 commands retain zero-fee default; missing multiplier fails closed.",
+    "risk_reserve_scope": "Premium plus estimated entry fees only. Exit fees are recorded in execution reports/FeeLedger for realized PnL, but are not added to the maximum-loss reserve; slippage, margin and tax remain unmodeled/open."
+  },
+  "tests": {
+    "focused_final": "20 passed",
+    "validation_only_suite": "161 passed",
+    "full_pytest": "1833 passed / 0 skipped / 0 failed",
+    "compileall": "PASS",
+    "ruff_select_F821": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "test_data_registry": {
+    "entries": 99,
+    "temporary_materialized": 97,
+    "already_matching": 2,
+    "temporary_files_removed_after_run": 97,
+    "registry_marker_removed": true,
+    "source_files_modified": false
+  },
+  "limitations": [
+    "Public branch fee schedule is a validation-only reference, not the user's account-specific fee tier.",
+    "Actual KIS contract identity, multiplier, tick, tradability and account fee tier remain unverified.",
+    "Slippage, margin, tax integration and authoritative broker/provider execution remain open.",
+    "No Live, REAL_VTS, real account, order API or new collection was used."
+  ],
+  "final_status": "VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE",
+  "root_checkout": "204 pre-existing dirty/untracked entries preserved; no Root reset/stash/delete/fast-forward.",
+  "code_commit": "e715f42ea2be62437378dabb1b0c86f29fccc8f8"
+}

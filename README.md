@@ -1,3 +1,15 @@
+## 2026-12-02 A10 Stage 6-8 follow-up - S6 entry/exit execution fee integration (No.1968)
+
+- D-027: VSSF `ExecutionEngine` hard-coded `CanonicalExecutionReport.fee=0.0`; S6 Virtual entry/exit fills therefore failed to carry the validation fee into execution reports and FeeLedger/PnL. Test-first reproduction failed before the change; source code was corrected.
+- Added an optional execution fee calculator. It is wired only when the S6 validation-only execution gate is active, charges S6 OPTION entry and exit fills using the public KIS branch fee schedule reference, leaves non-S6 commands at the existing zero-fee default, and fails closed when the S6 contract multiplier is missing. Canonical enum values are normalized through `.value`.
+- Both BUY entry and SELL close fills now carry the calculated fee in `CanonicalExecutionReport`; the existing Bridge projects that fee to FeeLedger and PnL. The max-loss reserve remains `premium + estimated entry fees`; exit fees are modeled in realized execution PnL only, not included in the worst-case reserve. Slippage/margin/tax remain OPEN.
+- Tests: focused final **20 passed**; `tests/validation_only` **161 passed**; full pytest **1,833 passed / 0 skipped / 0 failed**. `compileall`, scoped Ruff F821 and `git diff --check` PASS.
+- Data registry: 99 pinned inputs; 97 temporary files materialized only after SHA verification, 2 existing matching files left untouched; 97 temporary files and registry marker removed after the run. Source originals unchanged.
+- Evidence: `reports/synth/A10_S6_EXIT_FEE_VALIDATION_20261202.json`. Public branch fee schedule remains validation-only and is not the user's account fee tier.
+- Code commit: `e715f42ea2be62437378dabb1b0c86f29fccc8f8` (non-force pushed to `origin/Project200`; remote HEAD verified). Evidence JSON SHA-256: `726340B1FC3B48C14F187F0206EC2919E9A770EEFB0A91BD5BA5E7EC954FCB66`.
+- Stage 6-8 remains PARTIAL: actual account fee tier, slippage, margin, tax integration and authoritative KIS/provider inputs are OPEN. Overall `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`.
+- Notion: No.1968; defect ledger D-027. No Live/REAL_VTS/real account/order API/new collection used. Root's 204 pre-existing dirty/untracked entries preserved.
+
 ## 2026-12-02 A10 Stage 6-8 follow-up ? S6 fee-inclusive validation-only risk reserve (latest)
 
 - No.1966 ??? ??? Stage 6-1~6-10? Validation-only ??? ????. ????Live?REAL_VTS??? API??? ??? ?? ????, Stage 6 ??? ??? Go? ???.
