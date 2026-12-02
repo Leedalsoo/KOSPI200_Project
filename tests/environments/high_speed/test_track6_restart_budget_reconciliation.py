@@ -4,7 +4,10 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from core.strategy.track6_order_lifecycle import Track6LifecycleConfig, Track6OrderLifecycle
+from core.strategy.track6_order_lifecycle import (
+    Track6LifecycleConfig,
+    Track6OrderLifecycle,
+)
 from environments.high_speed.validation_only_track6_execution import (
     SYNTHETIC_ID_PREFIX,
     Track6SyntheticExecutionGate,
@@ -71,6 +74,8 @@ def test_track6_validation_gate_restores_cumulative_group_budget_after_restart()
     assert set(gate._group_premium_by_leg[group_id]) == {"put", "call"}
     assert gate._group_premium_by_leg[group_id]["put"]["entry_fee_krw"] == 1137
     assert gate._group_premium_by_leg[group_id]["call"]["entry_fee_krw"] == 1286
+    assert gate._group_premium_by_leg[group_id]["put"]["exit_fee_reserve_krw"] == 1137
+    assert gate._group_premium_by_leg[group_id]["call"]["exit_fee_reserve_krw"] == 1286
 
 
 def test_track6_validation_gate_fails_closed_when_restored_group_exceeds_budget():
@@ -108,5 +113,30 @@ def test_track6_validation_gate_fails_closed_when_restored_fee_evidence_is_missi
                 "client_order_id": "P-RESTORED",
                 "instrument_id": f"{SYNTHETIC_ID_PREFIX}PUT",
                 "premium_krw": "287500.00",
+            },
+        })
+
+
+def test_track6_validation_gate_restore_includes_conservative_exit_fee_in_max_loss():
+    gate = Track6SyntheticExecutionGate(
+        dataset=DATASET, manifest_path=MANIFEST, risk_profile_path=RISK_PROFILE,
+    )
+    with pytest.raises(ValueError, match="RESTORED_GROUP_BUDGET_EXCEEDED"):
+        gate.sync_group_reservation("Q25-RESTORE-EXIT-FEE-OVER-BUDGET", {
+            "put": {
+                "client_order_id": "P-RESTORED",
+                "instrument_id": f"{SYNTHETIC_ID_PREFIX}PUT",
+                "premium_krw": "310000.00",
+                "premium_points": "1.24",
+                "contract_multiplier_krw": "250000",
+                "quantity": 1,
+            },
+            "call": {
+                "client_order_id": "C-RESTORED",
+                "instrument_id": f"{SYNTHETIC_ID_PREFIX}CALL",
+                "premium_krw": "310000.00",
+                "premium_points": "1.24",
+                "contract_multiplier_krw": "250000",
+                "quantity": 1,
             },
         })

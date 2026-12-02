@@ -21,6 +21,8 @@
     "manifest_sha256",
     "dataset_sha256",
     "computed_entry_fee_reserve_krw",
+    "computed_exit_fee_reserve_krw",
+    "computed_total_fee_reserve_krw",
     "validation_max_loss_overage_krw",
     "fee_model_id",
     "fee_source_url",
@@ -37,7 +39,7 @@
       "max_loss_krw": 622500,
       "max_concurrent_groups": 1,
       "operational_reference_limit_krw": 250000,
-      "fee_policy": "VALIDATION_ONLY_PUBLIC_BRANCH_ACCOUNT_REFERENCE; ENTRY_FEES_INCLUDED_IN_MAX_LOSS; EXIT_FEES_SLIPPAGE_AND_MARGIN_UNVERIFIED",
+      "fee_policy": "VALIDATION_ONLY_PUBLIC_BRANCH_ACCOUNT_REFERENCE; ENTRY_AND_CONSERVATIVE_EXIT_FEES_INCLUDED_IN_MAX_LOSS; SLIPPAGE_MARGIN_AND_TAX_UNVERIFIED",
       "dataset_manifests": [
         "reports/synth/Q25_A2_1_S6_SYN_EVT_MANIFEST_20261102.json",
         "reports/synth/Q25_A3_1_S6_BUDGET_FIT_MANIFEST_20261105.json",

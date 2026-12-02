@@ -1,6 +1,9 @@
 from decimal import Decimal
 
-from environments.high_speed.validation_only_option_fee_model import calculate_option_fee
+from environments.high_speed.validation_only_option_fee_model import (
+    calculate_conservative_exit_fee_reserve_krw,
+    calculate_option_fee,
+)
 
 
 def test_kospi200_standard_online_mid_price_fee_includes_broker_and_exchange_costs():
@@ -29,3 +32,17 @@ def test_kospi200_fee_model_rejects_non_positive_fill_inputs():
 
     with pytest.raises(ValueError, match="SYNTHETIC_OPTION_FEE_INPUT_MUST_BE_POSITIVE"):
         calculate_option_fee("0", 250000, 1)
+
+
+def test_conservative_exit_fee_reserve_covers_price_tier_boundaries():
+    entry_fee = calculate_option_fee("1.00", 1000, 1)["total_fee_krw"]
+    reserve = calculate_conservative_exit_fee_reserve_krw("1.00", 1000, 1)
+
+    assert reserve > entry_fee
+    assert reserve == calculate_option_fee("0.41999999", 1000, 1)["total_fee_krw"]
+
+
+def test_conservative_exit_fee_reserve_uses_entry_price_when_it_is_the_upper_bound():
+    entry_fee = calculate_option_fee("1.15", 250000, 1)["total_fee_krw"]
+
+    assert calculate_conservative_exit_fee_reserve_krw("1.15", 250000, 1) == entry_fee

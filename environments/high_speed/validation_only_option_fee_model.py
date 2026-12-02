@@ -5,7 +5,7 @@ This is a synthetic benchmark, not an assertion about a user's negotiated accoun
 """
 from __future__ import annotations
 
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 
 MODEL_ID = "KIS_STANDARD_BRANCH_ONLINE_KOSPI200_OPTION_2025_10_27"
 SOURCE_URL = "https://m.koreainvestment.com/main/customer/guide/_static/TF04ae010000.jsp?tab=3"
@@ -56,3 +56,31 @@ def calculate_option_fee(premium_points, contract_multiplier_krw, quantity=1) ->
         "rounding": "ROUND_HALF_UP_PER_EXECUTION",
         "tax_krw": 0,
     }
+
+
+
+def calculate_conservative_exit_fee_reserve_krw(premium_points, contract_multiplier_krw, quantity=1) -> int:
+    """Upper-bound a losing close fee over prices from zero to entry premium.
+
+    Evaluate the entry price and just-below fee-tier breakpoints. The public
+    schedule has fixed exchange-fee tiers at 0.42P and 2.47P, plus a brokerage
+    rate change at KRW 10m notional. This remains a validation-only estimate.
+    """
+    premium = Decimal(str(premium_points))
+    multiplier = Decimal(str(contract_multiplier_krw))
+    qty = int(quantity)
+    # Validate the same positive input contract as the execution fee model.
+    calculate_option_fee(premium, multiplier, qty)
+    epsilon = Decimal("0.00000001")
+    candidates = {premium}
+    for boundary in (LOW_PRICE_THRESHOLD, HIGH_PRICE_THRESHOLD):
+        below = boundary - epsilon
+        if Decimal("0") < below <= premium:
+            candidates.add(below)
+    below_10m_notional = (TEN_MILLION_KRW - epsilon) / (multiplier * qty)
+    if Decimal("0") < below_10m_notional <= premium:
+        candidates.add(below_10m_notional)
+    return max(
+        int(calculate_option_fee(price, multiplier, qty)["total_fee_krw"])
+        for price in candidates
+    )

@@ -6,19 +6,27 @@ the frozen Strategy 6 risk budget, and per-leg quote freshness for Virtual runs.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
 from hashlib import sha256
-import json
 from pathlib import Path
 from typing import Any
 
 from contracts.market_data_freshness import FreshnessStatus, FreshnessVerdict
-from core.risk.option_hedge_risk_config import DEFAULT_CONFIG_PATH, load_option_hedge_risk_config
+from core.risk.option_hedge_risk_config import (
+    DEFAULT_CONFIG_PATH,
+    load_option_hedge_risk_config,
+)
 from environments.high_speed.validation_only_option_fee_model import (
     MODEL_ID as OPTION_FEE_MODEL_ID,
+)
+from environments.high_speed.validation_only_option_fee_model import (
     SOURCE_URL as OPTION_FEE_SOURCE_URL,
+)
+from environments.high_speed.validation_only_option_fee_model import (
+    calculate_conservative_exit_fee_reserve_krw,
     calculate_option_fee,
 )
 
@@ -131,7 +139,8 @@ class Track6SyntheticExecutionGate:
             "computed_gross_premium_krw", "computed_max_loss_krw",
             "computed_concurrent_exposure_krw", "operational_reference_overage_krw",
             "validation_budget_overage_krw", "validation_max_loss_overage_krw",
-            "computed_entry_fee_reserve_krw", "fee_model_id", "fee_source_url", "fee_provenance",
+            "computed_entry_fee_reserve_krw", "computed_exit_fee_reserve_krw",
+            "computed_total_fee_reserve_krw", "fee_model_id", "fee_source_url", "fee_provenance",
             "exit_fees_included", "slippage_included", "margin_included", "tax_included", "max_loss_scope",
             "run_id", "scenario_id", "manifest_sha256", "dataset_sha256",
         }
@@ -139,8 +148,8 @@ class Track6SyntheticExecutionGate:
                 or not required_audit.issubset(set(profile_payload.get("audit_fields_required", ())))
                 or limits[3] != operational_limit.max_gross_premium_outlay_krw
                 or profile.get("fee_policy") != (
-                    "VALIDATION_ONLY_PUBLIC_BRANCH_ACCOUNT_REFERENCE; ENTRY_FEES_INCLUDED_IN_MAX_LOSS; "
-                    "EXIT_FEES_SLIPPAGE_AND_MARGIN_UNVERIFIED")):
+                    "VALIDATION_ONLY_PUBLIC_BRANCH_ACCOUNT_REFERENCE; ENTRY_AND_CONSERVATIVE_EXIT_FEES_INCLUDED_IN_MAX_LOSS; "
+                    "SLIPPAGE_MARGIN_AND_TAX_UNVERIFIED")):
             raise ValueError("TRACK6_SYNTHETIC_EXECUTION_RISK_LIMITS_OR_AUDIT_INVALID")
 
         self.max_concurrent_groups = limits[2]
@@ -244,12 +253,16 @@ class Track6SyntheticExecutionGate:
             premium = price * Decimal(str(leg.quantity)) * multiplier
             fee_result = calculate_option_fee(price, multiplier, int(leg.quantity))
             entry_fee_krw = int(fee_result["total_fee_krw"])
+            exit_fee_reserve_krw = calculate_conservative_exit_fee_reserve_krw(
+                price, multiplier, int(leg.quantity),
+            )
             prior = updates.get(leg_id)
             if prior is not None:
                 if (prior.get("client_order_id") != str(client_id)
                         or prior.get("instrument_id") != instrument_id
                         or Decimal(str(prior.get("premium_krw", "0"))) != premium
-                        or int(prior.get("entry_fee_krw", -1)) != entry_fee_krw):
+                        or int(prior.get("entry_fee_krw", -1)) != entry_fee_krw
+                        or int(prior.get("exit_fee_reserve_krw", -1)) != exit_fee_reserve_krw):
                     raise ValueError("TRACK6_SYNTHETIC_EXECUTION_DUPLICATE_LEG_INTENT_MISMATCH")
             else:
                 updates[leg_id] = {
@@ -260,10 +273,15 @@ class Track6SyntheticExecutionGate:
                     "contract_multiplier_krw": str(multiplier),
                     "quantity": int(leg.quantity),
                     "entry_fee_krw": entry_fee_krw,
+                    # This tier-aware estimate bounds a losing close at prices up to
+                    # the entry premium; it is not an observed execution fee.
+                    "exit_fee_reserve_krw": exit_fee_reserve_krw,
                 }
         total_premium = sum((Decimal(str(item["premium_krw"])) for item in updates.values()), Decimal("0"))
         total_entry_fees = sum((int(item["entry_fee_krw"]) for item in updates.values()), 0)
-        computed_max_loss = total_premium + Decimal(total_entry_fees)
+        total_exit_fee_reserve = sum((int(item["exit_fee_reserve_krw"]) for item in updates.values()), 0)
+        total_fee_reserve = total_entry_fees + total_exit_fee_reserve
+        computed_max_loss = total_premium + Decimal(total_fee_reserve)
         if len(updates) > 2:
             raise ValueError("TRACK6_SYNTHETIC_EXECUTION_PUT_CALL_PAIR_REQUIRED")
         operational_overage = max(
@@ -279,16 +297,18 @@ class Track6SyntheticExecutionGate:
             "group_leg_premiums_krw": {key: value["premium_krw"] for key, value in updates.items()},
             "computed_gross_premium_krw": str(total_premium),
             "computed_entry_fee_reserve_krw": str(total_entry_fees),
+            "computed_exit_fee_reserve_krw": str(total_exit_fee_reserve),
+            "computed_total_fee_reserve_krw": str(total_fee_reserve),
             "computed_max_loss_krw": str(computed_max_loss),
             "computed_concurrent_exposure_krw": str(computed_max_loss),
             "fee_model_id": OPTION_FEE_MODEL_ID,
             "fee_source_url": OPTION_FEE_SOURCE_URL,
             "fee_provenance": "VALIDATION_ONLY_PUBLIC_BRANCH_ACCOUNT_REFERENCE",
-            "exit_fees_included": False,
+            "exit_fees_included": True,
             "slippage_included": False,
             "margin_included": False,
             "tax_included": False,
-            "max_loss_scope": "PREMIUM_PLUS_ENTRY_FEES_ONLY; EXIT_COSTS_UNMODELED",
+            "max_loss_scope": "PREMIUM_PLUS_ENTRY_AND_CONSERVATIVE_EXIT_FEE_RESERVE; SLIPPAGE_MARGIN_TAX_UNMODELED",
             "operational_reference_overage_krw": str(operational_overage),
             "validation_budget_overage_krw": str(validation_overage),
             "validation_max_loss_overage_krw": str(max(
@@ -337,6 +357,9 @@ class Track6SyntheticExecutionGate:
                     or Decimal(str(premium_points)) * Decimal(str(multiplier)) * quantity != premium):
                 raise ValueError("TRACK6_SYNTHETIC_RESTORED_GROUP_FEE_EVIDENCE_MISSING")
             fee_result = calculate_option_fee(premium_points, multiplier, quantity)
+            exit_fee_reserve = calculate_conservative_exit_fee_reserve_krw(
+                premium_points, multiplier, quantity,
+            )
             normalized[leg_id] = {
                 "client_order_id": client_order_id,
                 "instrument_id": instrument_id,
@@ -345,10 +368,12 @@ class Track6SyntheticExecutionGate:
                 "contract_multiplier_krw": str(multiplier),
                 "quantity": quantity,
                 "entry_fee_krw": int(fee_result["total_fee_krw"]),
+                "exit_fee_reserve_krw": exit_fee_reserve,
             }
         total = sum((Decimal(item["premium_krw"]) for item in normalized.values()), Decimal("0"))
         total_entry_fees = sum((int(item["entry_fee_krw"]) for item in normalized.values()), 0)
-        computed_max_loss = total + Decimal(total_entry_fees)
+        total_exit_fee_reserve = sum((int(item["exit_fee_reserve_krw"]) for item in normalized.values()), 0)
+        computed_max_loss = total + Decimal(total_entry_fees + total_exit_fee_reserve)
         if total > Decimal(self.evidence.max_premium_krw) or computed_max_loss > Decimal(self.evidence.max_loss_krw):
             raise ValueError("TRACK6_SYNTHETIC_RESTORED_GROUP_BUDGET_EXCEEDED")
         if normalized:

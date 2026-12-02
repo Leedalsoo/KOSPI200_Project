@@ -5,9 +5,9 @@ from types import SimpleNamespace
 import pytest
 
 from environments.high_speed.validation_only_track6_execution import (
-    Track6SyntheticExecutionGate, calculate_track6_validation_execution_fee,
+    Track6SyntheticExecutionGate,
+    calculate_track6_validation_execution_fee,
 )
-
 
 ROOT = Path(__file__).resolve().parents[3]
 DATASET = ROOT / "data" / "derived_scenario" / "q25_a2_1_strategy6"
@@ -72,16 +72,18 @@ def test_synthetic_execution_gate_accepts_original_602500_pair_and_audits_operat
         "group_leg_premiums_krw": {"put": "287500.00", "call": "315000.00"},
         "computed_gross_premium_krw": "602500.00",
         "computed_entry_fee_reserve_krw": "2383",
-        "computed_max_loss_krw": "604883.00",
-        "computed_concurrent_exposure_krw": "604883.00",
+        "computed_exit_fee_reserve_krw": "2383",
+        "computed_total_fee_reserve_krw": "4766",
+        "computed_max_loss_krw": "607266.00",
+        "computed_concurrent_exposure_krw": "607266.00",
         "fee_model_id": "KIS_STANDARD_BRANCH_ONLINE_KOSPI200_OPTION_2025_10_27",
         "fee_source_url": "https://m.koreainvestment.com/main/customer/guide/_static/TF04ae010000.jsp?tab=3",
         "fee_provenance": "VALIDATION_ONLY_PUBLIC_BRANCH_ACCOUNT_REFERENCE",
-        "exit_fees_included": False,
+        "exit_fees_included": True,
         "slippage_included": False,
         "margin_included": False,
         "tax_included": False,
-        "max_loss_scope": "PREMIUM_PLUS_ENTRY_FEES_ONLY; EXIT_COSTS_UNMODELED",
+        "max_loss_scope": "PREMIUM_PLUS_ENTRY_AND_CONSERVATIVE_EXIT_FEE_RESERVE; SLIPPAGE_MARGIN_TAX_UNMODELED",
         "operational_reference_overage_krw": "352500.00",
         "validation_budget_overage_krw": "0",
         "validation_max_loss_overage_krw": "0",
@@ -165,7 +167,26 @@ def test_synthetic_execution_gate_includes_entry_fees_in_max_loss_admission(gate
     audit = gate.risk_audit_records[-1]
     assert audit["computed_gross_premium_krw"] == "622500.00"
     assert audit["computed_entry_fee_reserve_krw"] == "2462"
-    assert audit["computed_max_loss_krw"] == "624962.00"
+    assert audit["computed_exit_fee_reserve_krw"] == "2462"
+    assert audit["computed_total_fee_reserve_krw"] == "4924"
+    assert audit["computed_max_loss_krw"] == "627424.00"
+
+
+def test_synthetic_execution_gate_rejects_pair_when_conservative_exit_fee_pushes_max_loss_over_cap(gate):
+    with pytest.raises(ValueError, match="MAX_LOSS_EXCEEDED"):
+        gate.validate_group(plan("S6-EXIT-FEE-RESERVE-OVERAGE"), [
+            prepared_leg("put", price="1.24"),
+            prepared_leg("call", price="1.24"),
+        ])
+
+    audit = gate.risk_audit_records[-1]
+    assert audit["computed_gross_premium_krw"] == "620000.00"
+    assert int(audit["computed_entry_fee_reserve_krw"]) > 0
+    assert audit["computed_exit_fee_reserve_krw"] == audit["computed_entry_fee_reserve_krw"]
+    assert Decimal(audit["computed_max_loss_krw"]) == (
+        Decimal("620000") + Decimal(audit["computed_total_fee_reserve_krw"])
+    )
+    assert Decimal(audit["computed_max_loss_krw"]) > gate.evidence.max_loss_krw
 
 
 def test_track6_execution_fee_model_charges_entry_and_exit_and_ignores_other_strategies():
@@ -190,6 +211,7 @@ def test_track6_execution_fee_model_charges_entry_and_exit_and_ignores_other_str
 
 def test_track6_execution_fee_model_fails_closed_without_multiplier():
     from types import SimpleNamespace
+
     import pytest
 
     command = SimpleNamespace(strategy_id="track6_daily_tail_insurance", asset_type="OPTION")
