@@ -1,12 +1,19 @@
-from datetime import date, datetime, timezone, timedelta
+from dataclasses import replace
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
 
-from core.strategy.track9_event_overnight_insurance import Track9EventOvernightInsurance, Track9State
+from core.strategy.track9_event_overnight_insurance import (
+    Track9EventOvernightInsurance,
+    Track9State,
+)
 from core.strategy.track9_independent_policy import (
-    Track9OpenLot, Track9OptionCandidate, Track9RuntimeInput, Track9SyntheticQuote,
+    Track9OpenLot,
+    Track9OptionCandidate,
+    Track9RuntimeInput,
+    Track9SyntheticQuote,
 )
 
 KST = timezone(timedelta(hours=9))
@@ -297,3 +304,45 @@ def test_s9_mixed_cumulative_and_canonical_fill_reports_are_order_independent() 
         expected_prices.append(strategy.state.call_entry_fill_price)
 
     assert expected_prices == [Decimal("10.5"), Decimal("10.5")]
+def test_entry_signal_normalizes_aware_timestamp_to_kst() -> None:
+    payload = runtime_input("506")
+    utc_as_of = datetime(2026, 11, 9, 6, 0, tzinfo=timezone.utc)  # 15:00 KST
+    payload = replace(
+        payload,
+        as_of=utc_as_of,
+        option_quotes=tuple(replace(item, observed_at=utc_as_of) for item in payload.option_quotes),
+    )
+
+    strategy = Track9EventOvernightInsurance()
+    signals = strategy._entry_signal(payload)
+
+    assert len(signals) == 1
+    assert strategy.state.entry_date == date(2026, 11, 9)
+
+
+def test_entry_signal_rejects_1500_utc_when_not_1500_kst() -> None:
+    payload = runtime_input("506")
+    utc_as_of = datetime(2026, 11, 9, 15, 0, tzinfo=timezone.utc)  # 00:00 KST next day
+    payload = replace(
+        payload,
+        as_of=utc_as_of,
+        option_quotes=tuple(replace(item, observed_at=utc_as_of) for item in payload.option_quotes),
+    )
+
+    strategy = Track9EventOvernightInsurance()
+
+    assert strategy._entry_signal(payload) == ()
+
+def test_next_session_exit_uses_kst_date_for_utc_timestamp() -> None:
+    payload = runtime_input("506")
+    strategy = Track9EventOvernightInsurance()
+    strategy.initialize(SimpleNamespace(input=SimpleNamespace(payload=payload)))
+    strategy.state = replace(strategy.state, entry_date=date(2026, 11, 9))
+    utc_next_session = datetime(2026, 11, 9, 15, 0, tzinfo=timezone.utc)  # 00:00 KST next day
+    payload = replace(
+        payload,
+        as_of=utc_next_session,
+        option_quotes=tuple(replace(item, observed_at=utc_next_session) for item in payload.option_quotes),
+    )
+
+    assert len(strategy._opening_exit_signal(payload)) == 1

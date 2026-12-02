@@ -2,14 +2,23 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from datetime import date, time
+from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Sequence
+from zoneinfo import ZoneInfo
 
-from contracts.types import ExecutionLeg, MultiLegExecutionPlan, OptionInstrumentIdentity
 from contracts.analytics import AnalyticsStatus
-from core.strategy.contracts import (Signal, StrategyContext, StrategyFeatureRequirement,
-                                      validate_strategy_features)
+from contracts.types import (
+    ExecutionLeg,
+    MultiLegExecutionPlan,
+    OptionInstrumentIdentity,
+)
+from core.strategy.contracts import (
+    Signal,
+    StrategyContext,
+    StrategyFeatureRequirement,
+    validate_strategy_features,
+)
 from core.strategy.strategy_execution_proposal import StrategyExecutionProposal
 from core.strategy.track9_independent_policy import (
     ENTRY_EVALUATION_TIME,
@@ -22,6 +31,8 @@ from core.strategy.track9_independent_policy import (
     is_track9_entry_evaluation_time,
     select_nearest_expiry_atm_pair,
 )
+
+_KST = ZoneInfo("Asia/Seoul")
 
 
 @dataclass(frozen=True)
@@ -61,6 +72,12 @@ class Track9EventOvernightInsurance:
         self._exit_pending = False
         self._closed_group_ids: set[str] = set()
         self.validation_only_runtime = False
+
+    @staticmethod
+    def _as_kst(value: datetime) -> datetime | None:
+        if value.tzinfo is None or value.utcoffset() is None:
+            return None
+        return value.astimezone(_KST)
 
     def initialize(self, context: StrategyContext) -> None:
         self.reset()
@@ -275,19 +292,20 @@ class Track9EventOvernightInsurance:
                      for key in keys)
 
     def _entry_signal(self, payload: Track9RuntimeInput) -> Sequence[Signal]:
-        if not is_track9_entry_evaluation_time(payload.as_of.timetz().replace(tzinfo=None)):
+        as_of_kst = self._as_kst(payload.as_of)
+        if as_of_kst is None or not is_track9_entry_evaluation_time(as_of_kst.time()):
             return ()
         try:
             pair = select_nearest_expiry_atm_pair(
                 payload.contract_candidates, underlying_price=payload.underlying_price,
-                as_of_date=payload.as_of.date(),
+                as_of_date=as_of_kst.date(),
             )
         except Track9PolicyBlocked:
             return ()
         if not self._quotes_ready(payload, pair):
             return ()
         self.state = Track9State(
-            entry_date=payload.as_of.date(), pair=pair, entry_qty=self.pair_quantity,
+            entry_date=as_of_kst.date(), pair=pair, entry_qty=self.pair_quantity,
             state="ENTRY_PENDING",
         )
         proposal = StrategyExecutionProposal(
@@ -306,7 +324,8 @@ class Track9EventOvernightInsurance:
     def _opening_exit_signal(self, payload: Track9RuntimeInput) -> Sequence[Signal]:
         if self.state.state != "OVERNIGHT_INSURANCE_ACTIVE" or self.state.pair is None:
             return ()
-        if self.state.entry_date is None or payload.as_of.date() <= self.state.entry_date:
+        as_of_kst = self._as_kst(payload.as_of)
+        if as_of_kst is None or self.state.entry_date is None or as_of_kst.date() <= self.state.entry_date:
             return ()
         if not self._quotes_ready(payload, self.state.pair):
             return ()
@@ -335,7 +354,8 @@ class Track9EventOvernightInsurance:
         ),)
 
     def _partial_opening_exit_signal(self, payload: Track9RuntimeInput) -> Sequence[Signal]:
-        if self.state.entry_date is None or payload.as_of.date() <= self.state.entry_date:
+        as_of_kst = self._as_kst(payload.as_of)
+        if as_of_kst is None or self.state.entry_date is None or as_of_kst.date() <= self.state.entry_date:
             return ()
         lots = tuple(x for x in payload.open_lots
                      if x.strategy_id == self.strategy_id and x.side.upper() == "BUY"
@@ -399,7 +419,8 @@ class Track9EventOvernightInsurance:
         if self.state.state == "WAITING_ENTRY":
             return self._entry_signal(payload)
         if self.state.state == "OVERNIGHT_INSURANCE_CLOSED":
-            if payload.as_of.time() == self.ENTRY_TIME:
+            as_of_kst = self._as_kst(payload.as_of)
+            if as_of_kst is not None and as_of_kst.time() == self.ENTRY_TIME:
                 self.state = Track9State()
                 return self._entry_signal(payload)
             return ()
