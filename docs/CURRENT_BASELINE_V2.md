@@ -1,3 +1,13 @@
+## 2026-12-02 A10 Stage 2-1 — S9 candidate path coverage (No.1978)
+
+- Stage 1-D user decision: candidates S6 + S9; order S6 → S9; 1 strategy / 1 contract starting unit. S6 evidence is reused; this update completes the S9 Stage 2-1 coverage inventory only.
+- S9 matrix: `docs/A10_S9_STAGE2_1_PATH_COVERAGE.md`; result `COVERAGE_MATRIX_COMPLETE / S9_ACCEPTANCE_PARTIAL / VALIDATION_ONLY_SCOPE`.
+- Existing natural-signal, normal close, stop-loss, one-leg partial hold, restart/resume, 5-minute cancel/retry, late-fill overfill, callback dedupe and pending-query integrity evidence is linked in the matrix. Four U22 E2E JSON/sidecar SHA pairs matched; no tests were rerun.
+- Open: fee-inclusive PnL; official KIS contract identity/multiplier/tick/tradability/quotes/calendar/open-close; account risk values; No.1885 durable reservation restore/ownership/lease/fencing/outbox/broker ACK; complete trace parity.
+- Spec conflict: `strategy_9_event_overnight_insurance_spec_v0.2.md` is a DRAFT/NOT APPROVED and reflects obsolete 15:10/trailing/opening rules. Controlling P0 is No.1661, reaffirmed by A10 1-D: 15:00 KST, nearest tradable standard ATM PUT+CALL BUY/BUY, next-session official open vs previous official close absolute move ≥1.00% close both; otherwise stop-loss close both. Reconcile in Stage 2-4; retain old draft history.
+- Next: Stage 2-2 fills only remaining S9 natural-signal coverage gaps. Stage 2-4 handles spec/code/SSOT alignment. This is not Stage 2-2 completion or Live readiness.
+- Live origin/Project200 at this update: `0696ea14373b44924b50ace2efdeb00a28bacd85`. Root HEAD `d21f6ab3450b58f03627feee05455cef1afd1cf6`; 204 dirty/untracked entries preserved; no Root mutation or fast-forward.
+- No Live/REAL_VTS/real account/order/provider API/new collection/collector restart/.env/token/scheduler/operating-setting changes.
 ## 2026-12-02 A10 Stage 6-8 follow-up — S6 annual FIFO / settlement-date tax ledger (No.1975)
 
 - Added a deterministic validation-only annual realized-gain ledger. Executions are FIFO-matched by exact supplied contract identity and execution timestamp; the closing execution's supplied settlement date assigns the tax year. Partial closes allocate opening and closing fees proportionally and retain the unmatched opening lot/fee balance.

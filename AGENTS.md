@@ -1,3 +1,12 @@
+## 2026-12-02 A10 Stage 2-1 — S9 candidate coverage matrix (No.1978)
+
+- A10 Stage 1-D is S6 + S9, order S6 → S9. S6 Stage 2 evidence is reused; S9 is independently scoped.
+- S9 Stage 2-1 coverage matrix: `docs/A10_S9_STAGE2_1_PATH_COVERAGE.md`. Result: `COVERAGE_MATRIX_COMPLETE / S9_ACCEPTANCE_PARTIAL / VALIDATION_ONLY_SCOPE`.
+- Existing No.1661/1663 natural-signal S9 E2E and No.1903–1911 / No.1936–1938 fault/replay evidence are reused; no duplicate tests were run. Four U22 report SHA sidecars matched.
+- Remaining gaps: fee-inclusive PnL (existing S9 E2E fee rows are zero), official KIS identity/multiplier/tradability/quotes/calendar/open-close, null account risk limits, durable reservation restore/ownership/lease/fencing/outbox/broker ACK (No.1885), complete trace parity, and spec reconciliation.
+- `strategy_9_event_overnight_insurance_spec_v0.2.md` is explicitly a DRAFT/NOT APPROVED historical draft and conflicts with controlling No.1661 P0 (15:00 KST, no trailing exit, official close/open ±1.00%). Stage 2-4 owns reconciliation; do not use v0.2 as acceptance authority.
+- Current live `origin/Project200`: `0696ea14373b44924b50ace2efdeb00a28bacd85`; original A10 text's `8807b67` is stale. Root remains `d21f6ab3450b58f03627feee05455cef1afd1cf6`, 204 dirty/untracked preserved.
+- No source defect found in this read-only stage. No Live/REAL_VTS/real account/order API/new collection/collector restart/.env/token/scheduler/operating-setting changes.
 ## 2026-12-02 A10 Stage 6-8 follow-up — S6 annual FIFO / settlement-date tax ledger (No.1975)
 
 - Added a deterministic validation-only annual realized-gain ledger. Executions are FIFO-matched by exact supplied contract identity and execution timestamp; the closing execution's supplied settlement date assigns the tax year. Partial closes allocate opening and closing fees proportionally and retain the unmatched opening lot/fee balance.

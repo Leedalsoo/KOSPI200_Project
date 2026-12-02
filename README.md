@@ -1,3 +1,10 @@
+## A10 current execution status — 2026-12-02
+
+- Candidate decision: S6 + S9, in that order; one strategy / one contract initial validation unit. See latest Notion A10 SSOT.
+- S6 Stage 2 evidence is reused. S9 Stage 2-1 coverage matrix is complete; S9 acceptance remains partial and validation-only. Detailed matrix: `docs/A10_S9_STAGE2_1_PATH_COVERAGE.md`.
+- Next stage: Stage 2-2, fill only uncovered S9 natural-signal validation cells. Stage 2-4 separately reconciles the old draft spec with No.1661's controlling 15:00 / ATM pair / BUY-BUY / official close-to-open ±1.00% policy.
+- Synthetic S9 E2E results do not certify official contract identity, multiplier, tradability, fees, margin, account risk or profitability. No.1885 durable reservation restore / broker ACK boundaries remain open.
+- Live `origin/Project200` at this update: `0696ea14373b44924b50ace2efdeb00a28bacd85`. Root working tree is not the integration target; preserve its 204 dirty/untracked entries.
 ## 2026-12-02 A10 Stage 6-8 follow-up — S6 annual FIFO / settlement-date tax ledger (No.1975)
 
 - Added a deterministic validation-only annual realized-gain ledger. Executions are FIFO-matched by exact supplied contract identity and execution timestamp; the closing execution's supplied settlement date assigns the tax year. Partial closes allocate opening and closing fees proportionally and retain the unmatched opening lot/fee balance.
