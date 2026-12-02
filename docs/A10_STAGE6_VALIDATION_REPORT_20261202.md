@@ -1,3 +1,12 @@
+## 2026-12-02 Post-report validation-only follow-up - S6 contract quantity integrity (No.1970)
+
+- D-029 (medium): the S6 fee calculator and entry gate used `int(quantity)`, silently accepting fractional and boolean quantities. Gross premium could use the original quantity while fee and persisted reservation quantity used the truncated integer.
+- Test-first reproduction: 5 regressions failed before the fix. Both fee/reserve calculators and S6 entry/exit gates now require positive non-bool integer quantities and use the same validated quantity for premium, fees, reserves, and persisted evidence.
+- New quantity regressions: **7 passed**. Full `py -m pytest -q -rs`: **1,844 passed / 0 skipped / 0 failed** (126.79s). All 99 registry inputs SHA-256 verified; 97 temporary copies restored then removed, 2 existing tracked inputs retained; mismatch 0, preserved originals unchanged. Ruff, compileall, and diff-check PASS.
+- Code commit `122eed0fc585ac71c28518771676ab1f80b43fca`; non-force push verified as `origin/Project200` HEAD. Notion No.1970; defect ledger D-029.
+- This is validation-only quantity integrity. Actual KIS identity/multiplier/tick/tradability, account fee tier, slippage, margin, tax integration, and 1-C account risk remain OPEN. `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`.
+- Live/REAL_VTS/real account/order API/new collection/collector restart/.env/token cache/scheduler/operating config remain untouched.
+
 # A10 Stage 6 Validation-only 최종 검증 보고서 — 2026-12-02
 
 ## 1. 최종 판정

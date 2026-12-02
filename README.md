@@ -1,3 +1,13 @@
+## 2026-12-02 A10 Stage 6-8 follow-up - S6 contract quantity integrity (No.1970)
+
+- D-029 (medium): S6 validation-only fee and admission paths silently coerced fractional/bool contract quantities with `int(quantity)`, allowing premium, fee, and stored reservation quantity to disagree.
+- Test-first reproduction: 5 regressions failed before the fix. Fee/exit-fee calculators and S6 entry/exit gates now require positive non-bool integers; premium, fee, exit reserve, and persisted quantity use the same validated value.
+- Tests: new quantity regressions **7 passed**; full pytest **1,844 passed / 0 skipped / 0 failed** (126.79s). Scoped Ruff, compileall, and `git diff --check` PASS.
+- Data: all 99 registry inputs SHA-256 verified; 97 temporary copies restored from preserved roots and removed after testing, 2 existing tracked inputs retained; mismatch 0, original data unchanged.
+- Code commit `122eed0fc585ac71c28518771676ab1f80b43fca` pushed non-force; `origin/Project200` HEAD verified at the same SHA. Notion No.1970; defect ledger D-029.
+- Stage 6-8 remains PARTIAL. Account fee tier, actual slippage, margin, tax integration, authoritative KIS contract fields, and 1-C account risk values remain OPEN/null/fail-closed. `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`.
+- No Live/REAL_VTS/real account/order API/new collection/collector restart/.env/token cache/scheduler/operating config changes. Root's 204 dirty/untracked entries preserved.
+
 ## 2026-12-02 A10 Stage 6-8 follow-up - S6 conservative exit-fee max-loss reserve (No.1969)
 
 - D-028 (medium): S6 validation-only max-loss admission and restart reservation restore included entry fees but omitted the cost of a losing close. This understated known transaction-cost exposure.
