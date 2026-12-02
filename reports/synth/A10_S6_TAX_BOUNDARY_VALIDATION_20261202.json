@@ -1,0 +1,146 @@
+{
+  "schema_version": "a10-s6-tax-boundary-validation-v1",
+  "date_kst": "2026-12-02",
+  "base_project200_head": "4fbae6dcd312e98cd2c5d5f71fbb324cf96979af",
+  "work_branch": "work/a10-s6-tax-boundary-20261202",
+  "scope": "A10 Stage 6-8 S6 annual derivatives tax boundary; validation-only",
+  "validation_only": true,
+  "runtime_eligible": false,
+  "allow_kis_api": false,
+  "allow_live_orders": false,
+  "allow_real_account": false,
+  "tax_model_status": "STATUTORY_RATE_SENSITIVITY_ONLY",
+  "account_specific_tax_liability_krw": null,
+  "tax_accounting_period": "ANNUAL",
+  "annual_netting": "DOMESTIC_AND_FOREIGN_DERIVATIVES_NETTED_UPSTREAM",
+  "annual_basic_deduction_krw": "2500000",
+  "capital_gains_tax_rate": "0.10",
+  "local_income_tax_rate": "0.01",
+  "execution_fee_integration": false,
+  "per_trade_tax_charge_krw": null,
+  "legal_references": {
+    "income_tax_enforcement_decree_article_167_9": "https://law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lspttninfSeq=126601",
+    "nts_derivatives_capital_gains_guide": "https://www.nts.go.kr/tax/sub/1.5.4.%ED%8C%8C%EC%83%9D%EC%83%81%ED%92%88%EC%97%90%20%EB%8C%80%ED%95%9C%20%EC%96%91%EB%8F%84%EC%86%8C%EB%93%9D%EC%84%B8%20%EC%8B%A0%EA%B3%A0%EB%82%A9%EB%B6%80%20%EC%95%88%EB%82%B4.html",
+    "local_tax_enforcement_decree_article_100_paragraph_12": "https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&bylChaChk=N&efGubun=Y&efYd=20261001&joAllCheck=Y&joEfOutPutYn=on&lsiSeq=290815&mokChaChk=N"
+  },
+  "model_boundary": {
+    "input_definition": "precomputed annual net taxable derivatives gain before the annual basic deduction",
+    "upstream_required": [
+      "settlement-date tax-year attribution",
+      "contract-level FIFO matching",
+      "tax-eligible direct expense classification",
+      "domestic and foreign derivatives annual netting",
+      "taxpayer residency and product tax classification"
+    ],
+    "loss_carryforward": "NOT_APPLIED; annual derivative losses are not carried to a later year",
+    "rounding": "Decimal arithmetic retained; statutory filing-rounding details not modeled",
+    "execution_fee": "Deductible direct expenses belong in upstream annual taxable-gain computation; never add annual income tax to each fill fee"
+  },
+  "not_modeled": {
+    "account_specific_tax_liability": true,
+    "contract_level_fifo_or_settlement_date_reconstruction": true,
+    "taxpayer_residency_or_personal_tax_status": true,
+    "broker_tax_statement_reconciliation": true,
+    "tax_filing_or_payment": true,
+    "filing_rounding_and_adjustments": true
+  },
+  "cases": [
+    {
+      "case": "below_deduction",
+      "tax_year": 2026,
+      "annual_net_derivatives_gain_before_basic_deduction_krw": "2400000.00",
+      "annual_basic_deduction_krw": "2500000.00",
+      "taxable_base_krw": "0.00",
+      "capital_gains_tax_rate": "0.10",
+      "capital_gains_tax_krw": "0.00",
+      "local_income_tax_rate": "0.01",
+      "local_income_tax_krw": "0.00",
+      "combined_tax_sensitivity_krw": "0.00",
+      "loss_carryforward_applied_krw": "0.00",
+      "per_trade_tax_charge_krw": null,
+      "tax_accounting_period": "ANNUAL",
+      "operational_tax_liability": "NOT_EVALUATED"
+    },
+    {
+      "case": "deduction_boundary",
+      "tax_year": 2026,
+      "annual_net_derivatives_gain_before_basic_deduction_krw": "2500000.00",
+      "annual_basic_deduction_krw": "2500000.00",
+      "taxable_base_krw": "0.00",
+      "capital_gains_tax_rate": "0.10",
+      "capital_gains_tax_krw": "0.00",
+      "local_income_tax_rate": "0.01",
+      "local_income_tax_krw": "0.00",
+      "combined_tax_sensitivity_krw": "0.00",
+      "loss_carryforward_applied_krw": "0.00",
+      "per_trade_tax_charge_krw": null,
+      "tax_accounting_period": "ANNUAL",
+      "operational_tax_liability": "NOT_EVALUATED"
+    },
+    {
+      "case": "above_deduction",
+      "tax_year": 2026,
+      "annual_net_derivatives_gain_before_basic_deduction_krw": "4000000.00",
+      "annual_basic_deduction_krw": "2500000.00",
+      "taxable_base_krw": "1500000.00",
+      "capital_gains_tax_rate": "0.10",
+      "capital_gains_tax_krw": "150000.00",
+      "local_income_tax_rate": "0.01",
+      "local_income_tax_krw": "15000.00",
+      "combined_tax_sensitivity_krw": "165000.00",
+      "loss_carryforward_applied_krw": "0.00",
+      "per_trade_tax_charge_krw": null,
+      "tax_accounting_period": "ANNUAL",
+      "operational_tax_liability": "NOT_EVALUATED"
+    },
+    {
+      "case": "annual_loss",
+      "tax_year": 2026,
+      "annual_net_derivatives_gain_before_basic_deduction_krw": "-1000000.00",
+      "annual_basic_deduction_krw": "2500000.00",
+      "taxable_base_krw": "0.00",
+      "capital_gains_tax_rate": "0.10",
+      "capital_gains_tax_krw": "0.00",
+      "local_income_tax_rate": "0.01",
+      "local_income_tax_krw": "0.00",
+      "combined_tax_sensitivity_krw": "0.00",
+      "loss_carryforward_applied_krw": "0.00",
+      "per_trade_tax_charge_krw": null,
+      "tax_accounting_period": "ANNUAL",
+      "operational_tax_liability": "NOT_EVALUATED"
+    }
+  ],
+  "interpretation": [
+    "The 10% national capital-gains rate and 1% local income-tax rate are separate statutory-rate inputs for the current legal references.",
+    "The annual 2.5m KRW basic deduction is applied once to the annual net derivatives gain; domestic and foreign derivative gains are netted upstream.",
+    "The calculation is an illustrative annual tax sensitivity, not per-trade withholding, an execution fee, a broker tax statement, or a personal tax assessment.",
+    "No loss carryforward is applied. No account-specific tax liability or operational admission decision is inferred."
+  ],
+  "final_status": "VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE",
+  "local_tax_legal_article": "지방세법 시행령 제100조제12항",
+  "validation_results": {
+    "focused_tax_tests": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    "tests_validation_only": {
+      "passed": 161,
+      "failed": 0,
+      "skipped": 0
+    },
+    "full_pytest": {
+      "passed": 1888,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 120.64
+    },
+    "registry": {
+      "entries_sha_matched": 99,
+      "temporary_copies_materialized": 97,
+      "temporary_copies_removed": 97,
+      "already_matching_inputs": 2,
+      "preserved_originals_modified": 0
+    }
+  }
+}
