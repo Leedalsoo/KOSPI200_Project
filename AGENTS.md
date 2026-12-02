@@ -1,3 +1,15 @@
+## 2026-12-03 A10 Stage 3-2 to S6/S9 focused gap closure
+
+- Result: `STAGE3_2_COMPLETE_BOUNDED / VALIDATION_ONLY_PASS(scope=S9 in-process reservation atomicity) / CROSS_PROCESS_OPEN / T4_NOT_CLOSED`.
+- S6's three Stage 3-2 areas are reused from No.1942; prior S9 identity/fill/cancel/retry/restart/callback evidence from No.1663, No.1902to1912, No.1936to1938, No.1978to1980 was not duplicated.
+- New Medium defect D-032: S9 validation adapter's unsynchronized reservation capacity check-and-set allowed two concurrent groups despite synthetic `max_concurrent_groups=1`. Test-first RED reproduced two accepted groups. Added process-local `RLock` around reserve/audit/release; regression now proves one accepted and one fail-closed.
+- Code/test commit `e9aa133def6e442ed547b2fbbb56c717c1990009`, exactly two files, non-force pushed; live `origin/Project200` HEAD verified.
+- Focused S9/related lifecycle/recovery/contract + `tests/validation_only`: 248 passed / 0 failed. Ruff I001/F821/F841, compileall, diff-check PASS. Full pytest remains Stage 3-3.
+- Residual cross-process writer/lease/fencing, durable reservation/retry restore, provider ACK, actual terminal-close and official KIS fields remain OPEN. Process-local lock is not cross-process or durable. No.1885 is Track7, not S9 proof.
+- Stage 1-C risk values remain null/fail-closed; synthetic limits are fixtures. T4 not closed; Stage 3-3 must count three clean rounds after D-032 fix and run full pytest/validation_only skip=0. `NOT_READY_FOR_LIVE` remains.
+- Root HEAD `d21f6ab3450b58f03627feee05455cef1afd1cf6`; 204 dirty/untracked preserved. No Live/REAL_VTS/account/order/provider API/new collection/collector restart/.env/token/scheduler/operating setting changes.
+- Detailed report: `docs/A10_S6_S9_STAGE3_2_FOCUSED_GAP_CLOSURE.md`.
+
 ## 2026-12-03 A10 Stage 3-1 — S6/S9 T4 X3 defect matrix complete
 
 - Stage 2-6 is complete per Notion No.1982; do not repeat Stage 2-5/2-6. Current candidates remain S6 → S9, one strategy/one contract.
