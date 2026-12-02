@@ -2954,3 +2954,5 @@ S1 validation-input/spec and shared single-order/multi-leg Virtual Runtime plumb
 - M-001 global runtime admission 결함 수정: `2d23be24201aab740f962a27236775cc0475e169`.
 - 실제 KIS 계약·비용·provider·계좌 위험 게이트는 미확인. 실계좌/API/Live/실제 주문은 포함하지 않음.
 - 상세 보고서: `docs/A10_V6_VALIDATION_ONLY_REPORT_20261202.md`.
+
+- Root checkout remains at `d21f6ab3450b58f03627feee05455cef1afd1cf6` because a pre-existing local modification to `tests/environments/high_speed/test_validation_only_track6_gates.py` overlaps the incoming commits. Remote `Project200` and the isolated worktree are at `9e8f173ad988d6cbecbcf9af55873f781a41f488`; preserve the Root's 204 dirty/untracked entries and use an isolated worktree for further code changes.

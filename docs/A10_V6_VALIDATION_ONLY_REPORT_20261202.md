@@ -75,3 +75,9 @@ non-force fast-forward push 완료. 원격 `Project200` HEAD = `2d23be24201aab74
 ## A10 원문 Stage 6 상태
 
 A10 원문 Stage 6-1~6-10은 이번 Validation-only 보완 작업과 구분한다. 실계좌/API 연결, 실제 provider 연결, 소액 실계좌 파일럿, 운영 모니터링 활성화, 최종 Go/No-Go는 승인되지 않았고 시작하지 않았다. 이번 보고서 완료는 실투자 준비 완료를 뜻하지 않는다.
+
+## Checkout synchronization note — 2026-12-02
+
+- Remote `origin/Project200` and the isolated validation worktree are at `9e8f173ad988d6cbecbcf9af55873f781a41f488`.
+- Primary Root checkout `C:\Users\white\Desktop\MovingProject\KOSPI200_Project` remains at `d21f6ab3450b58f03627feee05455cef1afd1cf6`. Its existing uncommitted `tests/environments/high_speed/test_validation_only_track6_gates.py` overlaps an incoming commit path; Root fast-forward was intentionally withheld to preserve the local edit.
+- Root's 204 existing dirty/untracked entries were not reset, stashed, deleted, or overwritten. Continue code work from an isolated worktree until the Root overlap is reconciled explicitly.

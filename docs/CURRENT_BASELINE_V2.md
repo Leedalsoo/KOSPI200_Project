@@ -3078,3 +3078,5 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - S6 관련 테스트 99 passed, `tests/core` 402 passed, `tests/environments/high_speed` 110 passed. 전체 pytest 완료 판정은 하지 않았다.
 - 실제 KIS contract binding/multiplier/tradability, IV 정규화, fee/tax/slippage/margin, provider ACK/idempotency/reconciliation/late-fill, 1-C 계좌 위험값은 OPEN/null-fail-closed 유지.
 - 상세: `docs/A10_V6_VALIDATION_ONLY_REPORT_20261202.md`; Notion 승인·진행 기록: No.1964.
+
+- Checkout synchronization (2026-12-02): `origin/Project200` and isolated worktree HEAD `9e8f173ad988d6cbecbcf9af55873f781a41f488`. Primary Root checkout remains `d21f6ab3450b58f03627feee05455cef1afd1cf6` because its pre-existing modified `tests/environments/high_speed/test_validation_only_track6_gates.py` overlaps the incoming commit. Root's 204 dirty/untracked entries were preserved; do not fast-forward/reset Root until that local edit is reconciled.
