@@ -2971,3 +2971,5 @@ S1 validation-input/spec and shared single-order/multi-leg Virtual Runtime plumb
 - 1-C actual account risk values remain null/fail-closed. Public KIS standard branch fee schedule and derivatives capital-gains tax rate are documented; account-specific fee, actual slippage/margin and S6 fee-inclusive max-loss remain OPEN.
 - No Live/REAL_VTS/account/order API/provider/new real-time collection/collector restart/.env/token cache/scheduler/operational configuration changes.
 - Current verdict: `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`. See No.1966 and `docs/A10_V6_VALIDATION_ONLY_REPORT_20261202.md`.
+
+- A10 Stage 6 Validation-only report: `docs/A10_STAGE6_VALIDATION_REPORT_20261202.md`; scope-bounded report complete, but authoritative contract/account/cost/provider inputs remain OPEN and `NOT_READY_FOR_LIVE` is unchanged.

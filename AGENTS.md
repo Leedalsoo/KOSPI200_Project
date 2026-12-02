@@ -3057,3 +3057,5 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - Stage 6-5 synthetic risk gate evidence reused; actual 1-C account risk values remain null/fail-closed.
 - Stage 6-8 public KIS branch-account fee schedule and statutory derivatives capital-gains rate checked. Actual account fee tier, slippage, margin and S6 fee-inclusive max-loss integration remain OPEN.
 - Current verdict: `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`. Details: `docs/A10_V6_VALIDATION_ONLY_REPORT_20261202.md`, Notion No.1966, defect ledger D-025.
+
+- Stage 6 Validation-only final report: `docs/A10_STAGE6_VALIDATION_REPORT_20261202.md`. Report is complete within approved scope, with 6-3/6-5/6-8 authoritative inputs explicitly OPEN. Overall readiness remains `NOT_READY_FOR_LIVE`.

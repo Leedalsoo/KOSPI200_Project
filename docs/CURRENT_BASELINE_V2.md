@@ -3097,3 +3097,10 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - 6-5: synthetic fail-closed 검증 결과 재사용. 실제 1-C 계좌 위험값 null/fail-closed.
 - 6-8: KIS 영업점 온라인 수수료표 및 파생상품 양도소득세 법정 10% 근거 확인. 실제 계좌별 수수료, 슬리피지, 증거금 및 S6 비용 포함 max-loss 모델은 OPEN.
 - 현재 판정 VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE. 상세는 Notion No.1966 및 결함 대장 D-025.
+
+## A10 Stage 6 최종 검증 보고 — 2026-12-02
+
+- 승인된 Stage 6-1~6-10 Validation-only 보고서 작성 완료: `docs/A10_STAGE6_VALIDATION_REPORT_20261202.md`.
+- 보고서 완료는 승인 범위 내 작업의 완료이며, 6-3 실제 KIS 계약 권위성, 6-5 계좌 위험값, 6-8 계좌별 수수료/슬리피지/증거금은 OPEN이다.
+- 최종 판정 `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`. 실계좌/Live/REAL_VTS/주문 API/provider 활성화 승인 아님.
+- 결함 D-025 수정 코드 커밋 cce17baec922504c0f3dc20c56116a2c5b7287cd 및 이전 문서 커밋 8d05a5d88612801d0be79aa37a5292f90cfd9b77 참고.

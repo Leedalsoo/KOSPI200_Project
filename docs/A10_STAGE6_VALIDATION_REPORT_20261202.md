@@ -1,0 +1,85 @@
+﻿# A10 Stage 6 Validation-only 최종 검증 보고서 — 2026-12-02
+
+## 1. 최종 판정
+
+**VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE**
+
+사용자가 승인한 Stage 6-1~6-10의 Validation-only 범위에서 검증을 수행하고, 기존 완료 증거를 재사용했다. 단계별 보고는 완료했으나 6-3/6-5/6-8의 실제 계약·계좌·비용 입력은 미확정으로 남는다. 따라서 이 보고서는 실투자 준비 완료, Live 승인, 실주문 가능 판정이 아니다.
+
+## 2. 승인 범위와 안전 경계
+
+- 승인 기록: Notion No.1966, `APPROVED — STAGE 6 VALIDATION-ONLY SCOPE ONLY`.
+- 허용: validation-only 데이터, 합성 보완 입력, 격리 worktree, Virtual 실행, 코드 결함 수정 및 회귀검증.
+- 제외: 실계좌 접속, Live/REAL_VTS, 실제 주문/provider API, 신규 실시간 데이터 수집, collector 재시작, `.env`/token cache/scheduler/운영 설정 변경.
+- No.1964의 완료된 검증은 재실행하지 않고 증거를 재사용했다.
+
+## 3. 단계별 결과
+
+| 단계 | 판정 | 결과 및 남은 한계 |
+|---|---|---|
+| 6-1 검증 대상·범위 | COMPLETE | 1차 후보 S6 단일 전략. 다른 전략은 현재 후보 범위 밖 |
+| 6-2 진입·청산 조건 | COMPLETE | No.1964 기존 자연 신호 E2E 및 shadow replay 증거 재사용 |
+| 6-3 계약 identity·단위 | PARTIAL | stale expiry 선택 결함 D-025 수정·회귀 완료. 실제 KIS S6 contract binding, account-authoritative multiplier/tick/tradability는 OPEN |
+| 6-4 Virtual 주문·체결 | COMPLETE | No.1964 OMS/fill/close/outbox lifecycle 증거 재사용 |
+| 6-5 가상 위험 한도 | PARTIAL | synthetic hard-cap/provenance/fail-closed PASS. 1-C 실제 계좌 위험값 null/fail-closed |
+| 6-6 동시 실행·중복 방지 | COMPLETE | No.1964 M-001 수정 및 multiprocessing 회귀 증거 재사용 |
+| 6-7 장애·재시작·복구 | COMPLETE | No.1964 torn-state/crash/restart/reconciliation-required fail-closed 증거 재사용 |
+| 6-8 비용·세금·슬리피지·증거금 | PARTIAL | 공개 표준 수수료표·법정 세율 확인. 계좌별 요율, S6 fee-inclusive max-loss, 실측 slippage/margin OPEN |
+| 6-9 결과 비교·결함 수정 | COMPLETE | S6 범위 결과 비교 및 D-025 소스 수정·회귀·Project200 반영. 수익성 비교/주장 없음 |
+| 6-10 최종 보고 | COMPLETE | 본 보고서 작성 및 Notion/기준 문서 반영 |
+
+## 4. 신규 결함 D-025 — S6 expiry mismatch
+
+### 재현
+
+`Track6OptionContractSource.select()`와 `select_ranked_candidates()`가 `list_contract_identities(expiry)` 반환값을 그대로 신뢰하고, 각 identity의 `expiry`를 요청 만기와 재검사하지 않았다. 만기 필터를 무시하는 upstream master double에서 stale expiry PUT가 정상 후보를 덮는 실패를 재현했다.
+
+### 수정
+
+두 선택 경로 모두 반환된 identity.expiry가 요청한 YYYYMMDD와 정확히 일치하는 행만 사용하도록 수정했다. 기존 Option Master 및 Production/Live 설정은 변경하지 않았다.
+
+- 결함 대장: D-025, 심각도 상
+- 코드 커밋: `cce17baec922504c0f3dc20c56116a2c5b7287cd`
+- 변경 파일: `application/composition/track6_option_contract_source.py`, `tests/application/composition/test_track6_option_contract_source.py`
+- 테스트: 계약 소스 6 passed; 하위 S6 회귀 25 passed
+- `ruff check --ignore FURB157` PASS; `git diff --check` PASS
+
+이 수정은 validation-only source-selection 안전성 개선이다. 실제 KIS 계약의 권위 있는 종목 identity나 multiplier/tick/tradability를 증명하지 않는다.
+
+## 5. 비용·세금 근거 및 한계
+
+- 한국투자증권 영업점 온라인 계좌의 공개 수수료표(2025-10-27 기준)는 KOSPI200 주간 옵션에 대해 1천만원 미만/이상 구간 및 0.42P/2.47P 가격 구간별 수수료를 공시한다. 기존 validation-only fee model의 구성과 대조했고 해당 모델 테스트 3 passed.
+- 공시 요율은 영업점 계좌 기준이다. BanKIS 계좌 및 개별 계좌 우대/협의 요율과 다를 수 있어 사용자의 실제 요율로 확정하지 않는다.
+- 소득세법 시행령 제167조의9(2026-07-01 시행)는 해당 파생상품 양도소득세 탄력세율 10%를 규정한다. 이는 거래별 commission이 아니며 연간 과세대상 양도소득 계산 영역이다.
+- 실제 체결 slippage, 계좌 margin 요건, 사용자 계좌의 fee tier, S6 fee-inclusive max-loss admission은 미검증이다. 0 또는 임의 수치로 대체하지 않았다.
+- 공식 근거: KIS fee schedule https://m.koreainvestment.com/main/customer/guide/_static/TF04ae010000.jsp?tab=3 ; Income Tax Enforcement Decree Article 167-9 https://law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lspttninfSeq=126601 ; NTS derivatives capital-gains guidance https://www.nts.go.kr/tax/sub/1.5.4.%ED%8C%8C%EC%83%9D%EC%83%81%ED%92%88%EC%97%90%20%EB%8C%80%ED%95%9C%20%EC%96%91%EB%8F%84%EC%86%8C%EB%93%9D%EC%84%B8%20%EC%8B%A0%EA%B3%A0%EB%82%A9%EB%B6%80%20%EC%95%88%EB%82%B4.html .
+
+## 6. 재사용한 검증 증거
+
+- Stage 2-2 S6 natural-signal E2E: 4,632 events, natural signals 3, Virtual orders/fills 4/4, rejects/runtime failures 0, final flat.
+- Stage 4-1 S6 shadow replay: 59,475 events, natural signals 4, Virtual orders/fills 4/4, rejects/runtime failures 0, final flat.
+- T4 X3: S6 validation-only 범위 12 defect types, 3 distinct rounds, D-001~D-024 regression closure.
+- V6-6/7: M-001 admission lock 및 fail-closed recovery 검증 완료 증거 재사용.
+- Synthetic premium/IV/contract values는 validation supplement이며 실제 identity, 체결가능성, 수익성, 계좌 위험을 입증하지 않는다.
+
+## 7. 미해결 항목
+
+1. 실제 KIS S6 contract identity binding, account-authoritative multiplier/tick/tradability.
+2. IV 단위·정규화 및 fresh authoritative quote.
+3. 1-C 계좌 총손실 한도, 전략별 배분·우선순위, 동시 보유 상한.
+4. 실제 계좌 수수료 tier/우대, S6 비용 포함 손실 모델, 체결 slippage 및 margin.
+5. 실제 provider ACK/receipt/idempotency, broker reconciliation, late-fill/terminal-close.
+6. 실제 계좌/provider 기반 검증 및 법률·세무·계약 검토.
+
+## 8. Git 및 작업폴더
+
+- 코드 커밋: `cce17baec922504c0f3dc20c56116a2c5b7287cd`.
+- 문서 커밋: `8d05a5d88612801d0be79aa37a5292f90cfd9b77`.
+- 보고서 후속 문서 커밋은 본 파일 추가 후 별도 docs-only commit으로 Project200에 non-force push한다.
+- 격리 worktree에서 작업했으며 Root checkout은 branch `Project200`, HEAD `d21f6ab3450b58f03627feee05455cef1afd1cf6`, dirty/untracked 204개다. Root의 기존 수정 `tests/environments/high_speed/test_validation_only_track6_gates.py`가 과거 incoming M-001 commit과 경로 충돌하므로 Root fast-forward를 보류했다. Root의 204개 변경은 reset/stash/delete 없이 보존했다.
+
+## 9. 최종 상태
+
+**Stage 6 Validation-only report: COMPLETE (scope-bounded)**  
+**Overall readiness: NOT_READY_FOR_LIVE**  
+**No Live / REAL_VTS / real-account / order API activation is authorized.**
