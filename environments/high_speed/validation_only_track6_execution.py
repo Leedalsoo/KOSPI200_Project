@@ -23,6 +23,21 @@ from environments.high_speed.validation_only_option_fee_model import (
 )
 
 STRATEGY_ID = "track6_daily_tail_insurance"
+
+
+def calculate_track6_validation_execution_fee(command: Any, execution_price: Any, quantity: int) -> Decimal:
+    """Return validation-only KOSPI200 option fee for S6 entry and exit fills."""
+    if str(getattr(command, "strategy_id", "")) != STRATEGY_ID:
+        return Decimal("0")
+    asset_type = getattr(command, "asset_type", "")
+    asset_type = getattr(asset_type, "value", asset_type)
+    if str(asset_type).upper() != "OPTION":
+        raise ValueError("TRACK6_VALIDATION_EXECUTION_FEE_OPTION_REQUIRED")
+    multiplier = getattr(command, "contract_multiplier", None)
+    if multiplier is None:
+        raise ValueError("TRACK6_VALIDATION_EXECUTION_FEE_MULTIPLIER_REQUIRED")
+    result = calculate_option_fee(execution_price, multiplier, quantity)
+    return Decimal(str(result["total_fee_krw"]))
 MANIFEST_SCHEMA = "q25-a2-1-s6-syn-evt-manifest-v1"
 SYNTHETIC_ID_PREFIX = "SYNTHETIC_CONTRACT:"
 DEFAULT_VALIDATION_RISK_PROFILE = Path("config/validation_only/q25_s6_v1/risk_profile.json")

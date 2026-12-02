@@ -4,7 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from environments.high_speed.validation_only_track6_execution import Track6SyntheticExecutionGate
+from environments.high_speed.validation_only_track6_execution import (
+    Track6SyntheticExecutionGate, calculate_track6_validation_execution_fee,
+)
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -164,3 +166,32 @@ def test_synthetic_execution_gate_includes_entry_fees_in_max_loss_admission(gate
     assert audit["computed_gross_premium_krw"] == "622500.00"
     assert audit["computed_entry_fee_reserve_krw"] == "2462"
     assert audit["computed_max_loss_krw"] == "624962.00"
+
+
+def test_track6_execution_fee_model_charges_entry_and_exit_and_ignores_other_strategies():
+    from types import SimpleNamespace
+
+    from shared.contracts.canonical import CanonicalAssetType
+
+    command = SimpleNamespace(
+        strategy_id="track6_daily_tail_insurance",
+        asset_type=CanonicalAssetType.OPTION,
+        contract_multiplier=250000,
+    )
+    entry_fee = calculate_track6_validation_execution_fee(command, "1.15", 1)
+    exit_fee = calculate_track6_validation_execution_fee(command, "0.85", 1)
+
+    assert entry_fee > 0
+    assert exit_fee > 0
+    assert calculate_track6_validation_execution_fee(
+        SimpleNamespace(strategy_id="other_strategy", asset_type="OPTION"), "1.15", 1
+    ) == 0
+
+
+def test_track6_execution_fee_model_fails_closed_without_multiplier():
+    from types import SimpleNamespace
+    import pytest
+
+    command = SimpleNamespace(strategy_id="track6_daily_tail_insurance", asset_type="OPTION")
+    with pytest.raises(ValueError, match="MULTIPLIER_REQUIRED"):
+        calculate_track6_validation_execution_fee(command, "1.15", 1)

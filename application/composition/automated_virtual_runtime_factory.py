@@ -318,6 +318,12 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             option_iv_source=track2_option_iv_source,
         )
     vssf_runtime = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
+    if validation_only_track6_execution_gate is not None:
+        from environments.high_speed.validation_only_track6_execution import (
+            calculate_track6_validation_execution_fee,
+        )
+
+        vssf_runtime.execution_engine.fee_calculator = calculate_track6_validation_execution_fee
     if validation_only_track6_lifecycle_config is not None:
         strategy = registry.get("track6_daily_tail_insurance", "1.0")
         def track6_restart_reconciliation(data, lifecycle):

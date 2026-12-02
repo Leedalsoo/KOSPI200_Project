@@ -18,6 +18,7 @@ class VirtualSecuritiesFirmRuntime:
         self, initial_capital=25000000.0, *, clock: ClockProvider | None = None,
         validation_run_id: str | None = None,
         validation_candidate_id: str | None = None,
+        execution_fee_calculator=None,
     ):
         if (validation_run_id is None) != (validation_candidate_id is None):
             raise ValueError("VSSF_VALIDATION_RUN_AND_CANDIDATE_ID_REQUIRED_TOGETHER")
@@ -32,7 +33,7 @@ class VirtualSecuritiesFirmRuntime:
             validation_run_id=validation_run_id,
             validation_candidate_id=validation_candidate_id,
         )
-        self.execution_engine = ExecutionEngine()
+        self.execution_engine = ExecutionEngine(fee_calculator=execution_fee_calculator)
         self.order_book = OrderBook()
         self.reconciliation_engine = AuthoritativeReconciliationEngine(initial_capital)
         self.settlement_engine = SettlementEngine(self.account)

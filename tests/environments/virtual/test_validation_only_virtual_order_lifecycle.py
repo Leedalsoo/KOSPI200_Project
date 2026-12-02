@@ -238,3 +238,33 @@ def test_virtual_query_cancel_keep_prior_group_leg_when_report_omits_them():
         "SYNTHETIC:GROUP-2",
         "SYNTHETIC:LEG-2",
     )
+
+
+def test_validation_fee_calculator_is_applied_to_virtual_option_fill():
+    clock = VirtualClock(datetime(2026, 11, 3, 9, 0, 0))
+    runtime = VirtualSecuritiesFirmRuntime(
+        initial_capital=50_000_000,
+        clock=clock,
+        execution_fee_calculator=lambda command, price, quantity: Decimal("1234"),
+    )
+    command = _command("order-fee")
+    assert runtime.process_order(command).status == "NEW"
+
+    runtime.order_book.update_bid_ask(9.9, 10.0, instrument_id=command.instrument_id)
+    runtime.process_pending_orders()
+
+    filled = runtime.query_order(command.client_order_id)
+    assert filled.status == "FILLED"
+    assert Decimal(str(filled.fee)) == Decimal("1234")
+    assert Decimal(str(runtime.execution_engine.reports[-1].fee)) == Decimal("1234")
+
+    close_command = SimpleNamespace(**vars(command))
+    close_command.client_order_id = "order-fee-close"
+    close_command.side = "SELL"
+    close_command.price = Decimal("9.9")
+    close_command.requested_price = Decimal("9.9")
+    close_report = runtime.process_order(close_command)
+    assert close_report.executed_qty == 1
+    assert Decimal(str(close_report.fee)) == Decimal("1234")
+    assert runtime.query_order(close_command.client_order_id).status == "FILLED"
+    assert Decimal(str(runtime.execution_engine.reports[-1].fee)) == Decimal("1234")
