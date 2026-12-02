@@ -28,7 +28,7 @@
 - Focused Outbox/StateStore/Bridge regression: **34 passed**. Related S6 lifecycle regression: **48 passed**. Full py -m pytest -q -rs: **1,820 passed / 0 skipped / 0 failed**. compileall, scoped Ruff F821/F841, and git diff --check: PASS.
 - Test data registry: 99 pinned inputs SHA-verified; 97 temporary inputs materialized, 2 already matched. Temporary files and registry marker removed after testing; preserved originals unchanged.
 - Root fast-forwarded to the same Project200 HEAD. Root's 203 dirty/untracked entries, including three tracked Graphify changes, remain preserved. Isolated worktree clean.
-- **Stage 4-3 / T6 remains IN_PROGRESS — INDEPENDENT_REVIEW_PENDING.** Internal review is not independent sign-off. Do not declare T6 PASS or start Stage 4-4 until a separate reviewer examines SSOT, diffs, tests, result matrix, and defect ledger and confirms unresolved high findings = 0.
+- Historical No.1956 pre-review state, superseded on 2026-12-02 by the user-approved ChatGPT independent review recorded as REVIEW_PASS in No.1957. Stage 4-4 completion is recorded in No.1958.
 - S6 candidate remains first_rank=5, timeout_split=per_order, validation-only. 1-C account risk values remain null/fail-closed. Live, REAL_VTS, real account, order API, new collection, collector restart, .env/operational config/scheduler/token-cache changes remain prohibited until separate Stage 6 approval.
 - Detailed record: https://app.notion.com/p/42a5f4f6eaa181a4a7c1f1f7d7dfeef84 (No.1956).
 
