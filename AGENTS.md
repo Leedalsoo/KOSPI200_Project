@@ -1,3 +1,12 @@
+## 2026-12-02 A10 Stage 5 판정 — 실투자 준비도 보고서 작성 완료
+
+- Stage 0~4 완료(단, Stage 4-5는 사용자가 외장·오프사이트 요건을 면제하고 D:/E: 두 백업을 인정한 승인 예외). Stage 4-6 운영 문서 완료.
+- Stage 5 보고서: `docs/A10_STAGE5_READINESS_REPORT.md`. 판정 `NOT_READY_FOR_LIVE / VALIDATION_ONLY_SCOPE_PASS`.
+- 후보는 S6 단일 validation-only. `first_rank=5`, `timeout_split=per_order`는 검증 후보 채택값이며 Live 운영 승인 아님. 1-C 위험한도 null/fail-closed로 신규 진입 차단.
+- T4 COMPLETE는 S6 validation-only X3 범위에 한정. D-001~D-024 결함 대장, No.1953 종료 근거 참조. Stage4-1 synthetic shadow, Stage4-2 연속 2회 pytest 1,816/0 skip, Stage4-3 REVIEW_PASS(High 0, M-001 Medium), Stage4-4 DESIGN_ONLY 포함.
+- Stage6 공식 KIS identity/multiplier/tick/tradability, IV 단위, fee/tax/margin, provider ACK/idempotency/reconciliation, 실제 late-fill/terminal-close 미검증. Stage6 별도 서면 승인 전 Live/REAL_VTS/실계좌/주문 API/신규 수집 금지.
+- 다음 게이트: Stage6은 별도 승인 대기. 본 보고서는 실투자 준비 완료 선언이 아니다. 세부: Notion No.1961.
+
 ## 2026-12-02 A10 최신 결정 및 진행 상태 — Stage 4-5 완료 승인
 
 - 사용자 결정: Stage 4-5의 외장·오프사이트 백업 요건은 제외한다. D: 1차 전체 백업과 E: 별도 폴더 2차 전체 백업을 백업 2종으로 인정한다.
