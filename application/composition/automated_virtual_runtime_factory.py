@@ -361,6 +361,9 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                     "client_order_id": snapshot.client_order_ids[leg],
                     "instrument_id": identity.instrument_id,
                     "premium_krw": str(Decimal(str(price)) * Decimal(str(identity.contract_multiplier)) * quantity),
+                    "premium_points": str(price),
+                    "contract_multiplier_krw": str(identity.contract_multiplier),
+                    "quantity": quantity,
                 }
             validation_only_track6_execution_gate.sync_group_reservation(snapshot.group_id, premiums)
         strategy.restart_reconciliation_restore_provider = track6_restore_group_budget
@@ -634,6 +637,9 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                                 "client_order_id": lifecycle.snapshot.client_order_ids[leg],
                                 "instrument_id": identity.instrument_id,
                                 "premium_krw": str(Decimal(str(price)) * Decimal(str(identity.contract_multiplier)) * quantity),
+                                "premium_points": str(price),
+                                "contract_multiplier_krw": str(identity.contract_multiplier),
+                                "quantity": quantity,
                             }
                     if premiums:
                         validation_only_track6_execution_gate.sync_group_reservation(lifecycle.snapshot.group_id, premiums)

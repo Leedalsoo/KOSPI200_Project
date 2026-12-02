@@ -43,6 +43,9 @@ def test_track6_validation_gate_restores_cumulative_group_budget_after_restart()
             "client_order_id": "P-RESTORED",
             "instrument_id": f"{SYNTHETIC_ID_PREFIX}PUT",
             "premium_krw": "287500.00",
+            "premium_points": "1.15",
+            "contract_multiplier_krw": "250000",
+            "quantity": 1,
         },
     })
     assert gate._group_premium_by_leg[group_id]["put"]["premium_krw"] == "287500.00"
@@ -52,14 +55,22 @@ def test_track6_validation_gate_restores_cumulative_group_budget_after_restart()
             "client_order_id": "P-RESTORED",
             "instrument_id": f"{SYNTHETIC_ID_PREFIX}PUT",
             "premium_krw": "287500.00",
+            "premium_points": "1.15",
+            "contract_multiplier_krw": "250000",
+            "quantity": 1,
         },
         "call": {
             "client_order_id": "C-RESTORED",
             "instrument_id": f"{SYNTHETIC_ID_PREFIX}CALL",
-            "premium_krw": "335000.00",
+            "premium_krw": "325000.00",
+            "premium_points": "1.30",
+            "contract_multiplier_krw": "250000",
+            "quantity": 1,
         },
     })
     assert set(gate._group_premium_by_leg[group_id]) == {"put", "call"}
+    assert gate._group_premium_by_leg[group_id]["put"]["entry_fee_krw"] == 1137
+    assert gate._group_premium_by_leg[group_id]["call"]["entry_fee_krw"] == 1286
 
 
 def test_track6_validation_gate_fails_closed_when_restored_group_exceeds_budget():
@@ -72,10 +83,30 @@ def test_track6_validation_gate_fails_closed_when_restored_group_exceeds_budget(
                 "client_order_id": "P-RESTORED",
                 "instrument_id": f"{SYNTHETIC_ID_PREFIX}PUT",
                 "premium_krw": "325000.00",
+                "premium_points": "1.30",
+                "contract_multiplier_krw": "250000",
+                "quantity": 1,
             },
             "call": {
                 "client_order_id": "C-RESTORED",
                 "instrument_id": f"{SYNTHETIC_ID_PREFIX}CALL",
                 "premium_krw": "300000.00",
+                "premium_points": "1.20",
+                "contract_multiplier_krw": "250000",
+                "quantity": 1,
+            },
+        })
+
+
+def test_track6_validation_gate_fails_closed_when_restored_fee_evidence_is_missing():
+    gate = Track6SyntheticExecutionGate(
+        dataset=DATASET, manifest_path=MANIFEST, risk_profile_path=RISK_PROFILE,
+    )
+    with pytest.raises(ValueError, match="RESTORED_GROUP_FEE_EVIDENCE_MISSING"):
+        gate.sync_group_reservation("Q25-MISSING-FEE-EVIDENCE", {
+            "put": {
+                "client_order_id": "P-RESTORED",
+                "instrument_id": f"{SYNTHETIC_ID_PREFIX}PUT",
+                "premium_krw": "287500.00",
             },
         })

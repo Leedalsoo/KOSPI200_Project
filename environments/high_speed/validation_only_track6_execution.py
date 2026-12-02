@@ -16,6 +16,11 @@ from typing import Any
 
 from contracts.market_data_freshness import FreshnessStatus, FreshnessVerdict
 from core.risk.option_hedge_risk_config import DEFAULT_CONFIG_PATH, load_option_hedge_risk_config
+from environments.high_speed.validation_only_option_fee_model import (
+    MODEL_ID as OPTION_FEE_MODEL_ID,
+    SOURCE_URL as OPTION_FEE_SOURCE_URL,
+    calculate_option_fee,
+)
 
 STRATEGY_ID = "track6_daily_tail_insurance"
 MANIFEST_SCHEMA = "q25-a2-1-s6-syn-evt-manifest-v1"
@@ -110,13 +115,17 @@ class Track6SyntheticExecutionGate:
         required_audit = {
             "computed_gross_premium_krw", "computed_max_loss_krw",
             "computed_concurrent_exposure_krw", "operational_reference_overage_krw",
-            "validation_budget_overage_krw", "run_id", "scenario_id",
-            "manifest_sha256", "dataset_sha256",
+            "validation_budget_overage_krw", "validation_max_loss_overage_krw",
+            "computed_entry_fee_reserve_krw", "fee_model_id", "fee_source_url", "fee_provenance",
+            "exit_fees_included", "slippage_included", "margin_included", "tax_included", "max_loss_scope",
+            "run_id", "scenario_id", "manifest_sha256", "dataset_sha256",
         }
         if (min(limits) <= 0
                 or not required_audit.issubset(set(profile_payload.get("audit_fields_required", ())))
                 or limits[3] != operational_limit.max_gross_premium_outlay_krw
-                or profile.get("fee_policy") != "ACCOUNT_SEPARATELY; FEES ARE NOT INCLUDED IN THE GROSS PREMIUM CAP"):
+                or profile.get("fee_policy") != (
+                    "VALIDATION_ONLY_PUBLIC_BRANCH_ACCOUNT_REFERENCE; ENTRY_FEES_INCLUDED_IN_MAX_LOSS; "
+                    "EXIT_FEES_SLIPPAGE_AND_MARGIN_UNVERIFIED")):
             raise ValueError("TRACK6_SYNTHETIC_EXECUTION_RISK_LIMITS_OR_AUDIT_INVALID")
 
         self.max_concurrent_groups = limits[2]
@@ -218,19 +227,28 @@ class Track6SyntheticExecutionGate:
             if price <= 0 or multiplier <= 0 or bid <= 0 or ask < bid:
                 raise ValueError("TRACK6_SYNTHETIC_EXECUTION_QUOTE_INVALID")
             premium = price * Decimal(str(leg.quantity)) * multiplier
+            fee_result = calculate_option_fee(price, multiplier, int(leg.quantity))
+            entry_fee_krw = int(fee_result["total_fee_krw"])
             prior = updates.get(leg_id)
             if prior is not None:
                 if (prior.get("client_order_id") != str(client_id)
                         or prior.get("instrument_id") != instrument_id
-                        or Decimal(str(prior.get("premium_krw", "0"))) != premium):
+                        or Decimal(str(prior.get("premium_krw", "0"))) != premium
+                        or int(prior.get("entry_fee_krw", -1)) != entry_fee_krw):
                     raise ValueError("TRACK6_SYNTHETIC_EXECUTION_DUPLICATE_LEG_INTENT_MISMATCH")
             else:
                 updates[leg_id] = {
                     "client_order_id": str(client_id),
                     "instrument_id": instrument_id,
                     "premium_krw": str(premium),
+                    "premium_points": str(price),
+                    "contract_multiplier_krw": str(multiplier),
+                    "quantity": int(leg.quantity),
+                    "entry_fee_krw": entry_fee_krw,
                 }
         total_premium = sum((Decimal(str(item["premium_krw"])) for item in updates.values()), Decimal("0"))
+        total_entry_fees = sum((int(item["entry_fee_krw"]) for item in updates.values()), 0)
+        computed_max_loss = total_premium + Decimal(total_entry_fees)
         if len(updates) > 2:
             raise ValueError("TRACK6_SYNTHETIC_EXECUTION_PUT_CALL_PAIR_REQUIRED")
         operational_overage = max(
@@ -245,10 +263,22 @@ class Track6SyntheticExecutionGate:
             "group_pair_complete": set(updates) == {"put", "call"},
             "group_leg_premiums_krw": {key: value["premium_krw"] for key, value in updates.items()},
             "computed_gross_premium_krw": str(total_premium),
-            "computed_max_loss_krw": str(total_premium),
-            "computed_concurrent_exposure_krw": str(total_premium),
+            "computed_entry_fee_reserve_krw": str(total_entry_fees),
+            "computed_max_loss_krw": str(computed_max_loss),
+            "computed_concurrent_exposure_krw": str(computed_max_loss),
+            "fee_model_id": OPTION_FEE_MODEL_ID,
+            "fee_source_url": OPTION_FEE_SOURCE_URL,
+            "fee_provenance": "VALIDATION_ONLY_PUBLIC_BRANCH_ACCOUNT_REFERENCE",
+            "exit_fees_included": False,
+            "slippage_included": False,
+            "margin_included": False,
+            "tax_included": False,
+            "max_loss_scope": "PREMIUM_PLUS_ENTRY_FEES_ONLY; EXIT_COSTS_UNMODELED",
             "operational_reference_overage_krw": str(operational_overage),
             "validation_budget_overage_krw": str(validation_overage),
+            "validation_max_loss_overage_krw": str(max(
+                Decimal("0"), computed_max_loss - Decimal(self.evidence.max_loss_krw),
+            )),
             "run_id": self.run_id,
             "scenario_id": self.evidence.scenario_id,
             "manifest_sha256": self.evidence.manifest_sha256,
@@ -259,10 +289,10 @@ class Track6SyntheticExecutionGate:
                 f"TRACK6_SYNTHETIC_EXECUTION_PREMIUM_LIMIT_EXCEEDED:"
                 f"required_krw={total_premium}:limit_krw={self.evidence.max_premium_krw}"
             )
-        if total_premium > Decimal(self.evidence.max_loss_krw):
+        if computed_max_loss > Decimal(self.evidence.max_loss_krw):
             raise ValueError(
                 f"TRACK6_SYNTHETIC_EXECUTION_MAX_LOSS_EXCEEDED:"
-                f"required_krw={total_premium}:limit_krw={self.evidence.max_loss_krw}"
+                f"required_krw={computed_max_loss}:limit_krw={self.evidence.max_loss_krw}"
             )
         if self.evidence.max_concurrent_positions < 1:
             raise ValueError("TRACK6_SYNTHETIC_EXECUTION_CONCURRENT_POSITION_LIMIT_EXCEEDED")
@@ -280,16 +310,31 @@ class Track6SyntheticExecutionGate:
             premium = Decimal(str(item.get("premium_krw", "0")))
             instrument_id = str(item.get("instrument_id", ""))
             client_order_id = str(item.get("client_order_id", ""))
+            premium_points = item.get("premium_points")
+            multiplier = item.get("contract_multiplier_krw")
+            quantity = item.get("quantity")
             if (leg_id not in {"put", "call"} or premium <= 0
                     or not instrument_id.startswith(SYNTHETIC_ID_PREFIX) or not client_order_id):
                 raise ValueError("TRACK6_SYNTHETIC_RESTORED_GROUP_EVIDENCE_INVALID")
+            if (premium_points is None or multiplier is None or quantity is None
+                    or isinstance(quantity, bool) or not isinstance(quantity, int) or quantity <= 0
+                    or Decimal(str(premium_points)) <= 0 or Decimal(str(multiplier)) <= 0
+                    or Decimal(str(premium_points)) * Decimal(str(multiplier)) * quantity != premium):
+                raise ValueError("TRACK6_SYNTHETIC_RESTORED_GROUP_FEE_EVIDENCE_MISSING")
+            fee_result = calculate_option_fee(premium_points, multiplier, quantity)
             normalized[leg_id] = {
                 "client_order_id": client_order_id,
                 "instrument_id": instrument_id,
                 "premium_krw": str(premium),
+                "premium_points": str(premium_points),
+                "contract_multiplier_krw": str(multiplier),
+                "quantity": quantity,
+                "entry_fee_krw": int(fee_result["total_fee_krw"]),
             }
         total = sum((Decimal(item["premium_krw"]) for item in normalized.values()), Decimal("0"))
-        if total > Decimal(self.evidence.max_premium_krw) or total > Decimal(self.evidence.max_loss_krw):
+        total_entry_fees = sum((int(item["entry_fee_krw"]) for item in normalized.values()), 0)
+        computed_max_loss = total + Decimal(total_entry_fees)
+        if total > Decimal(self.evidence.max_premium_krw) or computed_max_loss > Decimal(self.evidence.max_loss_krw):
             raise ValueError("TRACK6_SYNTHETIC_RESTORED_GROUP_BUDGET_EXCEEDED")
         if normalized:
             self._group_premium_by_leg[group] = normalized

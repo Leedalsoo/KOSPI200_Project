@@ -8,7 +8,7 @@ from __future__ import annotations
 from decimal import Decimal, ROUND_HALF_UP
 
 MODEL_ID = "KIS_STANDARD_BRANCH_ONLINE_KOSPI200_OPTION_2025_10_27"
-SOURCE_URL = "https://securities.koreainvestment.com/main/customer/guide/_static/TF04ae010000.jsp?tab=1"
+SOURCE_URL = "https://m.koreainvestment.com/main/customer/guide/_static/TF04ae010000.jsp?tab=3"
 TAX_SOURCE_URL = "https://securities.koreainvestment.com/main/customer/guide/_static/TF04ae050000.shtm"
 
 BROKER_RATE_BELOW_10M = Decimal("0.00382900")
