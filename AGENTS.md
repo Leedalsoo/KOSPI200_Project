@@ -1,3 +1,14 @@
+## 2026-12-02 A10 Stage 6-8 follow-up — S6 annual FIFO / settlement-date tax ledger (No.1975)
+
+- Added a deterministic validation-only annual realized-gain ledger. Executions are FIFO-matched by exact supplied contract identity and execution timestamp; the closing execution's supplied settlement date assigns the tax year. Partial closes allocate opening and closing fees proportionally and retain the unmatched opening lot/fee balance.
+- Tax-deductible expense status is never inferred: only explicitly CONFIRMED_DEDUCTIBLE synthetic fee rows are subtracted. If either matched fee row is NOT_CONFIRMED, annual net taxable gain remains null. Annual tax is not a per-fill charge and is never added to FeeLedger.
+- Synthetic example only: 2027 realized gross KRW 2,750,000; opening/closing fee assumptions KRW 100 each; net after explicitly assumed deductible fees KRW 2,749,800; annual deduction KRW 2,500,000; taxable base KRW 249,800; 10% national KRW 24,980 + 1% local KRW 2,498 = KRW 27,478 sensitivity. Not an account liability or operating value.
+- Test-first: missing-module RED reproduced before implementation. Focused tests 18 passed; tests/validation_only 179 passed; full pytest 1,906 passed / 0 skipped / 0 failed (121.77s). Registry 99/99 SHA matched; 97 temporary preserved-source copies were removed after the full run; 2 already-tracked inputs remained; source originals unchanged.
+- Ruff, compileall, JSON parse, and git diff --check PASS. Evidence reports/synth/A10_S6_ANNUAL_TAX_LEDGER_VALIDATION_20261202.json, SHA-256 B8FC57DBB429D4CDC3712E75156A3C60324C5143D695F86BD0A6E2518C13DB23.
+- Code/artifact commit 4e047aef8a8e679d7d3356d443e84118353c3d6a; non-force push completed; live origin/Project200 verified at the same SHA. Documentation update is committed separately.
+- Actual KIS contract identity/multiplier/settlement calendar, fee tax eligibility, domestic/foreign netting, product tax classification, taxpayer status, broker tax statement, filing rounding and actual tax liability remain OPEN. This synthetic result is plumbing/tax-boundary validation only.
+- No Live/REAL_VTS/real account/order/provider API/new collection/collector restart/.env/token/scheduler/operating-setting changes. Root remains d21f6ab3450b58f03627feee05455cef1afd1cf6 with 204 dirty/untracked entries preserved; no Root fast-forward.
+
 ## 2026-12-02 A10 Stage 6-8 follow-up - S6 annual derivatives tax boundary (validation-only)
 
 - Current legal references: Income Tax Enforcement Decree Article 167-9 sets the derivatives capital-gains tax rate at 10%; Local Tax Enforcement Decree Article 100(12) sets personal local income tax at 1/1000 (1%) of the derivatives capital-gains tax base. NTS guidance states annual domestic/foreign derivatives netting, KRW 2,500,000 annual basic deduction, FIFO contract matching, settlement-date attribution, and no carryforward of derivatives losses.
