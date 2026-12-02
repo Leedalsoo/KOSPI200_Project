@@ -1,3 +1,13 @@
+## 2026-12-02 A10 Stage 2-4 ? S9 spec/code/SSOT alignment complete
+
+- Current authority: Notion No.1661; current spec `docs/strategy_specifications/strategy_9_event_overnight_insurance_spec_v0.3.md`. v0.2 is historical draft; S1-linked OTM PUT v0.5/v0.6 are SUPERSEDED/OBSOLETE.
+- Test-first defect D-031: raw timezone wall-clock comparison violated the 15:00 KST entry/next-session date boundary. Two RED tests reproduced UTC 06:00 (15:00 KST) being missed and UTC 15:00 (00:00 KST next day) being incorrectly accepted.
+- Fixed S9 policy timestamps by normalizing aware timestamps to Asia/Seoul and rejecting naive timestamps. Code commit `98e7e305f1ed1322b6943ae7f97420b34422b612`.
+- S9 focused policy/core/adapter/Runtime 81 passed; `tests/validation_only` 179 passed; compileall, Ruff I001/F821/F841 and diff-check PASS. Existing No.1451/1663/1903?1912/1936?1938 retry/fill evidence reused.
+- Overall S9 remains `S9_ACCEPTANCE_PARTIAL / NOT_READY_FOR_LIVE`; official KIS identity/multiplier/tick/tradability/calendar/close-open, account fee/tax/margin and Stage 1-C risk values, No.1885 durable reservation/provider ACK remain OPEN.
+- Next A10 step: Stage 2-5 S6/S9 simultaneous scenarios. Stage 2-3 is N/A because S5 is not a candidate.
+- No Live/REAL_VTS/account/order/provider API/collector restart/new collection/.env/token/scheduler/operating-setting changes.
+
 ## 2026-12-02 A10 Stage 2-2 — S9 natural-signal fee/PnL validation (No.1979)
 
 - Candidate scope remains S6 + S9, order S6 -> S9, one strategy / one contract. S6 Stage 2-2 `PSB_PASS(validation-only)` is reused from No.1940. S9 Stage 2-2 now has bounded natural-signal `PSB_PASS(validation-only)`; overall S9 acceptance remains PARTIAL.

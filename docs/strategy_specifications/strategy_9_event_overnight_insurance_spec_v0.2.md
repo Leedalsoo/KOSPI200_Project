@@ -1,3 +1,5 @@
+> **SUPERSEDED ? HISTORICAL DRAFT ONLY (2026-12-02).** Do not use as current S9 policy or acceptance criteria. Current authority is Notion No.1661 and `strategy_9_event_overnight_insurance_spec_v0.3.md`. The old 15:10/trailing-profit/opening-window draft is retained only as history.
+
 # Strategy 9 — Event Overnight Insurance 판단요소별 상세 명세 v0.2
 - 상태: **초안 v0.2 / 판단요소별 구조 보강 / 미승인 / 구현 기준 사용 금지**
 - 기준 HEAD: 7eb9945e29774fb61fd2d07801762871b2506b98

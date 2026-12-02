@@ -1,3 +1,5 @@
+> **SUPERSEDED / OBSOLETE for current S9 acceptance (2026-12-02).** S1-linked OTM PUT insurance was withdrawn. Current S9 is independent ATM PUT+CALL BUY/BUY overnight insurance per Notion No.1661 and `strategy_9_event_overnight_insurance_spec_v0.3.md`. Retained as historical record only.
+
 # Strategy 9 — S1 PUT insurance specification v0.6 (calibration update draft; runtime blocked)
 
 - Status: S9 scope inherited from user-approved v0.5; this v0.6 calibration update is DRAFT / VERIFYING. No numeric runtime parameter is approved; implementation and Runtime activation remain BLOCKED.
