@@ -1,0 +1,1767 @@
+{
+  "schema_version": "a10-s6-exit-slippage-stress-validation-v1",
+  "validation_only": true,
+  "runtime_eligible": false,
+  "allow_kis_api": false,
+  "allow_live_orders": false,
+  "fee_model_id": "KIS_STANDARD_BRANCH_ONLINE_KOSPI200_OPTION_2025_10_27",
+  "fee_source_url": "https://m.koreainvestment.com/main/customer/guide/_static/TF04ae010000.jsp?tab=3",
+  "scenario_provenance": "synthetic assumed exit marks and synthetic adverse SELL execution discounts; no observed quote or fill samples",
+  "synthetic_contract_multiplier_krw": 250000,
+  "synthetic_quantity_per_leg": 1,
+  "entry_pair": [
+    {
+      "leg": "PUT",
+      "premium_points": "1.15"
+    },
+    {
+      "leg": "CALL",
+      "premium_points": "1.26"
+    }
+  ],
+  "model": {
+    "side": "SELL close only",
+    "unit": "relative basis points of assumed exit mark",
+    "exit_mark_scenarios": [
+      {
+        "scenario": "deep_decay",
+        "put_mark_points": "0.20",
+        "call_mark_points": "0.20"
+      },
+      {
+        "scenario": "below_0_42_fee_tier",
+        "put_mark_points": "0.41",
+        "call_mark_points": "0.41"
+      },
+      {
+        "scenario": "mid_decay",
+        "put_mark_points": "0.80",
+        "call_mark_points": "0.80"
+      },
+      {
+        "scenario": "near_entry",
+        "put_mark_points": "1.15",
+        "call_mark_points": "1.26"
+      },
+      {
+        "scenario": "favorable",
+        "put_mark_points": "1.50",
+        "call_mark_points": "1.60"
+      },
+      {
+        "scenario": "above_2_47_fee_tier",
+        "put_mark_points": "2.47",
+        "call_mark_points": "2.47"
+      }
+    ],
+    "slippage_bps_scenarios": [
+      0,
+      25,
+      50,
+      100,
+      250,
+      300,
+      350,
+      500
+    ],
+    "not_a_tick_size_or_operational_threshold": true,
+    "pnl_formula": "gross exit proceeds - gross entry cost - entry fees - exit fees"
+  },
+  "not_modeled": {
+    "observed_bid_ask_spread": true,
+    "observed_fill_slippage": true,
+    "market_impact": true,
+    "intraday_path_or_option_valuation": true,
+    "authoritative_contract_multiplier": true,
+    "account_specific_fee_tier": true,
+    "broker_margin": true,
+    "tax": true
+  },
+  "cases": [
+    {
+      "scenario": "deep_decay",
+      "exit_slippage_bps": 0,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "100000.00",
+      "gross_exit_proceeds_krw": "100000.00",
+      "exit_slippage_cost_krw": "0.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 408,
+      "total_fee_krw": 2791,
+      "net_realized_pnl_krw": "-505291.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.20",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "50000.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 204
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.20",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "50000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 204
+        }
+      ]
+    },
+    {
+      "scenario": "deep_decay",
+      "exit_slippage_bps": 25,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "100000.00",
+      "gross_exit_proceeds_krw": "99750.00",
+      "exit_slippage_cost_krw": "250.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 408,
+      "total_fee_krw": 2791,
+      "net_realized_pnl_krw": "-505541.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.199500",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "49875.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 204
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.199500",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "49875.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 204
+        }
+      ]
+    },
+    {
+      "scenario": "deep_decay",
+      "exit_slippage_bps": 50,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "100000.00",
+      "gross_exit_proceeds_krw": "99500.00",
+      "exit_slippage_cost_krw": "500.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 406,
+      "total_fee_krw": 2789,
+      "net_realized_pnl_krw": "-505789.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.19900",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "49750.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 203
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.19900",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "49750.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 203
+        }
+      ]
+    },
+    {
+      "scenario": "deep_decay",
+      "exit_slippage_bps": 100,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "100000.00",
+      "gross_exit_proceeds_krw": "99000.00",
+      "exit_slippage_cost_krw": "1000.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 406,
+      "total_fee_krw": 2789,
+      "net_realized_pnl_krw": "-506289.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.1980",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "49500.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 203
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.1980",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "49500.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 203
+        }
+      ]
+    },
+    {
+      "scenario": "deep_decay",
+      "exit_slippage_bps": 250,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "100000.00",
+      "gross_exit_proceeds_krw": "97500.00",
+      "exit_slippage_cost_krw": "2500.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 400,
+      "total_fee_krw": 2783,
+      "net_realized_pnl_krw": "-507783.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.19500",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "48750.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 200
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.19500",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "48750.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 200
+        }
+      ]
+    },
+    {
+      "scenario": "deep_decay",
+      "exit_slippage_bps": 300,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "100000.00",
+      "gross_exit_proceeds_krw": "97000.00",
+      "exit_slippage_cost_krw": "3000.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 398,
+      "total_fee_krw": 2781,
+      "net_realized_pnl_krw": "-508281.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.1940",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "48500.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 199
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.1940",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "48500.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 199
+        }
+      ]
+    },
+    {
+      "scenario": "deep_decay",
+      "exit_slippage_bps": 350,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "100000.00",
+      "gross_exit_proceeds_krw": "96500.00",
+      "exit_slippage_cost_krw": "3500.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 396,
+      "total_fee_krw": 2779,
+      "net_realized_pnl_krw": "-508779.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.19300",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "48250.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 198
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.19300",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "48250.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 198
+        }
+      ]
+    },
+    {
+      "scenario": "deep_decay",
+      "exit_slippage_bps": 500,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "100000.00",
+      "gross_exit_proceeds_krw": "95000.00",
+      "exit_slippage_cost_krw": "5000.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 390,
+      "total_fee_krw": 2773,
+      "net_realized_pnl_krw": "-510273.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.1900",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "47500.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 195
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.20",
+          "synthetic_adverse_sell_execution_points": "0.1900",
+          "gross_exit_mark_value_krw": "50000.00",
+          "gross_exit_proceeds_krw": "47500.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 195
+        }
+      ]
+    },
+    {
+      "scenario": "below_0_42_fee_tier",
+      "exit_slippage_bps": 0,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "205000.00",
+      "gross_exit_proceeds_krw": "205000.00",
+      "exit_slippage_cost_krw": "0.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 810,
+      "total_fee_krw": 3193,
+      "net_realized_pnl_krw": "-400693.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.41",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "102500.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 405
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.41",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "102500.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 405
+        }
+      ]
+    },
+    {
+      "scenario": "below_0_42_fee_tier",
+      "exit_slippage_bps": 25,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "205000.00",
+      "gross_exit_proceeds_krw": "204487.50",
+      "exit_slippage_cost_krw": "512.50",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 808,
+      "total_fee_krw": 3191,
+      "net_realized_pnl_krw": "-401203.50",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.408975",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "102243.75",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 404
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.408975",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "102243.75",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 404
+        }
+      ]
+    },
+    {
+      "scenario": "below_0_42_fee_tier",
+      "exit_slippage_bps": 50,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "205000.00",
+      "gross_exit_proceeds_krw": "203975.00",
+      "exit_slippage_cost_krw": "1025.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 808,
+      "total_fee_krw": 3191,
+      "net_realized_pnl_krw": "-401716.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.40795",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "101987.50",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 404
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.40795",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "101987.50",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 404
+        }
+      ]
+    },
+    {
+      "scenario": "below_0_42_fee_tier",
+      "exit_slippage_bps": 100,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "205000.00",
+      "gross_exit_proceeds_krw": "202950.00",
+      "exit_slippage_cost_krw": "2050.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 804,
+      "total_fee_krw": 3187,
+      "net_realized_pnl_krw": "-402737.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.4059",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "101475.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 402
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.4059",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "101475.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 402
+        }
+      ]
+    },
+    {
+      "scenario": "below_0_42_fee_tier",
+      "exit_slippage_bps": 250,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "205000.00",
+      "gross_exit_proceeds_krw": "199875.00",
+      "exit_slippage_cost_krw": "5125.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 792,
+      "total_fee_krw": 3175,
+      "net_realized_pnl_krw": "-405800.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.39975",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "99937.50",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 396
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.39975",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "99937.50",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 396
+        }
+      ]
+    },
+    {
+      "scenario": "below_0_42_fee_tier",
+      "exit_slippage_bps": 300,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "205000.00",
+      "gross_exit_proceeds_krw": "198850.00",
+      "exit_slippage_cost_krw": "6150.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 788,
+      "total_fee_krw": 3171,
+      "net_realized_pnl_krw": "-406821.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.3977",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "99425.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 394
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.3977",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "99425.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 394
+        }
+      ]
+    },
+    {
+      "scenario": "below_0_42_fee_tier",
+      "exit_slippage_bps": 350,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "205000.00",
+      "gross_exit_proceeds_krw": "197825.00",
+      "exit_slippage_cost_krw": "7175.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 784,
+      "total_fee_krw": 3167,
+      "net_realized_pnl_krw": "-407842.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.39565",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "98912.50",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 392
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.39565",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "98912.50",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 392
+        }
+      ]
+    },
+    {
+      "scenario": "below_0_42_fee_tier",
+      "exit_slippage_bps": 500,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "205000.00",
+      "gross_exit_proceeds_krw": "194750.00",
+      "exit_slippage_cost_krw": "10250.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 772,
+      "total_fee_krw": 3155,
+      "net_realized_pnl_krw": "-410905.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.3895",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "97375.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 386
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.41",
+          "synthetic_adverse_sell_execution_points": "0.3895",
+          "gross_exit_mark_value_krw": "102500.00",
+          "gross_exit_proceeds_krw": "97375.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 386
+        }
+      ]
+    },
+    {
+      "scenario": "mid_decay",
+      "exit_slippage_bps": 0,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "400000.00",
+      "gross_exit_proceeds_krw": "400000.00",
+      "exit_slippage_cost_krw": "0.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 1582,
+      "total_fee_krw": 3965,
+      "net_realized_pnl_krw": "-206465.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.80",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "200000.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 791
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.80",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "200000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 791
+        }
+      ]
+    },
+    {
+      "scenario": "mid_decay",
+      "exit_slippage_bps": 25,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "400000.00",
+      "gross_exit_proceeds_krw": "399000.00",
+      "exit_slippage_cost_krw": "1000.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 1578,
+      "total_fee_krw": 3961,
+      "net_realized_pnl_krw": "-207461.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.798000",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "199500.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 789
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.798000",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "199500.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 789
+        }
+      ]
+    },
+    {
+      "scenario": "mid_decay",
+      "exit_slippage_bps": 50,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "400000.00",
+      "gross_exit_proceeds_krw": "398000.00",
+      "exit_slippage_cost_krw": "2000.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 1574,
+      "total_fee_krw": 3957,
+      "net_realized_pnl_krw": "-208457.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.79600",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "199000.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 787
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.79600",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "199000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 787
+        }
+      ]
+    },
+    {
+      "scenario": "mid_decay",
+      "exit_slippage_bps": 100,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "400000.00",
+      "gross_exit_proceeds_krw": "396000.00",
+      "exit_slippage_cost_krw": "4000.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 1566,
+      "total_fee_krw": 3949,
+      "net_realized_pnl_krw": "-210449.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.7920",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "198000.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 783
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.7920",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "198000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 783
+        }
+      ]
+    },
+    {
+      "scenario": "mid_decay",
+      "exit_slippage_bps": 250,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "400000.00",
+      "gross_exit_proceeds_krw": "390000.00",
+      "exit_slippage_cost_krw": "10000.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 1542,
+      "total_fee_krw": 3925,
+      "net_realized_pnl_krw": "-216425.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.78000",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "195000.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 771
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.78000",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "195000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 771
+        }
+      ]
+    },
+    {
+      "scenario": "mid_decay",
+      "exit_slippage_bps": 300,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "400000.00",
+      "gross_exit_proceeds_krw": "388000.00",
+      "exit_slippage_cost_krw": "12000.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 1534,
+      "total_fee_krw": 3917,
+      "net_realized_pnl_krw": "-218417.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.7760",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "194000.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 767
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.7760",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "194000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 767
+        }
+      ]
+    },
+    {
+      "scenario": "mid_decay",
+      "exit_slippage_bps": 350,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "400000.00",
+      "gross_exit_proceeds_krw": "386000.00",
+      "exit_slippage_cost_krw": "14000.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 1526,
+      "total_fee_krw": 3909,
+      "net_realized_pnl_krw": "-220409.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.77200",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "193000.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 763
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.77200",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "193000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 763
+        }
+      ]
+    },
+    {
+      "scenario": "mid_decay",
+      "exit_slippage_bps": 500,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "400000.00",
+      "gross_exit_proceeds_krw": "380000.00",
+      "exit_slippage_cost_krw": "20000.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 1504,
+      "total_fee_krw": 3887,
+      "net_realized_pnl_krw": "-226387.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.7600",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "190000.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 752
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "0.80",
+          "synthetic_adverse_sell_execution_points": "0.7600",
+          "gross_exit_mark_value_krw": "200000.00",
+          "gross_exit_proceeds_krw": "190000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 752
+        }
+      ]
+    },
+    {
+      "scenario": "near_entry",
+      "exit_slippage_bps": 0,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "602500.00",
+      "gross_exit_proceeds_krw": "602500.00",
+      "exit_slippage_cost_krw": "0.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 2383,
+      "total_fee_krw": 4766,
+      "net_realized_pnl_krw": "-4766.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.15",
+          "synthetic_adverse_sell_execution_points": "1.15",
+          "gross_exit_mark_value_krw": "287500.00",
+          "gross_exit_proceeds_krw": "287500.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1137
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.26",
+          "synthetic_adverse_sell_execution_points": "1.26",
+          "gross_exit_mark_value_krw": "315000.00",
+          "gross_exit_proceeds_krw": "315000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1246
+        }
+      ]
+    },
+    {
+      "scenario": "near_entry",
+      "exit_slippage_bps": 25,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "602500.00",
+      "gross_exit_proceeds_krw": "600993.75",
+      "exit_slippage_cost_krw": "1506.25",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 2377,
+      "total_fee_krw": 4760,
+      "net_realized_pnl_krw": "-6266.25",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.15",
+          "synthetic_adverse_sell_execution_points": "1.147125",
+          "gross_exit_mark_value_krw": "287500.00",
+          "gross_exit_proceeds_krw": "286781.25",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1134
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.26",
+          "synthetic_adverse_sell_execution_points": "1.256850",
+          "gross_exit_mark_value_krw": "315000.00",
+          "gross_exit_proceeds_krw": "314212.50",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1243
+        }
+      ]
+    },
+    {
+      "scenario": "near_entry",
+      "exit_slippage_bps": 50,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "602500.00",
+      "gross_exit_proceeds_krw": "599487.50",
+      "exit_slippage_cost_krw": "3012.50",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 2372,
+      "total_fee_krw": 4755,
+      "net_realized_pnl_krw": "-7767.50",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.15",
+          "synthetic_adverse_sell_execution_points": "1.14425",
+          "gross_exit_mark_value_krw": "287500.00",
+          "gross_exit_proceeds_krw": "286062.50",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1132
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.26",
+          "synthetic_adverse_sell_execution_points": "1.25370",
+          "gross_exit_mark_value_krw": "315000.00",
+          "gross_exit_proceeds_krw": "313425.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1240
+        }
+      ]
+    },
+    {
+      "scenario": "near_entry",
+      "exit_slippage_bps": 100,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "602500.00",
+      "gross_exit_proceeds_krw": "596475.00",
+      "exit_slippage_cost_krw": "6025.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 2360,
+      "total_fee_krw": 4743,
+      "net_realized_pnl_krw": "-10768.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.15",
+          "synthetic_adverse_sell_execution_points": "1.1385",
+          "gross_exit_mark_value_krw": "287500.00",
+          "gross_exit_proceeds_krw": "284625.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1126
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.26",
+          "synthetic_adverse_sell_execution_points": "1.2474",
+          "gross_exit_mark_value_krw": "315000.00",
+          "gross_exit_proceeds_krw": "311850.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1234
+        }
+      ]
+    },
+    {
+      "scenario": "near_entry",
+      "exit_slippage_bps": 250,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "602500.00",
+      "gross_exit_proceeds_krw": "587437.50",
+      "exit_slippage_cost_krw": "15062.50",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 2324,
+      "total_fee_krw": 4707,
+      "net_realized_pnl_krw": "-19769.50",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.15",
+          "synthetic_adverse_sell_execution_points": "1.12125",
+          "gross_exit_mark_value_krw": "287500.00",
+          "gross_exit_proceeds_krw": "280312.50",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1109
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.26",
+          "synthetic_adverse_sell_execution_points": "1.22850",
+          "gross_exit_mark_value_krw": "315000.00",
+          "gross_exit_proceeds_krw": "307125.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1215
+        }
+      ]
+    },
+    {
+      "scenario": "near_entry",
+      "exit_slippage_bps": 300,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "602500.00",
+      "gross_exit_proceeds_krw": "584425.00",
+      "exit_slippage_cost_krw": "18075.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 2312,
+      "total_fee_krw": 4695,
+      "net_realized_pnl_krw": "-22770.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.15",
+          "synthetic_adverse_sell_execution_points": "1.1155",
+          "gross_exit_mark_value_krw": "287500.00",
+          "gross_exit_proceeds_krw": "278875.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1103
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.26",
+          "synthetic_adverse_sell_execution_points": "1.2222",
+          "gross_exit_mark_value_krw": "315000.00",
+          "gross_exit_proceeds_krw": "305550.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1209
+        }
+      ]
+    },
+    {
+      "scenario": "near_entry",
+      "exit_slippage_bps": 350,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "602500.00",
+      "gross_exit_proceeds_krw": "581412.50",
+      "exit_slippage_cost_krw": "21087.50",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 2299,
+      "total_fee_krw": 4682,
+      "net_realized_pnl_krw": "-25769.50",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.15",
+          "synthetic_adverse_sell_execution_points": "1.10975",
+          "gross_exit_mark_value_krw": "287500.00",
+          "gross_exit_proceeds_krw": "277437.50",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1097
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.26",
+          "synthetic_adverse_sell_execution_points": "1.21590",
+          "gross_exit_mark_value_krw": "315000.00",
+          "gross_exit_proceeds_krw": "303975.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1202
+        }
+      ]
+    },
+    {
+      "scenario": "near_entry",
+      "exit_slippage_bps": 500,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "602500.00",
+      "gross_exit_proceeds_krw": "572375.00",
+      "exit_slippage_cost_krw": "30125.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 2264,
+      "total_fee_krw": 4647,
+      "net_realized_pnl_krw": "-34772.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.15",
+          "synthetic_adverse_sell_execution_points": "1.0925",
+          "gross_exit_mark_value_krw": "287500.00",
+          "gross_exit_proceeds_krw": "273125.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1080
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.26",
+          "synthetic_adverse_sell_execution_points": "1.1970",
+          "gross_exit_mark_value_krw": "315000.00",
+          "gross_exit_proceeds_krw": "299250.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1184
+        }
+      ]
+    },
+    {
+      "scenario": "favorable",
+      "exit_slippage_bps": 0,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "775000.00",
+      "gross_exit_proceeds_krw": "775000.00",
+      "exit_slippage_cost_krw": "0.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 3065,
+      "total_fee_krw": 5448,
+      "net_realized_pnl_krw": "167052.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.50",
+          "synthetic_adverse_sell_execution_points": "1.50",
+          "gross_exit_mark_value_krw": "375000.00",
+          "gross_exit_proceeds_krw": "375000.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1483
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.60",
+          "synthetic_adverse_sell_execution_points": "1.60",
+          "gross_exit_mark_value_krw": "400000.00",
+          "gross_exit_proceeds_krw": "400000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1582
+        }
+      ]
+    },
+    {
+      "scenario": "favorable",
+      "exit_slippage_bps": 25,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "775000.00",
+      "gross_exit_proceeds_krw": "773062.50",
+      "exit_slippage_cost_krw": "1937.50",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 3058,
+      "total_fee_krw": 5441,
+      "net_realized_pnl_krw": "165121.50",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.50",
+          "synthetic_adverse_sell_execution_points": "1.496250",
+          "gross_exit_mark_value_krw": "375000.00",
+          "gross_exit_proceeds_krw": "374062.50",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1480
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.60",
+          "synthetic_adverse_sell_execution_points": "1.596000",
+          "gross_exit_mark_value_krw": "400000.00",
+          "gross_exit_proceeds_krw": "399000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1578
+        }
+      ]
+    },
+    {
+      "scenario": "favorable",
+      "exit_slippage_bps": 50,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "775000.00",
+      "gross_exit_proceeds_krw": "771125.00",
+      "exit_slippage_cost_krw": "3875.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 3050,
+      "total_fee_krw": 5433,
+      "net_realized_pnl_krw": "163192.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.50",
+          "synthetic_adverse_sell_execution_points": "1.49250",
+          "gross_exit_mark_value_krw": "375000.00",
+          "gross_exit_proceeds_krw": "373125.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1476
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.60",
+          "synthetic_adverse_sell_execution_points": "1.59200",
+          "gross_exit_mark_value_krw": "400000.00",
+          "gross_exit_proceeds_krw": "398000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1574
+        }
+      ]
+    },
+    {
+      "scenario": "favorable",
+      "exit_slippage_bps": 100,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "775000.00",
+      "gross_exit_proceeds_krw": "767250.00",
+      "exit_slippage_cost_krw": "7750.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 3034,
+      "total_fee_krw": 5417,
+      "net_realized_pnl_krw": "159333.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.50",
+          "synthetic_adverse_sell_execution_points": "1.4850",
+          "gross_exit_mark_value_krw": "375000.00",
+          "gross_exit_proceeds_krw": "371250.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1468
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.60",
+          "synthetic_adverse_sell_execution_points": "1.5840",
+          "gross_exit_mark_value_krw": "400000.00",
+          "gross_exit_proceeds_krw": "396000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1566
+        }
+      ]
+    },
+    {
+      "scenario": "favorable",
+      "exit_slippage_bps": 250,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "775000.00",
+      "gross_exit_proceeds_krw": "755625.00",
+      "exit_slippage_cost_krw": "19375.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 2989,
+      "total_fee_krw": 5372,
+      "net_realized_pnl_krw": "147753.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.50",
+          "synthetic_adverse_sell_execution_points": "1.46250",
+          "gross_exit_mark_value_krw": "375000.00",
+          "gross_exit_proceeds_krw": "365625.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1446
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.60",
+          "synthetic_adverse_sell_execution_points": "1.56000",
+          "gross_exit_mark_value_krw": "400000.00",
+          "gross_exit_proceeds_krw": "390000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1543
+        }
+      ]
+    },
+    {
+      "scenario": "favorable",
+      "exit_slippage_bps": 300,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "775000.00",
+      "gross_exit_proceeds_krw": "751750.00",
+      "exit_slippage_cost_krw": "23250.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 2974,
+      "total_fee_krw": 5357,
+      "net_realized_pnl_krw": "143893.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.50",
+          "synthetic_adverse_sell_execution_points": "1.4550",
+          "gross_exit_mark_value_krw": "375000.00",
+          "gross_exit_proceeds_krw": "363750.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1439
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.60",
+          "synthetic_adverse_sell_execution_points": "1.5520",
+          "gross_exit_mark_value_krw": "400000.00",
+          "gross_exit_proceeds_krw": "388000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1535
+        }
+      ]
+    },
+    {
+      "scenario": "favorable",
+      "exit_slippage_bps": 350,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "775000.00",
+      "gross_exit_proceeds_krw": "747875.00",
+      "exit_slippage_cost_krw": "27125.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 2958,
+      "total_fee_krw": 5341,
+      "net_realized_pnl_krw": "140034.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.50",
+          "synthetic_adverse_sell_execution_points": "1.44750",
+          "gross_exit_mark_value_krw": "375000.00",
+          "gross_exit_proceeds_krw": "361875.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1431
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.60",
+          "synthetic_adverse_sell_execution_points": "1.54400",
+          "gross_exit_mark_value_krw": "400000.00",
+          "gross_exit_proceeds_krw": "386000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1527
+        }
+      ]
+    },
+    {
+      "scenario": "favorable",
+      "exit_slippage_bps": 500,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "775000.00",
+      "gross_exit_proceeds_krw": "736250.00",
+      "exit_slippage_cost_krw": "38750.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 2912,
+      "total_fee_krw": 5295,
+      "net_realized_pnl_krw": "128455.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "1.50",
+          "synthetic_adverse_sell_execution_points": "1.4250",
+          "gross_exit_mark_value_krw": "375000.00",
+          "gross_exit_proceeds_krw": "356250.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 1409
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "1.60",
+          "synthetic_adverse_sell_execution_points": "1.5200",
+          "gross_exit_mark_value_krw": "400000.00",
+          "gross_exit_proceeds_krw": "380000.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 1503
+        }
+      ]
+    },
+    {
+      "scenario": "above_2_47_fee_tier",
+      "exit_slippage_bps": 0,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "1235000.00",
+      "gross_exit_proceeds_krw": "1235000.00",
+      "exit_slippage_cost_krw": "0.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 4884,
+      "total_fee_krw": 7267,
+      "net_realized_pnl_krw": "625233.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.47",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "617500.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 2442
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.47",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "617500.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 2442
+        }
+      ]
+    },
+    {
+      "scenario": "above_2_47_fee_tier",
+      "exit_slippage_bps": 25,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "1235000.00",
+      "gross_exit_proceeds_krw": "1231912.50",
+      "exit_slippage_cost_krw": "3087.50",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 4872,
+      "total_fee_krw": 7255,
+      "net_realized_pnl_krw": "622157.50",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.463825",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "615956.25",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 2436
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.463825",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "615956.25",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 2436
+        }
+      ]
+    },
+    {
+      "scenario": "above_2_47_fee_tier",
+      "exit_slippage_bps": 50,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "1235000.00",
+      "gross_exit_proceeds_krw": "1228825.00",
+      "exit_slippage_cost_krw": "6175.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 4860,
+      "total_fee_krw": 7243,
+      "net_realized_pnl_krw": "619082.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.45765",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "614412.50",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 2430
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.45765",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "614412.50",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 2430
+        }
+      ]
+    },
+    {
+      "scenario": "above_2_47_fee_tier",
+      "exit_slippage_bps": 100,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "1235000.00",
+      "gross_exit_proceeds_krw": "1222650.00",
+      "exit_slippage_cost_krw": "12350.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 4836,
+      "total_fee_krw": 7219,
+      "net_realized_pnl_krw": "612931.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.4453",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "611325.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 2418
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.4453",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "611325.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 2418
+        }
+      ]
+    },
+    {
+      "scenario": "above_2_47_fee_tier",
+      "exit_slippage_bps": 250,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "1235000.00",
+      "gross_exit_proceeds_krw": "1204125.00",
+      "exit_slippage_cost_krw": "30875.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 4762,
+      "total_fee_krw": 7145,
+      "net_realized_pnl_krw": "594480.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.40825",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "602062.50",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 2381
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.40825",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "602062.50",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 2381
+        }
+      ]
+    },
+    {
+      "scenario": "above_2_47_fee_tier",
+      "exit_slippage_bps": 300,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "1235000.00",
+      "gross_exit_proceeds_krw": "1197950.00",
+      "exit_slippage_cost_krw": "37050.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 4738,
+      "total_fee_krw": 7121,
+      "net_realized_pnl_krw": "588329.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.3959",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "598975.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 2369
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.3959",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "598975.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 2369
+        }
+      ]
+    },
+    {
+      "scenario": "above_2_47_fee_tier",
+      "exit_slippage_bps": 350,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "1235000.00",
+      "gross_exit_proceeds_krw": "1191775.00",
+      "exit_slippage_cost_krw": "43225.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 4714,
+      "total_fee_krw": 7097,
+      "net_realized_pnl_krw": "582178.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.38355",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "595887.50",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 2357
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.38355",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "595887.50",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 2357
+        }
+      ]
+    },
+    {
+      "scenario": "above_2_47_fee_tier",
+      "exit_slippage_bps": 500,
+      "slippage_semantics": "synthetic adverse SELL execution discount; bps of assumed exit mark, not ticks",
+      "gross_entry_cost_krw": "602500.00",
+      "gross_exit_mark_value_krw": "1235000.00",
+      "gross_exit_proceeds_krw": "1173250.00",
+      "exit_slippage_cost_krw": "61750.00",
+      "entry_fee_krw": 2383,
+      "exit_fee_krw": 4640,
+      "total_fee_krw": 7023,
+      "net_realized_pnl_krw": "563727.00",
+      "legs": [
+        {
+          "leg": "PUT",
+          "entry_premium_points": "1.15",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.3465",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "586625.00",
+          "entry_fee_krw": 1137,
+          "exit_fee_krw": 2320
+        },
+        {
+          "leg": "CALL",
+          "entry_premium_points": "1.26",
+          "assumed_exit_mark_points": "2.47",
+          "synthetic_adverse_sell_execution_points": "2.3465",
+          "gross_exit_mark_value_krw": "617500.00",
+          "gross_exit_proceeds_krw": "586625.00",
+          "entry_fee_krw": 1246,
+          "exit_fee_krw": 2320
+        }
+      ]
+    }
+  ],
+  "interpretation": [
+    "Each exit mark is an explicit synthetic scenario input, not a forecast or observed market price.",
+    "Adverse SELL slippage reduces gross exit proceeds; execution fees are recalculated at the stressed execution price.",
+    "The results are realized-PnL sensitivity only and do not change the max-loss admission reserve or establish an operational slippage threshold."
+  ]
+}
