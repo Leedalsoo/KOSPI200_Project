@@ -330,3 +330,36 @@ def test_same_run_id_restart_blocks_nonflat_lifecycle_even_after_terminal_order(
 
     assert recovery == ("S6-SAME-RUN:LIFECYCLE:PAIR_ACTIVE",)
     assert stop.reason == "X2_TRACK6_OUTBOX_RECONCILIATION_REQUIRED:1"
+
+@pytest.mark.parametrize(
+    "open_quantity",
+    [
+        {"put": 0.5, "call": 0},
+        {"put": 0},
+    ],
+    ids=["fractional-positive-quantity", "missing-call-leg"],
+)
+def test_recovery_gate_rejects_malformed_flat_lifecycle_quantities(tmp_path, open_quantity):
+    from application.composition.automated_virtual_runtime_factory import (
+        _enforce_track6_outbox_recovery_gate,
+    )
+    from environments.high_speed.track6_validation_state_store import (
+        Track6ValidationStateStore,
+        Track6ValidationStateStoreError,
+    )
+
+    state = Track6ValidationStateStore(tmp_path / "state", run_id="S6-OLD-RUN")
+    state.append({
+        "run_id": "S6-OLD-RUN",
+        "status": "FLAT_CONFIRMED",
+        "open_quantity": open_quantity,
+        "working_client_order_id": None,
+    })
+    outbox = Track6ValidationOutboxStore(tmp_path / "outbox", run_id="S6-NEW-RUN")
+
+    class StopSwitch:
+        def trip(self, reason):
+            self.reason = reason
+
+    with pytest.raises(Track6ValidationStateStoreError):
+        _enforce_track6_outbox_recovery_gate(outbox, StopSwitch(), state)

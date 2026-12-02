@@ -216,27 +216,17 @@ class Track6ValidationStateStore:
                 )
             status = str(snapshot.get("status") or "").upper()
             open_quantity = snapshot.get("open_quantity")
-            if not isinstance(open_quantity, dict):
+            if not isinstance(open_quantity, dict) or set(open_quantity) != {"put", "call"}:
                 raise Track6ValidationStateStoreError(
                     "TRACK6_VALIDATION_STATE_RECOVERY_QUANTITY_INVALID"
                 )
             quantities: list[int] = []
             for value in open_quantity.values():
-                if isinstance(value, bool):
+                if isinstance(value, bool) or not isinstance(value, int) or value < 0:
                     raise Track6ValidationStateStoreError(
                         "TRACK6_VALIDATION_STATE_RECOVERY_QUANTITY_INVALID"
                     )
-                try:
-                    quantity = int(value)
-                except (TypeError, ValueError) as exc:
-                    raise Track6ValidationStateStoreError(
-                        "TRACK6_VALIDATION_STATE_RECOVERY_QUANTITY_INVALID"
-                    ) from exc
-                if quantity < 0:
-                    raise Track6ValidationStateStoreError(
-                        "TRACK6_VALIDATION_STATE_RECOVERY_QUANTITY_INVALID"
-                    )
-                quantities.append(quantity)
+                quantities.append(value)
             working_client_order_id = str(
                 snapshot.get("working_client_order_id") or ""
             ).strip()
