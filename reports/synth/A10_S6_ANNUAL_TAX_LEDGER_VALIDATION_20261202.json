@@ -1,0 +1,85 @@
+{
+  "schema_version": "a10-s6-annual-tax-ledger-report-v1",
+  "base_project200_head": "332331f8ea4b829bf9618ad418c64f63fd8cab86",
+  "scope": "A10 Stage 6-8 S6 annual FIFO and settlement-date tax ledger; validation-only",
+  "validation_only": true,
+  "runtime_eligible": false,
+  "allow_kis_api": false,
+  "allow_live_orders": false,
+  "allow_real_account": false,
+  "source_data_classification": "SYNTHETIC_FIXTURE_ONLY",
+  "synthetic_input_sha256": "937e24b5ac0ec837f3e5678c1eefbe79c67e512914312705b0dd90533d4e05b2",
+  "ledger": {
+    "schema_version": "a10-s6-annual-tax-ledger-validation-v1",
+    "status": "VALIDATION_ONLY_ANNUAL_TAX_LEDGER_RECONCILED",
+    "validation_only": true,
+    "runtime_eligible": false,
+    "allow_kis_api": false,
+    "allow_live_orders": false,
+    "allow_real_account": false,
+    "tax_year_attribution": "CLOSING_EXECUTION_SETTLEMENT_DATE",
+    "matching_method": "FIFO_BY_CONTRACT_IDENTITY_AND_EXECUTION_TIME",
+    "fee_deduction_policy": "ONLY_EXPLICIT_CONFIRMED_DEDUCTIBLE; OTHERWISE_ANNUAL_NET_GAIN_NULL",
+    "annual": [
+      {
+        "tax_year": 2027,
+        "realized_gross_pnl_krw": "2750000.00",
+        "allocated_opening_fees_krw": "100.00",
+        "allocated_closing_fees_krw": "100.00",
+        "deductible_expenses_krw": "200.00",
+        "net_gain_after_confirmed_expenses_krw": "2749800.00",
+        "taxable_gain_status": "READY_FOR_RATE_SENSITIVITY_ONLY",
+        "match_count": 1,
+        "annual_tax_applied": false,
+        "per_trade_tax_charge_krw": null
+      }
+    ],
+    "matches": [
+      {
+        "contract_identity": "SYNTH-KOSPI200-OPT-202612-CALL-450-STD",
+        "opening_execution_id": "SYNTH-TAX-BUY-001",
+        "closing_execution_id": "SYNTH-TAX-SELL-001",
+        "quantity": 1,
+        "tax_year": 2027,
+        "settlement_date": "2027-01-06",
+        "realized_gross_pnl_krw": "2750000.00",
+        "allocated_opening_fee_krw": "100.00",
+        "allocated_closing_fee_krw": "100.00",
+        "fee_deduction_status": "CONFIRMED_DEDUCTIBLE"
+      }
+    ],
+    "remaining_open_lots": [],
+    "limitations": [
+      "Synthetic validation data only; not an authoritative KIS or tax-accounting ledger.",
+      "Tax-year attribution uses the supplied closing settlement date; settlement dates are not independently sourced.",
+      "Fee deductibility is not inferred; unconfirmed fee treatment keeps annual net taxable gain null.",
+      "Domestic/foreign netting, product tax classification, taxpayer status, broker tax statements, filing rounding and tax filing are outside scope.",
+      "Annual tax is not applied per execution and is not added to FeeLedger."
+    ]
+  },
+  "annual_tax_sensitivities": [
+    {
+      "tax_year": 2027,
+      "annual_net_derivatives_gain_before_basic_deduction_krw": "2749800.00",
+      "annual_basic_deduction_krw": "2500000.00",
+      "taxable_base_krw": "249800.00",
+      "capital_gains_tax_rate": "0.10",
+      "capital_gains_tax_krw": "24980.00",
+      "local_income_tax_rate": "0.01",
+      "local_income_tax_krw": "2498.00",
+      "combined_tax_sensitivity_krw": "27478.00",
+      "loss_carryforward_applied_krw": "0.00",
+      "per_trade_tax_charge_krw": null,
+      "tax_accounting_period": "ANNUAL",
+      "operational_tax_liability": "NOT_EVALUATED"
+    }
+  ],
+  "interpretation": [
+    "FIFO matching is grouped by exact supplied contract_identity and execution timestamp.",
+    "Tax year is assigned from the closing execution settlement_date, not execution date.",
+    "Fee deduction is an explicit synthetic assumption only; unconfirmed treatment keeps annual net gain null.",
+    "No KIS contract identity, multiplier, settlement calendar, fee deductibility, taxpayer status, or actual taxable gain is established.",
+    "Annual tax sensitivity is separate from per-execution FeeLedger; no per-trade tax is charged."
+  ],
+  "final_status": "VALIDATION_ONLY_PASS(scope=synthetic_fifo_settlement_year_ledger) / NOT_READY_FOR_LIVE"
+}
