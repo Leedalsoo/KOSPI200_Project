@@ -1,0 +1,20 @@
+{
+  "roadmap":"A10",
+  "stage":"2-6",
+  "date_kst":"2026-12-03",
+  "result":"STAGE2_6_COMPLETE / VALIDATION_ONLY_PASS(scope=individual natural-signal paths + bounded shared-runtime orchestration) / STRATEGY_ACCEPTANCE_PARTIAL / NOT_READY_FOR_LIVE",
+  "candidate_strategies":["S6","S9"],
+  "candidate_order":["S6","S9"],
+  "starting_unit":"one strategy / one contract",
+  "strategy_verdicts":{
+    "S6":{"stage2_2":"PSB_PASS(validation-only; bounded individual natural-signal path)","evidence":"Notion No.1940","acceptance":"PARTIAL"},
+    "S9":{"stage2_1":"COVERAGE_MATRIX_COMPLETE","stage2_2":"PSB_PASS(validation-only; bounded natural-signal path)","stage2_4":"COMPLETE; spec v0.3 aligned; D-031 fixed","evidence":["No.1978","No.1979","No.1980"],"acceptance":"S9_ACCEPTANCE_PARTIAL"}
+  },
+  "stage2_5":{"evidence":"No.1981","scenarios_passed":8,"failed":0,"deselected":15,"simultaneous_natural_signal_driver":"deterministic test driver; not certified as integrated natural-signal execution","adapter_composition":"guarded fail-closed; not implemented"},
+  "reused_evidence":["No.1932 shared-account margin competition","No.1933 cross-strategy Group ID collision","No.1940 S6 natural-signal E2E","No.1978 S9 coverage","No.1979 S9 fee-inclusive natural-signal E2E","No.1980 S9 spec/code/SSOT alignment","No.1981 S6/S9 simultaneous scenarios"],
+  "open_boundaries":["Stage 1-C account risk values null/fail-closed","S6/S9 combined adapter/runtime composition not implemented","No.1885 durable reservation ownership/restore and broker ACK","cross-process exactly-once and durable checkpoint completeness","official KIS/KRX contract identity/multiplier/tick/tradability/calendar/quote/official close-open","account-specific fee/tax/slippage/margin","S9 official ATM pair and underlying close/open provenance"],
+  "production_source_changed":false,
+  "new_tests_run":0,
+  "safety":{"live":false,"real_vts":false,"real_account":false,"order_or_provider_api":false,"collector_restart":false,"new_data_collection":false,"env_or_token_cache_change":false,"scheduler_or_operating_setting_change":false,"stage6_started":false},
+  "next_stage":"3-1"
+}

@@ -1,3 +1,12 @@
+## 2026-12-03 A10 Stage 2-6 — S6/S9 composite verdict complete
+
+- Result: `STAGE2_6_COMPLETE / VALIDATION_ONLY_PASS(scope=individual natural-signal paths + bounded shared-runtime orchestration) / STRATEGY_ACCEPTANCE_PARTIAL / NOT_READY_FOR_LIVE`.
+- Stage 1-D candidate scope remains S6 → S9; initial validation unit is one strategy / one contract. S1/S2/S5/S7/S8 are outside this candidate set; S3/S4 excluded.
+- S6: `PSB_PASS(validation-only; bounded individual natural-signal path)` reused from No.1940. S9: `PSB_PASS(validation-only; bounded natural-signal path)` with coverage No.1978, fee-inclusive E2E No.1979, and spec/code/SSOT alignment No.1980. Overall S9 acceptance remains partial.
+- Stage 2-5 No.1981: 8 shared-runtime scenarios PASS; deterministic test-driver orchestration only. S6 validation gate + S9 strategy adapter composition remains guarded fail-closed and is not implemented/certified.
+- Stage 2-3 N/A (S5 not a candidate); Stage 2-4 applies to S9 only. Stage 2-6 report: `docs/A10_S6_S9_STAGE2_6_COMPOSITE_VERDICT.md`; evidence: `reports/synth/A10_S6_S9_STAGE2_6_COMPOSITE_VERDICT_20261203.json`.
+- OPEN: Stage 1-C account risk values null/fail-closed; No.1885 durable reservation/restore and broker ACK; cross-process exactly-once/checkpoint; official KIS/KRX identity/multiplier/tick/tradability/calendar/quote/official close-open; account fees/tax/slippage/margin.
+- Next: Stage 3-1 S6/S9 defect-classification matrix. This does not close T4 or authorize Stage 3-2, Stage 6, Live, REAL_VTS, real account or order APIs.
 ## 2026-12-02 A10 Stage 2-5 — S6/S9 simultaneous scenarios complete (bounded validation-only)
 
 - Result: `STAGE2_5_COMPLETE_BOUNDED / VALIDATION_ONLY_PASS(scope=shared-runtime orchestration; 8 scenarios) / STRATEGY_ACCEPTANCE_PARTIAL`.

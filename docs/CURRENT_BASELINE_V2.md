@@ -1,3 +1,12 @@
+## 2026-12-03 A10 Stage 2-6 — S6/S9 composite verdict complete
+
+- Result: `STAGE2_6_COMPLETE / VALIDATION_ONLY_PASS(scope=individual natural-signal paths + bounded shared-runtime orchestration) / STRATEGY_ACCEPTANCE_PARTIAL / NOT_READY_FOR_LIVE`.
+- Stage 1-D candidate scope remains S6 → S9; initial validation unit is one strategy / one contract. S1/S2/S5/S7/S8 are outside this candidate set; S3/S4 excluded.
+- S6: `PSB_PASS(validation-only; bounded individual natural-signal path)` reused from No.1940. S9: `PSB_PASS(validation-only; bounded natural-signal path)` with coverage No.1978, fee-inclusive E2E No.1979, and spec/code/SSOT alignment No.1980. Overall S9 acceptance remains partial.
+- Stage 2-5 No.1981: 8 shared-runtime scenarios PASS; deterministic test-driver orchestration only. S6 validation gate + S9 strategy adapter composition remains guarded fail-closed and is not implemented/certified.
+- Stage 2-3 N/A (S5 not a candidate); Stage 2-4 applies to S9 only. Stage 2-6 report: `docs/A10_S6_S9_STAGE2_6_COMPOSITE_VERDICT.md`; evidence: `reports/synth/A10_S6_S9_STAGE2_6_COMPOSITE_VERDICT_20261203.json`.
+- OPEN: Stage 1-C account risk values null/fail-closed; No.1885 durable reservation/restore and broker ACK; cross-process exactly-once/checkpoint; official KIS/KRX identity/multiplier/tick/tradability/calendar/quote/official close-open; account fees/tax/slippage/margin.
+- Next: Stage 3-1 S6/S9 defect-classification matrix. This does not close T4 or authorize Stage 3-2, Stage 6, Live, REAL_VTS, real account or order APIs.
 ## 2026-12-02 A10 Stage 2-5 — S6/S9 simultaneous scenarios complete (bounded validation-only)
 
 - Result: `STAGE2_5_COMPLETE_BOUNDED / VALIDATION_ONLY_PASS(scope=shared-runtime orchestration; 8 scenarios) / STRATEGY_ACCEPTANCE_PARTIAL`.
@@ -575,18 +584,29 @@ Notion: [No.1918 ??????](https://app.notion.com/p/4275f4f6eaa181d89da8db2880e2e6
 - Synthetic identities/values must not be promoted to actual KIS contract identity, account/broker facts, Production or Live. No.1469 authoritative-anchor requirements remain in force for real KIS identity and Production.
 - Until a separately connected and approved real-account investment API exists, use existing observations and provenance-preserving synthetic/complementary inputs for software and Virtual Runtime validation. No.1554 does not authorize API calls, orders or Live activation.
 
-## 4. 전략별 현재 상태
+## 4. Strategy current status — A10 Stage 2-6 (2026-12-03)
 
-| 전략 | 현재 판정 | 검증 범위 및 잔여 제한 |
+| Strategy | Current scope/status | Verified scope and remaining limits |
 | --- | --- | --- |
-| S1 | `PLUMBING_ONLY` | 단일 short CALL plumbing만. base strangle, multi-leg, exit, fee-inclusive PnL 미완료. |
-| S2 | PSB_UNVERIFIED | Q3 completed four validation-only 4-leg E2E scenarios and Fast/Detailed parity: full-fill baseline, group-close/exit, U16 partial-fill repair + U19 evidence-gated recovery, and zero-fill cancel -> group-flat. Q4 residuals: U17 IV basis BLOCKED_INPUT/fail-closed; U18/U19/U21 validation-only checks pass but operating values/providers/Runtime wiring remain unverified; actual fee/tax/slippage/margin and KIS/account identity mapping remain unverified. All 12 operating risk limits remain null/fail-closed. No natural-signal, account, Production or Live certification. |
-| S5 | `PSB_PASS_VALIDATION_ONLY_SYNTHETIC` (close-only) | 기존 포지션 close lifecycle 검증 범위. 신규 진입 BLOCKED. |
-| S6 | `PSB_PASS` (rank 5 범위) | rank 6 및 나머지 matrix 조합 미완료. |
-| S7 | `PSB_PASS` (validation-only synthetic) | 승인된 검증 subset 범위만. Production 승격 아님. |
-| S8 | `PSB_PASS` (subset) | No.1398 다중계약 partial-fill 승격 미완료. |
-| S9 | `PSB_PASS` (subset) | retry timer 재시작 복원 및 비대칭 체결 repair/flatten 미완료. |
+| S1 | `OUT_OF_CANDIDATE_SCOPE` | Not in current Stage 1-D candidate set; prior S1 work is historical evidence only. |
+| S2 | `EXCLUDED_BY_1D / PSB_UNVERIFIED` | U17 IV basis and 12 operating risk limits remain null/fail-closed; not a current candidate. |
+| S3 | `EXCLUDED_BY_1D` | Excluded from current candidate set; synthetic economic harness does not certify tradable legs/runtime. |
+| S4 | `DISABLED / EXCLUDED_BY_1D` | DRAFT/UNVERIFIED/UNAPPROVED; no candidate acceptance. |
+| S5 | `NOT_A_CANDIDATE / CLOSE_ONLY` | D2-D8 user decisions unresolved; new entry fail-closed. Stage 2-3 N/A. |
+| S6 | `PSB_PASS(validation-only; bounded individual natural-signal path) / ACCEPTANCE_PARTIAL` | No.1940 natural-signal E2E reused. Stage 2-5 shared-runtime cases passed in bounded synthetic scope. Combined S6/S9 adapter composition not implemented; operational account risk values null. |
+| S7 | `OUT_OF_CANDIDATE_SCOPE` | Prior synthetic validation evidence does not confer current candidate or production approval. |
+| S8 | `OUT_OF_CANDIDATE_SCOPE` | Prior subset evidence does not confer current candidate or production approval; quantity policy not adopted here. |
+| S9 | `PSB_PASS(validation-only; bounded natural-signal path) / S9_ACCEPTANCE_PARTIAL` | No.1978 coverage, No.1979 fee-inclusive FAST/DETAILED E2E, No.1980 spec v0.3/KST alignment, and No.1981 bounded shared-runtime scenarios. Official KIS contract/quote authority, account risk/cost/margin, durable reservation and provider ACK remain OPEN. |
 
+### A10 candidate composite verdict
+
+- Current candidate order: **S6 → S9**; initial validation unit: one strategy / one contract. This is a scoped candidate selection, not a simultaneous operating-priority or capital-allocation decision.
+- Composite result: `VALIDATION_ONLY_PASS(scope=individual natural-signal paths + bounded shared-runtime orchestration) / STRATEGY_ACCEPTANCE_PARTIAL / NOT_READY_FOR_LIVE`.
+- Stage 2-5's eight scenarios include deterministic-driver co-entry and shared-runtime isolation checks. They do not prove natural-signal simultaneous execution or a production-ready combined adapter. Factory adapter isolation remains fail-closed.
+- Stage 1-C account daily-loss, capital allocation/priority and concurrent-hold values remain null/fail-closed. Do not enable an operational allocator, fair allocation, or pending reservation based on synthetic fixtures.
+- No.1885 durable reservation ownership/restore, lease/fencing, durable outbox/broker ACK, cross-process exactly-once and durable checkpoint completeness remain OPEN/UNAPPROVED.
+- Official KIS/KRX contract identity, multiplier, tick, tradability, expiry/calendar, quote timestamps, official close/open, account-specific fee/tax/slippage/margin remain OPEN. Synthetic inputs are validation fixtures only.
+- Stage 2-3 is N/A because S5 is not a candidate; Stage 2-4 applies to S9 only. Stage 2-6 report: `docs/A10_S6_S9_STAGE2_6_COMPOSITE_VERDICT.md`.
 ### S2 Q3 validation-only 4-leg evidence (2026-11-16)
 
 - Accepted Runtime v2: 2,072 rows (2026-10-12 to 13), manifest SHA-256 7657C90F13A81A7F98A8CCD075A259C8EC9795477A2A0541366094CD87E0360F.
