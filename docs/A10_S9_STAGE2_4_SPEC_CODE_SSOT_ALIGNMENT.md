@@ -1,6 +1,6 @@
 # A10 Stage 2-4 ? S9 specification / code / SSOT reconciliation
 
-Date: 2026-12-02 KST  
+Date: 2026-12-02 KST
 Scope: S9 candidate only; validation-only. S6 evidence remains as No.1940. S5 is not a candidate, so Stage 2-3 is N/A.
 
 ## Result
