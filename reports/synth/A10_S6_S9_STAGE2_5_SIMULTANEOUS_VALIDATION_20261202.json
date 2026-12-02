@@ -1,0 +1,70 @@
+{
+  "roadmap": "A10",
+  "stage": "2-5",
+  "date_kst": "2026-12-02",
+  "result": "STAGE2_5_COMPLETE_BOUNDED / VALIDATION_ONLY_PASS(scope=shared-runtime orchestration; 8 scenarios) / STRATEGY_ACCEPTANCE_PARTIAL",
+  "candidate_strategies": ["S6", "S9"],
+  "candidate_order": ["S6", "S9"],
+  "scope": "Synthetic validation-only shared runtime, account margin admission, strategy-isolated PositionLot/Group, and terminal close behavior.",
+  "preserved_input": {
+    "source_workspace": "Q25_A8_R10",
+    "dataset": "data/derived_scenario/p5_run_20261026_trend_up_seed20261026",
+    "provenance": "DERIVED_SCENARIO",
+    "manifest_sha256": "47D6746BFD7ABFEA9D52016434CA06F097CA117E6724F96C522B58EB8E5590F5",
+    "output_files_sha_verified": 63,
+    "option_master_anchor": "data/historical/krx_raw/20261008_options_daily.json",
+    "option_master_anchor_sha256": "E770A22A882E71E500260203276A067FC27940587D1D7EDCBD670548B36E20D9",
+    "temporary_worktree_copies_removed": true,
+    "production_runtime_eligible": false
+  },
+  "test": {
+    "path": "tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py",
+    "selector": "-k a10_s25",
+    "command": "py -m pytest -q tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py -k a10_s25",
+    "passed": 8,
+    "failed": 0,
+    "deselected": 15,
+    "duration_seconds": 4.59,
+    "sha256": "BAB5CFC26DB4B39014E3F90A0BAC32CFE41D2643607E183A590534D921B25AF6",
+    "ruff_select": ["I001", "F821", "F841"],
+    "compile": "PASS",
+    "diff_check": "PASS",
+    "full_pytest_run": false
+  },
+  "scenarios": [
+    {"id": 1, "name": "standard-capital-simultaneous-entry", "result": "PASS"},
+    {"id": 2, "name": "limited-capital-s6-first", "result": "PASS"},
+    {"id": 3, "name": "limited-capital-s9-first", "result": "PASS"},
+    {"id": 4, "name": "s6-close-first-preserves-s9", "result": "PASS"},
+    {"id": 5, "name": "s9-close-first-preserves-s6", "result": "PASS"},
+    {"id": 6, "name": "simultaneous-terminal-close-flat", "result": "PASS"},
+    {"id": 7, "name": "cross-strategy-group-id-collision-fail-closed", "result": "PASS"},
+    {"id": 8, "name": "s6-s9-validation-adapter-isolation-guard", "result": "PASS"}
+  ],
+  "limitations": [
+    "Concurrent signals are deterministic test drivers; individual natural-signal E2E evidence is reused from Notion No.1940 and No.1979.",
+    "The current factory intentionally prevents S6 validation execution gate and S9 strategy-specific validation adapter from sharing one Runtime; adapter composition was not implemented.",
+    "85% margin cap and capital are synthetic fixtures only. Stage 1-C account risk values remain null/fail-closed; no operational allocator, fair allocation, or pending reservation was activated.",
+    "No.1885 durable reservation restore, cross-process exactly-once, provider ACK/terminal close, and official KIS contract/fee/margin/calendar fields remain OPEN.",
+    "No production source defect reproduced; no production source modification or defect-ledger entry."
+  ],
+  "git": {
+    "test_commit": "7ab3777cc13ace5c98da537585c8a69bf3b85f9c",
+    "test_commit_message": "test: cover A10 S6 S9 shared runtime scenarios",
+    "push": "non-force success",
+    "root_head": "d21f6ab3450b58f03627feee05455cef1afd1cf6",
+    "root_dirty_untracked_count": 204,
+    "root_fast_forward": false
+  },
+  "safety": {
+    "live": false,
+    "real_vts": false,
+    "real_account": false,
+    "order_or_provider_api": false,
+    "collector_restart": false,
+    "new_data_collection": false,
+    "env_or_token_cache_change": false,
+    "scheduler_or_operating_setting_change": false
+  },
+  "next_stage": "2-6"
+}

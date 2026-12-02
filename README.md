@@ -1,3 +1,16 @@
+## 2026-12-02 A10 Stage 2-5 — S6/S9 simultaneous scenarios complete (bounded validation-only)
+
+- Result: `STAGE2_5_COMPLETE_BOUNDED / VALIDATION_ONLY_PASS(scope=shared-runtime orchestration; 8 scenarios) / STRATEGY_ACCEPTANCE_PARTIAL`.
+- Eight scenarios passed: standard-capital simultaneous entry; limited-capital S6-first/S9-first; S6-first/S9-first close isolation; simultaneous terminal close; S6/S9 group-ID collision fail-closed; strategy-specific adapter-isolation guard.
+- No.1932 shared-account margin competition and No.1933 Group ID owner collision evidence were reused; their original tests were not duplicated. S6/S9 natural-signal E2E evidence reused from No.1940/1979.
+- No.1534-derived P5 preserved scenario restored from `Q25_A8_R10`: manifest SHA `47D6746BFD7ABFEA9D52016434CA06F097CA117E6724F96C522B58EB8E5590F5`, 63 output files SHA-verified, Option Master anchor SHA `E770A22A882E71E500260203276A067FC27940587D1D7EDCBD670548B36E20D9`. Temporary worktree copies removed; originals unchanged.
+- Test: `py -m pytest -q tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py -k a10_s25` → 8 passed / 15 deselected / 0 failed. Ruff I001/F821/F841, py_compile, diff-check PASS.
+- Test-only commit `7ab3777cc13ace5c98da537585c8a69bf3b85f9c` pushed non-force. No production source defect, no defect-ledger entry.
+- Limitation: concurrent signal orchestration uses deterministic test drivers. Current factory keeps S6 validation gate and S9 strategy adapter isolated; their combined adapter path is not implemented or certified.
+- Stage 1-C risk values remain null/fail-closed. No operational allocator/fair allocation/pending reservation; No.1885 durable reservation, provider ACK, official KIS fields remain OPEN.
+- Detailed report: `docs/A10_S6_S9_STAGE2_5_SIMULTANEOUS_SCENARIOS.md`; evidence JSON: `reports/synth/A10_S6_S9_STAGE2_5_SIMULTANEOUS_VALIDATION_20261202.json`.
+- Root HEAD `d21f6ab3450b58f03627feee05455cef1afd1cf6`, 204 dirty/untracked entries preserved; no Root fast-forward.
+- Next: Stage 2-6 — composite strategy verdict table and SSOT section 4 refresh. Do not start until the next stage is approved.
 ## 2026-12-02 A10 Stage 2-4 ? S9 spec/code/SSOT alignment complete
 
 - Current authority: Notion No.1661; current spec `docs/strategy_specifications/strategy_9_event_overnight_insurance_spec_v0.3.md`. v0.2 is historical draft; S1-linked OTM PUT v0.5/v0.6 are SUPERSEDED/OBSOLETE.
@@ -5,7 +18,7 @@
 - Fixed S9 policy timestamps by normalizing aware timestamps to Asia/Seoul and rejecting naive timestamps. Code commit `98e7e305f1ed1322b6943ae7f97420b34422b612`.
 - S9 focused policy/core/adapter/Runtime 81 passed; `tests/validation_only` 179 passed; compileall, Ruff I001/F821/F841 and diff-check PASS. Existing No.1451/1663/1903?1912/1936?1938 retry/fill evidence reused.
 - Overall S9 remains `S9_ACCEPTANCE_PARTIAL / NOT_READY_FOR_LIVE`; official KIS identity/multiplier/tick/tradability/calendar/close-open, account fee/tax/margin and Stage 1-C risk values, No.1885 durable reservation/provider ACK remain OPEN.
-- Next A10 step: Stage 2-5 S6/S9 simultaneous scenarios. Stage 2-3 is N/A because S5 is not a candidate.
+- Stage 2-5 S6/S9 simultaneous scenarios are complete in bounded validation-only scope (8 passed). Next: Stage 2-6 composite verdict and SSOT section 4 refresh. Stage 2-3 is N/A because S5 is not a candidate.
 - No Live/REAL_VTS/account/order/provider API/collector restart/new collection/.env/token/scheduler/operating-setting changes.
 
 ## 2026-12-02 A10 Stage 2-2 — S9 natural-signal fee/PnL validation (No.1979)
@@ -23,9 +36,9 @@
 
 - Candidate decision: S6 + S9, in that order; one strategy / one contract initial validation unit. See latest Notion A10 SSOT.
 - S6 Stage 2 evidence is reused. S9 Stage 2-1 coverage matrix is complete; S9 acceptance remains partial and validation-only. Detailed matrix: `docs/A10_S9_STAGE2_1_PATH_COVERAGE.md`.
-- Stage 2-1, 2-2 and 2-4 are complete for S9 validation-only scope. Current spec v0.3 is aligned to No.1661; KST timestamp defect D-031 is fixed. Next stage: Stage 2-5 S6/S9 simultaneous scenarios, reusing No.1932/1933 first; 1-C null/fail-closed means no operational allocator approval. ±1.00% policy.
+- Stage 2-1, 2-2 and 2-4 are complete for S9 validation-only scope. Current spec v0.3 is aligned to No.1661; KST timestamp defect D-031 is fixed. Stage 2-5 is complete in bounded validation-only scope (8 scenarios passed). Next stage: Stage 2-6 composite verdict and SSOT section 4 refresh; 1-C null/fail-closed means no operational allocator approval. ±1.00% policy.
 - Synthetic S9 E2E results do not certify official contract identity, multiplier, tradability, fees, margin, account risk or profitability. No.1885 durable reservation restore / broker ACK boundaries remain open.
-- Live `origin/Project200` at this update: `0696ea14373b44924b50ace2efdeb00a28bacd85`. Root working tree is not the integration target; preserve its 204 dirty/untracked entries.
+- Live `origin/Project200` after Stage 2-5 test commit: `7ab3777cc13ace5c98da537585c8a69bf3b85f9c`. Root working tree is not the integration target; preserve its 204 dirty/untracked entries.
 ## 2026-12-02 A10 Stage 6-8 follow-up — S6 annual FIFO / settlement-date tax ledger (No.1975)
 
 - Added a deterministic validation-only annual realized-gain ledger. Executions are FIFO-matched by exact supplied contract identity and execution timestamp; the closing execution's supplied settlement date assigns the tax year. Partial closes allocate opening and closing fees proportionally and retain the unmatched opening lot/fee balance.
