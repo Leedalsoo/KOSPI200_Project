@@ -1,3 +1,14 @@
+## 2026-12-02 A10 Stage 4-4 / T7 운영 설계 완료 (No.1958)
+
+- 사용자는 ChatGPT를 Stage 4-3 독립 리뷰어로 명시 승인했다. No.1957 댓글의 반증 검토 결과는 REVIEW_PASS, 검토 범위 내 미해결 High 0건이다. Medium M-001(서로 다른 신규 run_id 동시 시작 시 전역 직렬화 부재)은 다중 인스턴스 운용 전 해결할 후속 관찰로 유지한다. 이전의 INDEPENDENT_REVIEW_PENDING 표기는 최신 사용자 결정으로 대체한다.
+- Stage 0~3 완료, Stage 4-1 Shadow Replay 완료, Stage 4-2 재현성 완료, Stage 4-3 독립 검토 REVIEW_PASS, Stage 4-4(T7) COMPLETE.
+- 산출물: `docs/A10_SEMI_AUTONOMOUS_OPERATIONS_DESIGN.md`. 장 전·장중·장 후, 상태 모델, 정지/재개, 장애 런북, 경보, 사람 개입 및 일일 기록을 정의했다. 문서 전용이며 코드/운영 기능 구현은 없다.
+- Notion No.1958: https://app.notion.com/p/42a5f4f6eaa181d4b562c2a38fa86e95
+- Root 및 origin/Project200 시작 HEAD: `b6ed75833648acf210c1e81f50d154fdc3ce1d38`; docs/CURRENT_BASELINE_V2.md 시작 SHA-256: `1CA6FD829347184C7E1C9BF6972E2BB245FA111668E1BCC9081A68B02EE11734`.
+- Root 기존 dirty/untracked 203개, Graphify, Raw/Canonical/manifest/synthetic 자료 보존. 격리 worktree에서 작업.
+- S6-only validation/shadow 범위 유지. 1-C 위험값 null/fail-closed로 신규 진입 차단. M-001 다중 인스턴스 차단 유지.
+- 금지: Live, REAL_VTS, 실계좌, 주문 API, 신규 수집, collector 재시작, .env/운영 설정/scheduler/token cache 변경. Stage 4-5/4-6/Stage 5/6은 별도 승인 전 착수 금지.
+
 ## 2026-12-02 A10 Stage 4-3 D-024 recovery snapshot schema guard (No.1957)
 
 - Independent pre-review found D-024 (HIGH): the S6 restart recovery scan used `int(value)`, which truncated a positive fractional quantity such as `0.5` to zero, and accepted a `FLAT_CONFIRMED` quantity map missing one of the PUT/CALL leg keys. Both malformed snapshots could be treated as safe-flat.
