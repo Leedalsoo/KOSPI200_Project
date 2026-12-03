@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import time
+import uuid
 from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
@@ -15,6 +17,9 @@ class S9ValidationOnlyDurableStateStore:
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path).resolve()
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.owner_id = uuid.uuid4().hex
+        self.lease_seconds = 5.0
+        self.fencing_token: int | None = None
         self._initialize()
         self._verify_chain()
         state = self._state()
@@ -36,6 +41,14 @@ class S9ValidationOnlyDurableStateStore:
                     payload TEXT NOT NULL,
                     previous_hash TEXT NOT NULL,
                     event_hash TEXT NOT NULL
+                )"""
+            )
+            db.execute(
+                """CREATE TABLE IF NOT EXISTS writer_lease (
+                    singleton INTEGER PRIMARY KEY CHECK(singleton = 1),
+                    owner_id TEXT,
+                    lease_until REAL NOT NULL,
+                    fencing_token INTEGER NOT NULL
                 )"""
             )
 
@@ -66,10 +79,44 @@ class S9ValidationOnlyDurableStateStore:
             previous = stored_hash
 
     def _append(self, event_type: str, entity_key: str, payload: dict[str, Any], *, max_concurrent_groups: int | None = None) -> None:
-        encoded = self._canonical(payload)
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             try:
+                now = time.time()
+                lease = db.execute(
+                    "SELECT owner_id,lease_until,fencing_token FROM writer_lease WHERE singleton=1"
+                ).fetchone()
+                if lease is None:
+                    token = 1
+                    db.execute(
+                        "INSERT INTO writer_lease(singleton,owner_id,lease_until,fencing_token) VALUES(1,?,?,?)",
+                        (self.owner_id, now + self.lease_seconds, token),
+                    )
+                else:
+                    current_owner, lease_until, current_token = lease
+                    if current_owner == self.owner_id:
+                        token = int(current_token)
+                        db.execute(
+                            "UPDATE writer_lease SET lease_until=? WHERE singleton=1",
+                            (now + self.lease_seconds,),
+                        )
+                    elif float(lease_until) > now:
+                        error = (
+                            "S9_DURABLE_WRITER_LEASE_STALE"
+                            if self.fencing_token is not None and int(current_token) != self.fencing_token
+                            else "S9_DURABLE_WRITER_LEASE_HELD"
+                        )
+                        raise RuntimeError(error)
+                    else:
+                        token = int(current_token) + 1
+                        db.execute(
+                            "UPDATE writer_lease SET owner_id=?,lease_until=?,fencing_token=? WHERE singleton=1",
+                            (self.owner_id, now + self.lease_seconds, token),
+                        )
+                self.fencing_token = token
+                event_payload = dict(payload)
+                event_payload["_writer_fencing_token"] = token
+                encoded = self._canonical(event_payload)
                 if event_type == "RESERVATION_ACQUIRED" and max_concurrent_groups is not None:
                     active: set[str] = set()
                     for kind, key in db.execute(
@@ -120,6 +167,22 @@ class S9ValidationOnlyDurableStateStore:
                 reservations.pop(entity_key, None)
                 retries = {key: value for key, value in retries.items() if key[0] != entity_key}
         return {"reservations": reservations, "retries": retries}
+
+    def release_writer_lease(self) -> None:
+        with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                row = db.execute(
+                    "SELECT owner_id FROM writer_lease WHERE singleton=1"
+                ).fetchone()
+                if row is not None and row[0] == self.owner_id:
+                    db.execute(
+                        "UPDATE writer_lease SET owner_id=NULL,lease_until=0 WHERE singleton=1"
+                    )
+                db.execute("COMMIT")
+            except Exception:
+                db.execute("ROLLBACK")
+                raise
 
     def active_reservations(self) -> dict[str, str]:
         return dict(self._state()["reservations"])

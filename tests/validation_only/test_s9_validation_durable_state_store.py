@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import multiprocessing
+
 import pytest
 from contextlib import closing
 
@@ -13,6 +15,7 @@ def test_reservation_and_retry_state_survive_reconstruction_and_require_reconcil
     first = S9ValidationOnlyDurableStateStore(path)
     first.reserve("G1", "12.5")
     first.schedule_retry("G1", "PUT", "2026-12-03T15:05:00+09:00", 2)
+    first.release_writer_lease()
 
     restored = S9ValidationOnlyDurableStateStore(path)
     assert restored.active_reservations() == {"G1": "12.5"}
@@ -48,6 +51,7 @@ def test_independent_store_instances_share_serialized_journal(tmp_path):
     one = S9ValidationOnlyDurableStateStore(path)
     two = S9ValidationOnlyDurableStateStore(path)
     one.reserve("G1", "10")
+    one.release_writer_lease()
     two.reserve("G2", "20")
     restored = S9ValidationOnlyDurableStateStore(path)
     assert restored.active_reservations() == {"G1": "10", "G2": "20"}
@@ -58,6 +62,7 @@ def test_concurrent_group_limit_is_checked_inside_serialized_write(tmp_path):
     first = S9ValidationOnlyDurableStateStore(path)
     second = S9ValidationOnlyDurableStateStore(path)
     first.reserve("G1", "10", max_concurrent_groups=1)
+    first.release_writer_lease()
     with pytest.raises(ValueError, match="CONCURRENT_GROUP_LIMIT_EXCEEDED"):
         second.reserve("G2", "20", max_concurrent_groups=1)
     assert second.active_reservations() == {"G1": "10"}
@@ -74,6 +79,7 @@ def test_bridge_does_not_auto_retry_restored_schedule_before_human_reconciliatio
     first = S9ValidationOnlyDurableStateStore(path)
     first.reserve("G1", "12.5")
     first.schedule_retry("G1", "CALL", "2026-12-03T15:05:00+09:00", 1)
+    first.release_writer_lease()
 
     restored = S9ValidationOnlyDurableStateStore(path)
     bridge = object.__new__(VirtualMultiLegExecutionBridge)
@@ -95,3 +101,38 @@ def test_store_releases_sqlite_file_handles_after_operations(tmp_path):
     assert store.active_reservations() == {"G1": "10"}
     path.unlink()
     assert not path.exists()
+
+
+def _child_reserve(path: str, group_id: str, output_queue) -> None:
+    store = S9ValidationOnlyDurableStateStore(path)
+    try:
+        store.reserve(group_id, "10")
+        output_queue.put("ACCEPTED")
+    except Exception as exc:  # return the exact fail-closed boundary to the parent
+        output_queue.put(str(exc))
+
+
+def test_separate_process_writer_lease_fencing_rejects_stale_writer(tmp_path):
+    path = tmp_path / "s9-state.sqlite3"
+    parent_store = S9ValidationOnlyDurableStateStore(path)
+    parent_store.reserve("G0", "1")
+    parent_store.release("G0")
+
+    context = multiprocessing.get_context("spawn")
+    output = context.Queue()
+    child = context.Process(target=_child_reserve, args=(str(path), "G1", output))
+    child.start()
+    child.join(15)
+    assert child.exitcode == 0
+    assert output.get(timeout=2) == "S9_DURABLE_WRITER_LEASE_HELD"
+
+    parent_store.release_writer_lease()
+    output = context.Queue()
+    child = context.Process(target=_child_reserve, args=(str(path), "G2", output))
+    child.start()
+    child.join(15)
+    assert child.exitcode == 0
+    assert output.get(timeout=2) == "ACCEPTED"
+
+    with pytest.raises(RuntimeError, match="WRITER_LEASE_STALE"):
+        parent_store.reserve("G3", "1")

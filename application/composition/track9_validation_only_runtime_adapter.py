@@ -400,18 +400,25 @@ class Track9ValidationOnlyRuntimeAdapter:
         ).hexdigest()
         return verdict(FreshnessStatus.FRESH, "S9_MANIFEST_BOUND_SYNTHETIC_QUOTE", observed, digest)
 
+    def _release_writer_lease_if_idle(self) -> None:
+        if not self.durable_state_store.active_reservations() and not self.durable_state_store.pending_retries():
+            self.durable_state_store.release_writer_lease()
+
     def release_group(self, group_id: str) -> None:
         with self._reservation_lock:
             self.durable_state_store.release(str(group_id))
             self._reserved.pop(str(group_id), None)
+            self._release_writer_lease_if_idle()
 
     def reconcile_group(self, group_id: str, *, evidence_ref: str) -> None:
         with self._reservation_lock:
             self.durable_state_store.reconcile(str(group_id), evidence_ref=evidence_ref)
             self._reserved.pop(str(group_id), None)
+            self._release_writer_lease_if_idle()
 
     def release_all_groups(self) -> None:
         with self._reservation_lock:
             for group_id in tuple(self._reserved):
                 self.durable_state_store.release(group_id)
             self._reserved.clear()
+            self._release_writer_lease_if_idle()
