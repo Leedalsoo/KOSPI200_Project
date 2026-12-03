@@ -146,6 +146,7 @@ class S9ValidationOnlyDurableStateStore:
 
     def _state(self) -> dict[str, dict]:
         reservations: dict[str, str] = {}
+        reservation_runs: dict[str, str | None] = {}
         retries: dict[tuple[str, str], dict] = {}
         with closing(self._connect()) as db:
             rows = db.execute(
@@ -155,18 +156,24 @@ class S9ValidationOnlyDurableStateStore:
             payload = json.loads(encoded)
             if event_type == "RESERVATION_ACQUIRED":
                 reservations[entity_key] = str(payload["gross_premium"])
+                reservation_runs[entity_key] = payload.get("run_id")
             elif event_type == "RESERVATION_RELEASED":
                 reservations.pop(entity_key, None)
+                reservation_runs.pop(entity_key, None)
             elif event_type == "RETRY_SCHEDULED":
                 retries[(payload["group_id"], payload["leg_id"])] = {
-                    "retry_at": payload["retry_at"], "attempt": int(payload["attempt"])
+                    "retry_at": payload["retry_at"], "attempt": int(payload["attempt"]),
+                    "run_id": payload.get("run_id"),
                 }
             elif event_type in {"RETRY_COMPLETED", "RETRY_CANCELLED"}:
                 retries.pop((payload["group_id"], payload["leg_id"]), None)
+            elif event_type == "RETRY_RECONCILED":
+                retries = {key: value for key, value in retries.items() if key[0] != entity_key}
             elif event_type == "HUMAN_RECONCILED":
                 reservations.pop(entity_key, None)
+                reservation_runs.pop(entity_key, None)
                 retries = {key: value for key, value in retries.items() if key[0] != entity_key}
-        return {"reservations": reservations, "retries": retries}
+        return {"reservations": reservations, "reservation_runs": reservation_runs, "retries": retries}
 
     def release_writer_lease(self) -> None:
         with closing(self._connect()) as db:
@@ -190,7 +197,7 @@ class S9ValidationOnlyDurableStateStore:
     def pending_retries(self) -> dict[tuple[str, str], dict]:
         return dict(self._state()["retries"])
 
-    def reserve(self, group_id: str, gross_premium: str, *, max_concurrent_groups: int | None = None) -> None:
+    def reserve(self, group_id: str, gross_premium: str, *, max_concurrent_groups: int | None = None, run_id: str | None = None) -> None:
         if self.recovery_required:
             raise RuntimeError("S9_DURABLE_RECOVERY_RECONCILIATION_REQUIRED")
         if not group_id:
@@ -198,7 +205,7 @@ class S9ValidationOnlyDurableStateStore:
         state = self._state()
         if group_id not in state["reservations"]:
             self._append(
-                "RESERVATION_ACQUIRED", group_id, {"gross_premium": str(gross_premium)},
+                "RESERVATION_ACQUIRED", group_id, {"gross_premium": str(gross_premium), "run_id": run_id},
                 max_concurrent_groups=max_concurrent_groups,
             )
 
@@ -206,19 +213,109 @@ class S9ValidationOnlyDurableStateStore:
         if group_id in self.active_reservations():
             self._append("RESERVATION_RELEASED", group_id, {})
 
-    def schedule_retry(self, group_id: str, leg_id: str, retry_at: str, attempt: int) -> None:
+    def schedule_retry(self, group_id: str, leg_id: str, retry_at: str, attempt: int, *, run_id: str | None = None) -> None:
         if self.recovery_required:
             raise RuntimeError("S9_DURABLE_RECOVERY_RECONCILIATION_REQUIRED")
         if not group_id or not leg_id or attempt < 1 or not retry_at:
             raise ValueError("S9_DURABLE_RETRY_FIELDS_INVALID")
         self._append("RETRY_SCHEDULED", f"{group_id}:{leg_id}", {
-            "group_id": group_id, "leg_id": leg_id, "retry_at": retry_at, "attempt": int(attempt)
+            "group_id": group_id, "leg_id": leg_id, "retry_at": retry_at, "attempt": int(attempt),
+            "run_id": run_id,
         })
 
     def complete_retry(self, group_id: str, leg_id: str) -> None:
         self._append("RETRY_COMPLETED", f"{group_id}:{leg_id}", {
             "group_id": group_id, "leg_id": leg_id
         })
+
+    def active_reservation_run_ids(self) -> set[str]:
+        return {value for value in self._state()["reservation_runs"].values() if value}
+
+    def pending_retry_run_ids(self) -> set[str]:
+        return {value["run_id"] for value in self._state()["retries"].values() if value.get("run_id")}
+
+    def pending_run_ids(self) -> set[str]:
+        return self.active_reservation_run_ids() | self.pending_retry_run_ids()
+
+    def reconcile_retries(self, group_id: str, *, evidence_ref: str) -> None:
+        if not evidence_ref or not evidence_ref.strip():
+            raise ValueError("S9_HUMAN_RECONCILIATION_EVIDENCE_REQUIRED")
+        if not any(key[0] == group_id for key in self._state()["retries"]):
+            raise ValueError("S9_DURABLE_RETRY_NOT_PENDING")
+        self._append("RETRY_RECONCILED", group_id, {"evidence_ref": evidence_ref.strip()})
+        state = self._state()
+        self.recovery_required = bool(state["reservations"] or state["retries"])
+
+    def record_execution_projection(self, payload: dict[str, Any]) -> None:
+        run_id = str(payload.get("run_id") or "").strip()
+        group_id = str(payload.get("group_id") or "").strip()
+        client_order_id = str(payload.get("client_order_id") or "").strip()
+        if not run_id or not group_id or not client_order_id:
+            raise ValueError("S9_EXECUTION_PROJECTION_IDENTITY_REQUIRED")
+        digest = sha256(self._canonical(payload).encode("utf-8")).hexdigest()
+        entity_key = f"{run_id}:{group_id}:{client_order_id}:{digest}"
+        with closing(self._connect()) as db:
+            if db.execute(
+                "SELECT 1 FROM events WHERE event_type=? AND entity_key=? LIMIT 1",
+                ("EXECUTION_PROJECTION_APPLIED", entity_key),
+            ).fetchone():
+                return
+        self._append("EXECUTION_PROJECTION_APPLIED", entity_key, payload)
+
+    def execution_projections(self, run_id: str) -> tuple[dict[str, Any], ...]:
+        with closing(self._connect()) as db:
+            rows = db.execute(
+                "SELECT payload FROM events WHERE event_type=? ORDER BY seq",
+                ("EXECUTION_PROJECTION_APPLIED",),
+            ).fetchall()
+        restored = []
+        for (encoded,) in rows:
+            payload = json.loads(encoded)
+            if payload.get("run_id") == run_id:
+                payload.pop("_writer_fencing_token", None)
+                restored.append(payload)
+        return tuple(restored)
+
+    def record_group_projection(
+        self, run_id: str, group_id: str, group_data: dict[str, Any], snapshot_data: dict[str, Any]
+    ) -> None:
+        if not run_id or not group_id:
+            raise ValueError("S9_GROUP_PROJECTION_IDENTITY_REQUIRED")
+        payload = {
+            "run_id": run_id, "group_id": group_id,
+            "group": group_data, "snapshot": snapshot_data,
+        }
+        digest = sha256(self._canonical(payload).encode("utf-8")).hexdigest()
+        entity_key = f"{run_id}:{group_id}:{digest}"
+        with closing(self._connect()) as db:
+            if db.execute(
+                "SELECT 1 FROM events WHERE event_type=? AND entity_key=? LIMIT 1",
+                ("GROUP_PROJECTION_SNAPSHOT", entity_key),
+            ).fetchone():
+                return
+        self._append("GROUP_PROJECTION_SNAPSHOT", entity_key, payload)
+
+    def group_projections(self, run_id: str) -> dict[str, dict[str, Any]]:
+        with closing(self._connect()) as db:
+            rows = db.execute(
+                "SELECT entity_key,payload FROM events WHERE event_type=? ORDER BY seq",
+                ("GROUP_PROJECTION_SNAPSHOT",),
+            ).fetchall()
+        result: dict[str, dict[str, Any]] = {}
+        for _, encoded in rows:
+            payload = json.loads(encoded)
+            if payload.get("run_id") == run_id:
+                payload.pop("_writer_fencing_token", None)
+                result[payload["group_id"]] = payload
+        return result
+
+    def reconcile_open_group(self, group_id: str, *, evidence_ref: str) -> None:
+        if not evidence_ref or not evidence_ref.strip():
+            raise ValueError("S9_HUMAN_RECONCILIATION_EVIDENCE_REQUIRED")
+        if group_id not in self.active_reservations():
+            raise ValueError("S9_DURABLE_OPEN_GROUP_NOT_RESERVED")
+        self._append("OPEN_GROUP_RECONCILED", group_id, {"evidence_ref": evidence_ref.strip()})
+        self.recovery_required = True
 
     def reconcile(self, group_id: str, *, evidence_ref: str) -> None:
         if not evidence_ref or not evidence_ref.strip():

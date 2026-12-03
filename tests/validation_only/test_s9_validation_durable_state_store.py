@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import multiprocessing
+from contextlib import closing
 
 import pytest
-from contextlib import closing
 
 from application.composition.s9_validation_only_durable_state_store import (
     S9ValidationOnlyDurableStateStore,
@@ -20,7 +20,7 @@ def test_reservation_and_retry_state_survive_reconstruction_and_require_reconcil
     restored = S9ValidationOnlyDurableStateStore(path)
     assert restored.active_reservations() == {"G1": "12.5"}
     assert restored.pending_retries() == {
-        ("G1", "PUT"): {"retry_at": "2026-12-03T15:05:00+09:00", "attempt": 2}
+        ("G1", "PUT"): {"retry_at": "2026-12-03T15:05:00+09:00", "attempt": 2, "run_id": None}
     }
     assert restored.recovery_required is True
     with pytest.raises(RuntimeError, match="RECONCILIATION_REQUIRED"):
@@ -84,6 +84,10 @@ def test_bridge_does_not_auto_retry_restored_schedule_before_human_reconciliatio
     restored = S9ValidationOnlyDurableStateStore(path)
     bridge = object.__new__(VirtualMultiLegExecutionBridge)
     bridge.validation_only_s9_state_store = restored
+    from environments.virtual.position.virtual_position_lot_store import (
+        VirtualPositionLotStore,
+    )
+    bridge.position_lot_store = VirtualPositionLotStore()
     bridge._s9_recovery_required = True
     assert bridge.process_s9_entry_retries(datetime.now(timezone.utc)) == ()
 
@@ -136,3 +140,29 @@ def test_separate_process_writer_lease_fencing_rejects_stale_writer(tmp_path):
 
     with pytest.raises(RuntimeError, match="WRITER_LEASE_STALE"):
         parent_store.reserve("G3", "1")
+
+
+def test_projection_events_round_trip_by_run_id(tmp_path):
+    store = S9ValidationOnlyDurableStateStore(tmp_path / "s9-state.sqlite3")
+    execution = {
+        "run_id": "RUN-1", "group_id": "G1", "client_order_id": "C1",
+        "report": {"execution_id": "E1"},
+    }
+    store.record_execution_projection(execution)
+    store.record_group_projection("RUN-1", "G1", {"legs": []}, {"net_pnl": 1.25})
+    store.record_group_projection("RUN-2", "G2", {"legs": []}, {"net_pnl": 2.5})
+    assert store.execution_projections("RUN-1") == (execution,)
+    assert store.group_projections("RUN-1") == {
+        "G1": {"run_id": "RUN-1", "group_id": "G1", "group": {"legs": []}, "snapshot": {"net_pnl": 1.25}}
+    }
+
+
+def test_retry_reconciliation_keeps_open_group_reservation(tmp_path):
+    store = S9ValidationOnlyDurableStateStore(tmp_path / "s9-state.sqlite3")
+    store.reserve("G1", "10", run_id="RUN-1")
+    store.schedule_retry("G1", "CALL", "2026-12-03T15:05:00+09:00", 1, run_id="RUN-1")
+    store.reconcile_retries("G1", evidence_ref="human-confirmed-open-put")
+    assert store.pending_retries() == {}
+    assert store.active_reservations() == {"G1": "10"}
+    assert store.recovery_required is True
+    assert store.active_reservation_run_ids() == {"RUN-1"}

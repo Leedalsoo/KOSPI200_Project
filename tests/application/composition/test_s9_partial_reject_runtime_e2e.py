@@ -158,6 +158,55 @@ def test_s9_natural_signal_one_leg_rejection_keeps_filled_buy_leg_overnight(monk
         tuple(runner.s9_runtime_snapshot["execution_reports"]),
     )
 
+    # Simulate a clean process stop, then reconstruct the same logical run.
+    adapter.durable_state_store.release_writer_lease()
+    restarted_runner = HighSpeedVirtualRuntimeReplayRunner(
+        DATA,
+        run_id=run_id,
+        strategy_keys=(("track9_event_overnight_insurance", "3.0"),),
+        validation_only_synthetic=True,
+        validation_only_synthetic_manifest=MANIFEST,
+        validation_only_s9_contract_profile=CONTRACT,
+        validation_only_s9_risk_profile=RISK,
+        log_mode=ReplayLogMode.FAST,
+    )
+    restarted_runner.run(max_events=0)
+    restored_bridge = bridges[-1]
+    restored_adapter = restarted_runner.s9_validation_runtime_adapter
+    assert restarted_runner.s9_strategy.state.state == "OVERNIGHT_INSURANCE_PARTIAL"
+    restored_lots = tuple(restored_bridge.position_lot_store.open_lots())
+    restored_fees = tuple(restored_bridge.fee_ledger.snapshot(run_id=run_id))
+    assert restored_bridge.run_id == run_id
+    assert restored_lots == lots
+    assert restored_fees == fee_rows
+    assert restored_bridge.groups == bridge.groups
+    assert restored_bridge.position_groups.all() == bridge.position_groups.all()
+    assert restored_bridge.leg_positions == bridge.leg_positions
+    assert restored_bridge.provenance == bridge.provenance
+    assert restored_bridge.execution_legs == bridge.execution_legs
+    assert restored_bridge._applied_execution_fingerprints == bridge._applied_execution_fingerprints
+    assert restored_bridge._s9_recovery_required is True
+    assert restored_adapter._reserved == adapter._reserved
+    restored_snapshot = restored_bridge.position_groups.snapshot(lots[0].group_id)
+    assert restored_snapshot is not None
+    assert restored_snapshot.quote_freshness_verified is False
+
+    restored_account = (
+        restored_bridge.bundle.execution._authoritative_execute.__self__.vssf_runtime.account
+    )
+    original_account = bridge.bundle.execution._authoritative_execute.__self__.vssf_runtime.account
+    assert restored_account.positions == original_account.positions
+    assert restored_bridge.process_s9_entry_retries(datetime.now(timezone.utc)) == ()
+
+    # Human reconciliation acknowledges the open PUT but keeps its reservation
+    # until the actual close execution releases the group.
+    restored_bridge.reconcile_s9_recovery(
+        lots[0].group_id, evidence_ref="human-confirmed-open-put-after-restart"
+    )
+    assert restored_adapter._reserved == adapter._reserved
+    assert restored_bridge._s9_recovery_required is True
+    assert restored_bridge.position_lot_store.open_lots() == restored_lots
+
 
 class _PendingCallFirstBroker:
     def __init__(self, delegate):

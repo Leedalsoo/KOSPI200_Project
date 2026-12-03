@@ -1,39 +1,82 @@
 """Runtime-owned multi-leg execution bridge for the Virtual environment."""
 from __future__ import annotations
+
 import inspect
 from dataclasses import dataclass, replace
-from hashlib import sha256
-from decimal import Decimal
 from datetime import datetime, time, timedelta, timezone
+from decimal import Decimal
+from hashlib import sha256
+from types import SimpleNamespace
 from typing import Any, Callable, Sequence
 
+from application.composition.runtime_authoritative_risk_router_adapter import (
+    RiskRouterContext,
+    account_snapshot_to_risk_input,
+    route_from_runtime_authoritative_sources,
+)
+from application.composition.s9_validation_only_projection_codec import (
+    S9ValidationOnlyProjectionCodec,
+)
+from application.composition.strategy5_risk_diagnostic_jsonl import (
+    Strategy5RiskDiagnosticJsonl,
+)
+from contracts.futures_contract_spec import (
+    FuturesProductType,
+    KRXFuturesContractSpecSource,
+)
+from contracts.futures_identity_source_port import (
+    FuturesIdentitySourcePort,
+    FuturesInstrumentIdentity,
+    require_futures_identity,
+)
 from contracts.kis_option_product_spec import KIS_KOSPI200_OPTION_CONTRACT_MULTIPLIER
-from contracts.futures_contract_spec import FuturesProductType, KRXFuturesContractSpecSource
-from contracts.option_expiry import CanonicalOptionExpiryError, require_exact_option_expiry
-from contracts.types import BrokerOrderCommand, ExecutionReport, MultiLegExecutionPlan, OptionInstrumentIdentity
-from contracts.market_data_freshness import FreshnessVerdict, admits_freshness_verdict_for_identity, permits_risk_increasing_order
-from contracts.futures_identity_source_port import FuturesIdentitySourcePort, FuturesInstrumentIdentity, require_futures_identity
+from contracts.market_data_freshness import (
+    FreshnessVerdict,
+    admits_freshness_verdict_for_identity,
+    permits_risk_increasing_order,
+)
+from contracts.option_expiry import (
+    CanonicalOptionExpiryError,
+    require_exact_option_expiry,
+)
+from contracts.position_provenance import PositionLotProvenance, PositionRole
 from contracts.risk_guard import RiskGuardStatusSource
-from core.option.option_master import IOptionContractMaster
+from contracts.track9_fee_ledger import Track9FeeRecord
+from contracts.track9_position_read_models import (
+    Track9InsurancePositionReadModel,
+    Track9OptionPositionAttributionReadModel,
+)
+from contracts.types import (
+    BrokerOrderCommand,
+    ExecutionFill,
+    ExecutionReport,
+    MultiLegExecutionPlan,
+    OptionInstrumentIdentity,
+)
 from core.oms.oms_fsm import OrderStateMachine
-from core.oms.position_group import PositionGroup, PositionGroupLeg, PositionGroupLegPnL, PositionGroupRegistry, PositionGroupSnapshot, LegStatus
 from core.oms.order_router import StandardOrderRouter
+from core.oms.position_group import (
+    LegStatus,
+    PositionGroup,
+    PositionGroupLeg,
+    PositionGroupLegPnL,
+    PositionGroupRegistry,
+    PositionGroupSnapshot,
+)
+from core.option.option_master import IOptionContractMaster
+from core.risk.risk_approval_read_model import RiskApprovalReadModel, RiskApprovalRecord
 from core.risk.risk_config import RiskConfig
 from core.risk.risk_engine import RiskEngine, RiskGate
-from core.risk.risk_approval_read_model import RiskApprovalReadModel, RiskApprovalRecord
-from application.composition.strategy5_risk_diagnostic_jsonl import Strategy5RiskDiagnosticJsonl
-from application.composition.runtime_authoritative_risk_router_adapter import (
-    RiskRouterContext, route_from_runtime_authoritative_sources, account_snapshot_to_risk_input,
-)
-from core.runtime.reference_execution_pipeline import CanonicalRiskCommandAdapter
 from core.risk.risk_position import position_manager_to_risk_input
-from environments.virtual.execution.vssf_command_context_provider import CanonicalVSSFCommandContextProvider
-from contracts.position_provenance import PositionRole, PositionLotProvenance
-from contracts.track9_fee_ledger import Track9FeeRecord
-from environments.virtual.position.virtual_position_lot_store import VirtualPositionLotStore
-from environments.virtual.authoritative_vssf.track9_fee_ledger import VirtualTrack9FeeLedger
-from contracts.track9_position_read_models import (
-    Track9OptionPositionAttributionReadModel, Track9InsurancePositionReadModel,
+from core.runtime.reference_execution_pipeline import CanonicalRiskCommandAdapter
+from environments.virtual.authoritative_vssf.track9_fee_ledger import (
+    VirtualTrack9FeeLedger,
+)
+from environments.virtual.execution.vssf_command_context_provider import (
+    CanonicalVSSFCommandContextProvider,
+)
+from environments.virtual.position.virtual_position_lot_store import (
+    VirtualPositionLotStore,
 )
 
 
@@ -123,7 +166,7 @@ class VirtualMultiLegExecutionBridge:
         self.validation_only_track6_outbox_store = validation_only_track6_outbox_store
         self.validation_only_s9_state_store = validation_only_s9_state_store
         self.validation_only_s9_reconcile_callback = validation_only_s9_reconcile_callback
-        self._s9_recovery_required = bool(validation_only_s9_state_store is not None and validation_only_s9_state_store.pending_retries())
+        self._s9_recovery_required = bool(validation_only_s9_state_store is not None and validation_only_s9_state_store.recovery_required)
         self.ack = _AckAdapter(bundle.broker, before_submit=self._record_validation_only_submit_intent)
         self.router = StandardOrderRouter(order_state_machine=self.fsm, broker_adapter=self.ack)
         vssf = bundle.execution._authoritative_execute.__self__.vssf_runtime
@@ -163,11 +206,184 @@ class VirtualMultiLegExecutionBridge:
         ] = {}
         self._s9_retry_attempts: dict[tuple[str, str], int] = {}
         self._pending_attempt_ids: dict[str, str | None] = {}
+        self._restore_s9_durable_projections()
+
+    def _persist_s9_execution_projection(
+        self, *, plan: MultiLegExecutionPlan, leg: Any, identity: Any,
+        broker_command: BrokerOrderCommand | None, report: ExecutionReport,
+    ) -> None:
+        store = getattr(self, "validation_only_s9_state_store", None)
+        if store is None or getattr(self, "_s9_restoring", False):
+            return
+        plan_data = S9ValidationOnlyProjectionCodec.encode(plan)
+        for item in plan_data["legs"]:
+            if item["leg_id"] == leg.leg_id:
+                item["instrument_identity"] = S9ValidationOnlyProjectionCodec.encode(identity)
+        command_data = S9ValidationOnlyProjectionCodec.encode(broker_command)
+        if command_data is not None and not command_data.get("instrument_identity"):
+            command_data["instrument_identity"] = S9ValidationOnlyProjectionCodec.encode(identity)
+        store.record_execution_projection({
+            "run_id": self.run_id,
+            "group_id": plan.group_id,
+            "client_order_id": report.client_order_id,
+            "leg_id": leg.leg_id,
+            "plan": plan_data,
+            "identity": S9ValidationOnlyProjectionCodec.encode(identity),
+            "command": command_data,
+            "report": S9ValidationOnlyProjectionCodec.encode(report),
+        })
+
+    def _restore_s9_account_fills(
+        self, *, plan: MultiLegExecutionPlan, leg: Any,
+        identity: OptionInstrumentIdentity | None, command: BrokerOrderCommand,
+        report: ExecutionReport,
+    ) -> None:
+        if not report.filled_quantity:
+            return
+        if identity is None:
+            raise RuntimeError("S9_DURABLE_EXECUTION_IDENTITY_MISSING")
+        execution_owner = getattr(self.bundle.execution, "_authoritative_execute", None)
+        runtime = getattr(getattr(execution_owner, "__self__", None), "vssf_runtime", None)
+        account = getattr(runtime, "account", None)
+        apply_execution = getattr(account, "apply_execution", None)
+        if not callable(apply_execution):
+            raise RuntimeError("S9_DURABLE_VSSF_ACCOUNT_RESTORE_UNSUPPORTED")
+        fills = report.execution_fills
+        if not fills:
+            if not report.execution_id or report.execution_price is None or report.execution_timestamp is None:
+                raise RuntimeError("S9_DURABLE_EXECUTION_FILL_FIELDS_MISSING")
+            fills = (ExecutionFill(
+                execution_id=str(report.execution_id),
+                filled_quantity=int(report.filled_quantity),
+                execution_price=Decimal(str(report.execution_price)),
+                execution_timestamp=report.execution_timestamp,
+                fee=Decimal(str(report.fee or 0)),
+            ),)
+        for fill in fills:
+            apply_execution(SimpleNamespace(
+                exec_id=fill.execution_id,
+                client_order_id=report.client_order_id,
+                track_id=command.track_id or plan.strategy_id,
+                strategy_id=plan.strategy_id,
+                group_id=plan.group_id,
+                leg_id=leg.leg_id,
+                instrument_id=identity.instrument_id,
+                identity_source=identity.identity_source,
+                symbol=identity.symbol,
+                asset_type="OPTION",
+                option_type=identity.option_type,
+                strike=identity.strike,
+                expiry=identity.expiry,
+                side=command.side,
+                executed_qty=fill.filled_quantity,
+                executed_price=fill.execution_price,
+                fee=fill.fee,
+                contract_multiplier=identity.contract_multiplier,
+                timestamp=fill.execution_timestamp,
+            ))
+        account.unrealized_pnl = Decimal("0")
+        account.used_margin = account.margin_engine.calculate_used_margin(account.positions)
+        account.free_margin = account.margin_engine.calculate_free_margin(
+            account.balance + account.realized_pnl, account.used_margin
+        )
+
+    def _restore_s9_durable_projections(self) -> None:
+        store = getattr(self, "validation_only_s9_state_store", None)
+        if store is None:
+            return
+        pending_run_ids = store.pending_run_ids()
+        if store.recovery_required:
+            if len(pending_run_ids) != 1:
+                raise RuntimeError("S9_DURABLE_RECOVERY_RUN_ID_AMBIGUOUS")
+            if self.run_id not in pending_run_ids:
+                raise RuntimeError("S9_DURABLE_RECOVERY_RUN_ID_MISMATCH")
+        self._s9_restoring = True
+        try:
+            for payload in store.execution_projections(self.run_id):
+                plan = S9ValidationOnlyProjectionCodec.plan(payload["plan"])
+                prior_plan = self._group_plans.get(plan.group_id)
+                if prior_plan is not None:
+                    prior_identities = {
+                        item.leg_id: item.instrument_identity
+                        for item in prior_plan.legs
+                        if item.instrument_identity is not None
+                    }
+                    plan = replace(plan, legs=tuple(
+                        replace(
+                            item,
+                            instrument_identity=item.instrument_identity or prior_identities.get(item.leg_id),
+                        )
+                        for item in plan.legs
+                    ))
+                leg = next(
+                    (item for item in plan.legs if item.leg_id == payload["leg_id"]),
+                    None,
+                )
+                if leg is None:
+                    raise RuntimeError("S9_DURABLE_EXECUTION_LEG_MISSING")
+                identity = S9ValidationOnlyProjectionCodec.identity(payload.get("identity"))
+                if identity is None:
+                    raise RuntimeError("S9_DURABLE_EXECUTION_IDENTITY_MISSING")
+                command_data = payload.get("command")
+                if command_data:
+                    command = S9ValidationOnlyProjectionCodec.command(command_data)
+                else:
+                    command = BrokerOrderCommand(
+                        client_order_id=payload["client_order_id"],
+                        instrument_id=identity.instrument_id,
+                        side=leg.side,
+                        quantity=leg.quantity,
+                        order_type="LIMIT",
+                        broker_symbol=identity.symbol,
+                        instrument_identity=identity,
+                        asset_type="OPTION",
+                        requested_price=leg.requested_price,
+                        strategy_id=plan.strategy_id,
+                        order_purpose=plan.purpose,
+                        track_id=plan.strategy_id,
+                        tag_id=leg.leg_id,
+                        group_id=plan.group_id,
+                        leg_id=leg.leg_id,
+                        position_role=leg.position_role,
+                    )
+                report = S9ValidationOnlyProjectionCodec.report(payload["report"])
+                self._group_plans[plan.group_id] = plan
+                self._group_strategy_by_id[plan.group_id] = plan.strategy_id
+                if plan.attempt_id:
+                    self._pending_attempt_ids[plan.group_id] = plan.attempt_id
+                self._apply_reconciled_execution(
+                    plan=plan, leg=leg, identity=identity,
+                    broker_command=command, report=report,
+                )
+                if report.filled_quantity > 0:
+                    self._restore_s9_account_fills(
+                        plan=plan, leg=leg, identity=identity,
+                        command=command, report=report,
+                    )
+                self.groups.setdefault(plan.group_id, []).append(report)
+                if (
+                    payload.get("command")
+                    and report.status.upper() in {"NEW", "OPEN", "PENDING", "UNKNOWN", "PARTIALLY_FILLED"}
+                    and report.remaining_quantity > 0
+                ):
+                    self.pending_legs[report.client_order_id] = (plan, leg, command)
+        finally:
+            self._s9_restoring = False
+
+        for group_id, payload in store.group_projections(self.run_id).items():
+            group = S9ValidationOnlyProjectionCodec.group(payload["group"])
+            if group_id in self.position_groups.all():
+                self.position_groups.replace(group)
+            else:
+                self.position_groups.register(group)
+            snapshot = S9ValidationOnlyProjectionCodec.snapshot(payload["snapshot"])
+            self.position_groups.update_snapshot(snapshot)
+        self._s9_recovery_required = bool(store.recovery_required)
 
     def _persist_s9_retry(self, group_plan: MultiLegExecutionPlan, leg: Any, retry_at: datetime, attempt: int) -> None:
         store = getattr(self, 'validation_only_s9_state_store', None)
         if store is not None:
-            store.schedule_retry(group_plan.group_id, leg.leg_id, retry_at.isoformat(), attempt)
+            store.schedule_retry(group_plan.group_id, leg.leg_id, retry_at.isoformat(), attempt, run_id=self.run_id)
 
     def _record_validation_only_submit_intent(self, command: BrokerOrderCommand) -> None:
         store = getattr(self, "validation_only_track6_outbox_store", None)
@@ -630,6 +846,7 @@ class VirtualMultiLegExecutionBridge:
     ) -> MultiLegExecutionPlan:
         """Build a close plan from authoritative lots, optionally scoped to an asset class."""
         from collections import defaultdict
+
         from contracts.types import ExecutionLeg
 
         candidate_lots = tuple(
@@ -1001,7 +1218,7 @@ class VirtualMultiLegExecutionBridge:
 
     def _apply_reconciled_execution(
         self, *, plan: MultiLegExecutionPlan, leg: Any, identity: Any,
-        broker_command: BrokerOrderCommand, report: ExecutionReport,
+        broker_command: BrokerOrderCommand | None, report: ExecutionReport,
     ) -> None:
         if report.client_order_id != broker_command.client_order_id:
             raise RuntimeError("MULTI_LEG_EXECUTION_ORDER_LINEAGE_MISMATCH")
@@ -1083,6 +1300,9 @@ class VirtualMultiLegExecutionBridge:
                 "contract_multiplier": str(identity.contract_multiplier),
                 "identity_source": identity.identity_source or "",
             }
+            self._persist_s9_execution_projection(
+                plan=plan, leg=leg, identity=identity, broker_command=broker_command, report=report
+            )
             return
 
         # Validate every fill ID against the applied ledger before mutating any
@@ -1101,8 +1321,12 @@ class VirtualMultiLegExecutionBridge:
             if prior_fingerprint is not None and prior_fingerprint != fingerprint:
                 raise RuntimeError("MULTI_LEG_EXECUTION_ID_CONFLICT_RECONCILIATION_REQUIRED")
 
-        from environments.virtual.position.virtual_position_aggregate import VirtualPositionAggregate
-        from environments.virtual.position.virtual_position_fill_adapter import VirtualPositionFillAdapter
+        from environments.virtual.position.virtual_position_aggregate import (
+            VirtualPositionAggregate,
+        )
+        from environments.virtual.position.virtual_position_fill_adapter import (
+            VirtualPositionFillAdapter,
+        )
         leg_position = self.leg_positions.get(identity.instrument_id)
         if leg_position is None:
             leg_position = VirtualPositionAggregate(instrument_id=identity.instrument_id)
@@ -1231,6 +1455,9 @@ class VirtualMultiLegExecutionBridge:
             leg_position = candidate_position
 
         if not prepared:
+            self._persist_s9_execution_projection(
+                plan=plan, leg=leg, identity=identity, broker_command=broker_command, report=report
+            )
             return
 
         # Each fill keeps its existing independent commit/replay boundary, but
@@ -1270,6 +1497,9 @@ class VirtualMultiLegExecutionBridge:
                     else:
                         mapping[key] = previous
                 raise
+        self._persist_s9_execution_projection(
+            plan=plan, leg=leg, identity=identity, broker_command=broker_command, report=report
+        )
 
     def _claim_group_strategy_identity(self, plan: MultiLegExecutionPlan) -> None:
         """Prevent one run-local group key from mixing multiple strategies."""
@@ -1559,6 +1789,19 @@ class VirtualMultiLegExecutionBridge:
                 reports.append(ExecutionReport(client_order_id, None, None, "REJECTED", 0, leg.quantity, None, None,
                     rejected_reason=reason, group_id=plan.group_id, leg_id=leg.leg_id))
             merged_reports = self._merge_group_reports(group_plan, reports)
+            for rejected_report in reports:
+                if rejected_report.filled_quantity > 0:
+                    continue
+                rejected_leg = next(
+                    item for item in group_plan.legs if item.leg_id == rejected_report.leg_id
+                )
+                self._persist_s9_execution_projection(
+                    plan=group_plan,
+                    leg=rejected_leg,
+                    identity=self.identity_for_leg(group_plan, rejected_leg),
+                    broker_command=None,
+                    report=rejected_report,
+                )
             group_legs_list = []
             for group_leg in group_plan.legs:
                 identity = self.identity_for_leg(group_plan, group_leg)
@@ -1581,7 +1824,9 @@ class VirtualMultiLegExecutionBridge:
 
         track2_next_leg_id = None
         if plan.strategy_id == "track2_asymmetric_trap" and str(plan.purpose or "").upper() != "TRAP_CLOSE":
-            from core.strategy.track2_entry_sequence import evaluate_track2_entry_progress
+            from core.strategy.track2_entry_sequence import (
+                evaluate_track2_entry_progress,
+            )
             progress = evaluate_track2_entry_progress(
                 group_plan, self.groups.get(group_plan.group_id, ())
             )
@@ -1620,6 +1865,10 @@ class VirtualMultiLegExecutionBridge:
                         execution_price=None, execution_timestamp=None,
                         rejected_reason=result.rejection_reason, group_id=plan.group_id, leg_id=leg.leg_id,
                     ))
+                    self._persist_s9_execution_projection(
+                        plan=plan, leg=leg, identity=identity,
+                        broker_command=broker_command, report=reports[-1],
+                    )
                     continue
                 raw = self.ack.last_report
                 raw_status = str(getattr(raw, "status", "")).strip().upper() if raw is not None else ""
@@ -1645,6 +1894,10 @@ class VirtualMultiLegExecutionBridge:
                     reports.append(ExecutionReport(client_order_id, None, None, "REJECTED", 0, leg.quantity, None, None,
                         rejected_reason=getattr(risk_evaluation, "rejection_reason", None) or "RISK_REJECTED_AFTER_PREFLIGHT",
                         group_id=plan.group_id, leg_id=leg.leg_id))
+                self._persist_s9_execution_projection(
+                    plan=plan, leg=leg, identity=identity,
+                    broker_command=broker_command, report=reports[-1],
+                )
                 continue
             approved += 1
             routed += 1
@@ -1925,6 +2178,13 @@ class VirtualMultiLegExecutionBridge:
             )
             snapshot = replace(snapshot, **evidence)
         self.position_groups.update_snapshot(snapshot)
+        if self.validation_only_s9_state_store is not None:
+            self.validation_only_s9_state_store.record_group_projection(
+                self.run_id,
+                group_plan.group_id,
+                S9ValidationOnlyProjectionCodec.encode(group),
+                S9ValidationOnlyProjectionCodec.encode(snapshot),
+            )
         result = MultiLegExecutionResult(
             group_id=group_plan.group_id,
             strategy_id=group_plan.strategy_id,
@@ -2393,12 +2653,21 @@ class VirtualMultiLegExecutionBridge:
         store = getattr(self, 'validation_only_s9_state_store', None)
         if store is None:
             raise RuntimeError('S9_DURABLE_STATE_STORE_REQUIRED')
-        callback = getattr(self, 'validation_only_s9_reconcile_callback', None)
-        if callback is not None:
-            callback(group_id, evidence_ref=evidence_ref)
+        open_lots = tuple(
+            lot for lot in self.position_lot_store.open_lots()
+            if str(getattr(lot, "group_id", "")) == str(group_id)
+        )
+        if open_lots:
+            if any(key[0] == group_id for key in store.pending_retries()):
+                store.reconcile_retries(group_id, evidence_ref=evidence_ref)
+            store.reconcile_open_group(group_id, evidence_ref=evidence_ref)
         else:
-            store.reconcile(group_id, evidence_ref=evidence_ref)
-        self._s9_recovery_required = bool(store.pending_retries())
+            callback = getattr(self, "validation_only_s9_reconcile_callback", None)
+            if callback is not None:
+                callback(group_id, evidence_ref=evidence_ref)
+            else:
+                store.reconcile(group_id, evidence_ref=evidence_ref)
+        self._s9_recovery_required = bool(store.recovery_required)
 
     def _merge_group_reports(
         self, group_plan: MultiLegExecutionPlan, new_reports: Sequence[ExecutionReport]

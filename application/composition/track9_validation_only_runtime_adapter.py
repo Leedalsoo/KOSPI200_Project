@@ -346,7 +346,7 @@ class Track9ValidationOnlyRuntimeAdapter:
                 if gross > self.evidence.max_gross_premium_krw or gross > self.evidence.max_loss_krw:
                     raise ValueError("S9_VALIDATION_SYNTHETIC_PREMIUM_RISK_LIMIT_EXCEEDED")
                 if group_id not in self._reserved:
-                    self.durable_state_store.reserve(group_id, str(gross), max_concurrent_groups=self.evidence.max_concurrent_groups)
+                    self.durable_state_store.reserve(group_id, str(gross), max_concurrent_groups=self.evidence.max_concurrent_groups, run_id=self.run_id)
                     self._reserved[group_id] = gross
             self.risk_audit_records.append({
                 "run_id": self.run_id, "scenario_id": self.evidence.scenario_id,
