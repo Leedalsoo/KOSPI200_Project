@@ -54,13 +54,14 @@ This is a proposed validation-only recovery contract, not yet implemented or app
 
 ### Test-first defects and evidence
 - D-033 (Low): the first store implementation used SQLite connection context managers as if they closed connections; on Windows the journal file remained locked during cleanup. Fixed all store connection scopes with contextlib.closing; added a file-handle release regression test.
-- S9 focused tests: 30 passed.
-- tests/validation_only: 185 passed.
+- S9 focused tests: 32 passed.
+- tests/validation_only: 186 passed.
 - Full repository pytest: 1,925 passed / 0 skipped / 0 failed (146.44s); tests/validation_only: 185 passed / 0 skipped / 0 failed (5.72s); S9 focused: 30 passed.
 
 ### Remaining OPEN ? T4 is not closed
-- Writer ownership lease/fencing generation and a true separate-process writer test are not yet implemented. SQLite transaction serialization alone is not claimed as a complete stale-writer fencing contract.
+- Added a database-backed writer lease with a five-second expiry and monotonically increasing fencing token on takeover. A stale writer whose token was superseded is rejected. A separate-process regression proves active-lease rejection, takeover after explicit release, and stale-writer rejection. The adapter releases the lease only after all reservations and retries are terminal.
 - The journal persists reservation/retry intent, but does not yet restore execution reports, PositionLot, FeeLedger, and all Bridge projections after restart. No automatic retry is permitted until this boundary is closed or an explicitly accepted operating restriction is recorded.
 - Stage 1-C account daily-loss/allocation/concurrent-position values remain null/fail-closed.
 - Provider ACK/idempotency, official KIS/KRX identity/contract fields, actual costs/margin, and real account reconciliation remain Stage 6 only.
 - Verdict remains STAGE3_4_PARTIAL / VALIDATION_ONLY_RECOVERY_GATE_PASS / T4_NOT_CLOSED / NOT_READY_FOR_LIVE.
+- Follow-up code commit 8f0bdba04ec1e039a4a55ba4859d2ce1965105fb adds the five-second writer lease, monotonically increasing fencing token, stale-writer rejection, and idle lease release; non-force pushed.

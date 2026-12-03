@@ -14,15 +14,20 @@
     "hash_chain_verified_on_open": true,
     "begin_immediate_serialized_write": true,
     "atomic_synthetic_group_limit": true,
-    "explicit_connection_closure": true
+    "explicit_connection_closure": true,
+    "writer_lease_fencing": true,
+    "monotonic_fencing_token": true,
+    "writer_lease_ttl_seconds": 5,
+    "lease_release_when_idle": true
   },
   "tests": {
-    "s9_focused": "30 passed / 0 failed",
-    "validation_only": "185 passed / 0 skipped / 0 failed (5.72s)",
-    "full_pytest": "1925 passed / 0 skipped / 0 failed (146.44s)",
+    "s9_focused": "32 passed / 0 failed",
+    "validation_only": "186 passed / 0 skipped / 0 failed (6.93s)",
+    "full_pytest": "1926 passed / 0 skipped / 0 failed (149.45s)",
     "compileall": "PASS",
     "ruff_select_F821_F841": "PASS",
-    "git_diff_check": "PASS"
+    "git_diff_check": "PASS",
+    "separate_process_writer_fencing": "PASS"
   },
   "defect": {
     "id": "D-033",
@@ -32,8 +37,6 @@
     "regression": "test_store_releases_sqlite_file_handles_after_operations"
   },
   "open": [
-    "Explicit writer owner lease and fencing generation",
-    "True separate-process writer regression",
     "Restart restoration of execution reports, PositionLot, FeeLedger and complete Bridge projections",
     "Stage 1-C account risk values remain null/fail-closed",
     "Stage 6 official provider and KIS/KRX contract boundaries"
@@ -62,8 +65,9 @@
   "git": {
     "code_commit": "e9c53ca20f6594676299beacd51de84b85d54678",
     "code_push": "non-force",
-    "origin_project200_head": "e9c53ca20f6594676299beacd51de84b85d54678",
+    "origin_project200_head": "8f0bdba04ec1e039a4a55ba4859d2ce1965105fb",
     "root_checkout_mutated": false,
-    "root_dirty_untracked_preserved": 204
+    "root_dirty_untracked_preserved": 204,
+    "followup_code_commit": "8f0bdba04ec1e039a4a55ba4859d2ce1965105fb"
   }
 }

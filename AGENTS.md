@@ -6,8 +6,8 @@
 - Wired the journal into Track9ValidationOnlyRuntimeAdapter, factory, and S9 retry bridge. Reservation gross premium, retry due timestamp and attempt count persist across reconstruction.
 - Restart with unresolved reservation/retry restores the fail-closed state: new S9 entry is rejected and retry processing returns no action. Retry requires explicit human reconciliation with a non-empty evidence reference; there is no automatic resubmit.
 - D-033 (low): SQLite connection handles were not closed by the connection context manager. Reproduced by Windows journal cleanup, fixed with contextlib.closing; added file-handle regression.
-- Tests: Full pytest: 1,925 passed / 0 skipped / 0 failed (146.44s); tests/validation_only: 185 passed / 0 skipped / 0 failed (5.72s); S9 focused: 30 passed.
-- OPEN: explicit owner lease/fencing generation and an actual multi-process writer test; restart restoration of execution reports, PositionLot, FeeLedger and complete Bridge projections; Stage 1-C account risk values remain null/fail-closed.
+- Tests: Full pytest: 1,926 passed / 0 skipped / 0 failed (149.45s); tests/validation_only: 186 passed / 0 skipped / 0 failed (6.93s); S9 focused: 32 passed.
+- SQLite writer lease/fencing and a true separate-process writer regression now PASS. OPEN: restart restoration of execution reports, PositionLot, FeeLedger and complete Bridge projections; Stage 1-C account risk values remain null/fail-closed.
 - This is validation-only synthetic plumbing. No Live/REAL_VTS/real account/order/provider API, collector restart, new collection, .env, token, scheduler or operating setting was touched.
 - T4 remains open; Stage 4 is not started. Detailed implementation report: docs/A10_S6_S9_STAGE3_4_DURABLE_RECOVERY_AUDIT.md.
 
@@ -3265,3 +3265,4 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - Current verdict: `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`. Details: `docs/A10_V6_VALIDATION_ONLY_REPORT_20261202.md`, Notion No.1966, defect ledger D-025.
 
 - Stage 6 Validation-only final report: `docs/A10_STAGE6_VALIDATION_REPORT_20261202.md`. Report is complete within approved scope, with 6-3/6-5/6-8 authoritative inputs explicitly OPEN. Overall readiness remains `NOT_READY_FOR_LIVE`.
+- Follow-up code commit 8f0bdba04ec1e039a4a55ba4859d2ce1965105fb adds the five-second writer lease, monotonically increasing fencing token, stale-writer rejection, and idle lease release; non-force pushed.
