@@ -1,3 +1,14 @@
+## 2026-12-03 A10 Stage 3-4 - S9 durable reservation/retry audit
+
+- Verdict: `STAGE3_4_PARTIAL / VALIDATION_ONLY_AUDIT_COMPLETE / DURABLE_RECOVERY_OPEN / T4_NOT_CLOSED / NOT_READY_FOR_LIVE`.
+- Current 1-D candidates are S6 + S9 (S6 ? S9), superseding earlier S6-only Stage 3-4 scope in No.1945/1950. S9 policy No.1661/1980 is already fixed; No.1885 remains Track7/S7 only and is not S9 evidence.
+- S9 `_reserved` is instance-local with process-local RLock only. S9 Bridge retry schedule/attempt dictionaries are instance-local and are lost on Bridge reconstruction. Factory has no S9 durable store injection; S6 stores are not S9 proof.
+- Read-only audit found no newly reproducible source defect; no code/test change and no new defect-ledger row. Reused No.1984 248-pass and No.1985 full pytest 1,919 / 0 skipped, validation_only 179 / 0 skipped; no duplicate tests rerun.
+- OPEN: S9 durable reservation source/restore, cross-process serialization/fencing, retry timer persistence, and report/PositionLot/FeeLedger/Bridge projection restoration. Proposed safe validation-only approach is hash-chained journal + fail-closed restart reconciliation before any retry; no automatic resubmit.
+- Stage 1-C account risk values remain null/fail-closed. Provider ACK/official KIS/KRX fields remain Stage 6 only. T4 remains open.
+- Detailed: [No.1986 Stage 3-4 audit](https://app.notion.com/p/42b5f4f6eaa181b2aff7d16c64ff95e1).
+- Report: `docs/A10_S6_S9_STAGE3_4_DURABLE_RECOVERY_AUDIT.md`; evidence: `reports/synth/A10_S6_S9_STAGE3_4_DURABLE_RECOVERY_AUDIT_20261203.json`.
+
 ## 2026-12-03 A10 Stage 3-3 - T4 X3 termination review
 
 - Verdict: `STAGE3_3_COMPLETE / VALIDATION_ONLY_PASS(scope=S6/S9 matrix + full repository regression) / T4_CLOSE_PENDING_STAGE3_4 / NOT_READY_FOR_LIVE`.

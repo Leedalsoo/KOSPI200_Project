@@ -1,0 +1,63 @@
+{
+  "report_version": "A10-S6-S9-STAGE3-4-AUDIT-v1",
+  "date": "2026-12-03",
+  "scope": "S9 validation-only synthetic runtime; read-only source audit",
+  "verdict": "STAGE3_4_PARTIAL",
+  "validation_only_audit_complete": true,
+  "durable_recovery_open": true,
+  "t4_closed": false,
+  "not_ready_for_live": true,
+  "baseline": {
+    "origin_project200_head": "e073424ee70a3bddca07ec4e51b4e74c5498adf6",
+    "root_head": "d21f6ab3450b58f03627feee05455cef1afd1cf6",
+    "root_dirty_untracked_count": 204
+  },
+  "findings": [
+    {
+      "area": "S9 reservation",
+      "file": "application/composition/track9_validation_only_runtime_adapter.py",
+      "state": "instance-local _reserved + process-local RLock; no durable/cross-process owner/fencing/restore"
+    },
+    {
+      "area": "S9 retry",
+      "file": "application/composition/virtual_multi_leg_execution.py",
+      "state": "instance-local _s9_retry_schedule and _s9_retry_attempts; no persistence/restore"
+    },
+    {
+      "area": "S9 factory wiring",
+      "file": "application/composition/automated_virtual_runtime_factory.py",
+      "state": "S6 outbox only; no S9 durable store injection"
+    },
+    {
+      "area": "No.1885",
+      "state": "Track7/S7 only; not S9 evidence"
+    }
+  ],
+  "defects_reproduced": 0,
+  "code_changes": 0,
+  "tests_rerun": 0,
+  "reused_evidence": {
+    "no1984": "S9 related focused + validation_only 248 passed",
+    "no1985": "full pytest 1919 passed / 0 skipped; validation_only 179 passed / 0 skipped"
+  },
+  "open": [
+    "S9 durable reservation source and restore",
+    "Cross-process writer serialization and fencing generation",
+    "Retry schedule and attempt persistence",
+    "Restart reconciliation of execution reports, PositionLots, FeeLedger and Bridge projections",
+    "Stage 1-C account risk values null/fail-closed",
+    "Stage 6 provider and official KIS/KRX contract boundaries"
+  ],
+  "safety": {
+    "live": false,
+    "real_vts": false,
+    "real_account": false,
+    "order_api": false,
+    "provider_api": false,
+    "collector_restart": false,
+    "new_collection": false,
+    "env_or_token_changes": false,
+    "scheduler_or_operating_config_changes": false,
+    "root_mutated": false
+  }
+}
