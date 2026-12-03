@@ -1,0 +1,196 @@
+{
+  "acceptance": {
+    "s6_reused": "PASS",
+    "s9_atm_pair": "PASS",
+    "s9_close_insurance": "PASS",
+    "s9_exact_15_00_entry": "PASS",
+    "s9_fast_detailed_parity": "PASS",
+    "s9_fee_inclusive_pnl": "PASS",
+    "s9_final_flat": "PASS",
+    "s9_stop_loss": "PASS"
+  },
+  "candidate_order": [
+    "S6",
+    "S9"
+  ],
+  "candidate_scope": [
+    "S6",
+    "S9"
+  ],
+  "execution_unit": "one strategy / one contract; sequential isolated validation only",
+  "kis_api_allowed": false,
+  "live_orders_allowed": false,
+  "manifest_hash_policy": "Temporary manifest output_path is run-specific; dataset and detailed trace SHA-256 are stable replay artifacts.",
+  "production_runtime_eligible": false,
+  "real_account_allowed": false,
+  "real_vts_allowed": false,
+  "s6_reused": {
+    "dataset_sha256": "72a04ed4e148885d046b14b7b927562ffc09a9b3077542549f3daba277291b1a",
+    "events": 59475,
+    "fills": 4,
+    "final_flat": true,
+    "first_rank": 5,
+    "master_sha256": "eb78597df59de187cb198b2c65ea50bd5e4892ac92d1e2cc4577c98598b9e3c7",
+    "notion": "No.1954",
+    "raw_manifest_sha256": "572245f40603b001b4791f8b8283966a4de79e0ae6188b09a4ba61ecbbd53cc2",
+    "raw_sha256": "e1267bfe1e6d0638044f395f43a6ada525423c1c18920369f3ee0707ba2d8a40",
+    "rejected": 0,
+    "runtime_failures": 0,
+    "signals": 4,
+    "timeout_split": "per_order",
+    "trace_sha256": "fcffd4b5a3c3822ef6f5f8869c80cf23c1d158d14c98f90bc3017608f133a8f0",
+    "verdict": "VALIDATION_ONLY_PASS(scope=synthetic_premium_overlay_full_lifecycle)"
+  },
+  "s9_shadow_replay": [
+    {
+      "branch": "close_insurance",
+      "dataset_rows": 46668,
+      "dataset_sha256": "35335e923c02c2e1832cd82863ca613b2a45e1c315d960b6de69b5bd7a562ff9",
+      "expected_action": "CLOSE_INSURANCE",
+      "next_open_synthetic": "834.71784",
+      "opening_move": "0.012",
+      "previous_close_proxy": "824.82",
+      "runs": [
+        {
+          "account_positions": {},
+          "events": 46668,
+          "exit_reason": "OPENING_MOVE_AT_OR_ABOVE_1PCT_CLOSE_INSURANCE",
+          "fee_records": 4,
+          "fee_total_krw": "500",
+          "filled": 4,
+          "gross_pnl_krw": "290674.4000000002",
+          "mode": "fast",
+          "net_pnl_krw": "290174.4000000002",
+          "open_lots": 0,
+          "realized_pnl_krw": "290674.4000000002",
+          "rejected": 0,
+          "routed": 4,
+          "run_id": "A10-S9-STAGE4-1-CLOSE_INSURANCE-fast-20261203",
+          "runtime_failures": [],
+          "signals": 2,
+          "strategy_state": "OVERNIGHT_INSURANCE_CLOSED",
+          "trace_sha256": null,
+          "trace_status": "DISABLED_FAST_MODE",
+          "unrealized_pnl_krw": "0.0"
+        },
+        {
+          "account_positions": {},
+          "events": 46668,
+          "exit_reason": "OPENING_MOVE_AT_OR_ABOVE_1PCT_CLOSE_INSURANCE",
+          "fee_records": 4,
+          "fee_total_krw": "500",
+          "filled": 4,
+          "gross_pnl_krw": "290674.4000000002",
+          "mode": "detailed",
+          "net_pnl_krw": "290174.4000000002",
+          "open_lots": 0,
+          "realized_pnl_krw": "290674.4000000002",
+          "rejected": 0,
+          "routed": 4,
+          "run_id": "A10-S9-STAGE4-1-CLOSE_INSURANCE-detailed-20261203",
+          "runtime_failures": [],
+          "signals": 2,
+          "strategy_state": "OVERNIGHT_INSURANCE_CLOSED",
+          "trace_sha256": "928ba447a56e8b79d647d4e4e2e934e2b74ad926a817ffa6c0eea042bd8eda84",
+          "trace_status": "CONNECTED",
+          "unrealized_pnl_krw": "0.0"
+        }
+      ],
+      "scenario_id": "A10_S9_STAGE4_1_CLOSE_INSURANCE_20261203"
+    },
+    {
+      "branch": "stop_loss",
+      "dataset_rows": 46668,
+      "dataset_sha256": "2d44a788adc47d9dc2a12c77899dd1393462d2c2d4fdb19577a1c0e8514606e9",
+      "expected_action": "STOP_LOSS",
+      "next_open_synthetic": "828.94410",
+      "opening_move": "0.005",
+      "previous_close_proxy": "824.82",
+      "runs": [
+        {
+          "account_positions": {},
+          "events": 46668,
+          "exit_reason": "OPENING_MOVE_BELOW_1PCT_STOP_LOSS",
+          "fee_records": 4,
+          "fee_total_krw": "500",
+          "filled": 4,
+          "gross_pnl_krw": "88593.50000000009",
+          "mode": "fast",
+          "net_pnl_krw": "88093.50000000009",
+          "open_lots": 0,
+          "realized_pnl_krw": "88593.50000000009",
+          "rejected": 0,
+          "routed": 4,
+          "run_id": "A10-S9-STAGE4-1-STOP_LOSS-fast-20261203",
+          "runtime_failures": [],
+          "signals": 2,
+          "strategy_state": "OVERNIGHT_INSURANCE_CLOSED",
+          "trace_sha256": null,
+          "trace_status": "DISABLED_FAST_MODE",
+          "unrealized_pnl_krw": "0.0"
+        },
+        {
+          "account_positions": {},
+          "events": 46668,
+          "exit_reason": "OPENING_MOVE_BELOW_1PCT_STOP_LOSS",
+          "fee_records": 4,
+          "fee_total_krw": "500",
+          "filled": 4,
+          "gross_pnl_krw": "88593.50000000009",
+          "mode": "detailed",
+          "net_pnl_krw": "88093.50000000009",
+          "open_lots": 0,
+          "realized_pnl_krw": "88593.50000000009",
+          "rejected": 0,
+          "routed": 4,
+          "run_id": "A10-S9-STAGE4-1-STOP_LOSS-detailed-20261203",
+          "runtime_failures": [],
+          "signals": 2,
+          "strategy_state": "OVERNIGHT_INSURANCE_CLOSED",
+          "trace_sha256": "c8b11ff1ce00f2d3975d96561fbf82a5422b190e88294c5b023f7fb0655f6300",
+          "trace_status": "CONNECTED",
+          "unrealized_pnl_krw": "0.0"
+        }
+      ],
+      "scenario_id": "A10_S9_STAGE4_1_STOP_LOSS_20261203"
+    }
+  ],
+  "s9_source_audit": {
+    "duplicate_sequences": 0,
+    "entry_anchor_price": "825.27",
+    "entry_anchor_time": "2026-11-13T14:59:59.257051+09:00",
+    "h0iocnt0_execution_records": 0,
+    "index_observations": 23332,
+    "last_index_price": "824.82",
+    "last_index_time": "2026-11-13T15:30:30.858857+09:00",
+    "master_codes": {
+      "CALL": "B01612825",
+      "PUT": "C01612825"
+    },
+    "master_codes_in_raw_quotes": true,
+    "master_labels": {
+      "CALL": "C 202612   825.0",
+      "PUT": "P 202612   825.0"
+    },
+    "master_sha256": "eb78597df59de187cb198b2c65ea50bd5e4892ac92d1e2cc4577c98598b9e3c7",
+    "payload_hash_mismatches": 0,
+    "raw_manifest_sha256": "572245f40603b001b4791f8b8283966a4de79e0ae6188b09a4ba61ecbbd53cc2",
+    "raw_record_count": 142161,
+    "raw_sha256": "e1267bfe1e6d0638044f395f43a6ada525423c1c18920369f3ee0707ba2d8a40",
+    "selected_atm_strike": "825.00",
+    "time_reversals": 0,
+    "tr_id_counts": {
+      "H0IOASP0": 118828,
+      "H0UPCNT0": 23333
+    }
+  },
+  "schema_version": "a10-s6-s9-stage4-1-shadow-replay-v1",
+  "unverified": [
+    "No official previous close/next open; previous close is final-tick proxy and next open synthetic.",
+    "No H0IOCNT0 option executions; option quotes/IV/Greeks synthetic.",
+    "Expiry calendar, multiplier, tradability, fees, margin, account, slippage and broker ACK unverified.",
+    "No KIS API, REAL_VTS, Live, real account, broker order API, collector restart or new collection."
+  ],
+  "validation_only": true,
+  "verdict": "VALIDATION_ONLY_PASS(scope=S6 reused No.1954 + S9 preserved-index anchored synthetic overlay)"
+}
