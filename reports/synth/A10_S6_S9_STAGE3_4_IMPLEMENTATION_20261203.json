@@ -1,12 +1,18 @@
 {
-  "report_version": "A10-S6-S9-STAGE3-4-IMPLEMENTATION-v1",
+  "report_version": "A10-S6-S9-STAGE3-4-IMPLEMENTATION-v2",
   "date": "2026-12-03",
   "scope": "S9 validation-only synthetic runtime",
-  "verdict": "STAGE3_4_PARTIAL",
-  "durable_reservation_and_retry_persistence": "IMPLEMENTED_VALIDATION_ONLY",
-  "restart_entry_gate": "PASS",
-  "automatic_retry_after_restart": "BLOCKED_UNTIL_HUMAN_RECONCILIATION",
-  "human_reconciliation": "EVIDENCE_REFERENCE_REQUIRED",
+  "verdict": "STAGE3_4_COMPLETE / VALIDATION_ONLY_RECOVERY_PASS / T4_CLOSED_BOUNDED / NOT_READY_FOR_LIVE",
+  "durable_reservation_retry": "PASS",
+  "writer_lease_fencing": "PASS",
+  "execution_report_position_lot_fee_ledger_restore": "PASS",
+  "bridge_group_and_pending_projection_restore": "PASS",
+  "vssf_virtual_account_restore": "PASS",
+  "s9_partial_strategy_state_restore": "PASS",
+  "restored_quote_freshness": "FORCED_FALSE",
+  "restart_new_entry": "BLOCKED_UNTIL_HUMAN_RECONCILIATION",
+  "automatic_retry_after_restart": "BLOCKED",
+  "human_reconciliation_open_group": "RETAINS_RESERVATION_UNTIL_ACTUAL_CLOSE",
   "sqlite_journal": {
     "wal": true,
     "append_only_events": true,
@@ -18,28 +24,45 @@
     "writer_lease_fencing": true,
     "monotonic_fencing_token": true,
     "writer_lease_ttl_seconds": 5,
-    "lease_release_when_idle": true
+    "lease_release_when_idle": true,
+    "run_id_bound_reservation_and_retry": true
   },
   "tests": {
-    "s9_focused": "32 passed / 0 failed",
-    "validation_only": "186 passed / 0 skipped / 0 failed (6.93s)",
-    "full_pytest": "1926 passed / 0 skipped / 0 failed (149.45s)",
+    "s9_focused": "34 passed / 0 failed",
+    "validation_only": "188 passed / 0 skipped / 0 failed",
+    "full_pytest": "1928 passed / 0 skipped / 0 failed (146.42s)",
     "compileall": "PASS",
-    "ruff_select_F821_F841": "PASS",
+    "ruff_I001_F401_F821_F841": "PASS",
     "git_diff_check": "PASS",
-    "separate_process_writer_fencing": "PASS"
+    "separate_process_writer_fencing": "PASS",
+    "restart_projection_e2e": "PASS"
   },
-  "defect": {
-    "id": "D-033",
-    "severity": "low",
-    "cause": "SQLite connection context manager did not close the connection handles",
-    "fix": "contextlib.closing for all store connection scopes",
-    "regression": "test_store_releases_sqlite_file_handles_after_operations"
-  },
+  "defects": [
+    {
+      "id": "D-032",
+      "severity": "medium",
+      "status": "RESOLVED",
+      "commit": "e9aa133def6e442ed547b2fbbb56c717c1990009"
+    },
+    {
+      "id": "D-033",
+      "severity": "low",
+      "status": "RESOLVED",
+      "commit": "e9c53ca20f6594676299beacd51de84b85d54678",
+      "regression": "test_store_releases_sqlite_file_handles_after_operations"
+    },
+    {
+      "id": "D-034",
+      "severity": "low",
+      "status": "RESOLVED",
+      "commit": "8f0bdba04ec1e039a4a55ba4859d2ce1965105fb",
+      "regression": "test_s9_natural_runtime_fee_ledger_and_report_net_pnl_match_in_fast_and_detailed"
+    }
+  ],
   "open": [
-    "Restart restoration of execution reports, PositionLot, FeeLedger and complete Bridge projections",
-    "Stage 1-C account risk values remain null/fail-closed",
-    "Stage 6 official provider and KIS/KRX contract boundaries"
+    "Stage 1-C account risk values remain null/fail-closed; no operational allocator approval",
+    "Stage 6 official KIS/KRX/provider ACK/idempotency/account/cost/margin boundaries",
+    "No.1885 Track7/S7 durable reservation remains OPEN/UNAPPROVED and is not S9 evidence"
   ],
   "safety": {
     "live": false,
@@ -58,16 +81,31 @@
       "C:/Users/white/Desktop/MovingProject/Q25_A8_R10",
       "C:/Users/white/Desktop/MovingProject/KOSPI200_Project"
     ],
-    "method": "SHA-verified temporary registry materialization using the preserved source baseline and No.1534/No.1944 provenance",
+    "method": "SHA-verified temporary registry materialization using preserved No.1534/No.1944 provenance",
     "temporary_copy_cleanup": "PASS",
     "original_source_mutated": false
   },
   "git": {
-    "code_commit": "e9c53ca20f6594676299beacd51de84b85d54678",
-    "code_push": "non-force",
-    "origin_project200_head": "8f0bdba04ec1e039a4a55ba4859d2ce1965105fb",
+    "code_commits": [
+      "e9c53ca20f6594676299beacd51de84b85d54678",
+      "8f0bdba04ec1e039a4a55ba4859d2ce1965105fb",
+      "3ab963e3812b707745a3665c3e3fec7a192eb556"
+    ],
+    "docs_commits": [
+      "e28e987dd14d35dc985b79e2d2e3142c47ada25e",
+      "599ba8cea5f0915cb9591f03b3574d56d3292752"
+    ],
+    "origin_project200_head": "3ab963e3812b707745a3665c3e3fec7a192eb556",
     "root_checkout_mutated": false,
-    "root_dirty_untracked_preserved": 204,
-    "followup_code_commit": "8f0bdba04ec1e039a4a55ba4859d2ce1965105fb"
+    "root_dirty_untracked_preserved": 204
+  },
+  "notion": {
+    "stage_3_1": "No.1983",
+    "stage_3_2": "No.1984",
+    "stage_3_3": "No.1985",
+    "stage_3_4_audit": "No.1986",
+    "stage_3_4_implementation": "No.1987",
+    "writer_fencing": "No.1988",
+    "projection_restore": "No.1989"
   }
 }

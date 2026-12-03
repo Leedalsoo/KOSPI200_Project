@@ -1,67 +1,52 @@
-# A10 Stage 3-4 - S9 durable reservation and retry recovery audit
+# A10 Stage 3-4 ? S9 durable recovery implementation and closure
 
 Date: 2026-12-03 KST
 Scope: S9 validation-only / synthetic runtime only
-Verdict: `STAGE3_4_PARTIAL / VALIDATION_ONLY_AUDIT_COMPLETE / DURABLE_RECOVERY_OPEN / T4_NOT_CLOSED / NOT_READY_FOR_LIVE`
+Verdict: STAGE3_4_COMPLETE / VALIDATION_ONLY_RECOVERY_PASS / T4_CLOSED_BOUNDED / NOT_READY_FOR_LIVE
 
-## Current authority and scope
-- Latest 1-D decision: S6 + S9, order S6 ? S9, one strategy / one contract; S3/S4 excluded and S1/S2/S5/S7/S8 outside this candidate set. This supersedes the earlier S6-only Stage 3-4 scope in No.1945/1950.
-- S9 policy remains No.1661, reaffirmed in No.1980: independent ATM PUT+CALL BUY/BUY, 15:00 KST entry, next-session official open vs previous official close absolute move >=1.00% closes both legs; otherwise stop-loss closes both; 5-minute timeout ? cancel confirmation ? 5-minute wait ? residual BUY retry; one filled leg is held overnight.
-- 1-E card does not define a separate S9 durable-restart ownership/restore policy. Its No.1885 item is explicitly Track7/S7 and must not be used as S9 evidence.
-- Existing S6 Stage 3-4 evidence (No.1945-1951) is not evidence for S9.
+## Authority and boundaries
+- Current 1-D candidate set: S6 + S9, order S6 ? S9, one strategy / one contract. S3/S4 excluded; S1/S2/S5/S7/S8 outside this candidate set.
+- S9 policy remains No.1661, reaffirmed No.1980: independent ATM PUT+CALL BUY/BUY, 15:00 KST entry, next-session official open vs previous official close absolute move >=1.00% closes both legs; otherwise stop-loss closes both; 5-minute timeout ? cancel confirmation ? 5-minute wait ? residual BUY retry; one filled leg is held overnight.
+- No.1885 is Track7/S7 only and is not S9 evidence.
+- This result is validation-only plumbing, not broker authority, production execution, profitability, or Live readiness.
 
-## Source audit
-1. `application/composition/track9_validation_only_runtime_adapter.py`: `_reserved` is instance-local; `_reservation_lock` is a process-local `RLock`; no cross-process lock, durable journal, owner lease/fencing token, or restart restore is wired. Release methods only mutate memory.
-2. `application/composition/virtual_multi_leg_execution.py`: `_s9_retry_schedule` and `_s9_retry_attempts` are instance-local dictionaries. The five-minute retry timestamp and attempt counter are not persisted; Bridge reconstruction loses the scheduled retry state.
-3. Existing `Track6ValidationStateStore` / `Track6ValidationOutboxStore` are S6-specific and are not S9 proof.
-4. Factory wiring passes only the S6 outbox store. No S9 durable reservation/retry store is injected.
+## Implemented
+1. SQLite WAL append-only S9 reservation/retry journal with canonical JSON, SHA-256 hash chain, chain verification, explicit connection closure, and BEGIN IMMEDIATE serialized writes.
+2. Five-second database writer lease with monotonically increasing fencing token. Active competing writer is rejected; stale writer with superseded token is rejected. Lease is released only when all reservations and retries are terminal/idle.
+3. Durable reservation and retry intent includes run_id, gross premium, KST due timestamp and attempt number. Ambiguous/mismatched run_id during recovery fails closed.
+4. Durable execution projection events persist plan, option identity, broker command (or no-submit marker), and ExecutionReport/fills. Group and PositionGroupSnapshot projections are also persisted.
+5. Restart replay restores PositionLotStore, FeeLedger, VSSF virtual account positions/balance/fees, Bridge reports/groups/leg positions/provenance/execution legs/fingerprints/pending orders and group snapshots.
+6. Track9 strategy initialization reconstructs OVERNIGHT_INSURANCE_PARTIAL from restored open lots. Restarted group snapshots force quote_freshness_verified=False.
+7. Recovery policy: unresolved reservation blocks new S9 entry and automatic retry. Human reconciliation with open lots clears pending retry intent but retains the group reservation; only actual close/flat reconciliation releases it. No automatic re-submit.
+8. Separate-process regression verifies active lease rejection, takeover after explicit release, and stale-writer rejection.
 
-## Stage 3-4 outcome
-- D-032 remains valid within its in-process atomicity scope; it does not solve cross-process or durable state.
-- No new production source defect was reproduced in this read-only boundary audit. Remaining items are missing S9 durable-recovery capability/policy, not a newly reproduced defect. No code/test change and no new defect-ledger entry.
-- Reused evidence: No.1984 S9 focused + validation_only 248 passed; No.1985 full pytest 1,919 passed / 0 skipped and validation_only 179 passed / 0 skipped. No duplicate tests rerun.
+## Test-first defects
+- D-033 Low: SQLite connection context-manager use left handles open on Windows. Fixed with contextlib.closing; file deletion regression passes.
+- D-034 Low: writer lease remained held after all reservations/retries were terminal, blocking a subsequent independent FAST/DETAILED validation run. Fixed by releasing the lease only when the journal is idle; FAST/DETAILED parity regression passes.
+- D-032 Medium remains previously fixed; this stage found no new medium/high defect.
 
-## Required design before implementation
-The conservative validation-only design should use an append-only, hash-chained S9 reservation/retry journal with cross-process serialized writes and monotonically increasing sequence/fencing generation. On restart, unresolved reservation/retry intent must be restored as unresolved and block new S9 entry; no automatic re-submit until persisted cancel/terminal evidence and current Virtual lots are reconciled. Retry may resume only from recorded KST due time, with remaining quantity recalculated from reconciled execution fills and a fresh attempt identity.
+## Verification
+- S9 focused: 34 passed.
+- tests/validation_only: 188 passed / 0 skipped.
+- Full repository pytest: 1,928 passed / 0 skipped / 0 failed (146.42s).
+- compileall: PASS.
+- Ruff I001,F401,F821,F841 on changed source/tests: PASS.
+- git diff --check: PASS.
+- Restart E2E verifies one-leg PUT fill + rejected CALL, PositionLot/FeeLedger/VSSF account/Bridge projections restored, S9 strategy state restored as OVERNIGHT_INSURANCE_PARTIAL, stale quote freshness rejected, no automatic retry, and open reservation retained after human reconciliation.
+- No.1534/No.1944 provenance inputs were SHA-verified from preserved Q25_A8_R10 and Root source baselines, copied temporarily to the isolated worktree for the full suite, then removed. Original data unchanged.
 
-This is a proposed validation-only recovery contract, not yet implemented or approved as a Production/broker contract. It must not claim provider ACK, broker idempotency, or real account reservation authority.
+## T4 bounded closure
+- Stage 3-1 matrix: No.1983.
+- Stage 3-2 focused gap closure and D-032 fix: No.1984.
+- Stage 3-3 clean rounds/full regression and OPEN classification: No.1985.
+- Stage 3-4 durable recovery implementation: No.1986?No.1989.
+- The S9 validation-only durable recovery item is now closed. Remaining Stage 1-C risk values stay null/fail-closed by user decision; provider-authoritative ACK/idempotency, official KIS/KRX identity/multiplier/tick/tradability/expiry/calendar/quote/official close-open, actual costs/margin and real-account reconciliation remain Stage 6 only.
+- No.1885 Track7/S7 durable reservation remains OPEN/UNAPPROVED and excluded from S9 evidence.
+- T4 is CLOSED_BOUNDED only for the current S6+S9 candidate verification scope. It does not certify external provider semantics or Live readiness.
 
-## Remaining OPEN
-- S9 durable reservation source, cross-process writer serialization, owner/fencing generation, restore across runtime reconstruction.
-- S9 retry schedule/attempt persistence and restart reconciliation before retry.
-- Restored execution report / PositionLot / FeeLedger / Bridge projection parity needed before residual retry.
-- Stage 1-C account daily loss, allocation/priority, concurrent position limits remain null/fail-closed.
-- Provider-authoritative ACK/idempotency/reconciliation and actual broker late-fill/terminal close remain Stage 6 only.
-- Official KIS/KRX identity, multiplier, tick, tradability, expiry/calendar, quote and official close/open, actual costs/margin remain Stage 6 only.
-
-## Safety and repository
-- No Live/REAL_VTS/real account/order/provider API, collector restart, new collection, .env/token cache/scheduler/operating-setting changes.
-- Root HEAD and 204 dirty/untracked entries remain preserved; no Root fast-forward/reset/stash/clean.
-- Audited at live `origin/Project200` HEAD `e073424ee70a3bddca07ec4e51b4e74c5498adf6`.
-- No source files changed. Documentation/evidence only.
-- Next: continue Stage 3-4 by implementing and testing the validation-only S9 durable journal + restart-safe retry/reconciliation boundary. T4 remains open until these required local boundaries pass.
-
-
-## Implementation update ? 2026-12-03
-
-### Implemented (validation-only)
-- New application/composition/s9_validation_only_durable_state_store.py: append-only SQLite WAL journal; canonical JSON event payloads; SHA-256 hash chain; chain verification on open; explicit connection closure.
-- Reservation acquired/released events persist gross premium and restore unresolved reservations on adapter reconstruction.
-- Retry scheduled/completed events persist KST retry due timestamp and attempt number. The Bridge receives the same store from the factory.
-- BEGIN IMMEDIATE serializes journal writes and enforces the synthetic max_concurrent_groups limit inside the database write transaction.
-- If the process restarts with unresolved reservations/retries, S9 entry is fail-closed and the retry worker returns without resubmitting. Human reconciliation requires a non-empty evidence reference and clears only the named group.
-- No.1885 was not reused; this is a separate S9 validation-only store.
-
-### Test-first defects and evidence
-- D-033 (Low): the first store implementation used SQLite connection context managers as if they closed connections; on Windows the journal file remained locked during cleanup. Fixed all store connection scopes with contextlib.closing; added a file-handle release regression test.
-- S9 focused tests: 32 passed.
-- tests/validation_only: 186 passed.
-- Full repository pytest: 1,925 passed / 0 skipped / 0 failed (146.44s); tests/validation_only: 185 passed / 0 skipped / 0 failed (5.72s); S9 focused: 30 passed.
-
-### Remaining OPEN ? T4 is not closed
-- Added a database-backed writer lease with a five-second expiry and monotonically increasing fencing token on takeover. A stale writer whose token was superseded is rejected. A separate-process regression proves active-lease rejection, takeover after explicit release, and stale-writer rejection. The adapter releases the lease only after all reservations and retries are terminal.
-- The journal persists reservation/retry intent, but does not yet restore execution reports, PositionLot, FeeLedger, and all Bridge projections after restart. No automatic retry is permitted until this boundary is closed or an explicitly accepted operating restriction is recorded.
-- Stage 1-C account daily-loss/allocation/concurrent-position values remain null/fail-closed.
-- Provider ACK/idempotency, official KIS/KRX identity/contract fields, actual costs/margin, and real account reconciliation remain Stage 6 only.
-- Verdict remains STAGE3_4_PARTIAL / VALIDATION_ONLY_RECOVERY_GATE_PASS / T4_NOT_CLOSED / NOT_READY_FOR_LIVE.
-- Follow-up code commit 8f0bdba04ec1e039a4a55ba4859d2ce1965105fb adds the five-second writer lease, monotonically increasing fencing token, stale-writer rejection, and idle lease release; non-force pushed.
+## Git and safety
+- Code commits: e9c53ca20f6594676299beacd51de84b85d54678, 8f0bdba04ec1e039a4a55ba4859d2ce1965105fb, 3ab963e3812b707745a3665c3e3fec7a192eb556.
+- All commits were pushed non-force to origin/Project200; latest code HEAD at this report revision: 3ab963e3812b707745a3665c3e3fec7a192eb556.
+- No Live/REAL_VTS/real account/order/provider API, collector restart, new collection, .env, token cache, scheduler or operating-setting change.
+- Root checkout HEAD and 204 dirty/untracked entries preserved; no Root reset/stash/clean/fast-forward.
+- Stage 4 has not started. Next stage requires separate approval under A10's one-approval/one-stage rule.

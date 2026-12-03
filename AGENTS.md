@@ -1,3 +1,16 @@
+## A10 current status ? 2026-12-03 KST
+
+- Stage 3-4: COMPLETE (S9 validation-only durable recovery implemented and regression-verified).
+- T4: CLOSED_BOUNDED for current S6 ? S9 candidate scope. This is not Live/Production certification.
+- S9 restart restores ExecutionReport, PositionLot, FeeLedger, VSSF virtual account positions, Bridge group/provenance/leg/fingerprint projections, pending-order projection, and S9 strategy partial state from restored open lots.
+- Restart safety: restored group snapshots force quote freshness false; unresolved reservations block new S9 entry and automatic retry. Human reconciliation of an open group preserves its reservation until actual close; flat groups may be reconciled and released.
+- Tests: full pytest 1,928 passed / 0 skipped / 0 failed; validation_only 188 passed; S9 focused 34 passed. Compileall, Ruff I001/F401/F821/F841, diff-check PASS.
+- D-033 Low (SQLite handle closure) and D-034 Low (idle writer lease release) recorded/fixed. D-032 Medium remains previously resolved.
+- Stage 1-C account risk values remain null/fail-closed. No operational allocator approval.
+- No.1885 remains Track7/S7-only OPEN/UNAPPROVED; it is not S9 evidence.
+- Stage 6 official KIS/KRX/provider/account boundaries remain separate approval scope. NOT_READY_FOR_LIVE.
+- Stage 4 has not started; wait for separate stage approval.
+
 ## 2026-12-03 A10 Stage 3-4 implementation update
 
 - Verdict: STAGE3_4_PARTIAL / VALIDATION_ONLY_RECOVERY_GATE_PASS / T4_NOT_CLOSED / NOT_READY_FOR_LIVE.
