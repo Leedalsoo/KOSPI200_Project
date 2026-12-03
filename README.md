@@ -1,3 +1,13 @@
+## A10 current status — 2026-12-03 23:30 KST
+
+- User decision No.1996 accepts ChatGPT's S6+S9 Stage 4-3 self-adversarial review as sufficient evidence to proceed to Stage 5. Record as SELF_ADVERSARIAL_REVIEW_ACCEPTED_BY_USER; do not claim a separate independent reviewer signed off. A separate revalidation/review is mandatory before real trading.
+- Stage 5 S6+S9 readiness report completed: docs/A10_STAGE5_READINESS_REPORT.md; verdict STAGE5_COMPLETE / NOT_READY_FOR_LIVE / VALIDATION_ONLY_SCOPE_PASS.
+- Current candidates S6 → S9, sequentially, one strategy / one contract. Simultaneous operational execution is not certified. Stage 1-C risk values remain null/fail-closed.
+- T4 is CLOSED_BOUNDED for current S6+S9 validation-only scope. D-035 Medium fixed; focused 11, validation_only 190, full pytest 1,930 passed / 0 failed / 0 skipped.
+- Stage 4-1/4-2 evidence remains No.1990/1991; Stage 4-4 design-only, 4-5 completed under same-PC D:/E: backup exception, 4-6 docs complete. D:/E: are not offsite.
+- Stage 6, Live, REAL_VTS, real account/order/provider API, new collection, collector restart, .env/token/scheduler/operating setting changes remain prohibited without separate written approval.
+- Notion decision No.1996; current Stage 5 report record follows. Root dirty/untracked and isolated .omo/ are preserved.
+
 ## A10 current status ? 2026-12-03 KST
 
 ## Current A10 scope update ? 2026-12-03

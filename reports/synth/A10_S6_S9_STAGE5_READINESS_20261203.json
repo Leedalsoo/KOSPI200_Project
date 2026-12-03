@@ -1,0 +1,95 @@
+{
+  "schema": "a10_stage5_readiness_v1",
+  "date_kst": "2026-12-03",
+  "verdict": "STAGE5_COMPLETE / NOT_READY_FOR_LIVE / VALIDATION_ONLY_SCOPE_PASS",
+  "candidates": [
+    "S6",
+    "S9"
+  ],
+  "order": [
+    "S6",
+    "S9"
+  ],
+  "unit": "one strategy / one contract",
+  "stage4_3": {
+    "status": "SELF_ADVERSARIAL_REVIEW_ACCEPTED_BY_USER",
+    "independent_reviewer": "NOT_PERFORMED",
+    "prelive_revalidation_required": true,
+    "notion_decision": "No.1996"
+  },
+  "stage2": {
+    "s6": "PSB_PASS(validation-only; bounded individual natural-signal path)",
+    "s9": "PSB_PASS(validation-only; bounded natural-signal path)",
+    "combined": "VALIDATION_ONLY_PASS(scope=individual paths + bounded shared-runtime orchestration); operational execution not certified",
+    "simultaneous_scenarios_passed": 8
+  },
+  "stage3": {
+    "t4": "CLOSED_BOUNDED",
+    "matrix": "12 defect classes x S6/S9; unmapped cells 0",
+    "latest_defect": "D-035 Medium fixed",
+    "focused_durable_store_passed": 11,
+    "validation_only_passed": 190,
+    "full_pytest_passed": 1930,
+    "full_pytest_failed": 0,
+    "full_pytest_skipped": 0
+  },
+  "stage4": {
+    "stage4_1": "VALIDATION_ONLY_PASS",
+    "s6_shadow": {
+      "events": 59475,
+      "signals": 4,
+      "fills": 4,
+      "final_flat": true
+    },
+    "s9_shadow": {
+      "preserved_index_observations": 23332,
+      "events_per_branch": 46668,
+      "branches": [
+        "+1.20% CLOSE_INSURANCE",
+        "+0.50% STOP_LOSS"
+      ],
+      "fills_per_branch": 4,
+      "final_flat": true
+    },
+    "stage4_2": {
+      "runs": 2,
+      "passed_each": 1928,
+      "failed_each": 0,
+      "skipped_each": 0,
+      "registry_entries_sha_verified": 99,
+      "temp_files_restored": 97,
+      "temp_files_removed": 97
+    },
+    "stage4_4": "COMPLETE_DESIGN_ONLY",
+    "stage4_5": "COMPLETE_USER_EXCEPTION_SAME_PC_D_AND_E",
+    "backup": {
+      "files_each": 32756,
+      "bytes_each": 23632128716,
+      "critical_sha_matches": "16/16",
+      "restore_rehearsal": "D: 16/16"
+    },
+    "stage4_6": "COMPLETE"
+  },
+  "unresolved": [
+    "Stage 1-C account risk null/fail-closed",
+    "official KIS/KRX option identity/multiplier/tick/tradability/expiry/calendar",
+    "official quotes/executions and official close/open provenance",
+    "actual IV/Greeks/fees/tax/slippage/margin",
+    "provider ACK/idempotency/reconciliation and real late-fill/terminal-close",
+    "integrated S6/S9 operational adapter and allocator",
+    "No.1885 Track7/S7 reservation policy OPEN/UNAPPROVED",
+    "K-3 branch disposition pending; no branch deletion",
+    "D:/E: are same-PC copies, not offsite"
+  ],
+  "stage6": "NOT_STARTED / SEPARATE WRITTEN APPROVAL REQUIRED",
+  "live_real_vts_real_account_order_api": "NOT_USED",
+  "new_collection_collector_restart_env_token_scheduler_operating_settings": "NOT_CHANGED",
+  "notion_sources": [
+    "No.1982",
+    "No.1990",
+    "No.1991",
+    "No.1992",
+    "No.1993",
+    "No.1996"
+  ]
+}

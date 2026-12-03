@@ -46,3 +46,11 @@ A read-only Claude Code review attempt returned 'Credit balance is too low'; the
 Stage 1-C account risk values remain null/fail-closed. No.1885 remains Track7/S7-only and is not S9 evidence. Official KIS/KRX contract identity, multiplier, tick, tradability, calendar, quote/official open-close, account fee/tax/slippage/margin, and provider ACK remain outside this validation-only scope. No Live/REAL_VTS/real account/order/provider API, collector restart, new collection, .env, token cache, scheduler, or operating-setting changes were made.
 
 Current S6?S9 T7 design/checklist/rollback alignment is documented in Notion No.1993: https://app.notion.com/p/42b5f4f6eaa18148b53ef753aa6853dd.
+## 사용자 결정 반영 — Stage 4-3 검토 증거 수용 (2026-12-03 KST)
+
+- 사용자는 별도 reviewer 인증을 현재 준비할 수 없음을 확인하고, ChatGPT가 수행한 본 문서의 S6+S9 자체 적대적 검토를 Stage 4-3 검토 증거로 인정했다. Notion 결정 No.1996.
+- 상태: STAGE4_3_COMPLETE_FOR_STAGE5 / SELF_ADVERSARIAL_REVIEW_ACCEPTED_BY_USER / INDEPENDENT_REVIEW_NOT_PERFORMED / PRELIVE_REVIEW_REQUIRED.
+- 이는 Stage 5 진행을 위한 사용자 승인 예외다. 별도 에이전트의 독립 검토를 받았다고 주장하지 않는다.
+- 실거래 전 재검증·재검토는 필수다. 공식 KIS/KRX 기준, 실제 provider ACK/reconciliation, 계약·비용·증거금·계좌 위험값을 field-by-field 대조한다.
+- D-035 회귀 및 focused 11, validation_only 190, full pytest 1,930 passed / 0 failed / 0 skipped 증거는 유지하며 동일 테스트를 반복하지 않는다.
+- Stage 6은 별도 승인 전 금지. NOT_READY_FOR_LIVE.
