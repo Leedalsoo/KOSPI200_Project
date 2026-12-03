@@ -97,7 +97,10 @@
     ],
     "origin_project200_head": "3ab963e3812b707745a3665c3e3fec7a192eb556",
     "root_checkout_mutated": false,
-    "root_dirty_untracked_preserved": 204
+    "root_dirty_untracked_preserved": 205,
+    "root_dirty_untracked_prior_snapshot": 204,
+    "root_dirty_untracked_delta": 1,
+    "root_delta_left_untouched": true
   },
   "notion": {
     "stage_3_1": "No.1983",

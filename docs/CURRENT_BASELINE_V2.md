@@ -10,8 +10,12 @@
 - No.1885 remains Track7/S7-only OPEN/UNAPPROVED; it is not S9 evidence.
 - Stage 6 official KIS/KRX/provider/account boundaries remain separate approval scope. NOT_READY_FOR_LIVE.
 - Stage 4 has not started; wait for separate stage approval.
+- Root checkout HEAD unchanged; current porcelain dirty/untracked count 205 (prior snapshot 204); the one-entry delta is left untouched, with no cleanup or Root edit.
 
 ## 2026-12-03 A10 Stage 3-4 - S9 durable reservation/retry audit
+
+> Historical checkpoint, superseded by the current status at the top of this file. The final Stage 3-4 result is COMPLETE and T4 is CLOSED_BOUNDED within the S6+S9 validation-only scope.
+
 
 - Verdict: `STAGE3_4_PARTIAL / VALIDATION_ONLY_AUDIT_COMPLETE / DURABLE_RECOVERY_OPEN / T4_NOT_CLOSED / NOT_READY_FOR_LIVE`.
 - Current 1-D candidates are S6 + S9 (S6 ? S9), superseding earlier S6-only Stage 3-4 scope in No.1945/1950. S9 policy No.1661/1980 is already fixed; No.1885 remains Track7/S7 only and is not S9 evidence.
@@ -3335,6 +3339,9 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - 결함 D-025 수정 코드 커밋 cce17baec922504c0f3dc20c56116a2c5b7287cd 및 이전 문서 커밋 8d05a5d88612801d0be79aa37a5292f90cfd9b77 참고.
 
 ## 2026-12-03 A10 Stage 3-4 implementation update
+
+> Historical checkpoint, superseded by the current status at the top of this file. The final Stage 3-4 result is COMPLETE and T4 is CLOSED_BOUNDED within the S6+S9 validation-only scope.
+
 
 - Verdict: STAGE3_4_PARTIAL / VALIDATION_ONLY_RECOVERY_GATE_PASS / T4_NOT_CLOSED / NOT_READY_FOR_LIVE.
 - Current candidate remains S6 + S9, order S6 then S9. S9 policy No.1661/1980 is unchanged; No.1885 remains Track7/S7 only.

@@ -48,5 +48,5 @@ Verdict: STAGE3_4_COMPLETE / VALIDATION_ONLY_RECOVERY_PASS / T4_CLOSED_BOUNDED /
 - Code commits: e9c53ca20f6594676299beacd51de84b85d54678, 8f0bdba04ec1e039a4a55ba4859d2ce1965105fb, 3ab963e3812b707745a3665c3e3fec7a192eb556.
 - All commits were pushed non-force to origin/Project200; latest code HEAD at this report revision: 3ab963e3812b707745a3665c3e3fec7a192eb556.
 - No Live/REAL_VTS/real account/order/provider API, collector restart, new collection, .env, token cache, scheduler or operating-setting change.
-- Root checkout HEAD and 204 dirty/untracked entries preserved; no Root reset/stash/clean/fast-forward.
+- Root checkout HEAD unchanged; current porcelain dirty/untracked count 205 (prior snapshot 204). The one-entry delta was left untouched; no Root reset/stash/clean/fast-forward or intentional Root edit.
 - Stage 4 has not started. Next stage requires separate approval under A10's one-approval/one-stage rule.

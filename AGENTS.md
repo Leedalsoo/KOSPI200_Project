@@ -10,8 +10,12 @@
 - No.1885 remains Track7/S7-only OPEN/UNAPPROVED; it is not S9 evidence.
 - Stage 6 official KIS/KRX/provider/account boundaries remain separate approval scope. NOT_READY_FOR_LIVE.
 - Stage 4 has not started; wait for separate stage approval.
+- Root checkout HEAD unchanged; current porcelain dirty/untracked count 205 (prior snapshot 204); the one-entry delta is left untouched, with no cleanup or Root edit.
 
 ## 2026-12-03 A10 Stage 3-4 implementation update
+
+> Historical checkpoint, superseded by the current status at the top of this file. The final Stage 3-4 result is COMPLETE and T4 is CLOSED_BOUNDED within the S6+S9 validation-only scope.
+
 
 - Verdict: STAGE3_4_PARTIAL / VALIDATION_ONLY_RECOVERY_GATE_PASS / T4_NOT_CLOSED / NOT_READY_FOR_LIVE.
 - Current candidate remains S6 + S9, order S6 then S9. S9 policy No.1661/1980 is unchanged; No.1885 remains Track7/S7 only.
