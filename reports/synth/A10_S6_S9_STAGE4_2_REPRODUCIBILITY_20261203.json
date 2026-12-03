@@ -1,0 +1,95 @@
+{
+  "candidate_order": [
+    "S6",
+    "S9"
+  ],
+  "candidate_scope": [
+    "S6",
+    "S9"
+  ],
+  "collector_restart": false,
+  "consecutive_run_result_counts_identical": true,
+  "data_restore": {
+    "bytes_removed_after_tests": 215795740,
+    "copied_bytes": 215795740,
+    "destination_sha_matches_before_tests": 99,
+    "original_source_files_modified": false,
+    "preexisting_matching_files": 2,
+    "preexisting_matching_files_retained": 2,
+    "preexisting_non_registry_data_files_retained": 17,
+    "registry_entry_count": 99,
+    "registry_path": "tests/data_registry.json",
+    "registry_sha256": "5d3ea7b6fa4201495d5a2357b93209087c2e77a0e58eb72309cfe673876a5709",
+    "restore_manifest": "reports/synth/A10_S6_S9_STAGE4_2_DATA_RESTORE_20261203.json",
+    "restore_manifest_sha256": "2167a9a4ba836508e32c670dce5aa649b0405e55412435c3639802afdfec479f",
+    "source_commit": "b6ed75833648acf210c1e81f50d154fdc3ce1d38",
+    "source_reverified_after_tests": true,
+    "source_sha_matches": 99,
+    "source_worktree": "Q25_A10_D024_FULLRUN_20261202_03",
+    "source_worktree_was_clean": true,
+    "temporary_copies": 97,
+    "temporary_copies_removed_after_tests": 97
+  },
+  "full_pytest_runs": [
+    {
+      "command": "py -m pytest -q -rs",
+      "duration_seconds": 150.6,
+      "failed": 0,
+      "passed": 1928,
+      "run": 1,
+      "skipped": 0,
+      "stdout_log": "reports/synth/A10_S6_S9_STAGE4_2_FULL_RUN1_20261203.stdout.log",
+      "stdout_sha256": "9CBC6C39454CD7DCD6C9BDEF6B26CC25E39924974B47E48CA5F00F411D4EC722"
+    },
+    {
+      "command": "py -m pytest -q -rs",
+      "duration_seconds": 150.48,
+      "failed": 0,
+      "passed": 1928,
+      "run": 2,
+      "skipped": 0,
+      "stdout_log": "reports/synth/A10_S6_S9_STAGE4_2_FULL_RUN2_20261203.stdout.log",
+      "stdout_sha256": "3915AA9D72556D50588BB798A4DA7B8B925945DE5DBF43797B9AADE04D4FD7F7"
+    }
+  ],
+  "git_status_clean_at_each_full_run_start": true,
+  "isolated_worktree": "Q25_A10_S9_STAGE2_2_20261202",
+  "live": false,
+  "new_data_collection": false,
+  "new_defect_ledger_entries": 0,
+  "new_source_defects": 0,
+  "next_stage": "Stage 4-3 independent review",
+  "order_api": false,
+  "preflight_before_data_restore": {
+    "counted_for_stage4_2": false,
+    "duration_seconds": 80.02,
+    "failed": 51,
+    "passed": 1849,
+    "reason": "No.1534/No.1944 SHA-pinned validation inputs were not hydrated in the isolated checkout; this was a data-path issue, not classified as a source defect.",
+    "skipped": 28,
+    "stdout_log": "reports/synth/A10_S6_S9_STAGE4_2_PREFLIGHT_MISSING_DATA_20261203.stdout.log",
+    "stdout_sha256": "F01530CE63D4270D8BCD860353D8B753C15C5C41B666E1694F135995801CCB22"
+  },
+  "project200_head_during_tests": "2b14c39896743b8ab1567d246bb985aac55808c2",
+  "project200_remote_head_during_tests": "2b14c39896743b8ab1567d246bb985aac55808c2",
+  "real_account": false,
+  "real_vts": false,
+  "restored_failed_tests": {
+    "command": "py -m pytest --lf -q --tb=short -rs",
+    "duration_seconds": 51.62,
+    "failed": 0,
+    "passed": 51,
+    "skipped": 0,
+    "stdout_log": "reports/synth/A10_S6_S9_STAGE4_2_FAILED_ONLY_AFTER_RESTORE_20261203.stdout.log",
+    "stdout_sha256": "0394FCFCF0F46EE4812C1B6BA47E3B421589CF419B5BC19A20882556178C0FB9"
+  },
+  "root_checkout": {
+    "dirty_untracked_count": 205,
+    "head": "d21f6ab3450b58f03627feee05455cef1afd1cf6",
+    "modified": false
+  },
+  "schema_version": "a10-s6-s9-stage4-2-reproducibility-v1",
+  "source_changes": false,
+  "validation_only": true,
+  "verdict": "STAGE4_2_COMPLETE / FULL_PYTEST_REPRODUCIBLE_PASS(scope=clean code worktree + temporary SHA-pinned data hydration) / NOT_READY_FOR_LIVE"
+}

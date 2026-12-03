@@ -7,7 +7,10 @@
 - S9 source: Raw SHA e1267bfe1e6d0638044f395f43a6ada525423c1c18920369f3ee0707ba2d8a40; manifest SHA 572245f40603b001b4791f8b8283966a4de79e0ae6188b09a4ba61ecbbd53cc2; Master SHA eb78597df59de187cb198b2c65ea50bd5e4892ac92d1e2cc4577c98598b9e3c7.
 - S9 previous close proxy, next-session open, option prices, expiry/calendar, multiplier, fees and risk inputs remain synthetic/unverified. This is not profitability, tradability, or Live certification.
 - No new source defect; no production code change or defect-ledger entry. Reproducer/evidence: docs/A10_S6_S9_STAGE4_1_SHADOW_REPLAY.md and reports/synth/A10_S6_S9_STAGE4_1_SHADOW_REPLAY_20261203.json.
-- Stage 4-2 is next: clean isolated worktree, two consecutive full pytest runs, skip=0.
+- Stage 4-2 (T5 reproducibility): COMPLETE; two consecutive full pytest runs each 1,928 passed / 0 failed / 0 skipped.
+- Data recovery: 99/99 registry SHA matches; 97 temporary copies restored from preserved worktree and removed after tests; original sources unchanged.
+- The initial 1,849/51/28 preflight was not counted; after hydration, 51 previously failing tests passed.
+- Stage 4-3 is next: adversarial review of SSOT, diffs, tests, acceptance matrix and defect ledger; an external second reviewer is still required for full independent-review completion.
 - T4: CLOSED_BOUNDED for current S6 ? S9 candidate scope. This is not Live/Production certification.
 - S9 restart restores ExecutionReport, PositionLot, FeeLedger, VSSF virtual account positions, Bridge group/provenance/leg/fingerprint projections, pending-order projection, and S9 strategy partial state from restored open lots.
 - Restart safety: restored group snapshots force quote freshness false; unresolved reservations block new S9 entry and automatic retry. Human reconciliation of an open group preserves its reservation until actual close; flat groups may be reconciled and released.
@@ -16,7 +19,7 @@
 - Stage 1-C account risk values remain null/fail-closed. No operational allocator approval.
 - No.1885 remains Track7/S7-only OPEN/UNAPPROVED; it is not S9 evidence.
 - Stage 6 official KIS/KRX/provider/account boundaries remain separate approval scope. NOT_READY_FOR_LIVE.
-- Stage 4-1 is COMPLETE; Stage 4-2 is the next A10 validation stage. The user's current instruction authorizes continuous validation work through Stage 5; Stage 6 remains separately gated.
+- Stage 4-1 and Stage 4-2 are COMPLETE. The user's current instruction authorizes continuous validation work through Stage 5; Stage 6 remains separately gated.
 - Root checkout HEAD unchanged; current porcelain dirty/untracked count 205 (prior snapshot 204); the one-entry delta is left untouched, with no cleanup or Root edit.
 
 ## 2026-12-03 A10 Stage 3-4 - S9 durable reservation/retry audit

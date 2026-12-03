@@ -1,0 +1,1890 @@
+......................................FFFF........................ssssss [  3%]
+sssssssssssssssssFFFFFFFFFFFF.....................................F.FFFF [  7%]
+FFFFF................................................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 22%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 52%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 67%]
+...................................................................FFFF. [ 70%]
+FFFF..................................................FFFFFFFFFFF....... [ 74%]
+.........................................FFF....F....................... [ 78%]
+........................................................................ [ 82%]
+....s.......................................................FF.......... [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+.................................ssss...................                 [100%]
+================================== FAILURES ===================================
+_ test_actual_bridge_partial_fills_partial_and_full_close_reconcile_with_vssf_and_u19 _
+
+tmp_path = WindowsPath('C:/Users/white/AppData/Local/Temp/pytest-of-white/pytest-3982/test_actual_bridge_partial_fil0')
+
+    def test_actual_bridge_partial_fills_partial_and_full_close_reconcile_with_vssf_and_u19(tmp_path):
+        assert ACCEPTED_DATASET.exists(), "accepted runtime-v2 source must be present"
+>       dataset, _fixture_manifest, source_ref = _build_fixture_dataset(tmp_path)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_fresh31_bridge_vssf_u19_cross_validation.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\application\composition\test_fresh31_bridge_vssf_u19_cross_validation.py:37: in _build_fixture_dataset
+    source_manifest = json.loads(source_manifest_path.read_text(encoding="utf-8"))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('data/accepted_market_data/runtime_v2/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'data\\accepted_market_data\\runtime_v2\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+__ test_cancel_race_late_fill_replay_and_conflict_reconcile_bridge_vssf_u19 ___
+
+tmp_path = WindowsPath('C:/Users/white/AppData/Local/Temp/pytest-of-white/pytest-3982/test_cancel_race_late_fill_rep0')
+
+    def test_cancel_race_late_fill_replay_and_conflict_reconcile_bridge_vssf_u19(tmp_path):
+        from core.oms.track2_u19_recovery import (
+            U19BrokerPositionSnapshot,
+            U19ExecutionLedgerSnapshot,
+        )
+        import pytest
+    
+        assert ACCEPTED_DATASET.exists(), "accepted runtime-v2 source must be present"
+>       dataset, _fixture_manifest, source_ref = _build_fixture_dataset(tmp_path)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_fresh31_bridge_vssf_u19_cross_validation.py:514: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\application\composition\test_fresh31_bridge_vssf_u19_cross_validation.py:37: in _build_fixture_dataset
+    source_manifest = json.loads(source_manifest_path.read_text(encoding="utf-8"))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('data/accepted_market_data/runtime_v2/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'data\\accepted_market_data\\runtime_v2\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+_ test_fresh61_corrected_four_leg_data_replays_through_virtual_runtime_bridge_to_flat _
+
+tmp_path = WindowsPath('C:/Users/white/AppData/Local/Temp/pytest-of-white/pytest-3982/test_fresh61_corrected_four_le0')
+
+    def test_fresh61_corrected_four_leg_data_replays_through_virtual_runtime_bridge_to_flat(tmp_path):
+        source_manifest = json.loads(SOURCE_MANIFEST.read_text(encoding='utf-8'))
+        source_report = json.loads(SOURCE_REPORT.read_text(encoding='utf-8'))
+        assert source_report['after']['future_market_price_donors'] == 0
+>       root, manifest, source_rows = _build_dataset(tmp_path)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_fresh62_no_lookahead_virtual_runtime_e2e.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\application\composition\test_fresh62_no_lookahead_virtual_runtime_e2e.py:34: in _build_dataset
+    rows = [json.loads(line) for line in SOURCE.read_text(encoding='utf-8').splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('reports/synth/Q25_A8_R10_FRESH61_NO_LOOKAHEAD_20261013_20261118.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'reports\\synth\\Q25_A8_R10_FRESH61_NO_LOOKAHEAD_20261013_20261118.jsonl'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+_ test_fresh61_all_2072_rows_replay_through_virtual_market_without_order_submission _
+
+tmp_path = WindowsPath('C:/Users/white/AppData/Local/Temp/pytest-of-white/pytest-3982/test_fresh61_all_2072_rows_rep0')
+
+    def test_fresh61_all_2072_rows_replay_through_virtual_market_without_order_submission(tmp_path):
+        source_report = json.loads(SOURCE_REPORT.read_text(encoding='utf-8'))
+        assert source_report['after']['future_market_price_donors'] == 0
+>       root, manifest, source_rows, day_stats = _build_dataset(tmp_path)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_fresh63_full_stream_virtual_market_replay.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\application\composition\test_fresh63_full_stream_virtual_market_replay.py:36: in _build_dataset
+    assert sha256(source_path.read_bytes()).hexdigest() == expected
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('reports/synth/Q25_A8_R10_FRESH61_NO_LOOKAHEAD_20261012_20261118.jsonl')
+mode = 'rb', buffering = 0, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'reports\\synth\\Q25_A8_R10_FRESH61_NO_LOOKAHEAD_20261012_20261118.jsonl'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+__________ test_positive_multi_leg_virtual_execution_group_lifecycle __________
+
+    def test_positive_multi_leg_virtual_execution_group_lifecycle():
+>       adapter = SyntheticReplayAdapter(DATASET)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_r4_positive_multileg_runtime_lifecycle.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x00000279348B6120>
+dataset = WindowsPath('data/derived_scenario/p5_run_20261026_trend_up_seed20261026')
+manifest_path = None
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+_ test_pending_query_identity_mismatch_does_not_corrupt_valid_reconciliation[client_order_id-FOREIGN-CLIENT-ORDER] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000027931E53D10>
+identity_field = 'client_order_id', foreign_value = 'FOREIGN-CLIENT-ORDER'
+
+    @pytest.mark.parametrize(
+        ("identity_field", "foreign_value"),
+        (
+            ("client_order_id", "FOREIGN-CLIENT-ORDER"),
+            ("group_id", "FOREIGN-GROUP"),
+            ("leg_id", "FOREIGN-LEG"),
+        ),
+    )
+    def test_pending_query_identity_mismatch_does_not_corrupt_valid_reconciliation(
+        monkeypatch, identity_field, foreign_value,
+    ):
+>       adapter = SyntheticReplayAdapter(DATASET)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_r4_positive_multileg_runtime_lifecycle.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000027931F25A90>
+dataset = WindowsPath('data/derived_scenario/p5_run_20261026_trend_up_seed20261026')
+manifest_path = None
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+_ test_pending_query_identity_mismatch_does_not_corrupt_valid_reconciliation[group_id-FOREIGN-GROUP] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002793494E690>
+identity_field = 'group_id', foreign_value = 'FOREIGN-GROUP'
+
+    @pytest.mark.parametrize(
+        ("identity_field", "foreign_value"),
+        (
+            ("client_order_id", "FOREIGN-CLIENT-ORDER"),
+            ("group_id", "FOREIGN-GROUP"),
+            ("leg_id", "FOREIGN-LEG"),
+        ),
+    )
+    def test_pending_query_identity_mismatch_does_not_corrupt_valid_reconciliation(
+        monkeypatch, identity_field, foreign_value,
+    ):
+>       adapter = SyntheticReplayAdapter(DATASET)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_r4_positive_multileg_runtime_lifecycle.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000027931F25810>
+dataset = WindowsPath('data/derived_scenario/p5_run_20261026_trend_up_seed20261026')
+manifest_path = None
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+_ test_pending_query_identity_mismatch_does_not_corrupt_valid_reconciliation[leg_id-FOREIGN-LEG] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002793494EBE0>
+identity_field = 'leg_id', foreign_value = 'FOREIGN-LEG'
+
+    @pytest.mark.parametrize(
+        ("identity_field", "foreign_value"),
+        (
+            ("client_order_id", "FOREIGN-CLIENT-ORDER"),
+            ("group_id", "FOREIGN-GROUP"),
+            ("leg_id", "FOREIGN-LEG"),
+        ),
+    )
+    def test_pending_query_identity_mismatch_does_not_corrupt_valid_reconciliation(
+        monkeypatch, identity_field, foreign_value,
+    ):
+>       adapter = SyntheticReplayAdapter(DATASET)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_r4_positive_multileg_runtime_lifecycle.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x000002793487B6F0>
+dataset = WindowsPath('data/derived_scenario/p5_run_20261026_trend_up_seed20261026')
+manifest_path = None
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+_____ test_multiple_partial_fills_reconcile_to_bridge_position_lots_once ______
+
+    def test_multiple_partial_fills_reconcile_to_bridge_position_lots_once():
+>       adapter = SyntheticReplayAdapter(DATASET)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_r4_positive_multileg_runtime_lifecycle.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x000002793487B490>
+dataset = WindowsPath('data/derived_scenario/p5_run_20261026_trend_up_seed20261026')
+manifest_path = None
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+____ test_track8_ten_minute_timeout_cancel_reaches_bridge_and_strategy_hub ____
+
+    def test_track8_ten_minute_timeout_cancel_reaches_bridge_and_strategy_hub():
+>       adapter = SyntheticReplayAdapter(DATASET)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_r4_positive_multileg_runtime_lifecycle.py:374: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x000002793492A570>
+dataset = WindowsPath('data/derived_scenario/p5_run_20261026_trend_up_seed20261026')
+manifest_path = None
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+__ test_t23_four_leg_virtual_group_reconciles_and_persists_u19_after_restart __
+
+tmp_path = WindowsPath('C:/Users/white/AppData/Local/Temp/pytest-of-white/pytest-3982/test_t23_four_leg_virtual_grou0')
+
+    def test_t23_four_leg_virtual_group_reconciles_and_persists_u19_after_restart(tmp_path):
+        import json
+        from collections import defaultdict
+    
+        from application.composition.track2_u19_recovery import (
+            ValidationOnlyTrack2U19RecoveryCoordinator,
+        )
+        from core.oms.track2_u19_recovery import (
+            U19BrokerPositionSnapshot,
+            U19ExecutionEvent,
+            U19ExecutionLedgerSnapshot,
+            U19Position,
+        )
+        from environments.virtual.position.track2_u19_recovery_store import (
+            SqliteTrack2U19RecoveryStore,
+        )
+    
+>       adapter = SyntheticReplayAdapter(DATASET)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_r4_positive_multileg_runtime_lifecycle.py:603: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x000002793494D370>
+dataset = WindowsPath('data/derived_scenario/p5_run_20261026_trend_up_seed20261026')
+manifest_path = None
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+___________ test_t25_four_leg_partial_fill_cancel_race_exactly_once ___________
+
+tmp_path = WindowsPath('C:/Users/white/AppData/Local/Temp/pytest-of-white/pytest-3982/test_t25_four_leg_partial_fill0')
+
+    def test_t25_four_leg_partial_fill_cancel_race_exactly_once(tmp_path):
+        import json
+        from collections import defaultdict
+    
+>       adapter = SyntheticReplayAdapter(DATASET)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_r4_positive_multileg_runtime_lifecycle.py:895: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x000002793494ECF0>
+dataset = WindowsPath('data/derived_scenario/p5_run_20261026_trend_up_seed20261026')
+manifest_path = None
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+______ test_pending_query_duplicate_cumulative_fill_snapshot_is_rejected ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000027934A25D50>
+
+    def test_pending_query_duplicate_cumulative_fill_snapshot_is_rejected(monkeypatch):
+>       adapter = SyntheticReplayAdapter(DATASET)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_r4_positive_multileg_runtime_lifecycle.py:1329: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000027934A26550>
+dataset = WindowsPath('data/derived_scenario/p5_run_20261026_trend_up_seed20261026')
+manifest_path = None
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+_________ test_positive_single_leg_strategy_to_virtual_fill_lifecycle _________
+
+    def test_positive_single_leg_strategy_to_virtual_fill_lifecycle():
+>       adapter = SyntheticReplayAdapter(DATASET)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_r4_positive_runtime_order_lifecycle.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000027934A25550>
+dataset = WindowsPath('data/derived_scenario/p5_run_20261026_trend_up_seed20261026')
+manifest_path = None
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+_____ test_positive_strategy_decision_resolver_bridge_multileg_lifecycle ______
+
+    def test_positive_strategy_decision_resolver_bridge_multileg_lifecycle():
+>       adapter = SyntheticReplayAdapter(DATASET)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_r4_strategy_decision_multileg_lifecycle.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000027934953020>
+dataset = WindowsPath('data/derived_scenario/p5_run_20261026_trend_up_seed20261026')
+manifest_path = None
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+_ test_missing_production_freshness_evidence_fails_closed_before_virtual_broker _
+
+    def test_missing_production_freshness_evidence_fails_closed_before_virtual_broker():
+>       adapter = SyntheticReplayAdapter(DATASET)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_r4_strategy_decision_multileg_lifecycle.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x00000279349508C0>
+dataset = WindowsPath('data/derived_scenario/p5_run_20261026_trend_up_seed20261026')
+manifest_path = None
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+_ test_s7_pending_call_reconciliation_keeps_original_expiry_after_market_tick_rolls _
+
+    def test_s7_pending_call_reconciliation_keeps_original_expiry_after_market_tick_rolls():
+>       replay_adapter = SyntheticReplayAdapter(DATASET, manifest_path=MANIFEST)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_s7_sequential_pending_identity_reconciliation.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000027931F62A50>
+dataset = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s05_3_s7_concurrent')
+manifest_path = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s05_3_s7_concurrent/manifest.json')
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+_ test_s7_factory_callback_releases_only_the_terminal_group_when_another_group_remains_open _
+
+    def test_s7_factory_callback_releases_only_the_terminal_group_when_another_group_remains_open():
+>       replay_adapter = SyntheticReplayAdapter(DATASET, manifest_path=MANIFEST)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_s7_sequential_pending_identity_reconciliation.py:663: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000027931F62350>
+dataset = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s05_3_s7_concurrent')
+manifest_path = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s05_3_s7_concurrent/manifest.json')
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+___ test_s8_current_natural_multicontract_partial_fill_fast_detailed_parity ___
+
+    def test_s8_current_natural_multicontract_partial_fill_fast_detailed_parity() -> None:
+>       fast = _run_mode(speed=float("inf"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_s8_current_natural_multicontract_partial_fill_runtime_e2e.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\application\composition\test_s8_current_natural_multicontract_partial_fill_runtime_e2e.py:47: in _run_mode
+    replay_adapter = SyntheticReplayAdapter(DATASET, manifest_path=MANIFEST)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000027934D541F0>
+dataset = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal')
+manifest_path = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+______ test_s8_partial_fill_risk_profile_hash_is_line_ending_independent ______
+
+tmp_path = WindowsPath('C:/Users/white/AppData/Local/Temp/pytest-of-white/pytest-3982/test_s8_partial_fill_risk_prof0')
+
+    def test_s8_partial_fill_risk_profile_hash_is_line_ending_independent(tmp_path: Path) -> None:
+        risk_bytes = RISK_PROFILE.read_bytes()
+        normalized = risk_bytes.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        crlf_path = tmp_path / "risk_profile_crlf.json"
+        crlf_path.write_bytes(normalized.replace(b"\n", b"\r\n"))
+    
+>       gate = S8ValidationOnlyRuntimeAdapter(
+            dataset=DATASET,
+            manifest_path=MANIFEST,
+            risk_profile_path=crlf_path,
+            partial_fill_profile_path=PARTIAL_FILL_PROFILE,
+        )
+
+tests\application\composition\test_s8_current_natural_multicontract_partial_fill_runtime_e2e.py:306: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+environments\high_speed\validation_only_s8_runtime_adapter.py:49: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s8_v3\\strategy8_monthly\\normal\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+___________ test_s8_partial_fill_profile_hash_mismatch_is_rejected ____________
+
+tmp_path = WindowsPath('C:/Users/white/AppData/Local/Temp/pytest-of-white/pytest-3982/test_s8_partial_fill_profile_h0')
+
+    def test_s8_partial_fill_profile_hash_mismatch_is_rejected(tmp_path: Path) -> None:
+        tampered = json.loads(PARTIAL_FILL_PROFILE.read_text(encoding="utf-8"))
+        tampered["entry_quantity_per_leg"] = 4
+        profile_path = tmp_path / "partial_fill_profile.json"
+        profile_path.write_text(json.dumps(tampered, indent=2) + "\n", encoding="utf-8")
+        shutil.copyfile(
+            PARTIAL_FILL_PROFILE.with_suffix(".json.sha256"),
+            profile_path.with_suffix(".json.sha256"),
+        )
+    
+        with pytest.raises(ValueError, match="S8_VALIDATION_PARTIAL_FILL_PROFILE_HASH_MISMATCH"):
+>           S8ValidationOnlyRuntimeAdapter(
+                dataset=DATASET,
+                manifest_path=MANIFEST,
+                risk_profile_path=RISK_PROFILE,
+                partial_fill_profile_path=profile_path,
+            )
+
+tests\application\composition\test_s8_current_natural_multicontract_partial_fill_runtime_e2e.py:329: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+environments\high_speed\validation_only_s8_runtime_adapter.py:49: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s8_v3\\strategy8_monthly\\normal\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+____________ test_s8_partial_fill_profile_nonzero_fee_is_rejected _____________
+
+tmp_path = WindowsPath('C:/Users/white/AppData/Local/Temp/pytest-of-white/pytest-3982/test_s8_partial_fill_profile_n0')
+
+    def test_s8_partial_fill_profile_nonzero_fee_is_rejected(tmp_path: Path) -> None:
+        profile = json.loads(PARTIAL_FILL_PROFILE.read_text(encoding="utf-8"))
+        profile["fee_per_fill_krw"] = 100
+        profile_path = tmp_path / "partial_fill_profile.json"
+        payload = (json.dumps(profile, indent=2) + "\n").encode("utf-8")
+        profile_path.write_bytes(payload)
+        digest = hashlib.sha256(payload).hexdigest()
+        profile_path.with_suffix(".json.sha256").write_text(
+            digest + "  " + profile_path.name + "\n",
+            encoding="utf-8",
+        )
+    
+        with pytest.raises(ValueError, match="S8_VALIDATION_PARTIAL_FILL_FEE_UNSUPPORTED"):
+>           S8ValidationOnlyRuntimeAdapter(
+                dataset=DATASET,
+                manifest_path=MANIFEST,
+                risk_profile_path=RISK_PROFILE,
+                partial_fill_profile_path=profile_path,
+            )
+
+tests\application\composition\test_s8_current_natural_multicontract_partial_fill_runtime_e2e.py:349: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+environments\high_speed\validation_only_s8_runtime_adapter.py:49: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s8_v3\\strategy8_monthly\\normal\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+_ test_s8_natural_strategyhub_runtime_fast_detailed_parity_and_flat[high_vol] _
+
+regime = 'high_vol'
+
+    @pytest.mark.parametrize("regime", ["high_vol", "normal"])
+    def test_s8_natural_strategyhub_runtime_fast_detailed_parity_and_flat(regime: str) -> None:
+>       fast = _run_scenario(regime, speed=float("inf"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_s8_current_natural_runtime_e2e.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\application\composition\test_s8_current_natural_runtime_e2e.py:43: in _run_scenario
+    replay_adapter = SyntheticReplayAdapter(folder, manifest_path=folder / "manifest.json")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000027934A36090>
+dataset = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/high_vol')
+manifest_path = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/high_vol/manifest.json')
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+__ test_s8_natural_strategyhub_runtime_fast_detailed_parity_and_flat[normal] __
+
+regime = 'normal'
+
+    @pytest.mark.parametrize("regime", ["high_vol", "normal"])
+    def test_s8_natural_strategyhub_runtime_fast_detailed_parity_and_flat(regime: str) -> None:
+>       fast = _run_scenario(regime, speed=float("inf"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_s8_current_natural_runtime_e2e.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\application\composition\test_s8_current_natural_runtime_e2e.py:43: in _run_scenario
+    replay_adapter = SyntheticReplayAdapter(folder, manifest_path=folder / "manifest.json")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x00000279349B2E10>
+dataset = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal')
+manifest_path = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+_ test_s8_factory_release_failure_retries_without_redelivering_strategy_callback _
+
+    def test_s8_factory_release_failure_retries_without_redelivering_strategy_callback() -> None:
+>       result = _run_scenario("high_vol", speed=float("inf"), fail_release_once=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_s8_current_natural_runtime_e2e.py:237: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\application\composition\test_s8_current_natural_runtime_e2e.py:43: in _run_scenario
+    replay_adapter = SyntheticReplayAdapter(folder, manifest_path=folder / "manifest.json")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000027934A3C050>
+dataset = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/high_vol')
+manifest_path = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/high_vol/manifest.json')
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+____ test_s8_factory_callback_failure_retries_while_retaining_reservation _____
+
+    def test_s8_factory_callback_failure_retries_while_retaining_reservation() -> None:
+>       result = _run_scenario("high_vol", speed=float("inf"), fail_callback_once=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_s8_current_natural_runtime_e2e.py:241: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\application\composition\test_s8_current_natural_runtime_e2e.py:43: in _run_scenario
+    replay_adapter = SyntheticReplayAdapter(folder, manifest_path=folder / "manifest.json")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000027934A3D650>
+dataset = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/high_vol')
+manifest_path = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/high_vol/manifest.json')
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+_______ test_s7_entry_risk_reserves_standard_reference_fee_with_premium _______
+
+    def test_s7_entry_risk_reserves_standard_reference_fee_with_premium():
+>       adapter = S7ValidationOnlyRuntimeAdapter(dataset=DATASET, manifest_path=MANIFEST, risk_profile_path=PROFILE)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\environments\high_speed\test_s7_fee_aware_risk_reserve.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+environments\high_speed\validation_only_track7_execution.py:42: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s05_3_s7_concurrent/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s05_3_s7_concurrent\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+__ test_s7_validation_gate_binds_manifest_and_keeps_operational_defaults_off __
+
+    def test_s7_validation_gate_binds_manifest_and_keeps_operational_defaults_off():
+>       adapter = _adapter()
+                  ^^^^^^^^^^
+
+tests\environments\high_speed\test_s7_validation_only_runtime_adapter.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\environments\high_speed\test_s7_validation_only_runtime_adapter.py:24: in _adapter
+    return S7ValidationOnlyRuntimeAdapter(
+environments\high_speed\validation_only_track7_execution.py:42: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s05_3_s7_concurrent/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s05_3_s7_concurrent\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+_ test_s7_validation_gate_tracks_two_expiry_groups_and_releases_only_requested_group _
+
+    def test_s7_validation_gate_tracks_two_expiry_groups_and_releases_only_requested_group():
+>       adapter = _adapter()
+                  ^^^^^^^^^^
+
+tests\environments\high_speed\test_s7_validation_only_runtime_adapter.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\environments\high_speed\test_s7_validation_only_runtime_adapter.py:24: in _adapter
+    return S7ValidationOnlyRuntimeAdapter(
+environments\high_speed\validation_only_track7_execution.py:42: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s05_3_s7_concurrent/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s05_3_s7_concurrent\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+____________ test_validation_calendar_entry_start_is_expiry_scoped ____________
+
+    def test_validation_calendar_entry_start_is_expiry_scoped():
+>       calendar = load_validation_only_trading_calendar(MANIFEST, DATASET / "20261103.jsonl")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\environments\high_speed\test_s7_validation_only_runtime_adapter.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+environments\high_speed\validation_only_trading_calendar.py:147: in load_validation_only_trading_calendar
+    payload = json.loads(manifest_file.read_text(encoding="utf-8"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s05_3_s7_concurrent/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s05_3_s7_concurrent\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+____ test_s7_validation_gate_reserves_put_then_call_with_one_shared_group _____
+
+    def test_s7_validation_gate_reserves_put_then_call_with_one_shared_group():
+>       adapter = _adapter()
+                  ^^^^^^^^^^
+
+tests\environments\high_speed\test_s7_validation_only_runtime_adapter.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\environments\high_speed\test_s7_validation_only_runtime_adapter.py:24: in _adapter
+    return S7ValidationOnlyRuntimeAdapter(
+environments\high_speed\validation_only_track7_execution.py:42: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s05_3_s7_concurrent/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s05_3_s7_concurrent\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+_ test_s7_group_reservations_are_instance_local_across_runtime_reconstruction _
+
+    def test_s7_group_reservations_are_instance_local_across_runtime_reconstruction():
+>       original = _adapter()
+                   ^^^^^^^^^^
+
+tests\environments\high_speed\test_s7_validation_only_runtime_adapter.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\environments\high_speed\test_s7_validation_only_runtime_adapter.py:24: in _adapter
+    return S7ValidationOnlyRuntimeAdapter(
+environments\high_speed\validation_only_track7_execution.py:42: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s05_3_s7_concurrent/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s05_3_s7_concurrent\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+_ test_s7_group_reservation_release_is_idempotent_for_duplicate_terminal_delivery _
+
+    def test_s7_group_reservation_release_is_idempotent_for_duplicate_terminal_delivery():
+>       adapter = _adapter()
+                  ^^^^^^^^^^
+
+tests\environments\high_speed\test_s7_validation_only_runtime_adapter.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\environments\high_speed\test_s7_validation_only_runtime_adapter.py:24: in _adapter
+    return S7ValidationOnlyRuntimeAdapter(
+environments\high_speed\validation_only_track7_execution.py:42: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s05_3_s7_concurrent/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s05_3_s7_concurrent\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+_ test_s7_two_group_pending_and_terminal_lifecycle_keeps_reservations_isolated _
+
+    def test_s7_two_group_pending_and_terminal_lifecycle_keeps_reservations_isolated():
+>       adapter = _adapter()
+                  ^^^^^^^^^^
+
+tests\environments\high_speed\test_s7_validation_only_runtime_adapter.py:195: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\environments\high_speed\test_s7_validation_only_runtime_adapter.py:24: in _adapter
+    return S7ValidationOnlyRuntimeAdapter(
+environments\high_speed\validation_only_track7_execution.py:42: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s05_3_s7_concurrent/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s05_3_s7_concurrent\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+_ test_s8_v3_scenarios_have_isolated_contract_identity_and_manifest[high_vol] _
+
+regime = 'high_vol'
+
+    @pytest.mark.parametrize("regime", ["high_vol", "normal"])
+    def test_s8_v3_scenarios_have_isolated_contract_identity_and_manifest(regime):
+        folder = ROOT / "data/derived_scenario/q25_s8_v3/strategy8_monthly" / regime
+>       adapter = SyntheticReplayAdapter(folder, manifest_path=folder / "manifest.json")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x00000279342819B0>
+dataset = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/high_vol')
+manifest_path = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/high_vol/manifest.json')
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+__ test_s8_v3_scenarios_have_isolated_contract_identity_and_manifest[normal] __
+
+regime = 'normal'
+
+    @pytest.mark.parametrize("regime", ["high_vol", "normal"])
+    def test_s8_v3_scenarios_have_isolated_contract_identity_and_manifest(regime):
+        folder = ROOT / "data/derived_scenario/q25_s8_v3/strategy8_monthly" / regime
+>       adapter = SyntheticReplayAdapter(folder, manifest_path=folder / "manifest.json")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x000002793422F070>
+dataset = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal')
+manifest_path = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+______ test_s8_validation_adapter_enables_only_instance_local_readiness _______
+
+    def test_s8_validation_adapter_enables_only_instance_local_readiness():
+>       adapter = _adapter()
+                  ^^^^^^^^^^
+
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:20: in _adapter
+    return S8ValidationOnlyRuntimeAdapter(
+environments\high_speed\validation_only_s8_runtime_adapter.py:49: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s8_v3\\strategy8_monthly\\normal\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+_______ test_s8_validation_adapter_requires_manifest_bound_risk_profile _______
+
+tmp_path = WindowsPath('C:/Users/white/AppData/Local/Temp/pytest-of-white/pytest-3982/test_s8_validation_adapter_req0')
+
+    def test_s8_validation_adapter_requires_manifest_bound_risk_profile(tmp_path):
+        profile_path = ROOT / "config/validation_only/q25_s8_v3/normal/risk_profile.json"
+        payload = json.loads(profile_path.read_text(encoding="utf-8"))
+        payload["profiles"]["track8_monthly_strangle"]["dataset_manifest"] = "data/old/manifest.json"
+        bad = tmp_path / "risk_profile.json"
+        bad.write_text(json.dumps(payload), encoding="utf-8")
+        folder = ROOT / "data/derived_scenario/q25_s8_v3/strategy8_monthly/normal"
+        with pytest.raises(ValueError, match="RISK_MANIFEST_MISMATCH"):
+>           S8ValidationOnlyRuntimeAdapter(
+                dataset=folder, manifest_path=folder / "manifest.json", risk_profile_path=bad
+            )
+
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+environments\high_speed\validation_only_s8_runtime_adapter.py:49: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s8_v3\\strategy8_monthly\\normal\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+_ test_s8_validation_risk_gate_accumulates_call_put_pair_and_deduplicates_retry _
+
+    def test_s8_validation_risk_gate_accumulates_call_put_pair_and_deduplicates_retry():
+>       adapter = _adapter()
+                  ^^^^^^^^^^
+
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:20: in _adapter
+    return S8ValidationOnlyRuntimeAdapter(
+environments\high_speed\validation_only_s8_runtime_adapter.py:49: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s8_v3\\strategy8_monthly\\normal\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+_____ test_s8_validation_freshness_requires_current_manifest_bound_quote ______
+
+    def test_s8_validation_freshness_requires_current_manifest_bound_quote():
+>       adapter = _adapter()
+                  ^^^^^^^^^^
+
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:20: in _adapter
+    return S8ValidationOnlyRuntimeAdapter(
+environments\high_speed\validation_only_s8_runtime_adapter.py:49: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s8_v3\\strategy8_monthly\\normal\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+__ test_s8_validation_waits_for_both_pair_quotes_at_the_same_replay_instant ___
+
+    def test_s8_validation_waits_for_both_pair_quotes_at_the_same_replay_instant():
+>       adapter = _adapter()
+                  ^^^^^^^^^^
+
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:20: in _adapter
+    return S8ValidationOnlyRuntimeAdapter(
+environments\high_speed\validation_only_s8_runtime_adapter.py:49: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s8_v3\\strategy8_monthly\\normal\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+___ test_s8_validation_risk_gate_allows_identity_checked_reduce_only_close ____
+
+    def test_s8_validation_risk_gate_allows_identity_checked_reduce_only_close():
+>       adapter = _adapter()
+                  ^^^^^^^^^^
+
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:20: in _adapter
+    return S8ValidationOnlyRuntimeAdapter(
+environments\high_speed\validation_only_s8_runtime_adapter.py:49: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s8_v3\\strategy8_monthly\\normal\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+__ test_s8_validation_risk_gate_allows_identity_checked_two_leg_expiry_close __
+
+    def test_s8_validation_risk_gate_allows_identity_checked_two_leg_expiry_close():
+>       adapter = _adapter()
+                  ^^^^^^^^^^
+
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:20: in _adapter
+    return S8ValidationOnlyRuntimeAdapter(
+environments\high_speed\validation_only_s8_runtime_adapter.py:49: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s8_v3\\strategy8_monthly\\normal\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+_ test_s8_validation_option_marks_require_exact_manifest_bound_current_quotes _
+
+    def test_s8_validation_option_marks_require_exact_manifest_bound_current_quotes():
+        from decimal import Decimal
+    
+>       adapter = _adapter()
+                  ^^^^^^^^^^
+
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:20: in _adapter
+    return S8ValidationOnlyRuntimeAdapter(
+environments\high_speed\validation_only_s8_runtime_adapter.py:49: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s8_v3\\strategy8_monthly\\normal\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+____ test_s8_validation_expiry_pair_close_rejects_identity_expiry_mismatch ____
+
+    def test_s8_validation_expiry_pair_close_rejects_identity_expiry_mismatch():
+>       adapter = _adapter()
+                  ^^^^^^^^^^
+
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:237: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\environments\high_speed\test_validation_only_s8_runtime_adapter.py:20: in _adapter
+    return S8ValidationOnlyRuntimeAdapter(
+environments\high_speed\validation_only_s8_runtime_adapter.py:49: in __init__
+    self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_s8_v3\\strategy8_monthly\\normal\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+__ test_generated_s7_s8_v2_datasets_match_explicit_calendar_and_kst_sessions __
+
+    def test_generated_s7_s8_v2_datasets_match_explicit_calendar_and_kst_sessions():
+        from pathlib import Path
+    
+        root = Path(__file__).resolve().parents[3]
+        for strategy in ("strategy7_weekly", "strategy8_monthly"):
+            folder = root / "data" / "derived_scenario" / "q25_strategy7_8_v2" / strategy
+            manifest = folder / "manifest.json"
+            dataset = folder / "20261103.jsonl"
+>           calendar = load_validation_only_trading_calendar(manifest, dataset)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\environments\high_speed\test_validation_only_trading_calendar.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+environments\high_speed\validation_only_trading_calendar.py:147: in load_validation_only_trading_calendar
+    payload = json.loads(manifest_file.read_text(encoding="utf-8"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_strategy7_8_v2/strategy7_weekly/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_strategy7_8_v2\\strategy7_weekly\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+_ test_generated_s7_s8_v2_manifests_are_accepted_by_synthetic_replay_adapter __
+
+    def test_generated_s7_s8_v2_manifests_are_accepted_by_synthetic_replay_adapter():
+        from pathlib import Path
+        from environments.high_speed.synthetic_replay_adapter import SyntheticReplayAdapter
+    
+        root = Path(__file__).resolve().parents[3]
+        for strategy in ("strategy7_weekly", "strategy8_monthly"):
+            folder = root / "data" / "derived_scenario" / "q25_strategy7_8_v2" / strategy
+>           adapter = SyntheticReplayAdapter(folder, manifest_path=folder / "manifest.json")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\environments\high_speed\test_validation_only_trading_calendar.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000027932A69A90>
+dataset = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_strategy7_8_v2/strategy7_weekly')
+manifest_path = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_strategy7_8_v2/strategy7_weekly/manifest.json')
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+_______ test_generated_s7_s8_v2_contract_masters_resolve_strategy_pairs _______
+
+    def test_generated_s7_s8_v2_contract_masters_resolve_strategy_pairs():
+        from pathlib import Path
+        from decimal import Decimal
+        from environments.high_speed.synthetic_replay_adapter import SyntheticReplayAdapter
+        from environments.high_speed.synthetic_runtime_sources import build_synthetic_option_master
+        from application.composition.track7_option_contract_source import Track7OptionContractSource
+        from application.composition.track8_option_contract_source import Track8OptionContractSource
+    
+        root = Path(__file__).resolve().parents[3]
+        s7_folder = root / "data" / "derived_scenario" / "q25_strategy7_8_v2" / "strategy7_weekly"
+>       s7_adapter = SyntheticReplayAdapter(s7_folder, manifest_path=s7_folder / "manifest.json")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\environments\high_speed\test_validation_only_trading_calendar.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000027934155A20>
+dataset = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_strategy7_8_v2/strategy7_weekly')
+manifest_path = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_strategy7_8_v2/strategy7_weekly/manifest.json')
+
+    def __init__(
+        self,
+        dataset: str | Path,
+        *,
+        manifest_path: str | Path | None = None,
+    ) -> None:
+        self.root = Path(dataset).resolve()
+        self._external_manifest = manifest_path is not None
+        self.manifest_path = (
+            Path(manifest_path).resolve()
+            if manifest_path is not None
+            else self.root / "manifest.json"
+        )
+        if not self.manifest_path.is_file():
+>           raise ValueError("SYNTHETIC_REPLAY_MANIFEST_REQUIRED")
+E           ValueError: SYNTHETIC_REPLAY_MANIFEST_REQUIRED
+
+environments\high_speed\synthetic_replay_adapter.py:40: ValueError
+__ test_track7_weekly_fixture_builds_typed_context_through_standard_provider __
+
+    def test_track7_weekly_fixture_builds_typed_context_through_standard_provider():
+        from datetime import datetime
+        from decimal import Decimal
+        from pathlib import Path
+        from types import SimpleNamespace
+    
+        from application.composition.standard_runtime_input_provider import StandardRuntimeInputProvider
+        from application.composition.track7_option_contract_source import Track7OptionContractSource
+        from contracts.types import CanonicalMarketTick, MarketState
+        from core.strategy.track7_volatility_skew_weekly_insurance import Track7ExecutionInput
+        from environments.high_speed.synthetic_replay_adapter import SyntheticReplayAdapter
+        from environments.high_speed.synthetic_runtime_sources import build_synthetic_option_master
+    
+        root = Path(__file__).resolve().parents[3]
+        folder = root / "data" / "derived_scenario" / "q25_strategy7_8_v2" / "strategy7_weekly"
+>       manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\environments\high_speed\test_validation_only_trading_calendar.py:301: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_strategy7_8_v2/strategy7_weekly/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_strategy7_8_v2\\strategy7_weekly\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+________ test_strategy7_two_weekly_groups_have_valid_two_sided_quotes _________
+
+    def test_strategy7_two_weekly_groups_have_valid_two_sided_quotes():
+>       manifest, rows = load_manifest("strategy7_weekly")
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\scripts\test_q25_strategy7_8_synthetic_assets.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\scripts\test_q25_strategy7_8_synthetic_assets.py:10: in load_manifest
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_strategy7_8/strategy7_weekly/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_strategy7_8\\strategy7_weekly\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+_______ test_strategy8_monthly_pair_has_dte_scenarios_and_valid_quotes ________
+
+    def test_strategy8_monthly_pair_has_dte_scenarios_and_valid_quotes():
+>       manifest, rows = load_manifest("strategy8_monthly")
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\scripts\test_q25_strategy7_8_synthetic_assets.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\scripts\test_q25_strategy7_8_synthetic_assets.py:10: in load_manifest
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/white/Desktop/MovingProject/Q25_A10_S9_STAGE2_2_20261202/data/derived_scenario/q25_strategy7_8/strategy8_monthly/manifest.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_strategy7_8\\strategy8_monthly\\manifest.json'
+
+..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+=========================== short test summary info ===========================
+SKIPPED [9] tests\application\composition\test_q25_a8_r9_strategyhub_shared_runtime_e2e.py:159: No.1534: existing validation dataset is unavailable in this checkout; compare original source before classifying the gap
+SKIPPED [3] tests\application\composition\test_q25_a8_r9_strategyhub_shared_runtime_e2e.py:415: No.1534: existing validation dataset is unavailable in this checkout; compare original source before classifying the gap
+SKIPPED [3] tests\application\composition\test_q25_a8_r9_strategyhub_shared_runtime_e2e.py:624: No.1534: existing validation dataset is unavailable in this checkout; compare original source before classifying the gap
+SKIPPED [2] tests\application\composition\test_q25_a8_r9_strategyhub_shared_runtime_e2e.py:935: No.1534: existing validation dataset is unavailable in this checkout; compare original source before classifying the gap
+SKIPPED [2] tests\application\composition\test_q25_a8_r9_strategyhub_shared_runtime_e2e.py:953: No.1534: existing validation dataset is unavailable in this checkout; compare original source before classifying the gap
+SKIPPED [1] tests\application\composition\test_q25_a8_r9_strategyhub_shared_runtime_e2e.py:976: No.1534: existing validation dataset is unavailable in this checkout; compare original source before classifying the gap
+SKIPPED [1] tests\application\composition\test_q25_a8_r9_strategyhub_shared_runtime_e2e.py:989: No.1534: existing validation dataset is unavailable in this checkout; compare original source before classifying the gap
+SKIPPED [1] tests\application\composition\test_q25_a8_r9_strategyhub_shared_runtime_e2e.py:1022: No.1534: existing validation dataset is unavailable in this checkout; compare original source before classifying the gap
+SKIPPED [1] tests\application\composition\test_q25_a8_r9_strategyhub_shared_runtime_e2e.py:1045: No.1534: existing validation dataset is unavailable in this checkout; compare original source before classifying the gap
+SKIPPED [1] tests\infrastructure\kis\test_fresh14_real_manifest_raw_evidence.py:41: real KIS evidence is external and not present in a clean source checkout
+SKIPPED [1] tests\verification\test_q25_a8_r9_s2_u18_stop_close_runtime_e2e.py:35: No.1534 reuse-first input is not materialized in this checkout; compare the original workspace and preserved source inventory before classifying missing data: ['C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\accepted_market_data\\runtime_v2\\manifest.json', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\accepted_market_data\\runtime_v2\\20261012.jsonl', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\accepted_market_data\\runtime_v2\\20261013.jsonl', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115\\manifest.json', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115\\four_leg_quotes.jsonl', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115\\candidate_inputs.json']
+SKIPPED [1] tests\verification\test_q25_a8_r9_s2_u18_trailing_runtime_e2e.py:42: No.1534 reuse-first sources are not materialized in this checkout; compare the preserved source inventory before classifying them absent: ['C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\accepted_market_data\\runtime_v2\\manifest.json', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\accepted_market_data\\runtime_v2\\20261012.jsonl', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\accepted_market_data\\runtime_v2\\20261013.jsonl', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115\\manifest.exit_path_test.v3.rebound.json', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115\\four_leg_quotes.exit_path_test.v3.rebound.jsonl', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115\\candidate_inputs.json']
+SKIPPED [1] tests\verification\test_q25_a8_r9_s2_u19_runtime_restart_e2e.py:50: No.1534 reuse-first inputs are not materialized in this checkout; compare preserved source inventory before treating them as absent: ['C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\accepted_market_data\\runtime_v2\\manifest.json', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\accepted_market_data\\runtime_v2\\20261012.jsonl', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\accepted_market_data\\runtime_v2\\20261013.jsonl', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115\\manifest.json', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115\\four_leg_quotes.jsonl', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115\\candidate_inputs.json']
+SKIPPED [1] tests\verification\test_q25_a8_r9_s2_u19_runtime_restart_e2e.py:176: No.1534 reuse-first inputs are not materialized in this checkout; compare preserved source inventory before treating them as absent: ['C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\accepted_market_data\\runtime_v2\\manifest.json', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\accepted_market_data\\runtime_v2\\20261012.jsonl', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\accepted_market_data\\runtime_v2\\20261013.jsonl', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115\\manifest.json', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115\\four_leg_quotes.jsonl', 'C:\\Users\\white\\Desktop\\MovingProject\\Q25_A10_S9_STAGE2_2_20261202\\data\\derived_scenario\\q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115\\candidate_inputs.json']
+51 failed, 1849 passed, 28 skipped in 80.02s (0:01:20)
