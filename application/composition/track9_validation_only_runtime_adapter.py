@@ -10,6 +10,9 @@ from pathlib import Path
 from threading import RLock
 from typing import Any
 
+from application.composition.s9_validation_only_durable_state_store import (
+    S9ValidationOnlyDurableStateStore,
+)
 from application.composition.track9_validation_only_contract_adapter import (
     Track9SyntheticContractProfile,
 )
@@ -74,9 +77,15 @@ class Track9ValidationOnlyRuntimeAdapter:
         )
         self.run_id = "UNBOUND"
         self._last_input: Track9RuntimeInput | None = None
-        self._reserved: dict[str, Decimal] = {}
-        # Serializes in-process synthetic reservation check-and-set only.
-        # This is not a cross-process or durable reservation mechanism.
+        self.durable_state_store = S9ValidationOnlyDurableStateStore(
+            self.manifest_path.with_suffix('.s9-validation-state.sqlite3')
+        )
+        self._reserved: dict[str, Decimal] = {
+            key: Decimal(value)
+            for key, value in self.durable_state_store.active_reservations().items()
+        }
+        # Protects the in-process audit list; SQLite serializes durable reservation
+        # capacity writes across independent store connections.
         self._reservation_lock = RLock()
         self.risk_audit_records: list[dict[str, Any]] = []
 
@@ -253,6 +262,8 @@ class Track9ValidationOnlyRuntimeAdapter:
         if getattr(plan, "strategy_id", None) != STRATEGY_ID:
             raise ValueError("S9_VALIDATION_ORDER_SCOPE_INVALID")
         purpose = str(getattr(plan, "purpose", "") or "")
+        if purpose == "OVERNIGHT_INSURANCE" and self.durable_state_store.recovery_required:
+            raise RuntimeError("S9_DURABLE_RECOVERY_RECONCILIATION_REQUIRED")
         group_id = str(getattr(plan, "group_id", "") or "")
         if not group_id or not prepared:
             raise ValueError("S9_VALIDATION_GROUP_REQUIRED")
@@ -335,6 +346,7 @@ class Track9ValidationOnlyRuntimeAdapter:
                 if gross > self.evidence.max_gross_premium_krw or gross > self.evidence.max_loss_krw:
                     raise ValueError("S9_VALIDATION_SYNTHETIC_PREMIUM_RISK_LIMIT_EXCEEDED")
                 if group_id not in self._reserved:
+                    self.durable_state_store.reserve(group_id, str(gross), max_concurrent_groups=self.evidence.max_concurrent_groups)
                     self._reserved[group_id] = gross
             self.risk_audit_records.append({
                 "run_id": self.run_id, "scenario_id": self.evidence.scenario_id,
@@ -390,8 +402,16 @@ class Track9ValidationOnlyRuntimeAdapter:
 
     def release_group(self, group_id: str) -> None:
         with self._reservation_lock:
+            self.durable_state_store.release(str(group_id))
+            self._reserved.pop(str(group_id), None)
+
+    def reconcile_group(self, group_id: str, *, evidence_ref: str) -> None:
+        with self._reservation_lock:
+            self.durable_state_store.reconcile(str(group_id), evidence_ref=evidence_ref)
             self._reserved.pop(str(group_id), None)
 
     def release_all_groups(self) -> None:
         with self._reservation_lock:
+            for group_id in tuple(self._reserved):
+                self.durable_state_store.release(group_id)
             self._reserved.clear()

@@ -114,13 +114,16 @@ class _AckAdapter:
 class VirtualMultiLegExecutionBridge:
     """Preserve group/leg identity while routing every leg through Risk -> OMS -> VSSF."""
 
-    def __init__(self, *, bundle: Any, run_id: str, option_master: IOptionContractMaster | None = None, futures_identity_source: FuturesIdentitySourcePort | None = None, option_expiry_source: Any | None = None, risk_config: RiskConfig | None = None, risk_guard_status_source: RiskGuardStatusSource | None = None, execution_result_callback: Callable[[MultiLegExecutionPlan, MultiLegExecutionResult], None] | None = None, freshness_verdict_provider: Callable[..., FreshnessVerdict | None] | None = None, validation_order_gate: Callable[[MultiLegExecutionPlan, list[tuple]], None] | None = None, validation_only_track2_identity_validator: Callable[[MultiLegExecutionPlan, OptionInstrumentIdentity, Any], bool] | None = None, validation_only_track2_pnl_evidence_provider: Callable[..., dict[str, Any]] | None = None, validation_only_track6_outbox_store: Any | None = None) -> None:
+    def __init__(self, *, bundle: Any, run_id: str, option_master: IOptionContractMaster | None = None, futures_identity_source: FuturesIdentitySourcePort | None = None, option_expiry_source: Any | None = None, risk_config: RiskConfig | None = None, risk_guard_status_source: RiskGuardStatusSource | None = None, execution_result_callback: Callable[[MultiLegExecutionPlan, MultiLegExecutionResult], None] | None = None, freshness_verdict_provider: Callable[..., FreshnessVerdict | None] | None = None, validation_order_gate: Callable[[MultiLegExecutionPlan, list[tuple]], None] | None = None, validation_only_track2_identity_validator: Callable[[MultiLegExecutionPlan, OptionInstrumentIdentity, Any], bool] | None = None, validation_only_track2_pnl_evidence_provider: Callable[..., dict[str, Any]] | None = None, validation_only_track6_outbox_store: Any | None = None, validation_only_s9_state_store: Any | None = None, validation_only_s9_reconcile_callback: Callable[..., None] | None = None) -> None:
         self.bundle = bundle
         self.option_master = option_master or getattr(bundle, "option_master", None)
         self.futures_identity_source = futures_identity_source
         self.option_expiry_source = option_expiry_source
         self.fsm = OrderStateMachine()
         self.validation_only_track6_outbox_store = validation_only_track6_outbox_store
+        self.validation_only_s9_state_store = validation_only_s9_state_store
+        self.validation_only_s9_reconcile_callback = validation_only_s9_reconcile_callback
+        self._s9_recovery_required = bool(validation_only_s9_state_store is not None and validation_only_s9_state_store.pending_retries())
         self.ack = _AckAdapter(bundle.broker, before_submit=self._record_validation_only_submit_intent)
         self.router = StandardOrderRouter(order_state_machine=self.fsm, broker_adapter=self.ack)
         vssf = bundle.execution._authoritative_execute.__self__.vssf_runtime
@@ -160,6 +163,11 @@ class VirtualMultiLegExecutionBridge:
         ] = {}
         self._s9_retry_attempts: dict[tuple[str, str], int] = {}
         self._pending_attempt_ids: dict[str, str | None] = {}
+
+    def _persist_s9_retry(self, group_plan: MultiLegExecutionPlan, leg: Any, retry_at: datetime, attempt: int) -> None:
+        store = getattr(self, 'validation_only_s9_state_store', None)
+        if store is not None:
+            store.schedule_retry(group_plan.group_id, leg.leg_id, retry_at.isoformat(), attempt)
 
     def _record_validation_only_submit_intent(self, command: BrokerOrderCommand) -> None:
         store = getattr(self, "validation_only_track6_outbox_store", None)
@@ -2241,6 +2249,8 @@ class VirtualMultiLegExecutionBridge:
         the contract's last trading day). The separate KRX night session is
         intentionally outside this S9 retry policy pending explicit approval.
         """
+        if getattr(self, '_s9_recovery_required', False):
+            return ()
         if not isinstance(as_of, datetime) or as_of.tzinfo is None:
             return ()
         kst = timezone(timedelta(hours=9))
@@ -2289,6 +2299,7 @@ class VirtualMultiLegExecutionBridge:
             key = (group_plan.group_id, leg.leg_id)
             attempt = self._s9_retry_attempts.get(key, 0) + 1
             self._s9_retry_schedule[key] = (group_plan, leg, now + timedelta(minutes=5), attempt)
+            self._persist_s9_retry(group_plan, leg, now + timedelta(minutes=5), attempt)
 
         # A broker-side REJECTED order is already terminal (there is nothing left
         # to cancel). Wait five minutes from its rejection/submission evidence before
@@ -2329,6 +2340,7 @@ class VirtualMultiLegExecutionBridge:
                     continue
                 attempt = self._s9_retry_attempts.get(key, 0) + 1
                 self._s9_retry_schedule[key] = (group_plan, leg, retry_at, attempt)
+                self._persist_s9_retry(group_plan, leg, retry_at, attempt)
 
         for key, (group_plan, leg, retry_at, attempt) in tuple(self._s9_retry_schedule.items()):
             if now.time() >= cutoff_for(group_plan):
@@ -2367,11 +2379,26 @@ class VirtualMultiLegExecutionBridge:
                 self._s9_retry_schedule[key] = (
                     group_plan, leg, now + timedelta(minutes=5), attempt,
                 )
+                self._persist_s9_retry(group_plan, leg, now + timedelta(minutes=5), attempt)
                 continue
             self._s9_retry_attempts[key] = attempt
+            state_store = getattr(self, 'validation_only_s9_state_store', None)
+            if state_store is not None:
+                state_store.complete_retry(group_plan.group_id, leg.leg_id)
             self._s9_retry_schedule.pop(key, None)
             results.append(result)
         return tuple(results)
+
+    def reconcile_s9_recovery(self, group_id: str, *, evidence_ref: str) -> None:
+        store = getattr(self, 'validation_only_s9_state_store', None)
+        if store is None:
+            raise RuntimeError('S9_DURABLE_STATE_STORE_REQUIRED')
+        callback = getattr(self, 'validation_only_s9_reconcile_callback', None)
+        if callback is not None:
+            callback(group_id, evidence_ref=evidence_ref)
+        else:
+            store.reconcile(group_id, evidence_ref=evidence_ref)
+        self._s9_recovery_required = bool(store.pending_retries())
 
     def _merge_group_reports(
         self, group_plan: MultiLegExecutionPlan, new_reports: Sequence[ExecutionReport]

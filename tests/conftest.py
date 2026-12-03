@@ -102,3 +102,12 @@ def pytest_report_header(config):
         f"KOSPI200 test data registry: {len(created)} SHA-verified temporary files "
         f"from {len(roots)} preserved roots; cleanup enabled; single-session lock"
     )
+
+
+def pytest_runtest_setup(item):
+    # Each test gets a clean validation-only S9 journal. Restart behavior is
+    # exercised within an individual test by reopening its tmp_path database.
+    for folder in (REPO_ROOT / "data" / "derived_scenario").glob("**"):
+        if folder.is_dir():
+            for journal in folder.glob("manifest*.s9-validation-state.sqlite3*"):
+                journal.unlink(missing_ok=True)

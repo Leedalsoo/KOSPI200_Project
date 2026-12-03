@@ -1,0 +1,172 @@
+﻿
+from __future__ import annotations
+
+import json
+import sqlite3
+from contextlib import closing
+from hashlib import sha256
+from pathlib import Path
+from typing import Any
+
+
+class S9ValidationOnlyDurableStateStore:
+    """SQLite-backed, hash-chained state journal for S9 synthetic validation only."""
+
+    def __init__(self, path: str | Path) -> None:
+        self.path = Path(path).resolve()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._initialize()
+        self._verify_chain()
+        state = self._state()
+        self.recovery_required = bool(state["reservations"] or state["retries"])
+
+    def _connect(self) -> sqlite3.Connection:
+        connection = sqlite3.connect(self.path, timeout=30, isolation_level=None)
+        connection.execute("PRAGMA busy_timeout=30000")
+        return connection
+
+    def _initialize(self) -> None:
+        with closing(self._connect()) as db:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute(
+                """CREATE TABLE IF NOT EXISTS events (
+                    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+                    event_type TEXT NOT NULL,
+                    entity_key TEXT NOT NULL,
+                    payload TEXT NOT NULL,
+                    previous_hash TEXT NOT NULL,
+                    event_hash TEXT NOT NULL
+                )"""
+            )
+
+    @staticmethod
+    def _canonical(value: Any) -> str:
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+    @classmethod
+    def _event_hash(cls, seq: int, event_type: str, entity_key: str,
+                    payload: str, previous_hash: str) -> str:
+        material = cls._canonical({
+            "seq": seq, "event_type": event_type, "entity_key": entity_key,
+            "payload": payload, "previous_hash": previous_hash,
+        })
+        return sha256(material.encode("utf-8")).hexdigest()
+
+    def _verify_chain(self) -> None:
+        previous = "0" * 64
+        with closing(self._connect()) as db:
+            rows = db.execute(
+                "SELECT seq,event_type,entity_key,payload,previous_hash,event_hash "
+                "FROM events ORDER BY seq"
+            ).fetchall()
+        for seq, event_type, entity_key, payload, stored_previous, stored_hash in rows:
+            expected = self._event_hash(seq, event_type, entity_key, payload, previous)
+            if stored_previous != previous or stored_hash != expected:
+                raise RuntimeError("S9_DURABLE_STATE_HASH_CHAIN_INVALID")
+            previous = stored_hash
+
+    def _append(self, event_type: str, entity_key: str, payload: dict[str, Any], *, max_concurrent_groups: int | None = None) -> None:
+        encoded = self._canonical(payload)
+        with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                if event_type == "RESERVATION_ACQUIRED" and max_concurrent_groups is not None:
+                    active: set[str] = set()
+                    for kind, key in db.execute(
+                        "SELECT event_type,entity_key FROM events ORDER BY seq"
+                    ).fetchall():
+                        if kind == "RESERVATION_ACQUIRED":
+                            active.add(key)
+                        elif kind in {"RESERVATION_RELEASED", "HUMAN_RECONCILED"}:
+                            active.discard(key)
+                    if entity_key not in active and len(active) >= max_concurrent_groups:
+                        raise ValueError("S9_VALIDATION_CONCURRENT_GROUP_LIMIT_EXCEEDED")
+                row = db.execute(
+                    "SELECT seq,event_hash FROM events ORDER BY seq DESC LIMIT 1"
+                ).fetchone()
+                previous = row[1] if row else "0" * 64
+                seq = int(row[0]) + 1 if row else 1
+                digest = self._event_hash(seq, event_type, entity_key, encoded, previous)
+                db.execute(
+                    "INSERT INTO events(seq,event_type,entity_key,payload,previous_hash,event_hash) "
+                    "VALUES(?,?,?,?,?,?)",
+                    (seq, event_type, entity_key, encoded, previous, digest),
+                )
+                db.execute("COMMIT")
+            except Exception:
+                db.execute("ROLLBACK")
+                raise
+
+    def _state(self) -> dict[str, dict]:
+        reservations: dict[str, str] = {}
+        retries: dict[tuple[str, str], dict] = {}
+        with closing(self._connect()) as db:
+            rows = db.execute(
+                "SELECT event_type,entity_key,payload FROM events ORDER BY seq"
+            ).fetchall()
+        for event_type, entity_key, encoded in rows:
+            payload = json.loads(encoded)
+            if event_type == "RESERVATION_ACQUIRED":
+                reservations[entity_key] = str(payload["gross_premium"])
+            elif event_type == "RESERVATION_RELEASED":
+                reservations.pop(entity_key, None)
+            elif event_type == "RETRY_SCHEDULED":
+                retries[(payload["group_id"], payload["leg_id"])] = {
+                    "retry_at": payload["retry_at"], "attempt": int(payload["attempt"])
+                }
+            elif event_type in {"RETRY_COMPLETED", "RETRY_CANCELLED"}:
+                retries.pop((payload["group_id"], payload["leg_id"]), None)
+            elif event_type == "HUMAN_RECONCILED":
+                reservations.pop(entity_key, None)
+                retries = {key: value for key, value in retries.items() if key[0] != entity_key}
+        return {"reservations": reservations, "retries": retries}
+
+    def active_reservations(self) -> dict[str, str]:
+        return dict(self._state()["reservations"])
+
+    def pending_retries(self) -> dict[tuple[str, str], dict]:
+        return dict(self._state()["retries"])
+
+    def reserve(self, group_id: str, gross_premium: str, *, max_concurrent_groups: int | None = None) -> None:
+        if self.recovery_required:
+            raise RuntimeError("S9_DURABLE_RECOVERY_RECONCILIATION_REQUIRED")
+        if not group_id:
+            raise ValueError("S9_DURABLE_GROUP_ID_REQUIRED")
+        state = self._state()
+        if group_id not in state["reservations"]:
+            self._append(
+                "RESERVATION_ACQUIRED", group_id, {"gross_premium": str(gross_premium)},
+                max_concurrent_groups=max_concurrent_groups,
+            )
+
+    def release(self, group_id: str) -> None:
+        if group_id in self.active_reservations():
+            self._append("RESERVATION_RELEASED", group_id, {})
+
+    def schedule_retry(self, group_id: str, leg_id: str, retry_at: str, attempt: int) -> None:
+        if self.recovery_required:
+            raise RuntimeError("S9_DURABLE_RECOVERY_RECONCILIATION_REQUIRED")
+        if not group_id or not leg_id or attempt < 1 or not retry_at:
+            raise ValueError("S9_DURABLE_RETRY_FIELDS_INVALID")
+        self._append("RETRY_SCHEDULED", f"{group_id}:{leg_id}", {
+            "group_id": group_id, "leg_id": leg_id, "retry_at": retry_at, "attempt": int(attempt)
+        })
+
+    def complete_retry(self, group_id: str, leg_id: str) -> None:
+        self._append("RETRY_COMPLETED", f"{group_id}:{leg_id}", {
+            "group_id": group_id, "leg_id": leg_id
+        })
+
+    def reconcile(self, group_id: str, *, evidence_ref: str) -> None:
+        if not evidence_ref or not evidence_ref.strip():
+            raise ValueError("S9_HUMAN_RECONCILIATION_EVIDENCE_REQUIRED")
+        state = self._state()
+        if group_id not in state["reservations"] and not any(
+            key[0] == group_id for key in state["retries"]
+        ):
+            raise ValueError("S9_DURABLE_GROUP_NOT_PENDING")
+        self._append("HUMAN_RECONCILED", group_id, {"evidence_ref": evidence_ref.strip()})
+        state = self._state()
+        self.recovery_required = bool(state["reservations"] or state["retries"])
+
+

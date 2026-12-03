@@ -1050,6 +1050,7 @@ def test_s9_concurrent_group_reservations_respect_single_group_limit():
     adapter = runner.s9_validation_runtime_adapter
     assert adapter is not None
     assert adapter.evidence.max_concurrent_groups == 1
+    adapter.release_all_groups()
     adapter._reserved = YieldingLenDict()
 
     prepared = []

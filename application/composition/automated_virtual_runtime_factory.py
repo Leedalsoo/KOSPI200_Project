@@ -690,6 +690,14 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         execution_result_callback=on_multi_leg_execution_result,
         freshness_verdict_provider=freshness_verdict_provider,
         validation_only_track6_outbox_store=track6_outbox_store,
+        validation_only_s9_state_store=(
+            validation_only_s9_runtime_adapter.durable_state_store
+            if validation_only_s9_runtime_adapter is not None else None
+        ),
+        validation_only_s9_reconcile_callback=(
+            validation_only_s9_runtime_adapter.reconcile_group
+            if validation_only_s9_runtime_adapter is not None else None
+        ),
         validation_only_track2_identity_validator=(
             validation_only_track2_runtime_adapter.validate_execution_identity
             if validation_only_track2_runtime_adapter is not None
