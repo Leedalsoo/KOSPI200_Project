@@ -1,3 +1,15 @@
+## A10 continuation status ? 2026-12-04 KST (latest Notion SSOT: No.1997 / No.1996)
+
+- Stage 0?5 is complete for the current S6 ? S9 validation-only candidate scope. Current verdict remains `STAGE5_COMPLETE / NOT_READY_FOR_LIVE / VALIDATION_ONLY_SCOPE_PASS`; candidates run sequentially, one strategy / one contract. Simultaneous operational execution is not certified.
+- Stage 4-3 disposition follows user decision No.1996: ChatGPT self-adversarial review accepted for Stage 5 progression. No separate independent reviewer sign-off was performed; a separate pre-live revalidation/review remains mandatory.
+- Stage 6-1~6-10 **Validation-only** work was separately approved in No.1966 and its scope-bounded report was completed on 2026-12-02 (`docs/A10_STAGE6_VALIDATION_REPORT_20261202.md`). Reuse that evidence; do not repeat completed validation. This is not approval for the actual Stage 6 gate.
+- Actual KIS/KRX contract authority (identity/multiplier/tick/tradability/calendar/official quotes and executions), account risk values, account-specific fees/tax/slippage/margin, provider ACK/reconciliation and operational allocator remain OPEN or null/fail-closed. Stage 1-C risk values remain null/fail-closed.
+- Actual Stage 6 / real account / Live / REAL_VTS / order or provider API activation still requires separate explicit written approval. No new collection, collector restart, `.env`, token cache, scheduler, or operating-setting changes are authorized.
+- Historical status entries below are retained as history; where they conflict, the latest A10 SSOT and decisions No.1996/1997 control. No.1885 remains Track7/S7-only and is not S9 evidence.
+- Latest Stage 5 docs-only commit: `ad65bbfbb5971108ec578b0e957b22cb34f655c0`; live `origin/Project200` was verified at the same SHA. Isolated worktree `.omo/` and Root dirty/untracked files remain preserved.
+
+---
+
 ## A10 current status — 2026-12-03 23:30 KST
 
 - User decision No.1996 accepts ChatGPT's S6+S9 Stage 4-3 self-adversarial review as sufficient evidence to proceed to Stage 5. Record as SELF_ADVERSARIAL_REVIEW_ACCEPTED_BY_USER; do not claim a separate independent reviewer signed off. A separate revalidation/review is mandatory before real trading.
