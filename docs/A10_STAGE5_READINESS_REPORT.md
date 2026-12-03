@@ -1,3 +1,7 @@
+# Current-scope supersession notice ? 2026-12-03
+
+This 2026-12-02 Stage 5 report is a historical S6-only report and is NOT the current final Stage 5 report. The user's later 1-D decision expanded the candidate set to S6 ? S9. Stage 4-1/4-2 current evidence is recorded in No.1990/No.1991; current Stage 4-3 has a D-035 fix but independent reviewer sign-off remains pending (No.1992); current S6?S9 T7 design/checklist/rollback alignment is recorded in No.1993. Regenerate the final Stage 5 report only after the current S6+S9 Stage 4 scope and independent review are complete. Current status remains NOT_READY_FOR_LIVE.
+
 # A10 Stage 5 — 실투자 준비도 보고서
 
 - 작성일: 2026-12-02 KST

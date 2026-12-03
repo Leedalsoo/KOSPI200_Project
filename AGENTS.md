@@ -1,5 +1,16 @@
 ## A10 current status ? 2026-12-03 KST
 
+## Current A10 scope update ? 2026-12-03
+
+- Current 1-D candidates are S6 ? S9, sequentially, one strategy / one contract. Simultaneous operational execution remains uncertified.
+- Current operations design/checklist/rollback alignment: Notion No.1993 (https://app.notion.com/p/42b5f4f6eaa18148b53ef753aa6853dd).
+- Stage 4-3 D-035 Medium is fixed and full regression passed (1,930 passed / 0 failed / 0 skipped), but a separate independent reviewer response is still pending. Claude Code returned a low-credit error; OpenCode API credentials were expired. Do not mark current S6+S9 Stage 4-3 complete.
+- Stage 4-4 T7 design and Stage 4-6 checklist/rollback documents now have a current S6?S9 addendum. Earlier S6-only sections are historical.
+- Stage 4-5 and original Stage 4-6 completion are reused from No.1960. D:/E: are same-PC local backup copies accepted under the user's explicit exception; they are not offsite or physically independent.
+- The 2026-12-02 Stage 5 report is S6-only and historical. Do not treat it as the current S6+S9 final report. Regenerate the final Stage 5 report only after current Stage 4 scope and independent review are complete.
+- Stage 1-C remains null/fail-closed. Stage 6 remains a separate approval gate. NOT_READY_FOR_LIVE.
+
+
 - Stage 3-4: COMPLETE (S9 validation-only durable recovery implemented and regression-verified).
 - Stage 4-1 (T5 shadow replay): COMPLETE / VALIDATION_ONLY_PASS(scope=S6 reused No.1954 + S9 preserved-index anchored synthetic overlay).
 - S6: No.1954 reused (59,475 events, 4 signals, 4 fills, final flat); no duplicate replay.

@@ -1,3 +1,49 @@
+# A10 Stage 4-4 ? current S6?S9 scope addendum (2026-12-03)
+
+> This addendum supersedes the historical S6-only scope below for current A10 execution. No.1958 remains valid as historical S6 design evidence; current candidate scope is S6 followed by S9.
+
+## Current candidate and authority
+
+- 1-D current candidates: S6 then S9, sequentially, one strategy / one contract at a time. Simultaneous operational execution is not certified.
+- S6 validation-only candidate: first_rank=5, timeout_split=per_order. These are not Live operating approvals.
+- Stage 1-C account daily-loss limit, strategy capital allocation/priority and maximum concurrent positions remain null/fail-closed. New entries are blocked.
+- This is a DESIGN_ONLY runbook. It does not activate automation, Live, REAL_VTS, a real account, order/provider APIs, collectors, schedulers or operating settings.
+
+## S9 lifecycle operating rules
+
+- Strategy: independent ATM PUT + ATM CALL BUY/BUY overnight pair; 15:00 KST entry; nearest standard expiry and same strike are policy requirements, but official contract identity/tradability remain unverified until Stage 6.
+- Next session: compare verified official open against previous verified official close. Absolute move >=1.00% closes both legs under CLOSE_INSURANCE; below 1.00% exits both legs through the specified stop-loss path. If official inputs are missing or provenance is uncertain, do not infer a market decision; halt the validation run and require human review.
+- Retry: 5-minute timeout ? cancel request ? confirm cancellation/terminal state ? wait 5 minutes ? retry residual BUY quantity only. Never resend the original full quantity.
+- One-leg fill: preserve the actually held leg overnight. Do not project the pair as flat or release the group reservation while an open lot remains.
+- Restart: restore S9 durable reservation/retry journal and execution projections. Restored quote freshness is false. If reservation/retry is unresolved, block new S9 entry and automatic retry until a human reconciles cancel/terminal evidence with ExecutionReport, PositionLot, FeeLedger and Bridge projection. Preserve the reservation while any lot remains open.
+- D-035 is fixed for same-store concurrent validation-only projection appends. It does not prove cross-process exactly-once, broker ACK, provider idempotency or real execution semantics.
+
+## Daily human workflow
+
+### Before validation/shadow run
+1. Record date, KST, branch/commit, run ID, strategy ID, one-contract scope, input manifest and SHA-256.
+2. Verify strategy-specific preconditions: S6 lifecycle candidate values; for S9, paired PUT/CALL strike and expiry consistency, source identity, quote freshness and timestamps.
+3. If any official identity, multiplier, tick, tradability, fee, margin or calendar field is absent, mark UNKNOWN and remain validation-only. Do not promote synthetic fixture values to operating values.
+4. Verify 1-C remains fail-closed; no new-entry path may be considered operationally enabled.
+
+### During run
+1. Monitor stale/missing/crossed quotes, identity mismatch, time reversal, duplicate callbacks, partial fills, cumulative quantity, unresolved intent, reservation, risk rejection and ledger/PositionLot divergence.
+2. For S9, separately track PUT and CALL fill quantities. A one-leg fill remains a held position; it is not a completed pair.
+3. Any restart with unresolved reservation/retry requires human reconciliation; no automatic resubmit or new entry.
+
+### After run
+1. Reconcile signal ? risk ? OMS ? virtual execution ? PositionLot/Group ? FeeLedger/PnL ? close ? flat ? trace.
+2. Record any open leg, residual quantity, cancellation evidence, retry attempts and human decision.
+3. Mark PASS only for the exact validation-only scope tested. Any unresolved state becomes REVIEW_REQUIRED/HALTED.
+
+## Status and approval boundaries
+
+- DISABLED is the default. PRECHECK ? VALIDATION_ONLY or SHADOW_REPLAY requires an explicit human run decision.
+- HALTED never auto-transitions to RUNNING. Resume requires a human to inspect evidence and re-run PRECHECK.
+- This document does not authorize simultaneous S6+S9 execution, an operational allocator, real orders or Live readiness.
+- Stage 4-3 independent review remains pending for the current S6+S9 scope. Stage 4-4 is a design-only scope update, not a substitute for that review.
+- Stage 4-5 backup and Stage 4-6 document completion are reused from No.1960. D:/E: are same-PC local copies under the user's explicit exception; they are not physically independent disaster recovery.
+
 # A10 Stage 4-4 — 반자율 운영 설계서 (T7)
 
 - 작성일: 2026-12-02 KST

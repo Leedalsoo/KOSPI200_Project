@@ -1,3 +1,25 @@
+# A10 Stage 4-6 ? current S6?S9 recovery addendum (2026-12-03)
+
+> Supersedes historical S6-only recovery examples below for current candidate scope. This is a validation-only procedure, not an operational authorization.
+
+## S9 partial-fill and restart recovery
+1. Freeze new S9 entries and automatic retry when a restart finds unresolved reservation/retry state.
+2. Restore the durable S9 journal and compare reservation/retry state with execution projections, ExecutionReport fills, PositionLot, FeeLedger and Bridge projection.
+3. Set restored quote freshness false. Require fresh validation inputs before any further validation action.
+4. If only one leg filled, preserve that exact held leg and its open PositionLot. Do not infer pair-flat, release the reservation or synthesize a missing fill.
+5. Require human inspection of cancel request/confirmation and terminal evidence. Only after reconciliation may the validation run be returned to PRECHECK.
+6. Retry policy remains: timeout 5 minutes, cancellation confirmation, wait 5 minutes, then residual BUY quantity only. After restart, do not auto-resubmit before human reconciliation.
+7. If official next-session open or previous official close is missing/unverified, do not evaluate the ?1.00% exit branch from synthetic substitutes as if official; mark REVIEW_REQUIRED.
+
+## S6/S9 common rollback boundaries
+- Candidate order remains S6 ? S9, one strategy/one contract at a time. Simultaneous operational execution is not certified.
+- Stage 1-C account risk values remain null/fail-closed; no new operational entry.
+- D-035 fix covers same-store concurrent validation-only projection writes. It does not establish cross-process exactly-once or provider/broker ACK.
+- No.1885 is Track7/S7-only and is not S9 recovery evidence.
+- Restore from approved D:/E: local copies only into an isolated destination, verify manifest and SHA-256, and exclude .env/KIS token caches. D:/E: are same-PC copies under the user's explicit exception, not offsite disaster recovery.
+- Any non-flat lot, unresolved intent, uncertain cancellation, identity mismatch or ledger divergence remains HALTED/REVIEW_REQUIRED. Never auto-release or claim flat.
+- No Live/REAL_VTS/real account/order/provider API, collector restart, new collection, .env, token cache, scheduler or operating-setting change.
+
 # A10 Stage 4-6 — 롤백 및 복구 절차 (문서 전용)
 
 ## 1. 적용 원칙

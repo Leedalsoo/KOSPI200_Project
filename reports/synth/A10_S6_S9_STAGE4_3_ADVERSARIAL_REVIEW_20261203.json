@@ -63,7 +63,19 @@
   },
   "independent_review": {
     "status": "PENDING",
-    "reason": "No separate reviewer/agent available in connected workspace; no independent sign-off claimed."
+    "reason": "No separate reviewer/agent available in connected workspace; no independent sign-off claimed.",
+    "attempts": [
+      {
+        "agent": "Claude Code Sonnet",
+        "result": "not_run",
+        "reason": "Credit balance too low; no reviewer response returned."
+      },
+      {
+        "agent": "OpenCode Oracle / DeepSeek free model",
+        "result": "not_run",
+        "reason": "OpenCode API key expired; no reviewer response returned."
+      }
+    ]
   },
   "boundaries": {
     "stage6": "separate approval required; not started",

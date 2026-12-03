@@ -1,3 +1,33 @@
+# A10 Stage 4-6 ? current S6?S9 checklist addendum (2026-12-03)
+
+> Supersedes the historical S6-only checklist below for current candidate scope. Design/validation only; no operational activation.
+
+## Before each validation/shadow run
+- [ ] Record KST date, branch/commit, run ID, S6 or S9 strategy ID, one-contract scope, mode, input manifest and SHA-256.
+- [ ] Confirm the run is sequential S6 ? S9. Do not enable simultaneous S6+S9 operational execution.
+- [ ] Confirm 1-C risk values remain null/fail-closed and new entry is blocked outside isolated validation fixtures.
+- [ ] Confirm Option Master/Quote identity fields, expiry, strike, PUT/CALL, multiplier provenance, timestamps, quote freshness and crossed/missing quote checks.
+- [ ] Treat official contract identity, tradability, multiplier, tick, fees, tax, margin and calendar as UNKNOWN until Stage 6.
+
+## S9-specific checks
+- [ ] Confirm independent ATM PUT + ATM CALL BUY/BUY pair policy, same strike, standard expiry and 15:00 KST entry in the validation scenario.
+- [ ] Confirm next-session official open and previous official close provenance before evaluating the ?1.00% branch. Missing official inputs ? HALTED/REVIEW_REQUIRED, not an inferred signal.
+- [ ] Track each leg's filled and residual quantity separately.
+- [ ] Enforce 5-minute timeout ? cancel confirmation ? 5-minute wait ? residual-only retry. Never retry original full quantity.
+- [ ] If one leg fills, retain the actual held leg overnight; do not mark pair flat or release reservation while PositionLot remains open.
+
+## During and after run
+- [ ] Monitor duplicate callbacks, cumulative fill quantity, overfill, unresolved intent, reservation/fencing state, Bridge projection, PositionLot, FeeLedger and trace.
+- [ ] On restart with unresolved S9 reservation/retry, block new entry and automatic retry; restore durable state and set quote freshness false.
+- [ ] Require human reconciliation of cancel/terminal evidence against ExecutionReport, PositionLot, FeeLedger and Bridge projection before resuming.
+- [ ] Verify final flat state per leg and account projection. Record any remaining lot as OPEN; do not report COMPLETE.
+- [ ] Record input/output SHA-256, manifest, synthetic supplementation, evidence and limitations.
+
+## Backup / rollback note
+- [ ] D: and E: backup copies are accepted under the user's explicit No.1960 exception. Both are on the same PC; do not describe them as offsite or physically independent.
+- [ ] Never copy or restore .env or KIS token caches. Restore only into an isolated path and verify SHA before use.
+- [ ] No Live/REAL_VTS/real account/order/provider API, collector restart, new collection, scheduler or operating-setting changes.
+
 # A10 Stage 4-6 — 일일 운영 체크리스트 (문서 전용)
 
 - 기준: A10 / 2026-12-02 사용자 승인 최신 상태 / S6 단일 후보 / VALIDATION_ONLY

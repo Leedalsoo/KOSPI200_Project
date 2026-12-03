@@ -41,6 +41,8 @@ The first full-suite preflight without data hydration returned 1,847 passed / 51
 
 Notion record: https://app.notion.com/p/42b5f4f6eaa181dcb087d50ad2877e84 (No.1992).\n\n## Independent review and remaining boundaries
 
-No separate reviewer/agent was available in the connected workspace; the Notion agent-search capability is not enabled for this workspace. Therefore this review is not marked independent and Stage 4-3 is not complete. A second reviewer must inspect the SSOT, current diff, tests, strategy acceptance matrix and defect ledger.
+A read-only Claude Code review attempt returned 'Credit balance is too low'; the OpenCode Oracle review attempt could not run because its OpenCode API key had expired. No external reviewer response was obtained. No separate reviewer/agent was available in the connected workspace; the Notion agent-search capability is not enabled for this workspace. Therefore this review is not marked independent and Stage 4-3 is not complete. A second reviewer must inspect the SSOT, current diff, tests, strategy acceptance matrix and defect ledger.
 
 Stage 1-C account risk values remain null/fail-closed. No.1885 remains Track7/S7-only and is not S9 evidence. Official KIS/KRX contract identity, multiplier, tick, tradability, calendar, quote/official open-close, account fee/tax/slippage/margin, and provider ACK remain outside this validation-only scope. No Live/REAL_VTS/real account/order/provider API, collector restart, new collection, .env, token cache, scheduler, or operating-setting changes were made.
+
+Current S6?S9 T7 design/checklist/rollback alignment is documented in Notion No.1993: https://app.notion.com/p/42b5f4f6eaa18148b53ef753aa6853dd.
