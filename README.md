@@ -3175,3 +3175,17 @@ S1 validation-input/spec and shared single-order/multi-leg Virtual Runtime plumb
 - Current verdict: `VALIDATION_ONLY_SCOPE_PARTIAL / NOT_READY_FOR_LIVE`. See No.1966 and `docs/A10_V6_VALIDATION_ONLY_REPORT_20261202.md`.
 
 - A10 Stage 6 Validation-only report: `docs/A10_STAGE6_VALIDATION_REPORT_20261202.md`; scope-bounded report complete, but authoritative contract/account/cost/provider inputs remain OPEN and `NOT_READY_FOR_LIVE` is unchanged.
+
+## 2026-12-03 A10 Stage 3-4 implementation update
+
+- Verdict: STAGE3_4_PARTIAL / VALIDATION_ONLY_RECOVERY_GATE_PASS / T4_NOT_CLOSED / NOT_READY_FOR_LIVE.
+- Current candidate remains S6 + S9, order S6 then S9. S9 policy No.1661/1980 is unchanged; No.1885 remains Track7/S7 only.
+- Added S9ValidationOnlyDurableStateStore: SQLite WAL journal with SHA-256 hash chain, append-only reservation/retry events, BEGIN IMMEDIATE serialized writes, and atomic synthetic concurrent-group limit check.
+- Wired the journal into Track9ValidationOnlyRuntimeAdapter, factory, and S9 retry bridge. Reservation gross premium, retry due timestamp and attempt count persist across reconstruction.
+- Restart with unresolved reservation/retry restores the fail-closed state: new S9 entry is rejected and retry processing returns no action. Retry requires explicit human reconciliation with a non-empty evidence reference; there is no automatic resubmit.
+- D-033 (low): SQLite connection handles were not closed by the connection context manager. Reproduced by Windows journal cleanup, fixed with contextlib.closing; added file-handle regression.
+- Tests: Full pytest: 1,925 passed / 0 skipped / 0 failed (146.44s); tests/validation_only: 185 passed / 0 skipped / 0 failed (5.72s); S9 focused: 30 passed.
+- OPEN: explicit owner lease/fencing generation and an actual multi-process writer test; restart restoration of execution reports, PositionLot, FeeLedger and complete Bridge projections; Stage 1-C account risk values remain null/fail-closed.
+- Full-suite test inputs were SHA-verified from preserved Q25_A8_R10 and Root sources using the registry; temporary copies were removed after the run.
+- This is validation-only synthetic plumbing. No Live/REAL_VTS/real account/order/provider API, collector restart, new collection, .env, token, scheduler or operating setting was touched.
+- T4 remains open; Stage 4 is not started. Detailed implementation report: docs/A10_S6_S9_STAGE3_4_DURABLE_RECOVERY_AUDIT.md.

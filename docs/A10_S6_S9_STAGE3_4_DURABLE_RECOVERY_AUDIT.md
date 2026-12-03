@@ -40,3 +40,27 @@ This is a proposed validation-only recovery contract, not yet implemented or app
 - Audited at live `origin/Project200` HEAD `e073424ee70a3bddca07ec4e51b4e74c5498adf6`.
 - No source files changed. Documentation/evidence only.
 - Next: continue Stage 3-4 by implementing and testing the validation-only S9 durable journal + restart-safe retry/reconciliation boundary. T4 remains open until these required local boundaries pass.
+
+
+## Implementation update ? 2026-12-03
+
+### Implemented (validation-only)
+- New application/composition/s9_validation_only_durable_state_store.py: append-only SQLite WAL journal; canonical JSON event payloads; SHA-256 hash chain; chain verification on open; explicit connection closure.
+- Reservation acquired/released events persist gross premium and restore unresolved reservations on adapter reconstruction.
+- Retry scheduled/completed events persist KST retry due timestamp and attempt number. The Bridge receives the same store from the factory.
+- BEGIN IMMEDIATE serializes journal writes and enforces the synthetic max_concurrent_groups limit inside the database write transaction.
+- If the process restarts with unresolved reservations/retries, S9 entry is fail-closed and the retry worker returns without resubmitting. Human reconciliation requires a non-empty evidence reference and clears only the named group.
+- No.1885 was not reused; this is a separate S9 validation-only store.
+
+### Test-first defects and evidence
+- D-033 (Low): the first store implementation used SQLite connection context managers as if they closed connections; on Windows the journal file remained locked during cleanup. Fixed all store connection scopes with contextlib.closing; added a file-handle release regression test.
+- S9 focused tests: 30 passed.
+- tests/validation_only: 185 passed.
+- Full repository pytest: 1,925 passed / 0 skipped / 0 failed (146.44s); tests/validation_only: 185 passed / 0 skipped / 0 failed (5.72s); S9 focused: 30 passed.
+
+### Remaining OPEN ? T4 is not closed
+- Writer ownership lease/fencing generation and a true separate-process writer test are not yet implemented. SQLite transaction serialization alone is not claimed as a complete stale-writer fencing contract.
+- The journal persists reservation/retry intent, but does not yet restore execution reports, PositionLot, FeeLedger, and all Bridge projections after restart. No automatic retry is permitted until this boundary is closed or an explicitly accepted operating restriction is recorded.
+- Stage 1-C account daily-loss/allocation/concurrent-position values remain null/fail-closed.
+- Provider ACK/idempotency, official KIS/KRX identity/contract fields, actual costs/margin, and real account reconciliation remain Stage 6 only.
+- Verdict remains STAGE3_4_PARTIAL / VALIDATION_ONLY_RECOVERY_GATE_PASS / T4_NOT_CLOSED / NOT_READY_FOR_LIVE.

@@ -1,13 +1,15 @@
-## 2026-12-03 A10 Stage 3-4 - S9 durable reservation/retry audit
+## 2026-12-03 A10 Stage 3-4 implementation update
 
-- Verdict: `STAGE3_4_PARTIAL / VALIDATION_ONLY_AUDIT_COMPLETE / DURABLE_RECOVERY_OPEN / T4_NOT_CLOSED / NOT_READY_FOR_LIVE`.
-- Current 1-D candidates are S6 + S9 (S6 ? S9), superseding earlier S6-only Stage 3-4 scope in No.1945/1950. S9 policy No.1661/1980 is already fixed; No.1885 remains Track7/S7 only and is not S9 evidence.
-- S9 `_reserved` is instance-local with process-local RLock only. S9 Bridge retry schedule/attempt dictionaries are instance-local and are lost on Bridge reconstruction. Factory has no S9 durable store injection; S6 stores are not S9 proof.
-- Read-only audit found no newly reproducible source defect; no code/test change and no new defect-ledger row. Reused No.1984 248-pass and No.1985 full pytest 1,919 / 0 skipped, validation_only 179 / 0 skipped; no duplicate tests rerun.
-- OPEN: S9 durable reservation source/restore, cross-process serialization/fencing, retry timer persistence, and report/PositionLot/FeeLedger/Bridge projection restoration. Proposed safe validation-only approach is hash-chained journal + fail-closed restart reconciliation before any retry; no automatic resubmit.
-- Stage 1-C account risk values remain null/fail-closed. Provider ACK/official KIS/KRX fields remain Stage 6 only. T4 remains open.
-- Detailed: [No.1986 Stage 3-4 audit](https://app.notion.com/p/42b5f4f6eaa181b2aff7d16c64ff95e1).
-- Report: `docs/A10_S6_S9_STAGE3_4_DURABLE_RECOVERY_AUDIT.md`; evidence: `reports/synth/A10_S6_S9_STAGE3_4_DURABLE_RECOVERY_AUDIT_20261203.json`.
+- Verdict: STAGE3_4_PARTIAL / VALIDATION_ONLY_RECOVERY_GATE_PASS / T4_NOT_CLOSED / NOT_READY_FOR_LIVE.
+- Current candidate remains S6 + S9, order S6 then S9. S9 policy No.1661/1980 is unchanged; No.1885 remains Track7/S7 only.
+- Added S9ValidationOnlyDurableStateStore: SQLite WAL journal with SHA-256 hash chain, append-only reservation/retry events, BEGIN IMMEDIATE serialized writes, and atomic synthetic concurrent-group limit check.
+- Wired the journal into Track9ValidationOnlyRuntimeAdapter, factory, and S9 retry bridge. Reservation gross premium, retry due timestamp and attempt count persist across reconstruction.
+- Restart with unresolved reservation/retry restores the fail-closed state: new S9 entry is rejected and retry processing returns no action. Retry requires explicit human reconciliation with a non-empty evidence reference; there is no automatic resubmit.
+- D-033 (low): SQLite connection handles were not closed by the connection context manager. Reproduced by Windows journal cleanup, fixed with contextlib.closing; added file-handle regression.
+- Tests: Full pytest: 1,925 passed / 0 skipped / 0 failed (146.44s); tests/validation_only: 185 passed / 0 skipped / 0 failed (5.72s); S9 focused: 30 passed.
+- OPEN: explicit owner lease/fencing generation and an actual multi-process writer test; restart restoration of execution reports, PositionLot, FeeLedger and complete Bridge projections; Stage 1-C account risk values remain null/fail-closed.
+- This is validation-only synthetic plumbing. No Live/REAL_VTS/real account/order/provider API, collector restart, new collection, .env, token, scheduler or operating setting was touched.
+- T4 remains open; Stage 4 is not started. Detailed implementation report: docs/A10_S6_S9_STAGE3_4_DURABLE_RECOVERY_AUDIT.md.
 
 ## 2026-12-03 A10 Stage 3-3 - T4 X3 termination review
 
