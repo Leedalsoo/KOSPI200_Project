@@ -1,0 +1,76 @@
+{
+  "stage": "A10_STAGE4_3",
+  "date_kst": "2026-12-03",
+  "verdict": "STAGE4_3_PARTIAL / SELF_ADVERSARIAL_REVIEW_COMPLETE / INDEPENDENT_REVIEW_PENDING / VALIDATION_ONLY_PASS(scope=concurrent durable projection idempotency) / NOT_READY_FOR_LIVE",
+  "candidate_scope": [
+    "S6",
+    "S9"
+  ],
+  "defect": {
+    "id": "D-035",
+    "severity": "Medium",
+    "status": "fixed",
+    "area": "S9 validation-only SQLite durable execution/group projections",
+    "root_cause": "Duplicate pre-check occurred outside serialized BEGIN IMMEDIATE write transaction, allowing same-store concurrent threads to append identical projection rows.",
+    "reproduction": "Before fix, two parametrized concurrency tests failed; each observed 2 journal rows instead of 1.",
+    "fix": "Perform duplicate lookup for EXECUTION_PROJECTION_APPLIED and GROUP_PROJECTION_SNAPSHOT inside _append transaction.",
+    "regression_test": "tests/validation_only/test_s9_validation_durable_state_store.py::test_concurrent_duplicate_projection_is_journaled_once"
+  },
+  "tests": {
+    "focused_durable_store": {
+      "passed": 11,
+      "failed": 0
+    },
+    "validation_only": {
+      "passed": 190,
+      "failed": 0
+    },
+    "full_pytest": {
+      "passed": 1930,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 149.47
+    },
+    "compileall": "PASS",
+    "ruff_changed_source": "PASS",
+    "ruff_changed_test": "PASS (pre-existing UP017 and BLE001 excluded)",
+    "diff_check": "PASS"
+  },
+  "data_restore": {
+    "initial_unhydrated_preflight": {
+      "passed": 1847,
+      "failed": 51,
+      "skipped": 28,
+      "errors": 4,
+      "counted_as_evidence": false
+    },
+    "registry_sha256": "5d3ea7b6fa4201495d5a2357b93209087c2e77a0e58eb72309cfe673876a5709",
+    "registry_entries_sha_verified": 99,
+    "source_worktree": "Q25_A10_D024_FULLRUN_20261202_03",
+    "source_commit": "b6ed75833648acf210c1e81f50d154fdc3ce1d38",
+    "source_worktree_clean": true,
+    "temporary_files_restored": 97,
+    "temporary_bytes_restored": 215795740,
+    "preexisting_matching_files_untouched": 2,
+    "temporary_files_removed_after_test": 97,
+    "source_data_modified": false
+  },
+  "git": {
+    "code_commit": "45da46a20bd34d6cd1644e6162d1c7c4067a8b9c",
+    "remote_branch": "origin/Project200",
+    "remote_head_verified": "45da46a20bd34d6cd1644e6162d1c7c4067a8b9c",
+    "push": "non-force"
+  },
+  "independent_review": {
+    "status": "PENDING",
+    "reason": "No separate reviewer/agent available in connected workspace; no independent sign-off claimed."
+  },
+  "boundaries": {
+    "stage6": "separate approval required; not started",
+    "live_real_vts_real_account_order_provider_api": "not used",
+    "collector_restart_new_collection_env_token_scheduler_operating_settings": "not changed",
+    "stage1c_account_risk_values": "null/fail-closed",
+    "no1885": "Track7/S7-only; not S9 evidence",
+    "readiness": "NOT_READY_FOR_LIVE"
+  }
+}

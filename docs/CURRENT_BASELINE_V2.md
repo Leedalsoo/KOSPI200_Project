@@ -6,21 +6,36 @@
 - S9: 23,332 preserved KOSPI200 index observations; 46,668 overlay events per branch; +1.20% CLOSE_INSURANCE and +0.50% STOP_LOSS both PASS; FAST/DETAILED parity, 4 fills, fee-inclusive synthetic PnL, final flat.
 - S9 source: Raw SHA e1267bfe1e6d0638044f395f43a6ada525423c1c18920369f3ee0707ba2d8a40; manifest SHA 572245f40603b001b4791f8b8283966a4de79e0ae6188b09a4ba61ecbbd53cc2; Master SHA eb78597df59de187cb198b2c65ea50bd5e4892ac92d1e2cc4577c98598b9e3c7.
 - S9 previous close proxy, next-session open, option prices, expiry/calendar, multiplier, fees and risk inputs remain synthetic/unverified. This is not profitability, tradability, or Live certification.
-- No new source defect; no production code change or defect-ledger entry. Reproducer/evidence: docs/A10_S6_S9_STAGE4_1_SHADOW_REPLAY.md and reports/synth/A10_S6_S9_STAGE4_1_SHADOW_REPLAY_20261203.json.
+- Stage 4-3: PARTIAL / SELF_ADVERSARIAL_REVIEW_COMPLETE / INDEPENDENT_REVIEW_PENDING. No independent second-review sign-off is claimed.
+- D-035 Medium: concurrent duplicate S9 execution/group projection events reproduced RED and fixed in SQLite serialized write transaction; code commit 45da46a20bd34d6cd1644e6162d1c7c4067a8b9c.
+- Stage 4-3 review report: docs/A10_S6_S9_STAGE4_3_ADVERSARIAL_REVIEW.md; evidence: reports/synth/A10_S6_S9_STAGE4_3_ADVERSARIAL_REVIEW_20261203.json.
+- Notion record: https://app.notion.com/p/42b5f4f6eaa181dcb087d50ad2877e84 (No.1992).
 - Stage 4-2 (T5 reproducibility): COMPLETE; two consecutive full pytest runs each 1,928 passed / 0 failed / 0 skipped.
-- Data recovery: 99/99 registry SHA matches; 97 temporary copies restored from preserved worktree and removed after tests; original sources unchanged.
+- Data restore: 99/99 registry SHA verified; 97 temporary files (215,795,740 bytes) restored from preserved source worktree and removed after tests; originals unchanged. Unhydrated preflight is excluded.
 - The initial 1,849/51/28 preflight was not counted; after hydration, 51 previously failing tests passed.
-- Stage 4-3 is next: adversarial review of SSOT, diffs, tests, acceptance matrix and defect ledger; an external second reviewer is still required for full independent-review completion.
+- Independent second-review sign-off remains outstanding; Stage 4-3 is not closed.
 - T4: CLOSED_BOUNDED for current S6 ? S9 candidate scope. This is not Live/Production certification.
 - S9 restart restores ExecutionReport, PositionLot, FeeLedger, VSSF virtual account positions, Bridge group/provenance/leg/fingerprint projections, pending-order projection, and S9 strategy partial state from restored open lots.
 - Restart safety: restored group snapshots force quote freshness false; unresolved reservations block new S9 entry and automatic retry. Human reconciliation of an open group preserves its reservation until actual close; flat groups may be reconciled and released.
-- Tests: full pytest 1,928 passed / 0 skipped / 0 failed; validation_only 188 passed; S9 focused 34 passed. Compileall, Ruff I001/F401/F821/F841, diff-check PASS.
-- D-033 Low (SQLite handle closure) and D-034 Low (idle writer lease release) recorded/fixed. D-032 Medium remains previously resolved.
+- Tests after data restoration: full pytest 1,930 passed / 0 failed / 0 skipped (149.47s); tests/validation_only 190 passed; durable-store focused 11 passed.
+- Compileall, changed-file Ruff, diff-check PASS.
+- D-035 Medium (concurrent duplicate durable projection) fixed; D-033 Low and D-034 Low remain resolved; D-032 Medium remains previously resolved.
 - Stage 1-C account risk values remain null/fail-closed. No operational allocator approval.
 - No.1885 remains Track7/S7-only OPEN/UNAPPROVED; it is not S9 evidence.
 - Stage 6 official KIS/KRX/provider/account boundaries remain separate approval scope. NOT_READY_FOR_LIVE.
-- Stage 4-1 and Stage 4-2 are COMPLETE. The user's current instruction authorizes continuous validation work through Stage 5; Stage 6 remains separately gated.
+- Stage 4-1 and Stage 4-2 are COMPLETE. Stage 4-3 remains partial pending independent second review; proceed to Stage 4-4 only after that review. Stage 6 remains separately gated.
 - Root checkout HEAD unchanged; current porcelain dirty/untracked count 205 (prior snapshot 204); the one-entry delta is left untouched, with no cleanup or Root edit.
+
+## 2026-12-03 A10 Stage 4-3 ? S9 durable projection concurrency review
+
+- Verdict: STAGE4_3_PARTIAL / SELF_ADVERSARIAL_REVIEW_COMPLETE / INDEPENDENT_REVIEW_PENDING / VALIDATION_ONLY_PASS(scope=concurrent durable projection idempotency) / NOT_READY_FOR_LIVE.
+- D-035 Medium: concurrent same-store calls could pass the execution/group projection duplicate pre-check before either append, then persist two identical events. RED reproduced 2 rows for each projection type. Fixed duplicate detection inside the SQLite BEGIN IMMEDIATE transaction.
+- Focused durable-store tests 11 passed; tests/validation_only 190 passed; full pytest 1,930 passed / 0 failed / 0 skipped (149.47s); compileall, changed-file Ruff and diff-check PASS.
+- First unhydrated full-suite preflight (1,847 passed / 51 failed / 28 skipped / 4 errors) was not counted. No.1534/No.1944 registry SHA 99/99 matched; 97 temporary copies / 215,795,740 bytes restored from clean preserved source worktree commit b6ed75833648acf210c1e81f50d154fdc3ce1d38, then SHA-verified and removed. Two pre-existing matching files and original sources were untouched.
+- Code/test commit 45da46a20bd34d6cd1644e6162d1c7c4067a8b9c, non-force pushed; live origin/Project200 HEAD verified equal.
+- A separate independent reviewer/agent is still unavailable; no independent sign-off is claimed. Stage 4-3 remains PARTIAL. Stage 4-4 waits for independent review.
+- Stage 1-C risk values remain null/fail-closed. No.1885 is Track7/S7 only. Official KIS/KRX/provider/account evidence and all Live boundaries remain Stage 6-only. NOT_READY_FOR_LIVE.
+- Report: docs/A10_S6_S9_STAGE4_3_ADVERSARIAL_REVIEW.md; evidence: reports/synth/A10_S6_S9_STAGE4_3_ADVERSARIAL_REVIEW_20261203.json.
 
 ## 2026-12-03 A10 Stage 3-4 - S9 durable reservation/retry audit
 
