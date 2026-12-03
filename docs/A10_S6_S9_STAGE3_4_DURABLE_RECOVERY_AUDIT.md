@@ -1,7 +1,7 @@
 # A10 Stage 3-4 - S9 durable reservation and retry recovery audit
 
-Date: 2026-12-03 KST  
-Scope: S9 validation-only / synthetic runtime only  
+Date: 2026-12-03 KST
+Scope: S9 validation-only / synthetic runtime only
 Verdict: `STAGE3_4_PARTIAL / VALIDATION_ONLY_AUDIT_COMPLETE / DURABLE_RECOVERY_OPEN / T4_NOT_CLOSED / NOT_READY_FOR_LIVE`
 
 ## Current authority and scope
