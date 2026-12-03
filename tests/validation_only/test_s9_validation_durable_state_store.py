@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import multiprocessing
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 
 import pytest
@@ -166,3 +168,37 @@ def test_retry_reconciliation_keeps_open_group_reservation(tmp_path):
     assert store.active_reservations() == {"G1": "10"}
     assert store.recovery_required is True
     assert store.active_reservation_run_ids() == {"RUN-1"}
+
+@pytest.mark.parametrize("projection_kind", ["execution", "group"])
+def test_concurrent_duplicate_projection_is_journaled_once(tmp_path, projection_kind):
+    store = S9ValidationOnlyDurableStateStore(tmp_path / "s9-state.sqlite3")
+    barrier = threading.Barrier(2)
+    original_append = store._append
+
+    def gated_append(*args, **kwargs):
+        barrier.wait(timeout=5)
+        return original_append(*args, **kwargs)
+
+    store._append = gated_append
+    if projection_kind == "execution":
+        write_projection = lambda: store.record_execution_projection({
+            "run_id": "RUN-RACE", "group_id": "G1", "client_order_id": "C1",
+            "report": {"execution_id": "E1"},
+        })
+        event_type = "EXECUTION_PROJECTION_APPLIED"
+    else:
+        write_projection = lambda: store.record_group_projection(
+            "RUN-RACE", "G1", {"legs": []}, {"net_pnl": 1.25}
+        )
+        event_type = "GROUP_PROJECTION_SNAPSHOT"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(write_projection) for _ in range(2)]
+        for future in futures:
+            future.result(timeout=10)
+
+    with closing(store._connect()) as db:
+        count = db.execute(
+            "SELECT COUNT(*) FROM events WHERE event_type=?", (event_type,)
+        ).fetchone()[0]
+    assert count == 1

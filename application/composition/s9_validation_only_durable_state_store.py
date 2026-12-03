@@ -117,6 +117,14 @@ class S9ValidationOnlyDurableStateStore:
                 event_payload = dict(payload)
                 event_payload["_writer_fencing_token"] = token
                 encoded = self._canonical(event_payload)
+                if event_type in {"EXECUTION_PROJECTION_APPLIED", "GROUP_PROJECTION_SNAPSHOT"}:
+                    duplicate = db.execute(
+                        "SELECT 1 FROM events WHERE event_type=? AND entity_key=? LIMIT 1",
+                        (event_type, entity_key),
+                    ).fetchone()
+                    if duplicate:
+                        db.execute("COMMIT")
+                        return
                 if event_type == "RESERVATION_ACQUIRED" and max_concurrent_groups is not None:
                     active: set[str] = set()
                     for kind, key in db.execute(
