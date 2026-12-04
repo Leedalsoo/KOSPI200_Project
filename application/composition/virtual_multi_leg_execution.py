@@ -157,7 +157,7 @@ class _AckAdapter:
 class VirtualMultiLegExecutionBridge:
     """Preserve group/leg identity while routing every leg through Risk -> OMS -> VSSF."""
 
-    def __init__(self, *, bundle: Any, run_id: str, option_master: IOptionContractMaster | None = None, futures_identity_source: FuturesIdentitySourcePort | None = None, option_expiry_source: Any | None = None, risk_config: RiskConfig | None = None, risk_guard_status_source: RiskGuardStatusSource | None = None, execution_result_callback: Callable[[MultiLegExecutionPlan, MultiLegExecutionResult], None] | None = None, freshness_verdict_provider: Callable[..., FreshnessVerdict | None] | None = None, validation_order_gate: Callable[[MultiLegExecutionPlan, list[tuple]], None] | None = None, validation_only_track2_identity_validator: Callable[[MultiLegExecutionPlan, OptionInstrumentIdentity, Any], bool] | None = None, validation_only_track2_pnl_evidence_provider: Callable[..., dict[str, Any]] | None = None, validation_only_track6_outbox_store: Any | None = None, validation_only_s9_state_store: Any | None = None, validation_only_s9_reconcile_callback: Callable[..., None] | None = None) -> None:
+    def __init__(self, *, bundle: Any, run_id: str, option_master: IOptionContractMaster | None = None, futures_identity_source: FuturesIdentitySourcePort | None = None, option_expiry_source: Any | None = None, risk_config: RiskConfig | None = None, risk_guard_status_source: RiskGuardStatusSource | None = None, execution_result_callback: Callable[[MultiLegExecutionPlan, MultiLegExecutionResult], None] | None = None, freshness_verdict_provider: Callable[..., FreshnessVerdict | None] | None = None, validation_order_gate: Callable[[MultiLegExecutionPlan, list[tuple]], None] | None = None, validation_only_track2_identity_validator: Callable[[MultiLegExecutionPlan, OptionInstrumentIdentity, Any], bool] | None = None, validation_only_track2_pnl_evidence_provider: Callable[..., dict[str, Any]] | None = None, validation_only_track6_outbox_store: Any | None = None, validation_only_s9_state_store: Any | None = None, validation_only_s9_reconcile_callback: Callable[..., None] | None = None, validation_only_dynamic_risk_gate_adapter: Any | None = None) -> None:
         self.bundle = bundle
         self.option_master = option_master or getattr(bundle, "option_master", None)
         self.futures_identity_source = futures_identity_source
@@ -170,7 +170,11 @@ class VirtualMultiLegExecutionBridge:
         self.ack = _AckAdapter(bundle.broker, before_submit=self._record_validation_only_submit_intent)
         self.router = StandardOrderRouter(order_state_machine=self.fsm, broker_adapter=self.ack)
         vssf = bundle.execution._authoritative_execute.__self__.vssf_runtime
-        self.risk_gate = RiskGate(RiskEngine(risk_config or RiskConfig(), margin_engine=vssf.margin_engine), risk_guard_status_source=risk_guard_status_source)
+        self.risk_gate = RiskGate(
+            RiskEngine(risk_config or RiskConfig(), margin_engine=vssf.margin_engine),
+            risk_guard_status_source=risk_guard_status_source,
+            validation_only_dynamic_risk_gate_adapter=validation_only_dynamic_risk_gate_adapter,
+        )
         self.risk_approval_read_model = RiskApprovalReadModel()
         self._strategy5_risk_diagnostic = Strategy5RiskDiagnosticJsonl()
         self.risk_diagnostic_status: dict[str, str | None] = {
@@ -1814,12 +1818,25 @@ class VirtualMultiLegExecutionBridge:
                     group_leg.side, group_leg.quantity, identity.contract_multiplier,
                     identity.identity_source or "", status))
             group = PositionGroup(plan.group_id, plan.strategy_id, "MULTI_LEG", tuple(group_legs_list))
-            if plan.group_id not in self.position_groups.all(): self.position_groups.register(group)
-            else: self.position_groups.replace(group)
+            if plan.group_id not in self.position_groups.all():
+                self.position_groups.register(group)
+            else:
+                self.position_groups.replace(group)
             self.groups[plan.group_id] = list(merged_reports)
-            result = MultiLegExecutionResult(plan.group_id, plan.strategy_id, len(plan.legs), 0, 0, 0,
-                tuple(reports), False, 0, self._position_flat_for_result(group_plan))
-            if self.execution_result_callback is not None: self.execution_result_callback(plan, result)
+            result = MultiLegExecutionResult(
+                plan.group_id,
+                plan.strategy_id,
+                len(plan.legs),
+                0,
+                0,
+                0,
+                tuple(reports),
+                False,
+                0,
+                self._position_flat_for_result(group_plan),
+            )
+            if self.execution_result_callback is not None:
+                self.execution_result_callback(plan, result)
             return result
 
         track2_next_leg_id = None

@@ -1,0 +1,40 @@
+{
+  "account_risk_policy": {
+    "base_risk_fraction": null,
+    "daily_loss_limit_krw": null,
+    "entry_capacity": 0,
+    "fail_closed": true
+  },
+  "close_path": "SELL/allow_reduction bypasses entry dynamic-risk gate and retains existing RiskEngine path",
+  "default_strategy_scope": [
+    "track6_daily_tail_insurance"
+  ],
+  "e2e_result": {
+    "computed_contracts": 0,
+    "dynamic_risk_verdict": "VALIDATION_ONLY_POLICY_UNSET",
+    "order_submission_enabled": false,
+    "rejected_groups": 1,
+    "risk_gate_decision": "DENY",
+    "routed_orders": 0,
+    "strategy_decision_approved": 1,
+    "strategy_signal_count": 1
+  },
+  "first_full_regression_attempt": "3 failed, 1984 passed in 145.50s (0:02:25)",
+  "full_regression_summary": "1990 passed in 188.57s (0:03:08)",
+  "live_readiness": "NOT_READY_FOR_LIVE",
+  "runtime_path": "StrategyHub -> AutomatedVirtualTradingLoop -> VirtualMultiLegExecutionBridge -> RiskGate -> virtual OMS",
+  "s9_status": "HELD_BY_DEFAULT_SPEC_NOT_APPROVED_FOR_RUNTIME",
+  "schema_version": "a11-a3-2-dynamic-risk-runtime-integration-v1",
+  "source_sha256": {
+    "application/composition/automated_virtual_runtime_factory.py": "4de120a67d9b09cd08a588eee7080ea61f77aa2c51e3f2fe00ee02bebf0b5e4a",
+    "application/composition/automated_virtual_trading_loop.py": "dcbba8d45f908571af699036686dd63e70de601dfe4fe3fbb2fc5b36d8ac4f58",
+    "application/composition/validation_only_dynamic_risk_gate_adapter.py": "f3c21c1a4294920b6a2890115041ba3beff92ba026c539349ea2640f4a1da1a9",
+    "application/composition/virtual_multi_leg_execution.py": "8e7ab0cf614165f44b84b930e969b869359fdb61d830e91081b833c9a98289b7",
+    "core/risk/risk_engine.py": "59a5b1c3981b0d1c0e11c28def83f01f1afa48b27d60d929ab1b9a4a728eb719",
+    "tests/application/composition/test_a11_dynamic_risk_gate.py": "722b911b6dfdfa0f0b738c8d59b980d23d5664fd8c024d9b962c8bda4c8e2dc1",
+    "tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py": "b028a777712b0d17c448a2fdb13e0b877370dfad20bb2e0f714894f6383c3e53"
+  },
+  "synthetic_quantity_cap": "2 requested -> 1 computed -> 1 passed to existing RiskEngine; RiskEvaluationResult=REDUCE",
+  "test_summary": "..........                                                               [100%]\n10 passed in 5.36s",
+  "verdict": "VALIDATION_ONLY_RUNTIME_RISK_GATE_PASS_NULL_POLICY_ZERO_PAIRS"
+}

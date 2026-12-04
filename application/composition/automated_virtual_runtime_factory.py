@@ -7,64 +7,134 @@ from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 
-from application.composition.automated_virtual_trading_loop import AutomatedVirtualTradingLoop
+from application.composition.authoritative_option_quote_freshness_provider import (
+    AuthoritativeOptionQuoteFreshnessProvider,
+)
+from application.composition.automated_virtual_trading_loop import (
+    AutomatedVirtualTradingLoop,
+)
+from application.composition.execution_multi_leg_resolver_registry import (
+    ExecutionMultiLegResolverRegistry,
+)
+from application.composition.futures_identity_source import KisFuturesIdentitySource
+from application.composition.futures_target_configuration import (
+    FuturesTargetConfiguration,
+)
+from application.composition.market_calendar_hub import MarketCalendarHub
+from application.composition.option_expiry_source import KisOptionMasterExpirySource
+from application.composition.standard_runtime_input_provider import (
+    StandardRuntimeInputProvider,
+)
+from application.composition.track2_execution_plan_adapter import (
+    Track2ExecutionPlanAdapter,
+)
+from application.composition.track2_option_contract_source import (
+    Track2OptionContractSource,
+)
+from application.composition.track2_u16_runtime_coordinator import (
+    ValidationOnlyU16RuntimeCoordinator,
+)
+from application.composition.track2_u16_virtual_bridge_ports import (
+    ValidationOnlyU16VirtualBridgePorts,
+)
+from application.composition.track3_hedge_identity_source import (
+    Track3HedgeIdentitySource,
+)
+from application.composition.track3_multi_leg_execution_plan_adapter import (
+    Track3MultiLegExecutionPlanAdapter,
+)
+from application.composition.track6_option_contract_source import (
+    Track6OptionContractSource,
+)
+from application.composition.track7_option_contract_source import (
+    Track7OptionContractSource,
+)
+from application.composition.track8_option_contract_source import (
+    Track8OptionContractSource,
+)
 from application.composition.validation_only_runtime_auto_stop_switch import (
     ValidationOnlyRuntimeAutoStopSwitch,
     ValidationOnlyRuntimeStopAdmissionSource,
 )
-from core.risk.risk_engine import RiskEngine
-from application.composition.standard_runtime_input_provider import StandardRuntimeInputProvider
-from application.composition.option_expiry_source import KisOptionMasterExpirySource
-from application.composition.virtual_track3_runtime_input_source import VirtualTrack3RuntimeInputSource
-from infrastructure.kis.track3_runtime_input_source import KISTrack3RuntimeInputSource
-from application.composition.track2_option_contract_source import Track2OptionContractSource
-from application.composition.track6_option_contract_source import Track6OptionContractSource
-from application.composition.track7_option_contract_source import Track7OptionContractSource
-from application.composition.track8_option_contract_source import Track8OptionContractSource
-from core.strategy.track7_volatility_skew_weekly_insurance import Track7VolatilitySkewWeeklyInsurance
-from core.strategy.track5_gap_divergence import Track5GapDivergence
-from contracts.types import OptionInstrumentIdentity
-from infrastructure.kis.track2_option_iv_source import KISTrack2OptionIVSource
-from infrastructure.kis.track9_iv_observation_history_store import KISTrack9IVObservationHistoryStore
-from infrastructure.kis.track9_atm_iv_source import KISTrack9ATMIVSource
-from infrastructure.kis.auth import KISAuthManager
-from infrastructure.kis.kis_kospi200_daily_source import KISKOSPI200DailySource
-from infrastructure.kis.track6_atm_volatility_source import KISTrack6ATMVolatilitySource
-from infrastructure.kis.basis_source import KISBasisSource
-from infrastructure.kis.track2_market_metrics_source import KISTrack2MarketMetricsSource
-from infrastructure.kis.track2_market_observation_sink import KISTrack2MarketObservationSink
-from infrastructure.kis.volume_profile_source import KISVolumeProfileSource
-from contracts.track9_iv_event_materializer import Track9IVEventMaterializer
-from environments.virtual.authoritative_vssf.track9_fee_ledger import VirtualTrack9FeeLedger
-from environments.virtual.account.track9_margin_read_model import VSSFTrack9MarginReadModel
-from environments.virtual.authoritative_vssf.track9_position_execution_read_model import VirtualTrack9PositionExecutionReadModel
+from application.composition.virtual_multi_leg_execution import (
+    VirtualMultiLegExecutionBridge,
+)
+from application.composition.virtual_track3_runtime_input_source import (
+    VirtualTrack3RuntimeInputSource,
+)
 from application.strategy_hub.hub import StrategyHub
-from application.composition.track2_execution_plan_adapter import Track2ExecutionPlanAdapter
-from application.composition.market_calendar_hub import MarketCalendarHub
-from application.composition.virtual_multi_leg_execution import VirtualMultiLegExecutionBridge
-from application.composition.track2_u16_runtime_coordinator import ValidationOnlyU16RuntimeCoordinator
-from application.composition.track2_u16_virtual_bridge_ports import ValidationOnlyU16VirtualBridgePorts
-from environments.virtual.position.track2_u16_runtime_store import SqliteTrack2U16RuntimeStore
-from core.strategy.track2_u16_repair_lifecycle import U16QuotePolicy, U16RepairState
-from application.composition.authoritative_option_quote_freshness_provider import AuthoritativeOptionQuoteFreshnessProvider
-from application.composition.execution_multi_leg_resolver_registry import ExecutionMultiLegResolverRegistry
-from contracts.types import MultiLegExecutionPlan, ExecutionLeg
-from infrastructure.kis.instrument_master_provider import KisFuturesInstrumentMasterProvider
-from infrastructure.kis.kis_index_option_master_source import KIS_INDEX_MASTER_URL
-from contracts.futures_contract_spec import FuturesProductType, KRXFuturesContractSpecSource
-from contracts.futures_identity_source_port import FuturesInstrumentIdentity, require_futures_identity
-from application.composition.futures_identity_source import KisFuturesIdentitySource
-from application.composition.futures_target_configuration import FuturesTargetConfiguration
-from application.composition.track3_hedge_identity_source import Track3HedgeIdentitySource
-from application.composition.track3_multi_leg_execution_plan_adapter import Track3MultiLegExecutionPlanAdapter
+from contracts.futures_contract_spec import (
+    FuturesProductType,
+    KRXFuturesContractSpecSource,
+)
+from contracts.futures_identity_source_port import (
+    FuturesInstrumentIdentity,
+    require_futures_identity,
+)
 from contracts.risk_guard import RiskGuardStatusSource
-from core.strategy.standard_registry import STANDARD_STRATEGY_KEYS, build_standard_strategy_registry
-from environments.high_speed.validation_only_track6_gates import apply_track6_validation_gates
-from environments.high_speed.validation_only_track6_execution import Track6SyntheticFreshnessProvider
-from environments.high_speed.validation_only_track7_execution import S7ValidationOnlyRuntimeAdapter
+from contracts.track9_iv_event_materializer import Track9IVEventMaterializer
+from contracts.types import (
+    ExecutionLeg,
+    MultiLegExecutionPlan,
+    OptionInstrumentIdentity,
+)
+from core.risk.risk_engine import RiskEngine
+from core.strategy.standard_registry import (
+    STANDARD_STRATEGY_KEYS,
+    build_standard_strategy_registry,
+)
+from core.strategy.track2_u16_repair_lifecycle import U16QuotePolicy, U16RepairState
+from core.strategy.track5_gap_divergence import Track5GapDivergence
 from core.strategy.track6_order_lifecycle import Track6LifecycleConfig
-from environments.high_speed.track6_validation_state_store import Track6ValidationStateStore
-from environments.high_speed.track6_validation_outbox_store import Track6ValidationOutboxStore
+from core.strategy.track7_volatility_skew_weekly_insurance import (
+    Track7VolatilitySkewWeeklyInsurance,
+)
+from environments.high_speed.track6_validation_outbox_store import (
+    Track6ValidationOutboxStore,
+)
+from environments.high_speed.track6_validation_state_store import (
+    Track6ValidationStateStore,
+)
+from environments.high_speed.validation_only_track6_execution import (
+    Track6SyntheticFreshnessProvider,
+)
+from environments.high_speed.validation_only_track6_gates import (
+    apply_track6_validation_gates,
+)
+from environments.high_speed.validation_only_track7_execution import (
+    S7ValidationOnlyRuntimeAdapter,
+)
+from environments.virtual.account.track9_margin_read_model import (
+    VSSFTrack9MarginReadModel,
+)
+from environments.virtual.authoritative_vssf.track9_fee_ledger import (
+    VirtualTrack9FeeLedger,
+)
+from environments.virtual.authoritative_vssf.track9_position_execution_read_model import (
+    VirtualTrack9PositionExecutionReadModel,
+)
+from environments.virtual.position.track2_u16_runtime_store import (
+    SqliteTrack2U16RuntimeStore,
+)
+from infrastructure.kis.auth import KISAuthManager
+from infrastructure.kis.basis_source import KISBasisSource
+from infrastructure.kis.instrument_master_provider import (
+    KisFuturesInstrumentMasterProvider,
+)
+from infrastructure.kis.kis_index_option_master_source import KIS_INDEX_MASTER_URL
+from infrastructure.kis.kis_kospi200_daily_source import KISKOSPI200DailySource
+from infrastructure.kis.track2_market_metrics_source import KISTrack2MarketMetricsSource
+from infrastructure.kis.track2_market_observation_sink import (
+    KISTrack2MarketObservationSink,
+)
+from infrastructure.kis.track2_option_iv_source import KISTrack2OptionIVSource
+from infrastructure.kis.track3_runtime_input_source import KISTrack3RuntimeInputSource
+from infrastructure.kis.track6_atm_volatility_source import KISTrack6ATMVolatilitySource
+from infrastructure.kis.track9_atm_iv_source import KISTrack9ATMIVSource
+from infrastructure.kis.track9_iv_observation_history_store import (
+    KISTrack9IVObservationHistoryStore,
+)
+from infrastructure.kis.volume_profile_source import KISVolumeProfileSource
 
 logger = logging.getLogger(__name__)
 
@@ -158,8 +228,13 @@ def _looks_synthetic_provider(provider) -> bool:
     return source_name.startswith("SYNTHETIC:") or provenance in {"SYNTHETIC", "DERIVED_SCENARIO"}
 
 
-def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=None, strategy_keys=None, track9_iv_history_path=None, run_id=None, historical_observation_option_source=None, risk_guard_status_source: RiskGuardStatusSource | None = None, risk_engine: RiskEngine | None = None, validation_only_runtime_stop_switch: ValidationOnlyRuntimeAutoStopSwitch | None = None, runtime_evidence_supervisor=None, synthetic_runtime_sources=None, track4_greeks_provider=None, market_calendar_hub=None, validation_only_track6_signal_mode: bool = False, validation_only_track6_execution_gate=None, validation_only_s8_runtime_adapter=None, validation_only_s7_runtime_adapter: S7ValidationOnlyRuntimeAdapter | None = None, validation_only_s9_runtime_adapter=None, validation_only_track2_runtime_adapter=None, validation_only_track6_lifecycle_config: Track6LifecycleConfig | None = None, validation_only_u16_quote_policy: U16QuotePolicy | None = None, validation_only_u16_repair_price_resolver=None, validation_only_u21_quote_policy_adapter=None):
+def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=None, strategy_keys=None, track9_iv_history_path=None, run_id=None, historical_observation_option_source=None, risk_guard_status_source: RiskGuardStatusSource | None = None, risk_engine: RiskEngine | None = None, validation_only_runtime_stop_switch: ValidationOnlyRuntimeAutoStopSwitch | None = None, runtime_evidence_supervisor=None, synthetic_runtime_sources=None, track4_greeks_provider=None, market_calendar_hub=None, validation_only_track6_signal_mode: bool = False, validation_only_track6_execution_gate=None, validation_only_s8_runtime_adapter=None, validation_only_s7_runtime_adapter: S7ValidationOnlyRuntimeAdapter | None = None, validation_only_s9_runtime_adapter=None, validation_only_track2_runtime_adapter=None, validation_only_track6_lifecycle_config: Track6LifecycleConfig | None = None, validation_only_u16_quote_policy: U16QuotePolicy | None = None, validation_only_u16_repair_price_resolver=None, validation_only_u21_quote_policy_adapter=None, validation_only_dynamic_risk_gate_adapter=None):
     """Attach all nine Standard strategies to the RuntimeController-owned VMS."""
+    if validation_only_dynamic_risk_gate_adapter is not None and (
+        getattr(validation_only_dynamic_risk_gate_adapter, "validation_only", False) is not True
+        or getattr(validation_only_dynamic_risk_gate_adapter, "order_submission_enabled", True) is not False
+    ):
+        raise ValueError("DYNAMIC_RISK_GATE_ADAPTER_MUST_REMAIN_VALIDATION_ONLY")
     if synthetic_runtime_sources is not None and not _is_validation_only_synthetic_provider(synthetic_runtime_sources):
         raise ValueError("SYNTHETIC_RUNTIME_SOURCE_MUST_BE_VALIDATION_ONLY")
     if runtime_evidence_supervisor is not None:
@@ -182,6 +257,12 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             if not _is_validation_only_synthetic_provider(provider):
                 raise ValueError(f"{provider_name.upper()}_SYNTHETIC_PROVIDER_MUST_BE_VALIDATION_ONLY")
     selected_keys = tuple(strategy_keys) if strategy_keys else STANDARD_STRATEGY_KEYS
+    if validation_only_dynamic_risk_gate_adapter is not None:
+        scoped_strategy_ids = {str(key[0]) for key in selected_keys}
+        if not scoped_strategy_ids or not scoped_strategy_ids.issubset(
+            {"track6_daily_tail_insurance", "track9_event_overnight_insurance"}
+        ):
+            raise ValueError("A11_DYNAMIC_RISK_GATE_SCOPE_ONLY_S6_S9")
     selected_ids = {key[0] if isinstance(key, tuple) else str(key) for key in selected_keys}
     run_id = run_id or getattr(getattr(bootstrap, "run_context", None), "run_id", "")
     validation_strategy_adapters = (
@@ -310,7 +391,9 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
     track9_iv_event_materializer = Track9IVEventMaterializer() if track9_atm_iv_source is not None else None
     kospi200_daily_source = synthetic_runtime_sources if synthetic_runtime_sources is not None else KISKOSPI200DailySource(KISAuthManager.from_env(is_vts=True))
     if synthetic_runtime_sources is not None:
-        from environments.high_speed.synthetic_runtime_sources import SyntheticTrack6VolatilitySource
+        from environments.high_speed.synthetic_runtime_sources import (
+            SyntheticTrack6VolatilitySource,
+        )
         track6_volatility_source = SyntheticTrack6VolatilitySource(synthetic_runtime_sources, bootstrap.bundle.option_master)
     else:
         track6_volatility_source = KISTrack6ATMVolatilitySource(
@@ -434,7 +517,9 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         resolved_asset_type = str(asset_type or proposal.asset_type).upper()
         if resolved_asset_type == "FUTURES":
             if synthetic_runtime_sources is not None:
-                from contracts.futures_identity_source_port import FuturesInstrumentIdentity
+                from contracts.futures_identity_source_port import (
+                    FuturesInstrumentIdentity,
+                )
                 # Synthetic replay ticks expose the underlying as a MarketTick,
                 # which intentionally has no broker futures contract field. Preserve
                 # each strategy's validation product: Track4 hedges Mini, while the
@@ -698,6 +783,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             validation_only_s9_runtime_adapter.reconcile_group
             if validation_only_s9_runtime_adapter is not None else None
         ),
+        validation_only_dynamic_risk_gate_adapter=validation_only_dynamic_risk_gate_adapter,
         validation_only_track2_identity_validator=(
             validation_only_track2_runtime_adapter.validate_execution_identity
             if validation_only_track2_runtime_adapter is not None
@@ -804,7 +890,9 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
     )
     if synthetic_runtime_sources is not None:
         provider.track9_event_source = synthetic_runtime_sources
-        from environments.high_speed.synthetic_runtime_sources import SyntheticEventRiskSource
+        from environments.high_speed.synthetic_runtime_sources import (
+            SyntheticEventRiskSource,
+        )
         provider.track9_event_risk_source = SyntheticEventRiskSource(synthetic_runtime_sources)
 
     provider.track9_position_execution_source = VirtualTrack9PositionExecutionReadModel(multi_leg_bridge)
@@ -964,7 +1052,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             if tag in {"DAILY_TAIL_INSURANCE_TRAILING_CLOSE_PUT", "DAILY_TAIL_INSURANCE_TRAILING_CLOSE_CALL"}:
                 close_scope = {
                     "option_type": str(getattr(proposal, "option_type", "") or ""),
-                    "strike": Decimal(str(getattr(proposal, "strike"))),
+                    "strike": Decimal(str(proposal.strike)),
                 }
             return multi_leg_bridge.build_close_plan_from_open_lots(
                 strategy_id="track6_daily_tail_insurance",
@@ -998,7 +1086,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                     purpose=tag,
                     asset_type="OPTION",
                     option_type=str(getattr(proposal, "option_type", "") or ""),
-                    strike=Decimal(str(getattr(proposal, "strike"))),
+                    strike=Decimal(str(proposal.strike)),
                     expiry=strategy.state.expiry,
                 )
             return multi_leg_bridge.build_close_plan_from_open_lots(
@@ -1021,7 +1109,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                     purpose=tag,
                     asset_type="OPTION",
                     option_type=str(getattr(proposal, "option_type", "") or ""),
-                    strike=Decimal(str(getattr(proposal, "strike"))),
+                    strike=Decimal(str(proposal.strike)),
                     expiry=strategy.state.expiry,
                 )
             return multi_leg_bridge.build_close_plan_from_open_lots(
@@ -1280,6 +1368,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         runtime_evidence_supervisor=runtime_evidence_supervisor,
         signal_observation_only=validation_only_track6_signal_mode,
         validation_only_u21_quote_policy_adapter=validation_only_u21_quote_policy_adapter,
+        validation_only_dynamic_risk_gate_adapter=validation_only_dynamic_risk_gate_adapter,
     )
     loop.standard_runtime_input_provider = provider
     loop.s9_strategy = (registry.get("track9_event_overnight_insurance", "3.0")
@@ -1297,3 +1386,31 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
     # read models observe the same PositionGroup/ExecutionReport registry.
     loop.multi_leg_bridge = multi_leg_bridge
     return loop
+
+
+
+def attach_a11_s6_fail_closed_validation_runtime(
+    bootstrap: object,
+    *,
+    strategy_keys: tuple[tuple[str, str], ...],
+    run_id: str,
+    **kwargs,
+) -> AutomatedVirtualTradingLoop:
+    """Build the A11 S6-only runtime with account risk limits fail-closed."""
+    from application.composition.validation_only_dynamic_risk_gate_adapter import (
+        build_a11_fail_closed_dynamic_risk_gate_adapter,
+    )
+
+    normalized_keys = tuple(strategy_keys)
+    strategy_ids = {str(key[0]) for key in normalized_keys}
+    if strategy_ids != {"track6_daily_tail_insurance"}:
+        raise ValueError("A11_DEFAULT_RUNTIME_SCOPE_IS_S6_ONLY_S9_HELD")
+    if "validation_only_dynamic_risk_gate_adapter" in kwargs:
+        raise ValueError("A11_DYNAMIC_RISK_GATE_ADAPTER_IS_FACTORY_MANAGED")
+    return attach_standard_automated_loop(
+        bootstrap,
+        strategy_keys=normalized_keys,
+        run_id=run_id,
+        validation_only_dynamic_risk_gate_adapter=build_a11_fail_closed_dynamic_risk_gate_adapter(),
+        **kwargs,
+    )

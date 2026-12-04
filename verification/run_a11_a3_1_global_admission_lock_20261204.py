@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import hashlib
 import json
@@ -18,7 +18,8 @@ def sha(path: Path) -> str:
 
 
 def main() -> int:
-    if OUTPUT.exists() or OUTPUT.with_suffix(OUTPUT.suffix + ".sha256").exists():
+    refresh = "--refresh" in sys.argv[1:]
+    if (OUTPUT.exists() or OUTPUT.with_suffix(OUTPUT.suffix + ".sha256").exists()) and not refresh:
         raise RuntimeError("REFUSE_OVERWRITE_A11_A3_1_EVIDENCE")
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", str(TEST)],
@@ -30,6 +31,8 @@ def main() -> int:
     summary = (result.stdout + result.stderr).strip()
     if result.returncode != 0 or "3 passed" not in summary:
         raise RuntimeError(f"GLOBAL_ADMISSION_LOCK_TESTS_FAILED:{summary}")
+    full_log = ROOT / "reports/synth/A11_A3_1_FULL_PYTEST_20261204.log"
+    full_summary = full_log.read_text(encoding="utf-8").strip().splitlines()[-1] if full_log.exists() else "NOT_RUN"
     payload = {
         "schema_version": "a11-a3-1-global-runtime-admission-lock-v1",
         "verdict": "VALIDATION_ONLY_GLOBAL_ADMISSION_LOCK_PASS_NOT_RUNTIME_INTEGRATED",
@@ -41,6 +44,7 @@ def main() -> int:
             "missing strategy identity fails closed",
         ],
         "test_summary": summary,
+        "full_regression_summary": full_summary,
         "runtime_integration": "DEFERRED_TO_A3_2",
         "live_readiness": "NOT_READY_FOR_LIVE",
         "source_sha256": {

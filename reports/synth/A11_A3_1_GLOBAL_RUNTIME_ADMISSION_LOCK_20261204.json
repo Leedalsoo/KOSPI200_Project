@@ -1,4 +1,5 @@
 {
+  "full_regression_summary": "1980 passed in 144.15s (0:02:24)",
   "live_readiness": "NOT_READY_FOR_LIVE",
   "runtime_integration": "DEFERRED_TO_A3_2",
   "scenarios": [
@@ -10,9 +11,9 @@
   "schema_version": "a11-a3-1-global-runtime-admission-lock-v1",
   "scope": "S6/S9 shared OS-backed process admission lock",
   "source_sha256": {
-    "application/composition/strategy_runtime_admission_lock.py": "8d4644f730f6b63f45c312f992158ae2c3bd8727c37fab100ed6da0ffeb59611",
-    "tests/application/test_a11_strategy_runtime_admission_lock.py": "f00fe25b792676f6d5c25dd6d7609cde6d0fd337f1c606eccd3c7647ce5eb016"
+    "application/composition/strategy_runtime_admission_lock.py": "6761325b43904453f7fb88882a207cfde8051bbd60b7858d7749efdd869c84a8",
+    "tests/application/test_a11_strategy_runtime_admission_lock.py": "c3b48948aee96aa822d5a714165f77c83a40b8feb001b926bd8714301ec81351"
   },
-  "test_summary": "...                                                                      [100%]\n3 passed in 1.21s",
+  "test_summary": "...                                                                      [100%]\n3 passed in 0.83s",
   "verdict": "VALIDATION_ONLY_GLOBAL_ADMISSION_LOCK_PASS_NOT_RUNTIME_INTEGRATED"
 }

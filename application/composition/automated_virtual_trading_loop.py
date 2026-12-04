@@ -2,36 +2,47 @@
 from __future__ import annotations
 
 import inspect
-
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import datetime
 from decimal import Decimal
-from typing import Callable
 
 from application.composition.runtime_authoritative_risk_router_adapter import (
-    RiskRouterContext, route_from_runtime_authoritative_sources,
+    RiskRouterContext,
+    route_from_runtime_authoritative_sources,
 )
-from application.composition.runtime_decision_command_adapter import RuntimeDecisionCommandAdapter
-from application.composition.runtime_strategy_result_collection_adapter import RuntimeStrategyResultCollectionAdapter
-from application.composition.runtime_strategy_to_decision_adapter import RuntimeStrategyToDecisionAdapter
-from contracts.types import BrokerOrderCommand, BrokerOrderResponse, ExecutionReport, OptionInstrumentIdentity, MultiLegExecutionPlan, MultiLegDecision
+from application.composition.runtime_decision_command_adapter import (
+    RuntimeDecisionCommandAdapter,
+)
+from application.composition.runtime_strategy_result_collection_adapter import (
+    RuntimeStrategyResultCollectionAdapter,
+)
+from application.composition.runtime_strategy_to_decision_adapter import (
+    RuntimeStrategyToDecisionAdapter,
+)
+from application.strategy_hub.contracts import StrategyHubPort
 from contracts.risk_guard import RiskGuardStatusSource
-from contracts.track9_fee_ledger import Track9FeeRecord, Track9FeeLedger
+from contracts.strategy_runtime_status import StrategyRuntimeStatus
+from contracts.track9_fee_ledger import Track9FeeLedger, Track9FeeRecord
+from contracts.types import (
+    BrokerOrderCommand,
+    BrokerOrderResponse,
+    ExecutionReport,
+    MultiLegExecutionPlan,
+    OptionInstrumentIdentity,
+)
 from core.decision.decision_arbiter import DecisionArbiter
+from core.domain.market_models import MarketState
 from core.oms.oms_fsm import OrderStateMachine
 from core.oms.order_router import StandardOrderRouter
-from core.risk.risk_engine import RiskEngine, RiskGate
 from core.risk.risk_config import RiskConfig
+from core.risk.risk_engine import RiskEngine, RiskGate
 from core.strategy.contracts import SignalKind, StrategyContext
-from core.strategy.track6_daily_tail_insurance import (
-    Track6LifecyclePersistenceError, Track6LifecycleRecoveryError,
-)
 from core.strategy.execution_plan import ExecutionPlanKind
-from contracts.strategy_runtime_status import StrategyRuntimeStatus
-from application.strategy_hub.contracts import StrategyHubPort
-from application.strategy_hub.hub import StrategyHub
-from core.domain.market_models import MarketState
-from interfaces.control_tower.ui_adapter import ControlTowerUIAdapter
+from core.strategy.track6_daily_tail_insurance import (
+    Track6LifecyclePersistenceError,
+    Track6LifecycleRecoveryError,
+)
 
 
 def _track2_entry_progress_is_pending(plan: MultiLegExecutionPlan, result: object) -> bool:
@@ -105,7 +116,8 @@ class AutomatedVirtualTradingLoop:
                  risk_config: RiskConfig | None = None, risk_guard_status_source: RiskGuardStatusSource | None = None,
                  risk_engine: RiskEngine | None = None, runtime_stop_switch=None, runtime_evidence_supervisor=None,
                  signal_observation_only: bool = False,
-                 validation_only_u21_quote_policy_adapter=None) -> None:
+                 validation_only_u21_quote_policy_adapter=None,
+                 validation_only_dynamic_risk_gate_adapter=None) -> None:
         if not run_id.strip():
             raise ValueError("AUTOMATED_RUNTIME_RUN_ID_REQUIRED")
         self.bundle = bundle
@@ -137,7 +149,11 @@ class AutomatedVirtualTradingLoop:
         self.runtime_stop_switch = runtime_stop_switch
         self.runtime_evidence_supervisor = runtime_evidence_supervisor
         self.last_runtime_evidence_supervision = None
-        self.risk_gate = RiskGate(self.risk_engine, risk_guard_status_source=risk_guard_status_source)
+        self.risk_gate = RiskGate(
+            self.risk_engine,
+            risk_guard_status_source=risk_guard_status_source,
+            validation_only_dynamic_risk_gate_adapter=validation_only_dynamic_risk_gate_adapter,
+        )
         self._last_result: AutomatedTickResult | None = None
         self._last_strategy_status: tuple[StrategyRuntimeStatus, ...] = ()
         self._quote_only_events: list[dict[str, object]] = []
@@ -145,7 +161,7 @@ class AutomatedVirtualTradingLoop:
     def _trip_runtime_stop(self, reason: str) -> bool:
         try:
             self.runtime_stop_switch.trip(reason)
-        except Exception as exc:  # noqa: BLE001 - stop this tick rather than permit an order
+        except Exception as exc:
             raise RuntimeError("X2_RUNTIME_STOP_COULD_NOT_BE_LATCHED") from exc
         return True
 

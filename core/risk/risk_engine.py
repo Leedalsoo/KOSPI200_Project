@@ -1,6 +1,6 @@
 """Standard Core pre-trade RiskEngine and RiskGate."""
-import dataclasses
 import copy
+import dataclasses
 import logging
 import time
 import uuid
@@ -8,10 +8,10 @@ from decimal import Decimal
 from typing import Any, Mapping, Optional, Protocol
 
 from contracts.risk import RiskApprovalToken, RiskEvaluationResult
+from contracts.risk_guard import RiskGuardStatusSource
 from core.risk.risk_config import RiskConfig
 from core.risk.risk_input import RiskAccountInput, RiskPositionInput
 from core.risk.risk_sensor import RiskSensor, RiskSensorSnapshot
-from contracts.risk_guard import RiskGuardStatusSource
 
 logger = logging.getLogger(__name__)
 
@@ -168,10 +168,18 @@ class RiskEngine:
         return RiskEvaluationResult(True, decision, original_qty, effective_cmd.qty, None, required_margin, estimated_ratio, token, effective_cmd if is_reduced else None)
 
 class RiskGate:
-    def __init__(self, risk_engine: RiskEngine, *, risk_guard_status_source: Optional[RiskGuardStatusSource] = None):
+    def __init__(
+        self,
+        risk_engine: RiskEngine,
+        *,
+        risk_guard_status_source: Optional[RiskGuardStatusSource] = None,
+        validation_only_dynamic_risk_gate_adapter: object | None = None,
+    ):
         self.engine = risk_engine
         self.risk_guard_status_source = risk_guard_status_source
+        self.validation_only_dynamic_risk_gate_adapter = validation_only_dynamic_risk_gate_adapter
         self.last_evaluation_result: Optional[RiskEvaluationResult] = None
+        self.last_dynamic_risk_result = None
 
     def _check_risk_guard(self) -> Optional[str]:
         if self.risk_guard_status_source is None:
@@ -184,11 +192,79 @@ class RiskGate:
         return None
 
     def admit_order(self, command: RiskOrderCommand, account: RiskAccountInput, positions: Optional[RiskPositionInput] = None, sensor_snapshot: Optional[RiskSensorSnapshot] = None, allow_reduction: bool = False) -> tuple[bool, Optional[RiskApprovalToken], Optional[str]]:
+        self.last_dynamic_risk_result = None
         guard_reason = self._check_risk_guard()
         if guard_reason is not None:
             self.last_evaluation_result = RiskEvaluationResult(False, "DENY", command.qty, 0, guard_reason)
             return False, None, guard_reason
-        result = self.engine.evaluate_order(command, account, positions, sensor_snapshot, allow_reduction=allow_reduction)
+
+        original_qty = int(command.qty)
+        effective_command = command
+        side_value = getattr(command, "side", None)
+        side = getattr(side_value, "value", side_value)
+        dynamic_adapter = self.validation_only_dynamic_risk_gate_adapter
+        if dynamic_adapter is not None and not allow_reduction:
+            if side is None:
+                reason = "DYNAMIC_RISK_ORDER_SIDE_REQUIRED"
+                self.last_evaluation_result = RiskEvaluationResult(False, "DENY", original_qty, 0, reason)
+                return False, None, reason
+            side_token = str(side).upper()
+            if side_token not in {"BUY", "SELL"}:
+                reason = "DYNAMIC_RISK_ORDER_SIDE_UNSUPPORTED"
+                self.last_evaluation_result = RiskEvaluationResult(False, "DENY", original_qty, 0, reason)
+                return False, None, reason
+            if side_token == "BUY":
+                try:
+                    dynamic_result = dynamic_adapter.evaluate(command, account, positions)
+                except Exception as exc:  # noqa: BLE001 - risk adapter errors fail closed
+                    reason = f"DYNAMIC_RISK_ADAPTER_FAILED:{type(exc).__name__}"
+                    self.last_evaluation_result = RiskEvaluationResult(False, "DENY", original_qty, 0, reason)
+                    return False, None, reason
+                self.last_dynamic_risk_result = dynamic_result
+                if dynamic_result is not None:
+                    if (
+                        getattr(dynamic_result, "validation_only", False) is not True
+                        or getattr(dynamic_result, "order_submission_enabled", True) is not False
+                    ):
+                        reason = "DYNAMIC_RISK_RESULT_NOT_VALIDATION_ONLY"
+                        self.last_evaluation_result = RiskEvaluationResult(False, "DENY", original_qty, 0, reason)
+                        return False, None, reason
+                    if (
+                        getattr(dynamic_result, "verdict", None) != "VALIDATION_ONLY_ALLOW"
+                        or int(getattr(dynamic_result, "computed_contracts", 0) or 0) <= 0
+                    ):
+                        verdict = str(getattr(dynamic_result, "verdict", "UNKNOWN"))
+                        reasons = ",".join(getattr(dynamic_result, "reason_codes", ()) or ())
+                        reason = f"DYNAMIC_RISK_{verdict}:{reasons}"
+                        self.last_evaluation_result = RiskEvaluationResult(False, "DENY", original_qty, 0, reason)
+                        return False, None, reason
+                    effective_qty = min(original_qty, int(dynamic_result.computed_contracts))
+                    if effective_qty <= 0:
+                        reason = "DYNAMIC_RISK_ZERO_CAPACITY"
+                        self.last_evaluation_result = RiskEvaluationResult(False, "DENY", original_qty, 0, reason)
+                        return False, None, reason
+                    if effective_qty < original_qty:
+                        effective_command = _replace_command_qty(command, effective_qty)
+
+        result = self.engine.evaluate_order(
+            effective_command,
+            account,
+            positions,
+            sensor_snapshot,
+            allow_reduction=allow_reduction,
+        )
+        if result.is_approved and effective_command.qty < original_qty:
+            reduced_command = (
+                result.reduced_command
+                if result.decision == "REDUCE" and result.reduced_command is not None
+                else effective_command
+            )
+            result = dataclasses.replace(
+                result,
+                decision="REDUCE",
+                original_qty=original_qty,
+                reduced_command=reduced_command,
+            )
         self.last_evaluation_result = result
         if result.is_approved and result.token is not None:
             return True, result.token, None

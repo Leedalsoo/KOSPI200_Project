@@ -1,0 +1,259 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from decimal import Decimal
+from types import SimpleNamespace
+from uuid import uuid4
+
+import pytest
+
+from application.composition.automated_virtual_runtime_factory import (
+    attach_a11_s6_fail_closed_validation_runtime,
+    attach_standard_automated_loop,
+)
+from application.composition.validation_only_dynamic_risk_gate_adapter import (
+    ValidationOnlyDynamicRiskGateAdapter,
+    build_a11_fail_closed_dynamic_risk_gate_adapter,
+)
+from contracts.risk import RiskApprovalToken, RiskEvaluationResult
+from core.risk.risk_engine import RiskGate
+from core.risk.risk_input import RiskAccountInput, RiskPositionInput
+from environments.high_speed.validation_only_dynamic_risk_engine import (
+    AccountRiskSnapshot,
+    ContractRiskInput,
+    DataProvenance,
+    DynamicRiskPolicy,
+    MarketRiskSnapshot,
+    _snapshot_content_sha256,
+)
+
+
+class _OpenRiskGuard:
+    def snapshot(self):
+        return SimpleNamespace(admission_allowed=True, reason="SYNTHETIC_GUARD_OPEN")
+
+
+class _RiskEngineSpy:
+    def __init__(self):
+        self.calls = 0
+
+    def evaluate_order(self, command, account, positions, sensor_snapshot=None, allow_reduction=False):
+        self.calls += 1
+        token = RiskApprovalToken(uuid4(), 1, "VALIDATION_ONLY_TEST_TOKEN")
+        return RiskEvaluationResult(True, "ALLOW", command.qty, command.qty, token=token)
+
+
+@pytest.mark.parametrize(
+    "strategy_id",
+    ("track6_daily_tail_insurance", "track9_event_overnight_insurance"),
+)
+def test_s6_s9_buy_entry_is_denied_when_account_risk_policy_is_null(strategy_id):
+    engine = _RiskEngineSpy()
+    gate = RiskGate(
+        engine,
+        risk_guard_status_source=_OpenRiskGuard(),
+        validation_only_dynamic_risk_gate_adapter=build_a11_fail_closed_dynamic_risk_gate_adapter(),
+    )
+    command = SimpleNamespace(track_id=strategy_id, side="BUY", qty=1)
+    account = RiskAccountInput(Decimal(10000000), Decimal(0), Decimal(0), Decimal(10000000))
+    positions = RiskPositionInput({})
+
+    admitted, token, reason = gate.admit_order(command, account, positions)
+
+    assert admitted is False
+    assert token is None
+    assert "APPROVED_ACCOUNT_RISK_POLICY_REQUIRED" in str(reason)
+    assert gate.last_evaluation_result is not None
+    assert gate.last_evaluation_result.decision == "DENY"
+    assert gate.last_evaluation_result.approved_qty == 0
+    assert gate.last_dynamic_risk_result is not None
+    assert gate.last_dynamic_risk_result.verdict == "VALIDATION_ONLY_POLICY_UNSET"
+    assert gate.last_dynamic_risk_result.computed_contracts == 0
+    assert engine.calls == 0
+
+
+def test_sell_close_bypasses_dynamic_entry_gate_and_keeps_existing_risk_path():
+    engine = _RiskEngineSpy()
+    gate = RiskGate(
+        engine,
+        risk_guard_status_source=_OpenRiskGuard(),
+        validation_only_dynamic_risk_gate_adapter=build_a11_fail_closed_dynamic_risk_gate_adapter(),
+    )
+    command = SimpleNamespace(track_id="track6_daily_tail_insurance", side="SELL", qty=1)
+    account = RiskAccountInput(Decimal(10000000), Decimal(0), Decimal(0), Decimal(10000000))
+    positions = RiskPositionInput({})
+
+    admitted, token, reason = gate.admit_order(command, account, positions, allow_reduction=True)
+
+    assert admitted is True
+    assert token is not None
+    assert reason is None
+    assert gate.last_dynamic_risk_result is None
+    assert engine.calls == 1
+@dataclass(frozen=True)
+class _OrderCommand:
+    track_id: str
+    side: str
+    qty: int
+
+
+class _QuantityRecordingRiskEngine(_RiskEngineSpy):
+    def __init__(self):
+        super().__init__()
+        self.seen_qty = None
+
+    def evaluate_order(self, command, account, positions, sensor_snapshot=None, allow_reduction=False):
+        self.seen_qty = command.qty
+        return super().evaluate_order(command, account, positions, sensor_snapshot, allow_reduction)
+
+
+def _bind_synthetic_provenance(snapshot):
+    provenance = DataProvenance(
+        source_kind="SYNTHETIC_SUPPLEMENT",
+        source_ref=f"A11-A3-2-{type(snapshot).__name__}",
+        sha256="0" * 64,
+    )
+    bound = replace(snapshot, provenance=provenance)
+    return replace(bound, provenance=replace(provenance, sha256=_snapshot_content_sha256(bound)))
+
+
+def test_dynamic_risk_quantity_cap_reduces_runtime_order_before_existing_risk_engine():
+    policy = DynamicRiskPolicy(
+        daily_loss_limit_krw=200_000,
+        base_risk_fraction=Decimal("0.02"),
+        strategy_allocation_weight=Decimal("0.50"),
+        baseline_volatility=Decimal(20),
+        max_spread_ratio=Decimal("0.20"),
+        required_depth_contracts=2,
+        minimum_days_to_expiry=4,
+        max_quote_age_seconds=5,
+        max_account_age_seconds=10,
+        max_margin_utilization_ratio=Decimal("0.50"),
+        max_drawdown_ratio=Decimal("0.20"),
+        max_contracts_per_order=1,
+    )
+    account_snapshot = _bind_synthetic_provenance(AccountRiskSnapshot(
+        equity_krw=10_000_000,
+        peak_equity_krw=10_000_000,
+        daily_realized_loss_krw=0,
+        open_risk_total_krw=0,
+        open_risk_by_strategy_krw={},
+        available_cash_krw=2_000_000,
+        available_margin_krw=2_000_000,
+        open_position_count=0,
+        active_strategy_id=None,
+        observed_age_seconds=1,
+        provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "placeholder-account", "0" * 64),
+    ))
+    market_snapshot = _bind_synthetic_provenance(MarketRiskSnapshot(
+        current_volatility=Decimal(20),
+        spread_ratio=Decimal("0.10"),
+        available_depth_contracts=4,
+        days_to_expiry=8,
+        quote_age_seconds=1,
+        provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "placeholder-market", "0" * 64),
+    ))
+    contract_input = _bind_synthetic_provenance(ContractRiskInput(
+        stress_loss_per_contract_krw=60_000,
+        premium_per_contract_krw=100_000,
+        margin_per_contract_krw=50_000,
+        provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "placeholder-contract", "0" * 64),
+    ))
+    adapter = ValidationOnlyDynamicRiskGateAdapter(
+        {"track6_daily_tail_insurance": policy},
+        input_provider=lambda command, account, positions: {
+            "account": account_snapshot,
+            "market": market_snapshot,
+            "contract": contract_input,
+        },
+    )
+    engine = _QuantityRecordingRiskEngine()
+    gate = RiskGate(
+        engine,
+        risk_guard_status_source=_OpenRiskGuard(),
+        validation_only_dynamic_risk_gate_adapter=adapter,
+    )
+    command = _OrderCommand("track6_daily_tail_insurance", "BUY", 2)
+    account = RiskAccountInput(Decimal(10000000), Decimal(0), Decimal(0), Decimal(10000000))
+
+    admitted, token, reason = gate.admit_order(command, account, RiskPositionInput({}))
+
+    assert admitted is True
+    assert token is not None
+    assert reason is None
+    assert gate.last_dynamic_risk_result.verdict == "VALIDATION_ONLY_ALLOW"
+    assert gate.last_dynamic_risk_result.computed_contracts == 1
+    assert engine.seen_qty == 1
+    assert gate.last_evaluation_result.decision == "REDUCE"
+    assert gate.last_evaluation_result.original_qty == 2
+    assert gate.last_evaluation_result.approved_qty == 1
+    assert gate.last_evaluation_result.reduced_command.qty == 1
+
+def test_a11_dynamic_risk_gate_fails_closed_for_unconfigured_strategy():
+    engine = _RiskEngineSpy()
+    gate = RiskGate(
+        engine,
+        risk_guard_status_source=_OpenRiskGuard(),
+        validation_only_dynamic_risk_gate_adapter=build_a11_fail_closed_dynamic_risk_gate_adapter(),
+    )
+    command = _OrderCommand("track5_gap_divergence", "BUY", 1)
+    account = RiskAccountInput(Decimal(10_000_000), Decimal(0), Decimal(0), Decimal(10_000_000))
+
+    admitted, token, reason = gate.admit_order(command, account, RiskPositionInput({}))
+
+    assert admitted is False
+    assert token is None
+    assert reason is not None
+    assert "DYNAMIC_RISK_ADAPTER_FAILED:ValueError" in reason
+    assert gate.last_evaluation_result.decision == "DENY"
+    assert engine.calls == 0
+
+def test_a11_runtime_factory_keeps_s9_held_by_default():
+    with pytest.raises(ValueError, match="A11_DEFAULT_RUNTIME_SCOPE_IS_S6_ONLY_S9_HELD"):
+        attach_a11_s6_fail_closed_validation_runtime(
+            None,
+            strategy_keys=(("track9_event_overnight_insurance", "1.0"),),
+            run_id="A11-S9-DEFAULT-HOLD",
+        )
+
+def test_legacy_risk_gate_without_dynamic_adapter_accepts_command_without_side():
+    engine = _RiskEngineSpy()
+    gate = RiskGate(engine, risk_guard_status_source=_OpenRiskGuard())
+    command = SimpleNamespace(qty=1)
+    account = RiskAccountInput(Decimal(10_000_000), Decimal(0), Decimal(0), Decimal(10_000_000))
+
+    admitted, token, reason = gate.admit_order(command, account, RiskPositionInput({}))
+
+    assert admitted is True
+    assert token is not None
+    assert reason is None
+    assert engine.calls == 1
+
+
+def test_a11_dynamic_risk_gate_fails_closed_when_order_side_is_missing():
+    engine = _RiskEngineSpy()
+    gate = RiskGate(
+        engine,
+        risk_guard_status_source=_OpenRiskGuard(),
+        validation_only_dynamic_risk_gate_adapter=build_a11_fail_closed_dynamic_risk_gate_adapter(),
+    )
+    command = SimpleNamespace(track_id="track6_daily_tail_insurance", qty=1)
+    account = RiskAccountInput(Decimal(10_000_000), Decimal(0), Decimal(0), Decimal(10_000_000))
+
+    admitted, token, reason = gate.admit_order(command, account, RiskPositionInput({}))
+
+    assert admitted is False
+    assert token is None
+    assert reason == "DYNAMIC_RISK_ORDER_SIDE_REQUIRED"
+    assert gate.last_evaluation_result.decision == "DENY"
+    assert engine.calls == 0
+
+
+def test_standard_factory_rejects_default_all_strategy_scope_when_a11_gate_is_attached():
+    with pytest.raises(ValueError, match="A11_DYNAMIC_RISK_GATE_SCOPE_ONLY_S6_S9"):
+        attach_standard_automated_loop(
+            None,
+            strategy_keys=None,
+            run_id="A11-DEFAULT-ALL-STRATEGIES-REJECTED",
+            validation_only_dynamic_risk_gate_adapter=build_a11_fail_closed_dynamic_risk_gate_adapter(),
+        )

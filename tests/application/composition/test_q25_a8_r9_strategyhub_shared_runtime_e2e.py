@@ -12,6 +12,7 @@ import pytest
 
 from application.bootstrap import create_virtual_runtime_bootstrap
 from application.composition.automated_virtual_runtime_factory import (
+    attach_a11_s6_fail_closed_validation_runtime,
     attach_standard_automated_loop,
 )
 from application.strategy_hub.hub import StrategyHub
@@ -41,6 +42,7 @@ from environments.high_speed.virtual_runtime_replay import (
 DATASET = "data/derived_scenario/p5_run_20261026_trend_up_seed20261026"
 S2_ID = "track2_asymmetric_trap"
 S5_ID = "track5_gap_divergence"
+S6_ID = "track6_daily_tail_insurance"
 
 
 @pytest.fixture(scope="module")
@@ -399,7 +401,7 @@ def test_each_standard_strategy_routes_validation_scenario_through_shared_runtim
     )
     assert open_lots == ()
     assert loop.fee_ledger is not None
-    assert loop.fee_ledger.total(run_id=run_id) >= Decimal("0")
+    assert loop.fee_ledger.total(run_id=run_id) >= Decimal(0)
     assert bootstrap.bundle.account.snapshot() is not None
 
 
@@ -602,7 +604,7 @@ def test_two_strategies_share_one_account_without_cross_strategy_position_close(
             assert open_lots == ()
 
     assert loop.fee_ledger is not None
-    assert loop.fee_ledger.total(run_id=run_id) >= Decimal("0")
+    assert loop.fee_ledger.total(run_id=run_id) >= Decimal(0)
 
 
 class _StaticRiskGuardSource:
@@ -783,7 +785,7 @@ def _build_s6_s9_shared_runtime(scenario, *, capital_mode="standard", order="s6_
         + Decimal(str(s9_put.ask_price)) * Decimal(str(s9_put_identity.contract_multiplier))
     )
     if capital_mode == "limited":
-        initial_capital = float(max(s6_cost, s9_cost) / Decimal("0.85") + Decimal("1000"))
+        initial_capital = float(max(s6_cost, s9_cost) / Decimal("0.85") + Decimal(1000))
     else:
         initial_capital = 250_000_000.0
 
@@ -935,7 +937,7 @@ def _publish_s6_s9_phase(scenario, bootstrap, loop, sources, current_tick, tick)
 @pytest.mark.parametrize("order", ("s6_first", "s9_first"))
 def test_a10_s25_s6_s9_shared_account_margin_admission_is_ordered_and_bounded(_synthetic_scenario, order):
     scenario = _synthetic_scenario
-    bootstrap, loop, sources, run_id, strategy_ids, ticks, s6_cost, s9_cost, initial_capital = _build_s6_s9_shared_runtime(
+    bootstrap, loop, sources, run_id, strategy_ids, ticks, s6_cost, s9_cost, _initial_capital = _build_s6_s9_shared_runtime(
         scenario, capital_mode="limited", order=order,
     )
     current_tick = {"value": ticks[0]}
@@ -1011,7 +1013,7 @@ def test_a10_s25_s6_s9_shared_group_id_collision_fails_before_projection(_synthe
         group_id="A10-S25-SHARED-GROUP",
         strategy_id="track9_event_overnight_insurance",
         purpose="A10_S25_CROSS_STRATEGY_GROUP_COLLISION",
-        legs=(ExecutionLeg("S9_CALL", "BUY", 1, "CALL", Decimal("1030")),),
+        legs=(ExecutionLeg("S9_CALL", "BUY", 1, "CALL", Decimal(1030)),),
     )
     with pytest.raises(RuntimeError, match="MULTI_LEG_GROUP_ID_STRATEGY_COLLISION_RECONCILIATION_REQUIRED"):
         bridge.execute(plan)
@@ -1056,3 +1058,93 @@ def test_a10_s25_s6_s9_simultaneous_terminal_closes_both_strategy_groups(_synthe
     after_close = tuple(lot for lot in loop.multi_leg_bridge.position_lot_store.open_lots() if lot.run_id == run_id and lot.remaining_quantity > 0)
     assert result.signals == 2 and result.approved == 2
     assert after_close == ()
+def test_a11_s6_pair_is_denied_by_dynamic_risk_before_virtual_oms_when_account_policy_is_null(_synthetic_scenario):
+    scenario = _synthetic_scenario
+    option_master = scenario["option_master"]
+    entry_tick = scenario["entry_tick"]
+    strategy_key = next(key for key in STANDARD_STRATEGY_KEYS if key[0] == S6_ID)
+    strategy_id, version = strategy_key
+    sources = SyntheticRuntimeSources()
+    bootstrap = create_virtual_runtime_bootstrap(
+        option_master=option_master,
+        initial_capital=250_000_000.0,
+        risk_guard_status_source=sources,
+    )
+    original_loop = bootstrap.automated_loop
+    if original_loop is not None:
+        bootstrap.bundle.market.unsubscribe(original_loop.on_tick)
+
+    run_id = "A11-A3-2-S6-DYNAMIC-RISK-E2E"
+    loop = attach_a11_s6_fail_closed_validation_runtime(
+        bootstrap,
+        strategy_keys=(strategy_key,),
+        run_id=run_id,
+        synthetic_runtime_sources=sources,
+        track4_greeks_provider=sources,
+        risk_guard_status_source=sources,
+    )
+    registry = StrategyRegistry()
+    registry.register(_ScenarioLifecycleStrategy(
+        strategy_id,
+        version,
+        ((entry_tick, "BUY", "A11_DYNAMIC_RISK_ENTRY"),),
+    ))
+    loop.strategy_hub = StrategyHub(registry, (strategy_key,))
+
+    def plan_resolver(evaluation, canonical):
+        legs = (
+            ExecutionLeg("S6_PUT", "BUY", 1, "PUT", Decimal("1030.0"), requested_price=Decimal(str(scenario["hedge_tick"].ask_price))),
+            ExecutionLeg("S6_CALL", "BUY", 1, "CALL", Decimal("1030.0"), requested_price=Decimal(str(entry_tick.ask_price))),
+        )
+        bound = []
+        for leg in legs:
+            master_identity = option_master.find_contract_identity(
+                str(entry_tick.expiry), leg.option_type, Decimal(str(leg.strike))
+            )
+            assert master_identity is not None
+            bound.append(replace(
+                leg,
+                instrument_identity=OptionInstrumentIdentity(
+                    instrument_id=master_identity.shrn_iscd,
+                    symbol=master_identity.shrn_iscd,
+                    expiry=str(master_identity.expiry).replace("-", "")[:8],
+                    option_type=str(master_identity.option_type).upper(),
+                    strike=Decimal(str(master_identity.strike)),
+                    contract_multiplier=Decimal(str(master_identity.contract_multiplier)),
+                    identity_source="OPTION_MASTER",
+                ),
+            ))
+        return MultiLegExecutionPlan(
+            group_id=f"{run_id}-PAIR",
+            strategy_id=strategy_id,
+            purpose="S6_DAILY_TAIL_INSURANCE_ENTRY",
+            legs=tuple(bound),
+        )
+
+    loop.multi_leg_plan_resolver = plan_resolver
+    vssf_runtime = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
+    sources.set_tick(entry_tick)
+    for quote_tick in scenario["quote_sets"][entry_tick.timestamp]:
+        _publish_contract_scoped_replay_quote(
+            quote_tick,
+            option_master=bootstrap.bundle.option_master,
+            market=bootstrap.bundle.market,
+            order_book=vssf_runtime.order_book,
+        )
+    bootstrap.bundle.market.publish_replay_tick(entry_tick)
+
+    result = loop.last_result
+    assert result is not None
+    assert result.signals == 1
+    assert result.approved == 1  # StrategyHub decision approved; RiskGate rejects the order.
+    assert result.routed == 0
+    assert result.rejected == 1
+    assert result.execution_ids == ()
+    dynamic_adapter = loop.risk_gate.validation_only_dynamic_risk_gate_adapter
+    assert dynamic_adapter is not None
+    assert loop.multi_leg_bridge.risk_gate.validation_only_dynamic_risk_gate_adapter is dynamic_adapter
+    dynamic_result = loop.multi_leg_bridge.risk_gate.last_dynamic_risk_result
+    assert dynamic_result is not None
+    assert dynamic_result.verdict == "VALIDATION_ONLY_POLICY_UNSET"
+    assert dynamic_result.computed_contracts == 0
+    assert loop.multi_leg_bridge.risk_gate.last_evaluation_result.decision == "DENY"
