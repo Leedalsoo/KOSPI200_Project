@@ -54,3 +54,7 @@ No Live, REAL_VTS, real account, order/provider API, collector restart, new data
 - Full repository pytest: 1,919 passed / 0 skipped / 0 failed. `tests/validation_only`: 179 passed / 0 skipped / 0 failed.
 - OPEN items are classified in `docs/A10_S6_S9_STAGE3_3_T4_TERMINATION_REPORT.md`. S9 cross-process/durable reservation and Stage 1-C risk values remain pre-live required; official KIS/provider boundaries remain Stage 6; No.1885 is Track7/S7 out of current candidate scope.
 - Stage 3-3 is complete, but T4 closure remains pending Stage 3-4. `NOT_READY_FOR_LIVE` remains.
+
+## A11 superseding status (2026-12-05)
+
+M-001 is closed for the A11 validation-only S6→S9 runtime entry path: the common cross-process admission lease is acquired before runtime construction and held for the run; a second process is rejected. This does not certify generic production runtime, broker/provider ownership, ACK, or standalone adapter use. S9 remains disabled by default and unapproved for runtime.

@@ -1,0 +1,76 @@
+{
+  "schema": "a11-a2-1-a2-2-krx-public-spec-comparison-v1",
+  "date_kst": "2026-12-05",
+  "a2_1": {
+    "status": "VALIDATION_ONLY_PASS(multiplier_scope)",
+    "krx_standard_multiplier_krw": 250000,
+    "krx_mini_multiplier_krw": 50000,
+    "s9_shadow_multiplier_krw": 100000,
+    "s9_shadow_multiplier_authority": "SYNTHETIC_VALIDATION_ONLY",
+    "production_multiplier_gate": "250000 standard; mini requires explicit product identity",
+    "production_source_changed": false,
+    "historical_context": "KRX used 100000 as the old standard multiplier before 2012; phased to 500000 from 2012-03-09 and then reduced to 250000 on 2017-03-27. Current KRX standard is 250000; mini is 50000.",
+    "legacy_page_conflict": "KIS English page still shows 100000 and is inconsistent with current KRX specification; not used as current authority."
+  },
+  "a2_2": {
+    "status": "PARTIAL_PUBLIC_SPEC_REVIEWED",
+    "publicly_confirmed": [
+      "standard and weekly option multiplier and tick tiers",
+      "mini option multiplier and tick tiers",
+      "regular and night session hours",
+      "monthly and weekly expiry rules",
+      "European exercise and cash settlement",
+      "KIS public REST/WebSocket example field names"
+    ],
+    "api_or_account_required": [
+      "actual option master contract identity and product family",
+      "actual quote/execution response and field scale",
+      "IV units and Greeks timing",
+      "account tradability and holiday-specific instrument list",
+      "fees, margin, slippage and account-specific risk values",
+      "authoritative open/close value source and session mapping",
+      "provider ACK/replace/cancel/partial-fill/late-fill/terminal-close reconciliation"
+    ],
+    "strike_range_public_conflict": {
+      "krx_public_page": "monthly/weekly ATM?120 points with product/tenor-specific intervals",
+      "kis_korean_product_page": "front monthly ATM?80 points, later monthly ATM?120 points, weekly ATM?40 points",
+      "code_behavior": "selects only listed Option Master/candidate identities; does not invent strikes",
+      "resolution": "actual Option Master response required; no production code defect confirmed"
+    }
+  },
+  "a2_3": {
+    "status": "NO_CONFIRMED_PRODUCTION_DEFECT",
+    "s6_standard_multiplier_gate": "250000",
+    "s9_100000_fixture": "synthetic-only; no production or API eligibility",
+    "code_changed": false
+  },
+  "a2_4": {
+    "pytest_passed": 2014,
+    "pytest_failed": 0,
+    "pytest_skipped": 1,
+    "skip_reason": "external real KIS raw evidence unavailable; not replaced with synthetic evidence"
+  },
+  "sources": [
+    "https://open.krx.co.kr/contents/OPN/01/01040202/OPN01040202.jsp",
+    "https://open.krx.co.kr/contents/OPN/01/01040205/OPN01040205.jsp",
+    "https://open.krx.co.kr/contents/OPN/01/01041402/OPN01041402.jsp",
+    "https://open.krx.co.kr/contents/MKD/01/0110/01100305/MKD01100305.jsp",
+    "https://github.com/koreainvestment/open-trading-api/blob/main/examples_user/domestic_futureoption/domestic_futureoption_functions.py",
+    "https://github.com/koreainvestment/open-trading-api/blob/main/examples_user/domestic_futureoption/domestic_futureoption_functions_ws.py",
+    "https://github.com/koreainvestment/open-trading-api/blob/main/examples_llm/domestic_futureoption/fuopt_ccnl_notice/fuopt_ccnl_notice.py",
+    "https://global.krx.co.kr/contents/GLB/02/0201/0201040202/changeofKOSPI200OPTIONSmultiplierguideline.pdf",
+    "https://law.krx.co.kr/las/RefBon.jsp?lawid=000114&lawkd=B&pubdt=20240625&pubno=0000022400&reflinkchk=Y",
+    "https://www.eurex.com/resource/blob/2716212/e517ad23a32b441a2f345dcb188de871/data/F24_Eurex-KRX%20Link%20Products%20KOR_1.pdf",
+    "https://m.koreainvestment.com/eng/guide/stock03.shtm",
+    "https://m.koreainvestment.com/main/bond/domestic/_static/TF03bd010100.jsp"
+  ],
+  "safety": {
+    "validation_only": true,
+    "real_account_accessed": false,
+    "live_or_real_vts": false,
+    "kis_api_called": false,
+    "orders_submitted": false,
+    "new_data_collected": false,
+    "final_readiness": "NOT_READY_FOR_LIVE"
+  }
+}

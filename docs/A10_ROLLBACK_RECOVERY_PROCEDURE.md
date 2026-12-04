@@ -57,3 +57,12 @@
 - 원인·영향·복구 증거·회귀 테스트·Git SHA·백업 SHA를 기록한다.
 - 모든 미해결 HIGH 결함과 recovery gate 상태를 확인한다.
 - 사람의 명시적 승인 후 PRECHECK부터 다시 시작한다. 자동 재개는 금지한다.
+
+## A11 addendum — sequential runtime rollback / stop handling (2026-12-04)
+
+1. On X2, allocator evidence failure, non-flat snapshot, stale/uncertain order or lease conflict, latch the validation stop and block new strategy evaluation/entry.
+2. Do not auto-cancel or auto-close any leg. Preserve S9 overnight one-leg positions and all pending/retry/reservation state for human reconciliation.
+3. Capture run_id, active strategy, allocator SQLite snapshot/checksum, admission lease owner/fencing token, order lineage, PositionLot/fee projections and SHA-256 evidence.
+4. Do not release the S6→S9 allocator or lease while pending orders, open lots, retries, unresolved reservations or incomplete position snapshots remain.
+5. Revert code only in an isolated worktree using an explicit tested revert commit; never reset/clean/stash, delete branches, overwrite Raw/Canonical/manifest or alter the dirty Root checkout.
+6. Restart validation only after an independently complete synthetic flatness/reconciliation record; a synthetic pass does not authorize Live or account access.

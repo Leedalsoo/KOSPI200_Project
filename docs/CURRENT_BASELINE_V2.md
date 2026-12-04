@@ -2,12 +2,12 @@
 
 - A11 A-1 결정 카드 6장 모두 Notion `질문과답변`에 게시했다. 답변은 미도착 상태로 기본값 적용: 투입 자본/계좌 위험값 null, 신규 진입 차단, S9 미승인·보류, 제외 전략 결정 미확정, K-3/Root 삭제·정리 없음, 독립 검토자 미지정.
 - A-2 공식 기준 대조: 표준 KOSPI200 옵션 승수 250,000원/포인트, Mini 50,000원/포인트. S9 100,000은 합성 fixture로 공식 기준이 아니며 현 단계에서 임의 치환 금지. A-2-2는 공개자료 범위 PARTIAL, 실계좌/API 필드는 Phase B 미검증. A-2-3에서 production defect 재현 없음.
-- A-3-1: S6/S9 공통 cross-process admission lock primitive 및 second-process fail-closed 검증 완료(집중 3 passed). 다만 StrategyHub/runtime start 경로의 실제 lock acquisition 연결은 아직 미완료이므로 M-001 완전 해결로 선언하지 않는다.
+- A-3-1 / M-001: cross-process admission lease is wired into the A11 validation-only S6?S9 runtime wrapper; the lease is acquired before runtime construction and a second process fails closed. This closes M-001 for this wrapper only, not generic production/provider operation.
 - A-3-2: validation-only dynamic risk adapter를 StrategyHub → AutomatedVirtualTradingLoop → VirtualMultiLegExecutionBridge → RiskGate → virtual OMS 경로에 연결. null 계좌 위험값에서 computed contracts=0, RiskGate DENY, routed orders=0. 기본 scope S6 단독, S9 보류. 집중 10 passed, 전체 pytest 1,990 passed / 0 failed / 0 skipped (188.57초).
 - A-3-2 품질검사: 신규 파일 Ruff, 변경 파일 F/E subset, compileall, diff-check PASS. No.1534 registry 99개 SHA 확인, 보존 checkout에서 97개 임시 복사 후 재검증·제거. Root와 보존 원본은 수정하지 않았다.
-- GitHub `origin/Project200` 현재 HEAD: `270a446812d1c7a222868cf6bc75911385188ea5` (non-force push 및 remote HEAD 확인 완료). A3-2 Notion 기록: [A11-A3-2](https://app.notion.com/p/42c5f4f6eaa181b7b922fcf7971b1c3a).
+- GitHub `origin/Project200` 현재 HEAD: `4dc8f7336590743ae930ee39e34bdcdb911756ef` (non-force push 및 remote HEAD 확인 완료). A3-2 Notion 기록: [A11-A3-2](https://app.notion.com/p/42c5f4f6eaa181b7b922fcf7971b1c3a).
 - A-3-3: 기존 X2 durable stop latch와 Runtime admission block을 재사용하고, 고유 reason별 in-memory validation alert sink를 추가했다. 수동 정지·시장 freshness 이상 이벤트, 알림 중복 방지, 알림 실패에도 latch 유지, 신규 진입 차단 확인. 집중 48 passed; 전체 pytest 1,993 passed / 0 failed / 0 skipped (191.76초). 자동 취소·청산·리셋 없음. 외부/모바일 push는 미연결. Evidence SHA-256 `f56a7161a7d66a386aa7fa6d2abe10927aeb578011080f10f5712a0676405d52`. Code commit `dd18bb7e8cc741c017afc0fbe9beac7181a7f9c5` non-force pushed; remote HEAD verified. 상세: `docs/A11_A3_3_VALIDATION_ONLY_KILL_SWITCH_20261204.md`.
-- 미완료: A-3-1 runtime-start lock wiring, A-3-4 sequential allocator/adapter, A-3-5/6, A-4, A-5. Phase A 완료 전이며 `NOT_READY_FOR_LIVE` 유지.
+- Remaining Phase A: A-4-1/2/3 and A-5-1/2/3. A-3-4/5/6 validation-only scope passed; M-001 is closed for the A11 runtime wrapper only.
 - 안전 경계: Live/REAL_VTS/실계좌/KIS API/주문·provider API/신규 수집/collector restart/.env/token/scheduler/운영 설정 변경 금지. 계좌 위험값 null/fail-closed.
 
 ## A10 continuation status - 2026-12-04 KST (latest Notion SSOT: No.2002; prior strategy calibration: No.2001; controlling Stage 5/6 boundary: No.1998 / No.1997 / No.1966)
@@ -3432,3 +3432,31 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - This is validation-only synthetic plumbing. No Live/REAL_VTS/real account/order/provider API, collector restart, new collection, .env, token, scheduler or operating setting was touched.
 - T4 remains open; Stage 4 is not started. Detailed implementation report: docs/A10_S6_S9_STAGE3_4_DURABLE_RECOVERY_AUDIT.md.
 - Follow-up code commit 8f0bdba04ec1e039a4a55ba4859d2ce1965105fb adds the five-second writer lease, monotonically increasing fencing token, stale-writer rejection, and idle lease release; non-force pushed.
+
+
+
+## A11 Phase A update — A-3-4 / A-3-5 / A-3-6 (2026-12-04)
+
+- A-3-4: Added a validation-only S6→S9 sequential allocator/runtime adapter and wired it into the actual AutomatedVirtualTradingLoop/StrategyHub/Risk/OMS path. It owns the common cross-process admission lease and checksummed SQLite allocator state. S6 is first; S9 is held by default and can only be enabled as a synthetic test scenario, not by user approval.
+- Handoff requires complete synthetic flatness evidence: zero account positions/open lots/pending orders/unresolved multi-leg work/reservations/retries, complete snapshot and reconciled orders. S9 can complete only after `OVERNIGHT_INSURANCE_CLOSED` and zero durable debt. Evidence read failure trips X2 and fails closed.
+- Null account policy E2E: one S6 natural signal reached the Runtime/Risk/OMS bridge; dynamic risk returned `VALIDATION_ONLY_POLICY_UNSET`, computed quantity 0, RiskGate DENY, routed orders 0, and S9 did not run.
+- A-3-5: Reused and regression-tested S9 partial one-leg overnight retention, durable restart recovery, retry/cancel/late-fill reconciliation and next-day close paths. This is synthetic Virtual evidence only; broker-side ACK/late-fill/terminal-close/provider reconciliation remains unverified.
+- A-3-6: Generated a 20-order synthetic S6 lineage audit (10 groups; 20 execution, fee and position projections). Pending orders 0, lineage mismatches 0, secret-field scan PASS, live/broker data false, orders submitted false.
+- Focused S6/S9/allocator/restart/X2/lineage regressions: 145 passed; post-S9-flatness helper focused regressions: 33 passed. Final full pytest: **2014 passed / 0 failed / 1 skipped** (188.80s). The sole skip is the external real-KIS evidence test; synthetic data was not used to impersonate real evidence. `compileall`, Ruff selected rules and `git diff --check`: PASS.
+- `tests/data_registry.json`: 99/99 SHA-256 entries matched. No.1534 registry: 99/99 entries SHA-matched across this worktree and preserved Q25_A8_R10 / Q25_A10_D024 / Root / D:/E: sources; 18 are source-only in this worktree. Ten required inputs were copied temporarily after exact SHA verification for the final full regression, then removed. Preserved sources were unchanged.
+- A-4-1: Created a new clean detached baseline checkout at `Q25_A11_OPERATING_BASELINE_20261204`, initially matching `origin/Project200` HEAD `6915ddf40f2a50bb7d284f40d83213e7696b5806`. It will be advanced to the final pushed HEAD. Root remains at `d21f6ab3450b58f03627feee05455cef1afd1cf6` with its dirty/untracked files preserved.
+- A-4-3: Updated `A10_DAILY_OPERATIONS_CHECKLIST.md` and `A10_ROLLBACK_RECOVERY_PROCEDURE.md` with A11 sequential-lock, flatness, X2 and no-auto-close boundaries. A-4-2 D:/E: additive backup remains pending.
+- M-001: common cross-process lease is now wired into the S6→S9 validation-only runtime path. This does not certify generic production runtime/provider operation.
+- Account capital/risk values remain null/fail-closed; S9 spec remains unapproved; `NOT_READY_FOR_LIVE`.
+
+## A11 A-2-1 / A-2-2 official product-spec comparison (2026-12-05)
+
+- KRX public product specifications confirm standard KOSPI200 monthly/weekly option multiplier KRW 250,000 and Mini KOSPI200 option multiplier KRW 50,000. Standard/weekly tick: 0.01 point below 10 premium, 0.05 at/above 10; mini tick: 0.01 below 3, 0.02 from 3 to below 10, 0.05 at/above 10.
+- S9 shadow replay's KRW 100,000 multiplier is confined to its explicit `SYNTHETIC` validation-only contract profile. It is not an official standard or mini multiplier and is not production eligible. S6/standard identity gates continue to require KRW 250,000. No production multiplier code was changed.
+- KRX regular session: 08:45–15:45 (last trading day 15:20); night session 18:00–06:00. Monthly expiry is the second Thursday (holiday-adjusted); weekly Monday/Thursday expiry rules and T+1 night-session trade-date/holiday-open rules are recorded in `docs/A11_A2_2_KRX_PUBLIC_SPEC_COMPARISON_20261205.md`.
+- KIS public examples identify option quote/execution and fill-notice field names, but actual Option Master identity, response scales, IV units, account tradability, fees, margin, slippage, and open/close authority remain API/account evidence items. No API call or account access was made.
+- A-2-1: `VALIDATION_ONLY_PASS(multiplier_scope)`; A-2-2: `PARTIAL_PUBLIC_SPEC_REVIEWED`; A-2-3: `NO_CONFIRMED_PRODUCTION_DEFECT`; A-2-4: 2,014 passed / 0 failed / 1 skipped (external real-KIS evidence only). `NOT_READY_FOR_LIVE` remains.
+- Evidence: `reports/synth/A11_A2_2_KRX_PUBLIC_SPEC_COMPARISON_20261205.json`.
+- A-3-4/A-3-5/A-3-6 validation-only code commit 4dc8f7336590743ae930ee39e34bdcdb911756ef was non-force pushed to origin/Project200; remote HEAD was verified at the same SHA.
+
+- Historical multiplier reconciliation: KRX used KRW 100,000 as the old standard option multiplier before 2012; it phased to KRW 500,000 from 2012-03-09 and fully applied 500,000 by 2012-06-15. On 2017-03-27 KRX reduced standard KOSPI200 options 500,000 → 250,000 and Mini options 100,000 → 50,000. The current KRX rule is 250,000 / 50,000. The KIS English page still showing 100,000 is stale; the S9 100,000 fixture remains synthetic-only. Direct fixture origin is unproven.

@@ -33,3 +33,7 @@
 Evidence JSON SHA-256: `b2e0286c8cf57e6dcb8d1f546f642b3fea59573957aea68679aa3ee1c9d59f52`.
 
 `NOT_READY_FOR_LIVE` 유지.
+
+## A11 superseding status (2026-12-05)
+
+M-001 is closed for the A11 validation-only S6→S9 runtime entry path: the common cross-process admission lease is acquired before runtime construction and held for the run; a second process is rejected. This does not certify generic production runtime, broker/provider ownership, ACK, or standalone adapter use. S9 remains disabled by default and unapproved for runtime.

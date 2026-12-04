@@ -1,0 +1,17 @@
+{
+  "schema": "a11-synthetic-order-lineage-audit-v1",
+  "validation_only": true,
+  "provenance": "SYNTHETIC_TEST_DRIVER",
+  "run_id": "A11-SYNTHETIC-LINEAGE-AUDIT-20261204",
+  "strategy_id": "track6_daily_tail_insurance",
+  "group_count": 10,
+  "execution_count": 20,
+  "fee_projection_count": 20,
+  "position_projection_count": 20,
+  "risk_audit_group_count": 10,
+  "pending_order_count": 0,
+  "lineage_mismatches": [],
+  "secret_field_scan": "PASS",
+  "live_or_broker_data": false,
+  "orders_submitted": false
+}

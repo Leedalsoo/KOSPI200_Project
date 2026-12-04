@@ -62,13 +62,13 @@ S9 profile에는 `provenance=SYNTHETIC`, `validation_only=true`, `multiplier_uni
 
 | ID | 심각도/유형 | 관찰 | 조치/의존성 |
 |---|---|---|---|
-| A11-F01 | High / 외부 기준 미확정 | S9 100,000 synthetic multiplier는 표준 250,000과 다름 | synthetic replay는 보존; 실제 Master identity가 확정되면 multiplier, PnL, reserve 재계산. S9는 A1c 미승인 상태에서 runtime 보류 |
+| A11-F01 | Medium / validation-only assumption | S9 shadow replay multiplier 100,000 is not current KRX standard; 100,000 was the pre-2012 standard value; current standard is 250,000 and Mini is 50,000 | Keep 100,000 fixture synthetic-only; recalculate PnL/reserve only after verified contract Master identity |
 | A11-F02 | High / API 필요 | 현재 계좌의 exact option identity·expiry·strike·PUT/CALL·tradability 미확인 | B-2 조회 API/실 Master 필요 |
 | A11-F03 | High / API 문서 필요 | Quote/OrderBook/Execution field schema, source-time/receive-time, freshness semantics 공식 대조 미완료 | KIS developer spec 및 B-2/B-3 실응답 필요 |
 | A11-F04 | High / 출처 미확정 | S9 official underlying close/open provenance 미확정 | B-2에서 official source, session date, timestamp 대조 |
 | A11-F05 | High / 계좌 기준 미확정 | IV unit, actual fees/tax, margin, slippage 및 account risk values 미확정 | B-2/B-4; 1-C는 null/fail-closed 유지 |
 | A11-F06 | High / 사용자 승인 필요 | S9 spec v0.3는 A11 기준 DRAFT/USER REVIEW REQUIRED/NOT APPROVED FOR RUNTIME | A1c 미결 기본값으로 S9 보류, S6만 후보 |
-| A11-F07 | Medium / 코드 범위 | M-001은 S6의 store-root lock과 S9의 per-store SQLite writer lease만 존재; S6/S9 공통 global admission lock은 미확인 | A3-1에서 cross-strategy validation-only lease를 추가/검증 |`n| A11-F08 | Medium / 공개 문서 충돌 | KRX 표준 월물/위클리 strike range(±120p)와 KIS 상품소개(±80p/±40p)가 불일치 | KRX 거래소 기준 잠정 우선; 실제 listed strikes는 B-2 Option Master로 확인. 코드에서 strike grid 임의 생성 금지 |
+| A11-F07 | CLOSED_FOR_A11_VALIDATION_RUNTIME | M-001 common cross-strategy admission lease is wired into the A11 S6-to-S9 validation-only runtime; second process fails closed | `4dc8f7336590743ae930ee39e34bdcdb911756ef`; generic production/provider runtime is not certified |
 
 이 항목들은 현재 공식 외부 입력의 부재 또는 scope boundary다. A2 단계에서 Production source defect는 재현되지 않았으며, 합성 데이터를 공식 기준으로 승격하지 않았다.
 
@@ -104,3 +104,15 @@ S9 profile에는 `provenance=SYNTHETIC`, `validation_only=true`, `multiplier_uni
 이 대조는 공개 상품 규격과 코드 가정의 문서 기반 부분 검증이다. 현재 계좌의 거래 가능 계약, 실제 KIS 응답, broker ACK, 실수수료, 실증거금, 실체결·슬리피지 또는 수익성을 검증하지 않는다. Phase B 서면 승인 전 Live/REAL_VTS/실계좌/API/주문/신규 수집은 계속 금지한다. 최종 판정은 `NOT_READY_FOR_LIVE`다.
 
 Evidence JSON SHA-256: 615e2d70325db4bba2b9ce243c376b511f384bd9d5aaba50dd8b04365a452c2e.
+
+
+## A11 A-2 / A-3 superseding reconciliation (2026-12-05)
+
+- **Historical multiplier chain:** KRX used 100,000 as the old standard KOSPI200 option multiplier before 2012; 500,000 was phased in from 2012-03-09 and applied to all contracts from 2012-06-15; on 2017-03-27 standard options were reduced from 500,000 to 250,000 and Mini from 100,000 to 50,000. Current KRX rule is 250,000 / 50,000. KIS English page still showing 100,000 is stale. The direct origin of the S9 fixture is not proven; it remains synthetic-only.
+- **A11-F01** is a validation-only assumption/evidence limitation, not a production multiplier defect. The S9 synthetic adapter requires explicit synthetic provenance and denies production/KIS/REAL_VTS/account/order eligibility.
+- **A11-F07 / M-001:** common cross-process admission lease is now acquired by the A11 S6?S9 validation-only runtime wrapper; second process fail-closed is tested. Closed for this wrapper only. Generic production runtime, broker-authoritative ownership, provider ACK and standalone S9 adapter use are not certified.
+- **A11-F08:** remains open pending actual Option Master; code must use listed identities and never synthesize a strike grid.
+- A-2-2 public spec review remains `PARTIAL_PUBLIC_SPEC_REVIEWED`; account/API field scales, IV units, fees, margin, slippage and open/close authority remain Phase B evidence.
+- Final full pytest: **2,014 passed / 0 failed / 1 skipped**; the only skip is external real-KIS raw evidence. Ten No.1534 SHA-pinned inputs were temporarily copied and removed; 99/99 registry entries matched across worktree/preserved sources.
+- A-3-4/A-3-5/A-3-6 code commit `4dc8f7336590743ae930ee39e34bdcdb911756ef` was non-force pushed to `origin/Project200` and remote HEAD verified.
+- Overall `NOT_READY_FOR_LIVE` remains.

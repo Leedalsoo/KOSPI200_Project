@@ -43,7 +43,7 @@
 - [ ] timestamp 역전·중복·결측, quote freshness, bid/ask 누락·crossed 상태를 확인한다.
 - [ ] IV 단위·정규화·만기·pair 동기 조건이 미확정이면 IV 입력을 사용하지 않고 UNKNOWN으로 기록한다.
 - [ ] 계좌 위험값 null 상태에서는 신규 진입이 fail-closed인지 확인한다. 합성 입력은 validation-only임을 표시한다.
-- [ ] M-001 전역 시작 잠금/lease 미해결 시 다중 인스턴스를 시작하지 않는다.
+- [ ] Confirm the A11 cross-process admission lease is acquired and held by the current run; a second process must fail closed.
 
 ## 2. 실행 중
 
@@ -69,3 +69,13 @@
 - synthetic PnL은 수익성·거래 가능성 증거가 아니다.
 - 1-C 계좌 위험값은 미확정/null/fail-closed로 유지한다.
 - Stage 6의 공식 KIS 필드 대조·실계좌/provider 검증은 별도 서면 승인 전 금지한다.
+
+## A11 addendum — S6→S9 validation-only sequence (2026-12-04)
+
+- [ ] Confirm latest `origin/Project200` SHA and isolated worktree; do not use the dirty Root checkout.
+- [ ] Confirm one active strategy only. S6 is first; S9 remains disabled unless a separately recorded synthetic test flag is used. This flag is not user approval.
+- [ ] Confirm the cross-process admission lease is held by the current run and no second runtime instance is admitted.
+- [ ] Before any S6→S9 handoff, require complete synthetic flatness evidence: zero account positions, open lots, pending order IDs, pending multi-leg work and reservations; complete position snapshot; reconciled orders; no durable retries/recovery debt.
+- [ ] If account risk values are null, confirm dynamic risk returns zero contracts and RiskGate DENY. Never substitute the synthetic stress envelope for approved account limits.
+- [ ] On X2/manual stop/evidence failure, latch stop and block new entries. Alert events are currently in-memory only; external/mobile delivery is not certified.
+- [ ] No auto-cancel, auto-close, Live/REAL_VTS, account/order/provider API or new data collection.

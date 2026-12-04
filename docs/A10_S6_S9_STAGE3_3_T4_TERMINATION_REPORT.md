@@ -42,3 +42,7 @@ S6's corresponding prior matrix and three-area evidence are reused from No.1942.
 - Stage 3-4 is next. No Stage 3-4 implementation was started in this approval.
 - No new defect was found; no additional defect-ledger row is warranted. D-032 remains Medium and recorded.
 - `NOT_READY_FOR_LIVE` remains. No Live, REAL_VTS, real account/order/provider API, collector restart, new data collection, `.env`, token cache, scheduler or operating-setting changes.
+
+## A11 superseding status (2026-12-05)
+
+M-001 is closed for the A11 validation-only S6→S9 runtime entry path: the common cross-process admission lease is acquired before runtime construction and held for the run; a second process is rejected. This does not certify generic production runtime, broker/provider ownership, ACK, or standalone adapter use. S9 remains disabled by default and unapproved for runtime.

@@ -1,0 +1,102 @@
+{
+    "schema":  "a11-phase-a-a3-4-a3-5-a3-6-validation-summary-v1",
+    "date_kst":  "2026-12-05",
+    "base_origin_project200_head":  "6915ddf40f2a50bb7d284f40d83213e7696b5806",
+    "scope":  [
+                  "A-3-4",
+                  "A-3-5",
+                  "A-3-6"
+              ],
+    "full_pytest":  {
+                        "command":  "py -m pytest -q -rs",
+                        "passed":  2014,
+                        "failed":  0,
+                        "skipped":  1,
+                        "duration_seconds":  188.8
+                    },
+    "focused_regressions":  {
+                                "s6_s9_allocator_restart_x2_lineage_passed":  145,
+                                "post_s9_flatness_evidence_passed":  33,
+                                "additional_final_focused_passed":  46
+                            },
+    "data_registry":  {
+                          "entries":  99,
+                          "sha256_matched_before_run":  99,
+                          "missing_before_run":  18,
+                          "mismatched_before_run":  0,
+                          "temporary_sha_verified_copies":  10,
+                          "temporary_copies_removed_after_run":  10,
+                          "preserved_sources_modified":  false,
+                          "source_only_sha_verified":  18
+                      },
+    "a3_4":  {
+                 "status":  "VALIDATION_ONLY_PASS",
+                 "runtime_path":  "AutomatedVirtualTradingLoop -\u003e StrategyHub -\u003e Risk -\u003e OMS/Virtual bridge",
+                 "allocator":  "checksummed SQLite state + shared cross-process admission lease",
+                 "s6_first":  true,
+                 "s9_default_enabled":  false,
+                 "handoff_requires_complete_flatness":  true,
+                 "s9_completion_requires_closed_state_and_zero_durable_debt":  true,
+                 "null_account_policy_result":  "zero contracts / RiskGate DENY / zero routed orders",
+                 "m001_status":  "CLOSED_FOR_A11_VALIDATION_RUNTIME_ONLY",
+                 "generic_production_runtime_certified":  false
+             },
+    "a3_5":  {
+                 "status":  "VALIDATION_ONLY_PASS",
+                 "coverage":  [
+                                  "one-leg overnight retention",
+                                  "restart recovery",
+                                  "retry/cancel/late-fill reconciliation",
+                                  "next-day close",
+                                  "fee and position projection regression"
+                              ],
+                 "broker_provider_verified":  false
+             },
+    "a3_6":  {
+                 "status":  "VALIDATION_ONLY_PASS",
+                 "strategy_id":  "track6_daily_tail_insurance",
+                 "groups":  10,
+                 "orders":  20,
+                 "execution_projections":  20,
+                 "fee_projections":  20,
+                 "position_projections":  20,
+                 "pending_orders":  0,
+                 "lineage_mismatches":  0,
+                 "secret_field_scan":  "PASS"
+             },
+    "lineage_report_sha256":  "7f08793739c5b93b2845bb56d07292621755c21d5f6735940de590c401caade1",
+    "safety":  {
+                   "validation_only":  true,
+                   "orders_submitted":  false,
+                   "live_or_broker_data":  false,
+                   "real_account":  false,
+                   "kis_order_api":  false,
+                   "collector_restarted":  false,
+                   "new_data_collection":  false,
+                   "account_capital_and_risk_values":  "null/fail-closed",
+                   "s9_spec":  "DRAFT / NOT APPROVED FOR RUNTIME",
+                   "final_readiness":  "NOT_READY_FOR_LIVE"
+               },
+    "skipped_tests":  [
+                          "tests/infrastructure/kis/test_fresh14_real_manifest_raw_evidence.py: external real KIS evidence is unavailable; intentionally not replaced with synthetic evidence"
+                      ],
+    "a2_1_multiplier":  {
+                            "status":  "VALIDATION_ONLY_PASS(multiplier_scope)",
+                            "standard_krw":  250000,
+                            "mini_krw":  50000,
+                            "s9_shadow_krw":  100000,
+                            "s9_shadow_authority":  "SYNTHETIC_VALIDATION_ONLY",
+                            "production_source_changed":  false,
+                            "historical_100000_context":  "KRW 100000 was pre-2012 KOSPI200 option multiplier; phased to 500000 from 2012-03-09 and fully 500000 by 2012-06-15; reduced to 250000 on 2017-03-27. Mini changed 100000 to 50000 on 2017-03-27.",
+                            "stale_kis_page":  "KIS English public page still shows 100000; current KRX law/product specification supersedes it."
+                        },
+    "a2_2_public_spec":  {
+                             "status":  "PARTIAL_PUBLIC_SPEC_REVIEWED",
+                             "doc":  "docs/A11_A2_2_KRX_PUBLIC_SPEC_COMPARISON_20261205.md",
+                             "evidence":  "reports/synth/A11_A2_2_KRX_PUBLIC_SPEC_COMPARISON_20261205.json",
+                             "api_or_account_fields_pending":  true,
+                             "strike_range_conflict":  "KRX public page monthly/weekly ATM±120p; KIS Korean page front monthly ±80p, later monthly ±120p, weekly ±40p. Actual Option Master required; code uses listed identities only."
+                         },
+    "code_commit":  "4dc8f7336590743ae930ee39e34bdcdb911756ef",
+    "project200_remote_head_after_code_push":  "4dc8f7336590743ae930ee39e34bdcdb911756ef"
+}

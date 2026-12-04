@@ -1,0 +1,144 @@
+{
+    "schema":  "a11-phase-a-a3-4-a3-5-a3-6-source-manifest-v1",
+    "date_kst":  "2026-12-05",
+    "base_head":  "6915ddf40f2a50bb7d284f40d83213e7696b5806",
+    "files":  [
+                  {
+                      "path":  "AGENTS.md",
+                      "sha256":  "ee674ac93914f8f3d3853557a13e6b732e84f4fdad6a309c8075f02d3becb956",
+                      "bytes":  659884
+                  },
+                  {
+                      "path":  "README.md",
+                      "sha256":  "54e37d61ed3ebed2946147c68b02e4b425102345234c1705b90f08453c38dde1",
+                      "bytes":  605986
+                  },
+                  {
+                      "path":  "docs/CURRENT_BASELINE_V2.md",
+                      "sha256":  "4ed08a0d9f42401f2af92442039a0754f3709d633bd5b7edc0d4e290c3491ca3",
+                      "bytes":  673568
+                  },
+                  {
+                      "path":  "docs/A10_DAILY_OPERATIONS_CHECKLIST.md",
+                      "sha256":  "b507eca40878864132cb7e6d79ac42f27d8a895139b2f497c351bf7aeeeba919",
+                      "bytes":  6920
+                  },
+                  {
+                      "path":  "docs/A10_ROLLBACK_RECOVERY_PROCEDURE.md",
+                      "sha256":  "860e23c9e07de1384c661ebd3a3e03aba1949476f9a758b5d67f43df3ec94a1d",
+                      "bytes":  6419
+                  },
+                  {
+                      "path":  "docs/A11_A3_4_A3_5_A3_6_VALIDATION_REPORT_20261204.md",
+                      "sha256":  "4652d913fd735618089b3e1b1fe56fd2b8b197483784d331da61aa254349e78f",
+                      "bytes":  5349
+                  },
+                  {
+                      "path":  "application/composition/automated_virtual_runtime_factory.py",
+                      "sha256":  "d733bc3611212139a341df5c875101e158e3f100d3bcd2cace8428218c7523a8",
+                      "bytes":  92129
+                  },
+                  {
+                      "path":  "application/composition/automated_virtual_trading_loop.py",
+                      "sha256":  "d95fd49e573da0ec93c52e52b4d1d61711e170459117dc456178428b0acb2fd7",
+                      "bytes":  39984
+                  },
+                  {
+                      "path":  "application/composition/validation_only_sequential_strategy_runtime.py",
+                      "sha256":  "778cd71f4d8276a9c078f516dedc694fa69d1f3ebbc79a2ec3e7f0f98aa25fed",
+                      "bytes":  13281
+                  },
+                  {
+                      "path":  "environments/high_speed/validation_only_track6_execution.py",
+                      "sha256":  "9c2f54b1d4c5cd9d35cb7fc39ddad89803409e674fb23a4fad5c508031af2983",
+                      "bytes":  27548
+                  },
+                  {
+                      "path":  "tests/application/composition/test_a11_sequential_strategy_runtime.py",
+                      "sha256":  "5c5cdcab8e23e8af538fde6791353dbf029301d8595ffe9aac2feb6408c4a913",
+                      "bytes":  12884
+                  },
+                  {
+                      "path":  "tests/application/composition/test_a11_order_lineage_audit.py",
+                      "sha256":  "2d407a3b304bf5070d451b560b52b151ba5480c1999df6173189301067fff52e",
+                      "bytes":  619
+                  },
+                  {
+                      "path":  "tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py",
+                      "sha256":  "9895f408b6587f4685c40d814a23322787ea289d3d62d6976348dcc79fd22fb8",
+                      "bytes":  59507
+                  },
+                  {
+                      "path":  "verification/run_a11_order_lineage_audit_20261204.py",
+                      "sha256":  "05c407356b698f512aacc82773fa54fe64b1a89250dee4d4a1d6ab15ce122fe6",
+                      "bytes":  3913
+                  },
+                  {
+                      "path":  "reports/synth/A11_Q25_A2_1_S6_SYNTHETIC_CALENDAR_SUPPLEMENT_20261204.json",
+                      "sha256":  "8c0464f2ac079e752b8dea4bc920111b7757471ce10714d5bb6bfe1e9f84e1e8",
+                      "bytes":  4214
+                  },
+                  {
+                      "path":  "reports/synth/A11_S6_S9_20_ORDER_LINEAGE_AUDIT_20261204.json",
+                      "sha256":  "7f08793739c5b93b2845bb56d07292621755c21d5f6735940de590c401caade1",
+                      "bytes":  531
+                  },
+                  {
+                      "path":  "reports/synth/A11_S6_S9_20_ORDER_LINEAGE_AUDIT_20261204.json.sha256",
+                      "sha256":  "5a9a1d183e6b2ba43be2bd7b83359eb7a60bf4b565ca5d14c7dba183bb428386",
+                      "bytes":  114
+                  },
+                  {
+                      "path":  "reports/synth/A11_PHASE_A_A3_4_A3_5_A3_6_TEST_SUMMARY_20261204.json",
+                      "sha256":  "cdf9616f3826bf4f9161a33f9aec7207e6c2b4d6f24d4fae8bdfca641aac8c7c",
+                      "bytes":  5772
+                  },
+                  {
+                      "path":  "reports/synth/A11_PHASE_A_A3_4_A3_5_A3_6_TEST_SUMMARY_20261204.json.sha256",
+                      "sha256":  "f8ae1abb0c8c0570d08d47e5ccf11223d42dc3fdbf7fd2b5e1b3bccad76719db",
+                      "bytes":  120
+                  },
+                  {
+                      "path":  "docs/A11_A2_2_KRX_PUBLIC_SPEC_COMPARISON_20261205.md",
+                      "sha256":  "ed38a1ef858332c5bca59b0c37e499d55ef4933aab7e0e47a5caf87d1dd0a30d",
+                      "bytes":  10361
+                  },
+                  {
+                      "path":  "reports/synth/A11_A2_2_KRX_PUBLIC_SPEC_COMPARISON_20261205.json",
+                      "sha256":  "14851a9cb825fc0951f21d2e3d67c585882fbec797e101695532bf043325bc7b",
+                      "bytes":  4071
+                  },
+                  {
+                      "path":  "reports/synth/A11_A2_2_KRX_PUBLIC_SPEC_COMPARISON_20261205.json.sha256",
+                      "sha256":  "5cffcea6fba6468206ca0003e4b0eed577093b99a1669c45ba620f8039434f1a",
+                      "bytes":  116
+                  },
+                  {
+                      "path":  "docs/A10_S6_S9_STAGE3_1_DEFECT_CLASSIFICATION_MATRIX.md",
+                      "sha256":  "0186ca92073c7e68c321231e33436dbf63479102becc2fe70bfb35fa1da66df9",
+                      "bytes":  9067
+                  },
+                  {
+                      "path":  "docs/A10_S6_S9_STAGE3_3_T4_TERMINATION_REPORT.md",
+                      "sha256":  "25d9e797abcd366bdee8558a66362c7b098494d95d878823492ccde421228b9d",
+                      "bytes":  6548
+                  },
+                  {
+                      "path":  "docs/A10_SEMI_AUTONOMOUS_OPERATIONS_DESIGN.md",
+                      "sha256":  "96264483d6de0b97d608560180fc75a2a6f6b00aef04cb9a90a6979a55d75158",
+                      "bytes":  16537
+                  },
+                  {
+                      "path":  "docs/A11_A2_OFFICIAL_KIS_KRX_CONTRACT_CROSSWALK_20261204.md",
+                      "sha256":  "a03b0dbf9594a7cb5133bbe2f6cedfadcf933779a46c025e2d0a6b942c20e38b",
+                      "bytes":  14997
+                  },
+                  {
+                      "path":  "docs/A11_A3_1_GLOBAL_RUNTIME_ADMISSION_LOCK_20261204.md",
+                      "sha256":  "d68f14aa8d9d444f5974d1184dcb489ab9ac3a30eaab09e67c01e30959d62476",
+                      "bytes":  2953
+                  }
+              ],
+    "code_commit":  "4dc8f7336590743ae930ee39e34bdcdb911756ef",
+    "project200_remote_head_after_code_push":  "4dc8f7336590743ae930ee39e34bdcdb911756ef"
+}

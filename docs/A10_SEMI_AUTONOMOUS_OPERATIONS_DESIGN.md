@@ -176,3 +176,7 @@
 - 장애 런북, 알림 등급, 사람 개입 지점, 일일 기록 항목이 정의되어 있다.
 - S6-only 범위, fail-closed, M-001, Stage 6 금지 경계가 명시되어 있다.
 - 문서 diff 검토와 `git diff --check`를 통과하고 Notion No.1546/SSOT/질문과답변에 동일 기준이 기록된다.
+
+## A11 superseding status (2026-12-05)
+
+M-001 is closed for the A11 validation-only S6→S9 runtime entry path: the common cross-process admission lease is acquired before runtime construction and held for the run; a second process is rejected. This does not certify generic production runtime, broker/provider ownership, ACK, or standalone adapter use. S9 remains disabled by default and unapproved for runtime.
