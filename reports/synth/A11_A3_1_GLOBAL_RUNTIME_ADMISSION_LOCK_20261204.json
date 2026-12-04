@@ -1,0 +1,18 @@
+{
+  "live_readiness": "NOT_READY_FOR_LIVE",
+  "runtime_integration": "DEFERRED_TO_A3_2",
+  "scenarios": [
+    "S6 owner blocks S9 second process on the same canonical lock path",
+    "explicit release permits sequential S9 acquisition",
+    "owner process termination releases OS lock for next S6 process",
+    "missing strategy identity fails closed"
+  ],
+  "schema_version": "a11-a3-1-global-runtime-admission-lock-v1",
+  "scope": "S6/S9 shared OS-backed process admission lock",
+  "source_sha256": {
+    "application/composition/strategy_runtime_admission_lock.py": "8d4644f730f6b63f45c312f992158ae2c3bd8727c37fab100ed6da0ffeb59611",
+    "tests/application/test_a11_strategy_runtime_admission_lock.py": "f00fe25b792676f6d5c25dd6d7609cde6d0fd337f1c606eccd3c7647ce5eb016"
+  },
+  "test_summary": "...                                                                      [100%]\n3 passed in 1.21s",
+  "verdict": "VALIDATION_ONLY_GLOBAL_ADMISSION_LOCK_PASS_NOT_RUNTIME_INTEGRATED"
+}
