@@ -6,8 +6,8 @@
 - A-3-2: validation-only dynamic risk adapter를 StrategyHub → AutomatedVirtualTradingLoop → VirtualMultiLegExecutionBridge → RiskGate → virtual OMS 경로에 연결. null 계좌 위험값에서 computed contracts=0, RiskGate DENY, routed orders=0. 기본 scope S6 단독, S9 보류. 집중 10 passed, 전체 pytest 1,990 passed / 0 failed / 0 skipped (188.57초).
 - A-3-2 품질검사: 신규 파일 Ruff, 변경 파일 F/E subset, compileall, diff-check PASS. No.1534 registry 99개 SHA 확인, 보존 checkout에서 97개 임시 복사 후 재검증·제거. Root와 보존 원본은 수정하지 않았다.
 - GitHub `origin/Project200` 현재 HEAD: `270a446812d1c7a222868cf6bc75911385188ea5` (non-force push 및 remote HEAD 확인 완료). A3-2 Notion 기록: [A11-A3-2](https://app.notion.com/p/42c5f4f6eaa181b7b922fcf7971b1c3a).
-- A-3-3 착수 전 확인: 기존 X2 durable stop latch는 manual trip, safety-evidence failure, restart persistence 및 신규 진입 차단을 이미 제공한다. 자동 취소/청산/리셋은 지원하지 않는다. 운영 알림의 실제 전달 경로는 미구현이며 A-3-3에서 validation-only notification sink로 검증한다.
-- 미완료: A-3-1 runtime lock wiring, A-3-3 notification + kill-switch end-to-end, A-3-4 sequential allocator/adapter, A-3-5/6, A-4, A-5. Phase A 완료 전이며 `NOT_READY_FOR_LIVE` 유지.
+- A-3-3: 기존 X2 durable stop latch와 Runtime admission block을 재사용하고, 고유 reason별 in-memory validation alert sink를 추가했다. 수동 정지·시장 freshness 이상 이벤트, 알림 중복 방지, 알림 실패에도 latch 유지, 신규 진입 차단 확인. 집중 48 passed; 전체 pytest 1,993 passed / 0 failed / 0 skipped (191.76초). 자동 취소·청산·리셋 없음. 외부/모바일 push는 미연결. Evidence SHA-256 `f56a7161a7d66a386aa7fa6d2abe10927aeb578011080f10f5712a0676405d52`. Code commit `dd18bb7e8cc741c017afc0fbe9beac7181a7f9c5` non-force pushed; remote HEAD verified. 상세: `docs/A11_A3_3_VALIDATION_ONLY_KILL_SWITCH_20261204.md`.
+- 미완료: A-3-1 runtime-start lock wiring, A-3-4 sequential allocator/adapter, A-3-5/6, A-4, A-5. Phase A 완료 전이며 `NOT_READY_FOR_LIVE` 유지.
 - 안전 경계: Live/REAL_VTS/실계좌/KIS API/주문·provider API/신규 수집/collector restart/.env/token/scheduler/운영 설정 변경 금지. 계좌 위험값 null/fail-closed.
 
 ## A10 continuation status - 2026-12-04 KST (latest Notion SSOT: No.2002; prior strategy calibration: No.2001; controlling Stage 5/6 boundary: No.1998 / No.1997 / No.1966)
