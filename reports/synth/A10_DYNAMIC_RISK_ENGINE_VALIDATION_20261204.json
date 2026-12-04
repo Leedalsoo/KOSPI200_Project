@@ -1,0 +1,422 @@
+{
+  "schema_version": 1,
+  "task": "A10_DYNAMIC_RISK_ENGINE_VALIDATION_20261204",
+  "created_at": "2026-12-04",
+  "verdict": "VALIDATION_ONLY_PASS_NOT_READY_FOR_LIVE",
+  "scope": {
+    "strategies": [
+      "S6",
+      "S9"
+    ],
+    "sequence": "S6_then_S9",
+    "max_active_strategies": 1,
+    "max_contracts_per_order": 1,
+    "runtime_integration": false,
+    "order_submission_enabled": false,
+    "live_or_real_vts_enabled": false
+  },
+  "policy_status": {
+    "approved_account_daily_loss_limit_krw": null,
+    "approved_base_risk_fraction": null,
+    "approved_strategy_allocation_weights": null,
+    "official_kis_contract_identity_multiplier_tick": null,
+    "actual_account_margin_fee_slippage": null,
+    "status": "NULL_FAIL_CLOSED_UNTIL_USER_APPROVAL_AND_OFFICIAL_SOURCE_MATCH",
+    "synthetic_test_policy_values_are_not_user_settings": true
+  },
+  "synthetic_test_policy": {
+    "daily_loss_limit_krw": 200000,
+    "base_risk_fraction": "0.02",
+    "strategy_allocation_weight": "0.50",
+    "baseline_volatility": "20",
+    "max_spread_ratio": "0.20",
+    "required_depth_contracts": 2,
+    "minimum_days_to_expiry": 4,
+    "max_quote_age_seconds": 5,
+    "max_account_age_seconds": 10,
+    "max_margin_utilization_ratio": "0.50",
+    "max_drawdown_ratio": "0.20",
+    "max_contracts_per_order": 1,
+    "label": "SYNTHETIC_SUPPLEMENT_ONLY"
+  },
+  "formulas": {
+    "base_daily_risk_budget": "min(approved_daily_loss_limit, account_equity * base_risk_fraction)",
+    "remaining_account_budget": "max(0, base_budget - realized_daily_loss - open_risk_total)",
+    "strategy_budget": "max(0, base_budget * strategy_weight - realized_loss * strategy_weight - strategy_open_risk)",
+    "market_multiplier": "min(1, baseline_volatility/current_volatility) * min(1, max_spread_ratio/current_spread_ratio) * min(1, available_depth/required_depth) * min(1, days_to_expiry/minimum_days_to_expiry)",
+    "account_multiplier": "max(0, 1 - drawdown_ratio/max_drawdown_ratio)",
+    "contracts": "min(1, floor(adjusted_risk_budget/stress_loss_per_contract), floor(available_cash/premium_per_contract), floor(available_margin*max_margin_utilization_ratio/margin_per_contract), liquidity_depth)"
+  },
+  "scenarios": {
+    "S6_baseline": {
+      "verdict": "VALIDATION_ONLY_ALLOW",
+      "reason_codes": [
+        "VALIDATION_ONLY_SIZING_RESULT"
+      ],
+      "base_daily_risk_budget_krw": 200000,
+      "remaining_account_risk_budget_krw": 200000,
+      "strategy_risk_budget_krw": 100000,
+      "market_risk_multiplier": "1",
+      "account_drawdown_ratio": "0",
+      "account_risk_multiplier": "1",
+      "adjusted_risk_budget_krw": 100000,
+      "computed_contracts": 1,
+      "estimated_stress_loss_krw": 60000,
+      "estimated_premium_outlay_krw": 100000,
+      "estimated_margin_krw": 50000,
+      "minimum_capital_for_one_contract_krw": 6000000,
+      "synthetic_fallback_used": false,
+      "validation_only": true,
+      "order_submission_enabled": false
+    },
+    "S9_baseline_after_S6_flat_with_20000_realized_loss": {
+      "verdict": "VALIDATION_ONLY_ALLOW",
+      "reason_codes": [
+        "VALIDATION_ONLY_SIZING_RESULT"
+      ],
+      "base_daily_risk_budget_krw": 200000,
+      "remaining_account_risk_budget_krw": 180000,
+      "strategy_risk_budget_krw": 90000,
+      "market_risk_multiplier": "1",
+      "account_drawdown_ratio": "0",
+      "account_risk_multiplier": "1",
+      "adjusted_risk_budget_krw": 90000,
+      "computed_contracts": 1,
+      "estimated_stress_loss_krw": 60000,
+      "estimated_premium_outlay_krw": 100000,
+      "estimated_margin_krw": 50000,
+      "minimum_capital_for_one_contract_krw": 7000000,
+      "synthetic_fallback_used": false,
+      "validation_only": true,
+      "order_submission_enabled": false
+    },
+    "high_volatility_2x": {
+      "verdict": "VALIDATION_ONLY_NO_CAPACITY",
+      "reason_codes": [
+        "RISK_BUDGET_CAPACITY"
+      ],
+      "base_daily_risk_budget_krw": 200000,
+      "remaining_account_risk_budget_krw": 200000,
+      "strategy_risk_budget_krw": 100000,
+      "market_risk_multiplier": "0.5",
+      "account_drawdown_ratio": "0",
+      "account_risk_multiplier": "1",
+      "adjusted_risk_budget_krw": 50000,
+      "computed_contracts": 0,
+      "estimated_stress_loss_krw": 0,
+      "estimated_premium_outlay_krw": 0,
+      "estimated_margin_krw": 0,
+      "minimum_capital_for_one_contract_krw": null,
+      "synthetic_fallback_used": false,
+      "validation_only": true,
+      "order_submission_enabled": false
+    },
+    "spread_2x_limit": {
+      "verdict": "VALIDATION_ONLY_NO_CAPACITY",
+      "reason_codes": [
+        "RISK_BUDGET_CAPACITY"
+      ],
+      "base_daily_risk_budget_krw": 200000,
+      "remaining_account_risk_budget_krw": 200000,
+      "strategy_risk_budget_krw": 100000,
+      "market_risk_multiplier": "0.5",
+      "account_drawdown_ratio": "0",
+      "account_risk_multiplier": "1",
+      "adjusted_risk_budget_krw": 50000,
+      "computed_contracts": 0,
+      "estimated_stress_loss_krw": 0,
+      "estimated_premium_outlay_krw": 0,
+      "estimated_margin_krw": 0,
+      "minimum_capital_for_one_contract_krw": null,
+      "synthetic_fallback_used": false,
+      "validation_only": true,
+      "order_submission_enabled": false
+    },
+    "depth_half_required": {
+      "verdict": "VALIDATION_ONLY_NO_CAPACITY",
+      "reason_codes": [
+        "RISK_BUDGET_CAPACITY"
+      ],
+      "base_daily_risk_budget_krw": 200000,
+      "remaining_account_risk_budget_krw": 200000,
+      "strategy_risk_budget_krw": 100000,
+      "market_risk_multiplier": "0.5",
+      "account_drawdown_ratio": "0",
+      "account_risk_multiplier": "1",
+      "adjusted_risk_budget_krw": 50000,
+      "computed_contracts": 0,
+      "estimated_stress_loss_krw": 0,
+      "estimated_premium_outlay_krw": 0,
+      "estimated_margin_krw": 0,
+      "minimum_capital_for_one_contract_krw": null,
+      "synthetic_fallback_used": false,
+      "validation_only": true,
+      "order_submission_enabled": false
+    },
+    "expiry_half_minimum": {
+      "verdict": "VALIDATION_ONLY_NO_CAPACITY",
+      "reason_codes": [
+        "RISK_BUDGET_CAPACITY"
+      ],
+      "base_daily_risk_budget_krw": 200000,
+      "remaining_account_risk_budget_krw": 200000,
+      "strategy_risk_budget_krw": 100000,
+      "market_risk_multiplier": "0.5",
+      "account_drawdown_ratio": "0",
+      "account_risk_multiplier": "1",
+      "adjusted_risk_budget_krw": 50000,
+      "computed_contracts": 0,
+      "estimated_stress_loss_krw": 0,
+      "estimated_premium_outlay_krw": 0,
+      "estimated_margin_krw": 0,
+      "minimum_capital_for_one_contract_krw": null,
+      "synthetic_fallback_used": false,
+      "validation_only": true,
+      "order_submission_enabled": false
+    },
+    "drawdown_10pct_and_realized_loss_100000": {
+      "verdict": "VALIDATION_ONLY_NO_CAPACITY",
+      "reason_codes": [
+        "RISK_BUDGET_CAPACITY"
+      ],
+      "base_daily_risk_budget_krw": 180000,
+      "remaining_account_risk_budget_krw": 80000,
+      "strategy_risk_budget_krw": 40000,
+      "market_risk_multiplier": "1",
+      "account_drawdown_ratio": "0.1",
+      "account_risk_multiplier": "0.5",
+      "adjusted_risk_budget_krw": 20000,
+      "computed_contracts": 0,
+      "estimated_stress_loss_krw": 0,
+      "estimated_premium_outlay_krw": 0,
+      "estimated_margin_krw": 0,
+      "minimum_capital_for_one_contract_krw": null,
+      "synthetic_fallback_used": false,
+      "validation_only": true,
+      "order_submission_enabled": false
+    },
+    "stale_and_missing_inputs_synthetic_fallback": {
+      "verdict": "VALIDATION_ONLY_ALLOW",
+      "reason_codes": [
+        "VALIDATION_ONLY_SIZING_RESULT"
+      ],
+      "base_daily_risk_budget_krw": 200000,
+      "remaining_account_risk_budget_krw": 200000,
+      "strategy_risk_budget_krw": 100000,
+      "market_risk_multiplier": "1",
+      "account_drawdown_ratio": "0",
+      "account_risk_multiplier": "1",
+      "adjusted_risk_budget_krw": 100000,
+      "computed_contracts": 1,
+      "estimated_stress_loss_krw": 60000,
+      "estimated_premium_outlay_krw": 100000,
+      "estimated_margin_krw": 50000,
+      "minimum_capital_for_one_contract_krw": 6000000,
+      "synthetic_fallback_used": true,
+      "validation_only": true,
+      "order_submission_enabled": false
+    },
+    "stale_quote_without_fallback": {
+      "verdict": "VALIDATION_ONLY_INPUT_INCOMPLETE",
+      "reason_codes": [
+        "MARKET_QUOTE_STALE"
+      ],
+      "base_daily_risk_budget_krw": 0,
+      "remaining_account_risk_budget_krw": 0,
+      "strategy_risk_budget_krw": 0,
+      "market_risk_multiplier": "0",
+      "account_drawdown_ratio": "0",
+      "account_risk_multiplier": "0",
+      "adjusted_risk_budget_krw": 0,
+      "computed_contracts": 0,
+      "estimated_stress_loss_krw": 0,
+      "estimated_premium_outlay_krw": 0,
+      "estimated_margin_krw": 0,
+      "minimum_capital_for_one_contract_krw": null,
+      "synthetic_fallback_used": false,
+      "validation_only": true,
+      "order_submission_enabled": false
+    },
+    "stale_account_without_fallback": {
+      "verdict": "VALIDATION_ONLY_INPUT_INCOMPLETE",
+      "reason_codes": [
+        "ACCOUNT_SNAPSHOT_STALE"
+      ],
+      "base_daily_risk_budget_krw": 0,
+      "remaining_account_risk_budget_krw": 0,
+      "strategy_risk_budget_krw": 0,
+      "market_risk_multiplier": "0",
+      "account_drawdown_ratio": "0",
+      "account_risk_multiplier": "0",
+      "adjusted_risk_budget_krw": 0,
+      "computed_contracts": 0,
+      "estimated_stress_loss_krw": 0,
+      "estimated_premium_outlay_krw": 0,
+      "estimated_margin_krw": 0,
+      "minimum_capital_for_one_contract_krw": null,
+      "synthetic_fallback_used": false,
+      "validation_only": true,
+      "order_submission_enabled": false
+    },
+    "existing_open_position_sequential_guard": {
+      "verdict": "VALIDATION_ONLY_SEQUENTIAL_GUARD",
+      "reason_codes": [
+        "SEQUENTIAL_ONE_STRATEGY_ONE_CONTRACT_POLICY"
+      ],
+      "base_daily_risk_budget_krw": 0,
+      "remaining_account_risk_budget_krw": 0,
+      "strategy_risk_budget_krw": 0,
+      "market_risk_multiplier": "0",
+      "account_drawdown_ratio": "0",
+      "account_risk_multiplier": "0",
+      "adjusted_risk_budget_krw": 0,
+      "computed_contracts": 0,
+      "estimated_stress_loss_krw": 0,
+      "estimated_premium_outlay_krw": 0,
+      "estimated_margin_krw": 0,
+      "minimum_capital_for_one_contract_krw": null,
+      "synthetic_fallback_used": false,
+      "validation_only": true,
+      "order_submission_enabled": false
+    },
+    "missing_approved_risk_policy": {
+      "verdict": "VALIDATION_ONLY_POLICY_UNSET",
+      "reason_codes": [
+        "APPROVED_ACCOUNT_RISK_POLICY_REQUIRED"
+      ],
+      "base_daily_risk_budget_krw": 0,
+      "remaining_account_risk_budget_krw": 0,
+      "strategy_risk_budget_krw": 0,
+      "market_risk_multiplier": "0",
+      "account_drawdown_ratio": "0",
+      "account_risk_multiplier": "0",
+      "adjusted_risk_budget_krw": 0,
+      "computed_contracts": 0,
+      "estimated_stress_loss_krw": 0,
+      "estimated_premium_outlay_krw": 0,
+      "estimated_margin_krw": 0,
+      "minimum_capital_for_one_contract_krw": null,
+      "synthetic_fallback_used": false,
+      "validation_only": true,
+      "order_submission_enabled": false
+    },
+    "cash_and_margin_insufficient": {
+      "verdict": "VALIDATION_ONLY_NO_CAPACITY",
+      "reason_codes": [
+        "PREMIUM_CAPACITY",
+        "MARGIN_CAPACITY"
+      ],
+      "base_daily_risk_budget_krw": 200000,
+      "remaining_account_risk_budget_krw": 200000,
+      "strategy_risk_budget_krw": 100000,
+      "market_risk_multiplier": "1",
+      "account_drawdown_ratio": "0",
+      "account_risk_multiplier": "1",
+      "adjusted_risk_budget_krw": 100000,
+      "computed_contracts": 0,
+      "estimated_stress_loss_krw": 0,
+      "estimated_premium_outlay_krw": 0,
+      "estimated_margin_krw": 0,
+      "minimum_capital_for_one_contract_krw": 6000000,
+      "synthetic_fallback_used": false,
+      "validation_only": true,
+      "order_submission_enabled": false
+    },
+    "minimum_capital_after_daily_loss_exceeds_cap": {
+      "verdict": "VALIDATION_ONLY_NO_CAPACITY",
+      "reason_codes": [
+        "RISK_BUDGET_CAPACITY"
+      ],
+      "base_daily_risk_budget_krw": 200000,
+      "remaining_account_risk_budget_krw": 100000,
+      "strategy_risk_budget_krw": 50000,
+      "market_risk_multiplier": "1",
+      "account_drawdown_ratio": "0",
+      "account_risk_multiplier": "1",
+      "adjusted_risk_budget_krw": 50000,
+      "computed_contracts": 0,
+      "estimated_stress_loss_krw": 0,
+      "estimated_premium_outlay_krw": 0,
+      "estimated_margin_krw": 0,
+      "minimum_capital_for_one_contract_krw": null,
+      "synthetic_fallback_used": false,
+      "validation_only": true,
+      "order_submission_enabled": false
+    }
+  },
+  "tests": {
+    "new_dynamic_risk_tests": "25 passed",
+    "related_risk_regression": "PASS (included in full repository regression)",
+    "high_speed_suite": "TARGETED S7/S8 runtime, trading-calendar and synthetic-asset regression: 35 passed",
+    "validation_only_suite": "Included in full repository regression; no separate full validation_only invocation",
+    "ruff_changed_files": "PASS",
+    "compileall_changed_files": "PASS",
+    "git_diff_check": "PASS",
+    "full_pytest_this_run": "1955 passed / 0 failed / 0 skipped (145.88 seconds)",
+    "latest_notion_full_pytest_baseline": "No.1991: 1928 passed twice, 0 failed, 0 skipped",
+    "provenance_content_hash_regression": "PASS (RED reproduced, fixed)",
+    "synthetic_fallback_freshness_regression": "PASS (2 RED reproduced, fixed)"
+  },
+  "data_reconciliation": {
+    "registry_sha256": "5d3ea7b6fa4201495d5a2357b93209087c2e77a0e58eb72309cfe673876a5709",
+    "preserved_source_worktree": "Q25_A10_D024_FULLRUN_20261202_03",
+    "preserved_source_commit": "b6ed75833648acf210c1e81f50d154fdc3ce1d38",
+    "registry_source_sha_matches": "99/99",
+    "temporary_files_restored": 97,
+    "temporary_bytes": 215795740,
+    "temporary_files_removed_after_validation": 97,
+    "preexisting_matching_files_preserved": 2,
+    "source_worktree_dirty_entries_after": 0,
+    "root_dirty_entries_after": 205,
+    "original_market_data_mutated": false,
+    "temporary_files_restored_for_this_run": 85,
+    "temporary_files_removed_after_this_run": 85,
+    "temporary_restore_method": "SHA-256 matched against preserved KOSPI200_Project and Q25_A10_NEXT_VALIDATION_20261202 source files; copied only into isolated worktree",
+    "preserved_source_files_mutated": false
+  },
+  "code": {
+    "source_path": "environments/high_speed/validation_only_dynamic_risk_engine.py",
+    "source_sha256": "6912f7e3cdabaab42a4b33b54b30064caa4852af9e55d629bb92b9a949c2c370",
+    "test_path": "tests/environments/high_speed/test_validation_only_dynamic_risk_engine.py",
+    "test_sha256": "c6797a089e03690848c2a26844d0931814c9c5afc33bac5121a7e0323fab9dc9",
+    "runtime_call_sites_added": 0,
+    "production_order_path_changed": false
+  },
+  "remaining_gates": [
+    "User-approved absolute daily loss cap and other account risk limits",
+    "Official KIS/KRX option identity, multiplier, tick, expiry, tradability and fee/margin sources",
+    "Actual account/API connection and account-specific cash/margin data",
+    "Independent pre-live review and separate written Stage 6 authorization"
+  ],
+  "defects_reproduced_and_fixed": [
+    {
+      "id": "DYN-RISK-001",
+      "severity": "validation correctness",
+      "failure": "A syntactically valid 64-character SHA-256 value could be accepted without matching the snapshot content.",
+      "red_test": "test_hash_valid_format_but_mismatched_account_payload_is_rejected",
+      "fix": "Canonicalize each account/market/contract snapshot and compare its actual SHA-256 content digest with the declared provenance digest."
+    },
+    {
+      "id": "DYN-RISK-002",
+      "severity": "validation correctness",
+      "failure": "A stale synthetic fallback account or market snapshot could pass the freshness gate.",
+      "red_tests": [
+        "test_stale_synthetic_account_fallback_is_not_accepted",
+        "test_stale_synthetic_market_fallback_is_not_accepted"
+      ],
+      "fix": "Apply the same configured account/quote freshness thresholds to synthetic fallbacks; stale fallback data returns VALIDATION_ONLY_INPUT_INCOMPLETE."
+    }
+  ],
+  "synthetic_data_acceptance": {
+    "allowed_source_kinds": [
+      "PRESERVED_SOURCE",
+      "DERIVED_VALIDATION",
+      "SYNTHETIC_SUPPLEMENT"
+    ],
+    "fallback_source_kind": "SYNTHETIC_SUPPLEMENT only",
+    "content_integrity": "SHA-256 must match canonical snapshot type and field values; a well-formed but unrelated digest is rejected.",
+    "freshness": "Synthetic account and market fallback snapshots must satisfy the same configured age thresholds as primary inputs.",
+    "scope": "Validation-only; fallback use is marked in result; never authoritative KIS/KRX or live-account evidence.",
+    "source_preservation": "Original market-data source files are not modified."
+  }
+}

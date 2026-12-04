@@ -7,6 +7,7 @@
 - Actual Stage 6 / real account / Live / REAL_VTS / order or provider API activation still requires separate explicit written approval. No new collection, collector restart, `.env`, token cache, scheduler, or operating-setting changes are authorized.
 - Historical status entries below are retained as history; where they conflict, the latest A10 SSOT and decisions No.1996/1997 control. No.1885 remains Track7/S7-only and is not S9 evidence.
 - Latest Stage 5 docs-only commit: `ad65bbfbb5971108ec578b0e957b22cb34f655c0`; live `origin/Project200` was verified at the same SHA. Isolated worktree `.omo/` and Root dirty/untracked files remain preserved.
+- 2026-12-04 supplemental dynamic-risk work: `docs/A10_DYNAMIC_RISK_ENGINE_VALIDATION_20261204.md` and `reports/synth/A10_DYNAMIC_RISK_ENGINE_VALIDATION_20261204.json`. This is a new validation-only model exercise, not a repeat of completed Stage 6-1~6-10 and not actual Stage 6. It uses explicitly synthetic fixtures, content-bound SHA-256 provenance and freshness-checked synthetic fallbacks; S6 then S9, one strategy / one contract. No runtime integration or order path was added. Stage 1-C approved account risk values remain null/fail-closed; `NOT_READY_FOR_LIVE` remains.
 
 ---
 
