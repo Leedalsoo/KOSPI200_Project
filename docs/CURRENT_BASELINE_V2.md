@@ -1,3 +1,15 @@
+## A11 Phase A 진행 기준 (2026-12-04 KST)
+
+- A11 A-1 결정 카드 6장 모두 Notion `질문과답변`에 게시했다. 답변은 미도착 상태로 기본값 적용: 투입 자본/계좌 위험값 null, 신규 진입 차단, S9 미승인·보류, 제외 전략 결정 미확정, K-3/Root 삭제·정리 없음, 독립 검토자 미지정.
+- A-2 공식 기준 대조: 표준 KOSPI200 옵션 승수 250,000원/포인트, Mini 50,000원/포인트. S9 100,000은 합성 fixture로 공식 기준이 아니며 현 단계에서 임의 치환 금지. A-2-2는 공개자료 범위 PARTIAL, 실계좌/API 필드는 Phase B 미검증. A-2-3에서 production defect 재현 없음.
+- A-3-1: S6/S9 공통 cross-process admission lock primitive 및 second-process fail-closed 검증 완료(집중 3 passed). 다만 StrategyHub/runtime start 경로의 실제 lock acquisition 연결은 아직 미완료이므로 M-001 완전 해결로 선언하지 않는다.
+- A-3-2: validation-only dynamic risk adapter를 StrategyHub → AutomatedVirtualTradingLoop → VirtualMultiLegExecutionBridge → RiskGate → virtual OMS 경로에 연결. null 계좌 위험값에서 computed contracts=0, RiskGate DENY, routed orders=0. 기본 scope S6 단독, S9 보류. 집중 10 passed, 전체 pytest 1,990 passed / 0 failed / 0 skipped (188.57초).
+- A-3-2 품질검사: 신규 파일 Ruff, 변경 파일 F/E subset, compileall, diff-check PASS. No.1534 registry 99개 SHA 확인, 보존 checkout에서 97개 임시 복사 후 재검증·제거. Root와 보존 원본은 수정하지 않았다.
+- GitHub `origin/Project200` 현재 HEAD: `270a446812d1c7a222868cf6bc75911385188ea5` (non-force push 및 remote HEAD 확인 완료). A3-2 Notion 기록: [A11-A3-2](https://app.notion.com/p/42c5f4f6eaa181b7b922fcf7971b1c3a).
+- A-3-3 착수 전 확인: 기존 X2 durable stop latch는 manual trip, safety-evidence failure, restart persistence 및 신규 진입 차단을 이미 제공한다. 자동 취소/청산/리셋은 지원하지 않는다. 운영 알림의 실제 전달 경로는 미구현이며 A-3-3에서 validation-only notification sink로 검증한다.
+- 미완료: A-3-1 runtime lock wiring, A-3-3 notification + kill-switch end-to-end, A-3-4 sequential allocator/adapter, A-3-5/6, A-4, A-5. Phase A 완료 전이며 `NOT_READY_FOR_LIVE` 유지.
+- 안전 경계: Live/REAL_VTS/실계좌/KIS API/주문·provider API/신규 수집/collector restart/.env/token/scheduler/운영 설정 변경 금지. 계좌 위험값 null/fail-closed.
+
 ## A10 continuation status - 2026-12-04 KST (latest Notion SSOT: No.2002; prior strategy calibration: No.2001; controlling Stage 5/6 boundary: No.1998 / No.1997 / No.1966)
 
 - Completed Stage 0-5 and Stage 6-1 through 6-10 validation-only evidence is reused; do not rerun completed scopes. No.1998 confirms the Stage 6 validation-only report is complete, but this is not approval for actual Stage 6 or live trading.
