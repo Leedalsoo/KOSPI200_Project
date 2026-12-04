@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from application.composition.validation_only_runtime_auto_stop_switch import (
+    InMemoryValidationOnlyRuntimeStopNotificationSink,
     SqliteRuntimeStopSwitchStateStore,
     ValidationOnlyRuntimeAutoStopSwitch,
 )
@@ -354,3 +355,47 @@ def test_x2_guard_latch_alone_blocks_order_when_engine_latch_fails(tmp_path):
     )
     assert approved is False and token is None
     assert "RISK_GUARD_BLOCKED" in (reason or "")
+
+
+def test_x2_manual_and_automatic_stop_reasons_emit_deduplicated_validation_alerts(tmp_path):
+    inputs = _safe_inputs()
+    sink = InMemoryValidationOnlyRuntimeStopNotificationSink()
+    switch = ValidationOnlyRuntimeAutoStopSwitch(
+        risk_guard=inputs[0], risk_engine=inputs[1],
+        state_store=SqliteRuntimeStopSwitchStateStore(tmp_path / "x2-alerts.sqlite3"),
+        notification_sink=sink,
+    )
+
+    switch.trip("MANUAL_OPERATOR_STOP")
+    switch.trip("MANUAL_OPERATOR_STOP")
+    switch.trip("X2_MARKET_DATA_STALE")
+
+    assert [item.reason for item in sink.notifications] == [
+        "MANUAL_OPERATOR_STOP", "X2_MARKET_DATA_STALE",
+    ]
+    assert all(item.tripped_at.tzinfo is not None for item in sink.notifications)
+    assert all(item.switch_version == switch.VERSION for item in sink.notifications)
+    assert switch.snapshot().order_admission_blocked is True
+
+
+def test_x2_notification_delivery_failure_does_not_release_latch_or_raise(tmp_path):
+    inputs = _safe_inputs()
+
+    class _FailingSink:
+        def notify(self, event):
+            raise OSError("synthetic notification transport failure")
+
+    switch = ValidationOnlyRuntimeAutoStopSwitch(
+        risk_guard=inputs[0], risk_engine=inputs[1],
+        state_store=SqliteRuntimeStopSwitchStateStore(tmp_path / "x2-alert-failure.sqlite3"),
+        notification_sink=_FailingSink(),
+    )
+
+    state = switch.trip("X2_SYNTHETIC_ALERT_FAILURE")
+
+    assert state.status == "TRIPPED"
+    assert state.latch_confirmed is True
+    assert state.order_admission_blocked is True
+    assert any(item.startswith("STOP_NOTIFICATION_FAILED:") for item in state.latch_errors)
+    assert state.cancel_orders_requested is False
+    assert state.flatten_positions_requested is False

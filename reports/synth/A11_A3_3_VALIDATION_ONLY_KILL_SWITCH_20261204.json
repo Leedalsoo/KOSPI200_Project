@@ -1,0 +1,26 @@
+{
+  "automatic_cancel": false,
+  "automatic_flatten": false,
+  "automatic_reset": false,
+  "automatic_x2_triggers": [
+    "market_data_freshness_failure",
+    "risk_guard_block",
+    "invariant_failure",
+    "recovery_failure"
+  ],
+  "focused_test_summary": "................................................                         [100%]\n48 passed in 2.04s",
+  "full_regression_summary": "1993 passed in 191.76s (0:03:11)",
+  "live_readiness": "NOT_READY_FOR_LIVE",
+  "manual_stop": "SUPPORTED_DURABLE_LATCH",
+  "new_entry_admission": "BLOCKED_AFTER_TRIP",
+  "notification_deduplication": "ONCE_PER_UNIQUE_REASON_PER_PROCESS",
+  "notification_delivery": "IN_MEMORY_VALIDATION_ONLY_NO_EXTERNAL_PUSH",
+  "notification_failure": "DOES_NOT_UNLATCH_STOP",
+  "schema_version": "a11-a3-3-validation-only-kill-switch-v1",
+  "source_sha256": {
+    "application/composition/validation_only_runtime_auto_stop_switch.py": "204e7dd7e18d5b5f4743a244d71760e2f27f043b2973e1cea0097878f276f0dd",
+    "tests/application/composition/test_validation_only_runtime_auto_stop_switch.py": "b970c353373700d818ff94663342f16bf2fedb2e2353281677f5037165b9f98a",
+    "tests/application/composition/test_validation_only_runtime_x2_virtual_admission.py": "5bc97998a91e0cfef482a0ea1c1f681f2ec4cf80bf8319fb0b9fab0655adb837"
+  },
+  "verdict": "VALIDATION_ONLY_X2_KILL_SWITCH_AND_ALERT_SIMULATION_PASS"
+}

@@ -37,6 +37,33 @@ class PersistedRuntimeStopState:
     reasons: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class ValidationOnlyRuntimeStopNotification:
+    reason: str
+    occurred_at: datetime
+    tripped_at: datetime
+    switch_version: str
+
+
+class ValidationOnlyRuntimeStopNotificationSink(Protocol):
+    def notify(self, notification: ValidationOnlyRuntimeStopNotification) -> None:
+        ...
+
+
+class InMemoryValidationOnlyRuntimeStopNotificationSink:
+    """In-memory alert recorder for validation-only demonstrations; no external delivery."""
+
+    def __init__(self) -> None:
+        self._notifications: list[ValidationOnlyRuntimeStopNotification] = []
+
+    def notify(self, notification: ValidationOnlyRuntimeStopNotification) -> None:
+        self._notifications.append(notification)
+
+    @property
+    def notifications(self) -> tuple[ValidationOnlyRuntimeStopNotification, ...]:
+        return tuple(self._notifications)
+
+
 class RuntimeStopSwitchStateStore(Protocol):
     def load(self) -> PersistedRuntimeStopState | None:
         ...
@@ -123,6 +150,7 @@ class ValidationOnlyRuntimeAutoStopSwitch:
     def __init__(
         self, *, risk_guard: Any, risk_engine: Any,
         state_store: RuntimeStopSwitchStateStore,
+        notification_sink: ValidationOnlyRuntimeStopNotificationSink | None = None,
     ) -> None:
         required_guard = ("engage", "evaluate", "snapshot")
         required_engine = ("trigger_kill_switch", "is_kill_switch_active")
@@ -135,6 +163,8 @@ class ValidationOnlyRuntimeAutoStopSwitch:
         self._risk_guard = risk_guard
         self._risk_engine = risk_engine
         self._state_store = state_store
+        self._notification_sink = notification_sink
+        self._notified_reasons: set[str] = set()
         self._tripped_at: datetime | None = None
         self._reasons: list[str] = []
         self._latch_errors: list[str] = []
@@ -195,6 +225,21 @@ class ValidationOnlyRuntimeAutoStopSwitch:
         except Exception as exc:  # noqa: BLE001 - fail-closed safety latch
             self._record_latch_error("RISK_ENGINE_ENGAGE_FAILED", exc)
 
+    def _notify(self, reason: str, tripped_at: datetime) -> None:
+        if self._notification_sink is None or reason in self._notified_reasons:
+            return
+        notification = ValidationOnlyRuntimeStopNotification(
+            reason=reason,
+            occurred_at=datetime.now(UTC),
+            tripped_at=tripped_at,
+            switch_version=self.VERSION,
+        )
+        try:
+            self._notification_sink.notify(notification)
+            self._notified_reasons.add(reason)
+        except Exception as exc:  # noqa: BLE001 - alert failure must never undo the stop latch
+            self._record_latch_error("STOP_NOTIFICATION_FAILED", exc)
+
     def _engage(self, reason: str) -> None:
         normalized = str(reason or "").strip()
         if not normalized:
@@ -211,6 +256,7 @@ class ValidationOnlyRuntimeAutoStopSwitch:
                 self._record_latch_error("STOP_STATE_PERSIST_FAILED", exc)
                 self._persistence_confirmed = False
             self._apply_latches(self._reasons[0])
+            self._notify(normalized, self._tripped_at)
             return
         now = datetime.now(UTC)
         self._tripped_at = now
@@ -223,6 +269,7 @@ class ValidationOnlyRuntimeAutoStopSwitch:
             self._latch_errors.append(f"STOP_STATE_PERSIST_FAILED:{type(exc).__name__}")
             self._persistence_confirmed = False
         self._apply_latches(normalized)
+        self._notify(normalized, self._tripped_at)
 
     def evaluate(
         self,

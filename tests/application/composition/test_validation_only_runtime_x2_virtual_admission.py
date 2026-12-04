@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime
 from decimal import Decimal
 from types import SimpleNamespace
@@ -8,6 +9,7 @@ from application.composition.automated_virtual_trading_loop import (
     AutomatedVirtualTradingLoop,
 )
 from application.composition.validation_only_runtime_auto_stop_switch import (
+    InMemoryValidationOnlyRuntimeStopNotificationSink,
     SqliteRuntimeStopSwitchStateStore,
     ValidationOnlyRuntimeAutoStopSwitch,
     ValidationOnlyRuntimeStopAdmissionSource,
@@ -658,7 +660,9 @@ def test_t4_x2_latched_full_on_tick_skips_decision_cancel_side_effect(tmp_path):
 def test_t4_x2_latched_full_on_tick_denies_synthetic_single_leg_route(tmp_path):
     from contracts.market_data_freshness import FreshnessStatus, FreshnessVerdict
     from shared.contracts.canonical import (
-        CanonicalAssetType, CanonicalOrderCommand, CanonicalOrderSide,
+        CanonicalAssetType,
+        CanonicalOrderCommand,
+        CanonicalOrderSide,
     )
 
     inputs = _inputs()
@@ -1391,3 +1395,38 @@ def test_t4_x2_full_on_tick_pending_processor_partial_effect_then_exception(tmp_
     assert reconciled_fill.reports[0].execution_id == "SYNTHETIC:TUPLE-PROCESSOR-PARTIAL:001"
     assert stop_switch.snapshot().status == "ARMED"
     assert stop_switch.snapshot().order_admission_blocked is False
+
+
+def test_t4_x2_runtime_manual_and_market_anomaly_stops_emit_alerts_and_block_new_entries(tmp_path):
+    inputs = _inputs()
+    sink = InMemoryValidationOnlyRuntimeStopNotificationSink()
+    stop_switch = ValidationOnlyRuntimeAutoStopSwitch(
+        risk_guard=inputs[0],
+        risk_engine=inputs[1],
+        state_store=SqliteRuntimeStopSwitchStateStore(tmp_path / "t4-x2-alerts.sqlite3"),
+        notification_sink=sink,
+    )
+    admission = ValidationOnlyRuntimeStopAdmissionSource(_BaseStatusSource(inputs[4]), stop_switch)
+    loop = _loop(inputs[1], stop_switch, admission)
+
+    assert loop._runtime_orders_blocked() is False
+    stop_switch.trip("MANUAL_OPERATOR_STOP")
+    assert loop._runtime_orders_blocked() is True
+
+    stale = replace(inputs[5], status=FreshnessStatus.STALE, reason="SYNTHETIC_STALE_QUOTE")
+    stop_switch.evaluate(
+        invariant_report=inputs[2],
+        u19_decision=inputs[3],
+        risk_guard_snapshot=inputs[4],
+        freshness_verdict=stale,
+    )
+
+    assert loop._runtime_orders_blocked() is True
+    assert [item.reason for item in sink.notifications] == [
+        "MANUAL_OPERATOR_STOP",
+        "MARKET_DATA_FRESHNESS_NOT_FRESH:STALE",
+    ]
+    snapshot = stop_switch.snapshot()
+    assert snapshot.order_admission_blocked is True
+    assert snapshot.cancel_orders_requested is False
+    assert snapshot.flatten_positions_requested is False
