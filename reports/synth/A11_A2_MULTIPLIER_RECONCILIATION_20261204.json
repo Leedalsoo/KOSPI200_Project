@@ -1,0 +1,47 @@
+{
+  "as_of": "2026-12-04",
+  "decision": {
+    "change_s9_synthetic_multiplier_now": false,
+    "live_readiness": "NOT_READY_FOR_LIVE",
+    "production_code_defect_reproduced": false,
+    "reason": "S9 input has no authoritative KIS/KRX contract identity; its 100000 multiplier is explicitly arbitrary validation scale. Do not silently substitute standard or mini multiplier until contract family/identity is authoritative."
+  },
+  "official_product_specs": {
+    "mini_krw_per_point": "50000",
+    "official_source_code": "contracts/kis_option_product_spec.py",
+    "official_source_url": "https://m.koreainvestment.com/main/bond/domestic/_static/TF03bd010100.jsp",
+    "standard_krw_per_point": "250000"
+  },
+  "s9_reserve_sensitivity_krw": {
+    "counterfactual_only_not_repriced_source": true,
+    "mini_50000_counterfactual": "520500.0",
+    "premium_points_put_plus_call": "10.4",
+    "standard_250000_counterfactual": "2600500.0",
+    "synthetic_100000": "1040500.0",
+    "synthetic_fee_reserve": "500"
+  },
+  "s9_synthetic_profile": {
+    "account_api_allowed": false,
+    "identity_status_in_scenario": "BLOCKED_IDENTITY_OWNER_UNRESOLVED",
+    "instrument_family": "STANDARD",
+    "kis_api_allowed": false,
+    "live_api_allowed": false,
+    "multiplier": "100000",
+    "multiplier_unit": "SYNTHETIC_CURRENCY_PER_INDEX_POINT",
+    "orders_allowed": false,
+    "production_runtime_eligible": false,
+    "profile_id": "S9_INDEPENDENT_SYNTHETIC_CONTRACTS_V1",
+    "provenance": "SYNTHETIC",
+    "real_vts_allowed": false,
+    "runtime_eligible": false,
+    "validation_only": true
+  },
+  "schema_version": "a11-a2-multiplier-reconciliation-v1",
+  "source_sha256": {
+    "config/validation_only/track9_independent_synthetic_contract_profile.json": "d7c7cb9be3383d033bdef10c27102f06946dc30b314fe2e92615658522b7f1bd",
+    "contracts/kis_option_product_spec.py": "8f18967d0e93c22a42349157550e584400bf311a70534dbcccac2eb40ee9c52b",
+    "docs/A10_S6_S9_STAGE4_1_SHADOW_REPLAY.md": "7b4ad04daf79fc3c8c7f72ab0d034666164b31336c2f3ac21815b7dfa19956ef",
+    "docs/A10_STAGE5_READINESS_REPORT.md": "905c3115666338f0d72efa260f662be77727b88921cd07db9e2c804408d0c087"
+  },
+  "verdict": "VALIDATION_ONLY_MULTIPLIER_RECONCILIATION_PASS_WITH_S9_SYNTHETIC_MISMATCH_EXPLICIT"
+}
