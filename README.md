@@ -1,17 +1,20 @@
-## A10 continuation status ? 2026-12-04 KST (latest Notion SSOT: No.1999; Stage 5 baseline: No.1997; composite decision: No.1982)
+## A10 continuation status - 2026-12-04 KST (latest Notion SSOT: No.2001; prior calibration: No.2000; controlling Stage 5/6 boundary: No.1998 / No.1997 / No.1966)
 
-- Current candidate order remains **S6 ? S9**, sequentially, one strategy pair at a time. The validation unit for both strategies is one long PUT + one long CALL pair (one contract per leg); this is not simultaneous strategy admission certification.
-- No.1999 dynamic-risk engine is validation-only. Follow-up pair-level scenario validation is recorded in `docs/A10_S6_S9_DYNAMIC_RISK_SCENARIO_VALIDATION_20261204.md` and `reports/synth/A10_S6_S9_DYNAMIC_RISK_SCENARIO_VALIDATION_20261204.json`.
-- Pair-level synthetic scenario results: S6 baseline permits one pair (adjusted risk budget KRW 100,000); after S6 is flat, S9 with a **synthetic-only KRW 20,000 realized-loss sensitivity** permits one pair (remaining account budget KRW 180,000; strategy budget KRW 90,000); S9 while S6 remains open is blocked by the sequential guard; twofold volatility yields zero pair capacity; missing approved account policy remains `VALIDATION_ONLY_POLICY_UNSET`.
-- Pair stress loss KRW 60,000, pair gross premium KRW 100,000, pair margin KRW 50,000 and the account policy values are inherited synthetic engine fixtures only. They are not derived from current official contracts, actual quotes, KIS margin, actual S6 replay PnL, or user-approved operating limits. Each input is tagged `SYNTHETIC_SUPPLEMENT` with content-bound SHA-256.
-- The existing S6/S9 shadow replay evidence was reconciled, not rerun: S6 No.1954 reuse (59,475 events, 4 signals, 4 fills, final flat); S9 preserved-index overlay (23,332 index observations; 46,668 events in each branch; 4 fills per branch; both branches final flat). Replay PnL is synthetic and is not substituted for account realized loss.
-- Focused regression: **43 passed** across the dynamic-risk engine, new S6/S9 pair-risk scenario tests, S6 risk-gate/per-leg close tests, and S9 fee-inclusive natural-runtime test. No production/runtime source defect was reproduced; no runtime adapter, strategy runtime, or order path was changed.
-- S9 spec v0.3 remains `DRAFT / USER REVIEW REQUIRED / NOT APPROVED FOR RUNTIME`. This work evaluates a synthetic pair-risk model only; it does not approve the draft or activate S9 runtime behavior.
-- Stage 1-C approved account risk values remain null/fail-closed. Official KIS/KRX contract identity, multiplier, tick, tradability, expiry/calendar, actual fees/tax/slippage/margin and broker ACK/reconciliation remain unresolved. `NOT_READY_FOR_LIVE` remains.
-- Actual Stage 6, Live, REAL_VTS, real-account APIs, order/provider APIs, new data collection, collector restart, `.env`, token cache, scheduler and operating-setting changes remain outside this authorization and were not used.
-- Historical entries below remain for audit. Where they conflict, the latest Notion decision No.1999 and controlling No.1997/No.1982 scope above take precedence. No.1885 remains Track7/S7-only, not S9 evidence.
-- Existing Root dirty/untracked files and isolated worktree `.omo/` state are preserved.
+- Completed Stage 0-5 and Stage 6-1 through 6-10 validation-only evidence is reused; do not rerun completed scopes. No.1998 confirms the Stage 6 validation-only report is complete, but this is not approval for actual Stage 6 or live trading.
+- Current strategy order remains S6 then S9, sequentially, one PUT + one CALL pair (one contract per leg). Simultaneous operation is not certified.
+- No.2000 generic dynamic-risk values (pair stress loss KRW 60,000 / premium KRW 100,000 / funding proxy KRW 50,000) are an engine smoke fixture only, not strategy-calibrated inputs. Do not interpret its one-pair ALLOW result as S6/S9 admission.
+- Strategy-specific calibration is recorded in `docs/A10_S6_S9_STRATEGY_RISK_PROFILE_CALIBRATION_20261204.md` and `reports/synth/A10_S6_S9_STRATEGY_RISK_PROFILE_CALIBRATION_20261204.json`.
+- S6 synthetic pair: gross premium KRW 602,500; entry fee reserve KRW 2,383; conservative exit fee reserve KRW 2,383; max-loss reserve / full-funding proxy KRW 607,266; validation cap KRW 622,500.
+- S9 derived synthetic pair: entry asks 5.0 + 5.4 points, synthetic multiplier 100,000, gross premium KRW 1,040,000; synthetic fee reserve KRW 250 entry + KRW 250 exit; max-loss reserve / full-funding proxy KRW 1,040,500. The S9 zero-fee risk profile remains unchanged; the separate KRW 125/fill fee-plumbing fixture is a disclosed sensitivity only.
+- Under the inherited illustrative policy (equity KRW 10,000,000; daily loss cap KRW 200,000; base risk fraction 2%; strategy allocation 50%), strategy budget is KRW 100,000. Both calibrated strategies have zero pair capacity. S9 also fails the synthetic full-funding proxy capacity check. These are not approved account limits or broker margin calculations.
+- Arithmetic base daily risk-budget break-even sensitivities are KRW 1,214,532 for S6 and KRW 2,081,000 for S9 under the same 50% allocation. They are not recommendations or approved limits.
+- Focused regression: 97 passed across dynamic-risk engine, strategy calibration, S6 fee/risk/reserve, S6 gate/close, S9 fee/reject/multiplier/durable-state tests. Ruff, compileall and git diff --check pass.
+- A decimal funding-floor parsing defect in the new validation runner was reproduced by five failing tests and fixed in the runner source. No production dynamic-risk engine or strategy runtime defect was found; no runtime adapter or order path was changed.
+- S9 spec v0.3 remains DRAFT / USER REVIEW REQUIRED / NOT APPROVED FOR RUNTIME. Stage 1-C approved account risk values remain null/fail-closed. Official KIS/KRX identity, multiplier, tick, tradability, calendar, quotes/execution, account fee/tax/slippage/margin and provider ACK/reconciliation remain unresolved.
+- No Live, REAL_VTS, real account, KIS API, order/provider API, new collection, collector restart, .env, token cache, scheduler or operating-setting change was performed. Final readiness remains NOT_READY_FOR_LIVE.
+- Preserve the Root checkout and its pre-existing dirty/untracked files, and preserve the isolated worktree .omo/ untracked data.
 
+---
 ---
 
 ## A10 current status — 2026-12-03 23:30 KST
