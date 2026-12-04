@@ -381,6 +381,10 @@ class Track6SyntheticExecutionGate:
         if normalized:
             self._group_premium_by_leg[group] = normalized
 
+    @property
+    def active_group_ids(self) -> tuple[str, ...]:
+        return tuple(sorted(self._group_premium_by_leg))
+
     def release_group(self, group_id: str) -> None:
         self._group_premium_by_leg.pop(str(group_id), None)
 

@@ -228,7 +228,7 @@ def _looks_synthetic_provider(provider) -> bool:
     return source_name.startswith("SYNTHETIC:") or provenance in {"SYNTHETIC", "DERIVED_SCENARIO"}
 
 
-def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=None, strategy_keys=None, track9_iv_history_path=None, run_id=None, historical_observation_option_source=None, risk_guard_status_source: RiskGuardStatusSource | None = None, risk_engine: RiskEngine | None = None, validation_only_runtime_stop_switch: ValidationOnlyRuntimeAutoStopSwitch | None = None, runtime_evidence_supervisor=None, synthetic_runtime_sources=None, track4_greeks_provider=None, market_calendar_hub=None, validation_only_track6_signal_mode: bool = False, validation_only_track6_execution_gate=None, validation_only_s8_runtime_adapter=None, validation_only_s7_runtime_adapter: S7ValidationOnlyRuntimeAdapter | None = None, validation_only_s9_runtime_adapter=None, validation_only_track2_runtime_adapter=None, validation_only_track6_lifecycle_config: Track6LifecycleConfig | None = None, validation_only_u16_quote_policy: U16QuotePolicy | None = None, validation_only_u16_repair_price_resolver=None, validation_only_u21_quote_policy_adapter=None, validation_only_dynamic_risk_gate_adapter=None):
+def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=None, strategy_keys=None, track9_iv_history_path=None, run_id=None, historical_observation_option_source=None, risk_guard_status_source: RiskGuardStatusSource | None = None, risk_engine: RiskEngine | None = None, validation_only_runtime_stop_switch: ValidationOnlyRuntimeAutoStopSwitch | None = None, runtime_evidence_supervisor=None, synthetic_runtime_sources=None, track4_greeks_provider=None, market_calendar_hub=None, validation_only_track6_signal_mode: bool = False, validation_only_track6_execution_gate=None, validation_only_s8_runtime_adapter=None, validation_only_s7_runtime_adapter: S7ValidationOnlyRuntimeAdapter | None = None, validation_only_s9_runtime_adapter=None, validation_only_track2_runtime_adapter=None, validation_only_track6_lifecycle_config: Track6LifecycleConfig | None = None, validation_only_u16_quote_policy: U16QuotePolicy | None = None, validation_only_u16_repair_price_resolver=None, validation_only_u21_quote_policy_adapter=None, validation_only_dynamic_risk_gate_adapter=None, validation_only_sequential_strategy_adapter=None):
     """Attach all nine Standard strategies to the RuntimeController-owned VMS."""
     if validation_only_dynamic_risk_gate_adapter is not None and (
         getattr(validation_only_dynamic_risk_gate_adapter, "validation_only", False) is not True
@@ -257,6 +257,27 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             if not _is_validation_only_synthetic_provider(provider):
                 raise ValueError(f"{provider_name.upper()}_SYNTHETIC_PROVIDER_MUST_BE_VALIDATION_ONLY")
     selected_keys = tuple(strategy_keys) if strategy_keys else STANDARD_STRATEGY_KEYS
+    sequential_adapter = validation_only_sequential_strategy_adapter
+    if sequential_adapter is not None:
+        from application.composition.validation_only_sequential_strategy_runtime import (
+            S6_STRATEGY_KEY, S9_STRATEGY_KEY,
+        )
+        if (getattr(sequential_adapter, 'validation_only', False) is not True
+                or getattr(sequential_adapter, 'order_submission_enabled', True) is not False):
+            raise ValueError('A11_SEQUENTIAL_ADAPTER_MUST_BE_VALIDATION_ONLY_NO_ORDERS')
+        if selected_keys != (S6_STRATEGY_KEY, S9_STRATEGY_KEY):
+            raise ValueError('A11_SEQUENTIAL_STRATEGY_SCOPE_MUST_BE_S6_THEN_S9')
+        if validation_only_dynamic_risk_gate_adapter is None:
+            raise ValueError('A11_SEQUENTIAL_RUNTIME_REQUIRES_FAIL_CLOSED_DYNAMIC_RISK_GATE')
+        if (synthetic_runtime_sources is None or validation_only_track6_execution_gate is None
+                or validation_only_track6_lifecycle_config is None
+                or validation_only_runtime_stop_switch is None):
+            raise ValueError('A11_SEQUENTIAL_RUNTIME_REQUIRES_S6_LIFECYCLE_AND_X2')
+        if (getattr(sequential_adapter, 's9_validation_enabled', False)
+                != (validation_only_s9_runtime_adapter is not None)):
+            raise ValueError('A11_S9_VALIDATION_ADAPTER_POLICY_MISMATCH')
+    elif validation_only_s9_runtime_adapter is not None and validation_only_track6_execution_gate is not None:
+        raise ValueError('S7_S8_S9_VALIDATION_ADAPTER_CANNOT_SHARE_TRACK6_GATES')
     if validation_only_dynamic_risk_gate_adapter is not None:
         scoped_strategy_ids = {str(key[0]) for key in selected_keys}
         if not scoped_strategy_ids or not scoped_strategy_ids.issubset(
@@ -272,7 +293,8 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
     )
     if sum(adapter is not None for adapter in validation_strategy_adapters) > 1:
         raise ValueError("S7_S8_S9_VALIDATION_ADAPTERS_MUST_BE_ISOLATED")
-    if any(adapter is not None for adapter in validation_strategy_adapters) and (
+    if (validation_only_s7_runtime_adapter is not None or validation_only_s8_runtime_adapter is not None
+            or (validation_only_s9_runtime_adapter is not None and sequential_adapter is None)) and (
         validation_only_track6_signal_mode
         or validation_only_track6_execution_gate is not None
         or validation_only_track6_lifecycle_config is not None
@@ -303,10 +325,14 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             synthetic_sources=synthetic_runtime_sources,
         )
     if validation_only_s9_runtime_adapter is not None:
-        if synthetic_runtime_sources is None or selected_ids != {"track9_event_overnight_insurance"}:
-            raise ValueError("S9_VALIDATION_REQUIRES_ISOLATED_SYNTHETIC_RUNTIME_AND_STRATEGY")
-        if validation_only_s8_runtime_adapter is not None or validation_only_track6_execution_gate is not None:
-            raise ValueError("S9_VALIDATION_ADAPTER_CANNOT_SHARE_OTHER_STRATEGY_GATES")
+        expected_s9_scope = ({"track6_daily_tail_insurance", "track9_event_overnight_insurance"}
+                             if sequential_adapter is not None else {"track9_event_overnight_insurance"})
+        if synthetic_runtime_sources is None or selected_ids != expected_s9_scope:
+            raise ValueError("S9_VALIDATION_REQUIRES_APPROVED_SYNTHETIC_RUNTIME_SCOPE")
+        if validation_only_s8_runtime_adapter is not None:
+            raise ValueError("S9_VALIDATION_ADAPTER_CANNOT_SHARE_S8_GATE")
+        if sequential_adapter is None and validation_only_track6_execution_gate is not None:
+            raise ValueError("S7_S8_S9_VALIDATION_ADAPTER_CANNOT_SHARE_TRACK6_GATES")
         validation_only_s9_runtime_adapter.bind_run_id(run_id)
         validation_only_s9_runtime_adapter.apply_to_strategy(
             registry.get("track9_event_overnight_insurance", "3.0"),
@@ -358,6 +384,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             synthetic_sources=synthetic_runtime_sources,
         )
     track6_outbox_store = None
+    track6_state_store = None
     if validation_only_track6_lifecycle_config is not None:
         if synthetic_runtime_sources is None or validation_only_track6_execution_gate is None:
             raise ValueError("TRACK6_SEQUENTIAL_LIFECYCLE_REQUIRES_VALIDATION_ONLY_SYNTHETIC_GATE")
@@ -1231,6 +1258,9 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
 
     def plan_pending_multi_leg(tick=None):
         deferred_lifecycle_actions.clear()
+        if (sequential_adapter is not None
+                and sequential_adapter.active_strategy_id != "track6_daily_tail_insurance"):
+            return ()
         if tick is None:
             return ()
         now = datetime.fromisoformat(str(tick.timestamp))
@@ -1249,6 +1279,8 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
 
 
     def process_pending_multi_leg(tick=None):
+        if sequential_adapter is not None and sequential_adapter.active_strategy_id is None:
+            return ()
         for strategy_id, action in tuple(deferred_lifecycle_actions):
             if strategy_id == "track6_daily_tail_insurance":
                 multi_leg_bridge.cancel_pending_order(action.client_order_id)
@@ -1329,7 +1361,9 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                             group_plan.group_id, f"U16_RUNTIME_FAIL_CLOSED:{type(exc).__name__}:{exc}",
                         )
                         logger.warning("U16_VALIDATION_RUNTIME_BLOCKED: %s/%s", group_plan.group_id, leg.leg_id, exc_info=True)
-        if validation_only_s9_runtime_adapter is not None and tick is not None:
+        if (validation_only_s9_runtime_adapter is not None and tick is not None
+                and (sequential_adapter is None
+                     or sequential_adapter.active_strategy_id == "track9_event_overnight_insurance")):
             now = datetime.fromisoformat(str(tick.timestamp))
             pending_results.extend(multi_leg_bridge.process_s9_entry_retries(now, strategy=registry.get("track9_event_overnight_insurance", "3.0")))
         if "track2_asymmetric_trap" in selected_ids:
@@ -1348,6 +1382,98 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                 pending_results.extend(multi_leg_bridge.process_track2_entry_progress())
         refresh_track2_position_marks()
         return tuple(pending_results)
+
+
+    if sequential_adapter is not None:
+        loop_ref = {}
+        from application.composition.validation_only_sequential_strategy_runtime import (
+            SequentialStrategyFlatnessEvidence,
+            build_s9_sequential_flatness_evidence,
+        )
+
+        def sequential_flatness_evidence_provider(strategy_id: str):
+            if strategy_id == "track9_event_overnight_insurance":
+                s9_adapter = validation_only_s9_runtime_adapter
+                if s9_adapter is None:
+                    return None
+                strategy9 = registry.get("track9_event_overnight_insurance", "3.0")
+                positions = getattr(vssf_runtime.account, "positions", None)
+                loop = loop_ref.get("loop")
+                if loop is None:
+                    return None
+                open_lots = tuple(
+                    lot for lot in multi_leg_bridge.position_lot_store.open_lots()
+                    if getattr(lot, "run_id", None) == run_id
+                    and getattr(lot, "strategy_id", None) == strategy_id
+                    and int(getattr(lot, "remaining_quantity", 0) or 0) > 0
+                )
+                pending_legs = tuple(
+                    value for value in multi_leg_bridge.pending_legs.values()
+                    if getattr(value[0], "strategy_id", None) == strategy_id
+                )
+                return build_s9_sequential_flatness_evidence(
+                    strategy=strategy9,
+                    account_positions=positions,
+                    open_lots=open_lots,
+                    pending_order_ids=loop.fsm.pending_client_order_ids(strategy_id),
+                    pending_multi_leg_count=len(pending_legs),
+                    durable_state_store=s9_adapter.durable_state_store,
+                )
+            if strategy_id != "track6_daily_tail_insurance":
+                return None
+            strategy6 = registry.get("track6_daily_tail_insurance", "1.0")
+            lifecycle = getattr(strategy6, "lifecycle", None)
+            if lifecycle is None:
+                return None
+            snapshot = lifecycle.snapshot
+            positions = getattr(vssf_runtime.account, "positions", None)
+            if not hasattr(positions, "items"):
+                return None
+            open_account_positions = 0
+            for value in positions.values():
+                quantity = getattr(value, "quantity", getattr(value, "qty", value))
+                if isinstance(quantity, bool):
+                    return None
+                try:
+                    normalized_quantity = int(quantity or 0)
+                except (TypeError, ValueError, OverflowError):
+                    return None
+                if normalized_quantity != 0:
+                    open_account_positions += 1
+            loop = loop_ref.get("loop")
+            if loop is None:
+                return None
+            pending_ids = loop.fsm.pending_client_order_ids(strategy_id)
+            outbox_pending = (track6_outbox_store.unresolved_client_order_ids()
+                              if track6_outbox_store is not None else ())
+            pending_legs = tuple(
+                value for value in multi_leg_bridge.pending_legs.values()
+                if getattr(value[0], "strategy_id", None) == strategy_id
+            )
+            active_runs = (track6_state_store.active_runs_requiring_reconciliation()
+                           if track6_state_store is not None else ())
+            current_run_requires_reconciliation = any(
+                isinstance(item, (tuple, list)) and item and str(item[0]) == run_id
+                for item in active_runs
+            )
+            lifecycle_open = sum(
+                1 for quantity in snapshot.open_quantity.values() if int(quantity or 0) != 0
+            )
+            working_order = 1 if snapshot.working_client_order_id else 0
+            reservation_ids = validation_only_track6_execution_gate.active_group_ids
+            evidence = SequentialStrategyFlatnessEvidence(
+                strategy_id=strategy_id,
+                lifecycle_status=str(getattr(snapshot.status, "value", snapshot.status)),
+                open_position_count=open_account_positions + lifecycle_open,
+                pending_order_count=len(pending_ids) + len(outbox_pending) + working_order,
+                unresolved_multi_leg_count=len(pending_legs),
+                unresolved_reservation_count=len(reservation_ids),
+                position_snapshot_complete=True,
+                orders_reconciled=(not pending_ids and not outbox_pending and not working_order
+                                   and not current_run_requires_reconciliation),
+                provenance="SYNTHETIC_VALIDATION_ONLY",
+            )
+            return evidence if evidence.is_flat else None
 
 
     loop = AutomatedVirtualTradingLoop(
@@ -1369,10 +1495,19 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         signal_observation_only=validation_only_track6_signal_mode,
         validation_only_u21_quote_policy_adapter=validation_only_u21_quote_policy_adapter,
         validation_only_dynamic_risk_gate_adapter=validation_only_dynamic_risk_gate_adapter,
+        validation_only_sequential_strategy_adapter=sequential_adapter,
+        validation_only_sequential_strategy_keys=(tuple(selected_keys) if sequential_adapter is not None else ()),
+        sequential_flatness_evidence_provider=(sequential_flatness_evidence_provider
+                                               if sequential_adapter is not None else None),
+        runtime_close_callbacks=((registry.get("track6_daily_tail_insurance", "1.0").close_validation_lifecycle,)
+                                if sequential_adapter is not None else ()),
     )
+    if sequential_adapter is not None:
+        loop_ref["loop"] = loop
     loop.standard_runtime_input_provider = provider
     loop.s9_strategy = (registry.get("track9_event_overnight_insurance", "3.0")
                         if validation_only_s9_runtime_adapter is not None else None)
+
     loop.track6_validation_gate_evidence = track6_validation_gate_evidence
     loop.u16_runtime_coordinator = u16_runtime_coordinator
     loop.u16_runtime_store = u16_runtime_store
@@ -1414,3 +1549,69 @@ def attach_a11_s6_fail_closed_validation_runtime(
         validation_only_dynamic_risk_gate_adapter=build_a11_fail_closed_dynamic_risk_gate_adapter(),
         **kwargs,
     )
+
+
+def attach_a11_s6_s9_sequential_validation_runtime(
+    bootstrap: object,
+    *,
+    strategy_keys: tuple[tuple[str, str], ...],
+    run_id: str,
+    lock_path: str | Path,
+    state_store_path: str | Path,
+    s9_validation_enabled: bool = False,
+    **kwargs,
+) -> AutomatedVirtualTradingLoop:
+    """Attach S6 then S9 behind one process lock and a durable fail-closed allocator.
+
+    S9 remains held by default. Enabling S9 here is only a synthetic validation
+    scenario flag; it is not operational/user approval and never enables orders.
+    """
+    from application.composition.validation_only_dynamic_risk_gate_adapter import (
+        build_a11_fail_closed_dynamic_risk_gate_adapter,
+    )
+    from application.composition.validation_only_sequential_strategy_runtime import (
+        S6_STRATEGY_KEY,
+        S9_STRATEGY_KEY,
+        SqliteSequentialStrategyAllocatorStateStore,
+        ValidationOnlySequentialStrategyRuntimeAdapter,
+    )
+
+    normalized_keys = tuple(strategy_keys)
+    if normalized_keys != (S6_STRATEGY_KEY, S9_STRATEGY_KEY):
+        raise ValueError("A11_SEQUENTIAL_RUNTIME_KEYS_MUST_BE_S6_THEN_S9")
+    if "validation_only_dynamic_risk_gate_adapter" in kwargs:
+        raise ValueError("A11_DYNAMIC_RISK_GATE_ADAPTER_IS_FACTORY_MANAGED")
+    required = (
+        "synthetic_runtime_sources",
+        "validation_only_track6_execution_gate",
+        "validation_only_track6_lifecycle_config",
+        "validation_only_runtime_stop_switch",
+        "risk_engine",
+        "risk_guard_status_source",
+    )
+    missing = tuple(name for name in required if kwargs.get(name) is None)
+    if missing:
+        raise ValueError("A11_SEQUENTIAL_RUNTIME_REQUIRED_INPUTS_MISSING:" + ",".join(missing))
+    s9_adapter = kwargs.get("validation_only_s9_runtime_adapter")
+    if s9_validation_enabled and s9_adapter is None:
+        raise ValueError("A11_S9_VALIDATION_SCENARIO_REQUIRES_SYNTHETIC_S9_ADAPTER")
+    if not s9_validation_enabled and s9_adapter is not None:
+        raise ValueError("A11_S9_UNAPPROVED_DEFAULT_MUST_HOLD_S9")
+    adapter = ValidationOnlySequentialStrategyRuntimeAdapter(
+        run_id=run_id,
+        state_store=SqliteSequentialStrategyAllocatorStateStore(state_store_path),
+        lock_path=lock_path,
+        s9_validation_enabled=s9_validation_enabled,
+    )
+    try:
+        return attach_standard_automated_loop(
+            bootstrap,
+            strategy_keys=normalized_keys,
+            run_id=run_id,
+            validation_only_dynamic_risk_gate_adapter=build_a11_fail_closed_dynamic_risk_gate_adapter(),
+            validation_only_sequential_strategy_adapter=adapter,
+            **kwargs,
+        )
+    except Exception:
+        adapter.close()
+        raise

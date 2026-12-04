@@ -117,7 +117,11 @@ class AutomatedVirtualTradingLoop:
                  risk_engine: RiskEngine | None = None, runtime_stop_switch=None, runtime_evidence_supervisor=None,
                  signal_observation_only: bool = False,
                  validation_only_u21_quote_policy_adapter=None,
-                 validation_only_dynamic_risk_gate_adapter=None) -> None:
+                 validation_only_dynamic_risk_gate_adapter=None,
+                 validation_only_sequential_strategy_adapter=None,
+                 validation_only_sequential_strategy_keys: tuple[tuple[str, str], ...] = (),
+                 sequential_flatness_evidence_provider: Callable[[str], object | None] | None = None,
+                 runtime_close_callbacks: tuple[Callable[[], None], ...] = ()) -> None:
         if not run_id.strip():
             raise ValueError("AUTOMATED_RUNTIME_RUN_ID_REQUIRED")
         self.bundle = bundle
@@ -138,6 +142,25 @@ class AutomatedVirtualTradingLoop:
         ):
             raise ValueError("U21_QUOTE_POLICY_ADAPTER_MUST_BE_VALIDATION_ONLY_NO_ORDERS")
         self.validation_only_u21_quote_policy_adapter = validation_only_u21_quote_policy_adapter
+        if validation_only_sequential_strategy_adapter is not None:
+            from application.composition.validation_only_sequential_strategy_runtime import (
+                S6_STRATEGY_KEY,
+                S9_STRATEGY_KEY,
+            )
+            if (getattr(validation_only_sequential_strategy_adapter, "validation_only", False) is not True
+                    or getattr(validation_only_sequential_strategy_adapter, "order_submission_enabled", True) is not False):
+                raise ValueError("A11_SEQUENTIAL_STRATEGY_ADAPTER_MUST_BE_VALIDATION_ONLY_NO_ORDERS")
+            if tuple(validation_only_sequential_strategy_keys) != (S6_STRATEGY_KEY, S9_STRATEGY_KEY):
+                raise ValueError("A11_SEQUENTIAL_STRATEGY_KEYS_MUST_BE_ORDERED_S6_THEN_S9")
+            if not callable(sequential_flatness_evidence_provider):
+                raise ValueError("A11_SEQUENTIAL_FLATNESS_EVIDENCE_PROVIDER_REQUIRED")
+        elif validation_only_sequential_strategy_keys or sequential_flatness_evidence_provider is not None:
+            raise ValueError("A11_SEQUENTIAL_STRATEGY_ADAPTER_REQUIRED")
+        self.validation_only_sequential_strategy_adapter = validation_only_sequential_strategy_adapter
+        self.validation_only_sequential_strategy_keys = tuple(validation_only_sequential_strategy_keys)
+        self.sequential_flatness_evidence_provider = sequential_flatness_evidence_provider
+        self.runtime_close_callbacks = tuple(runtime_close_callbacks)
+        self._closed = False
         self.strategy_results = RuntimeStrategyResultCollectionAdapter()
         self.strategy_to_decision = RuntimeStrategyToDecisionAdapter(DecisionArbiter())
         self.decision_to_command = RuntimeDecisionCommandAdapter()
@@ -396,7 +419,59 @@ class AutomatedVirtualTradingLoop:
     def last_strategy_status(self) -> tuple[StrategyRuntimeStatus, ...]:
         return self._last_strategy_status
 
+    def _advance_sequential_allocator_if_flat(self) -> None:
+        adapter = getattr(self, "validation_only_sequential_strategy_adapter", None)
+        if adapter is None or adapter.active_strategy_id is None:
+            return
+        try:
+            provider = getattr(self, "sequential_flatness_evidence_provider", None)
+            if not callable(provider):
+                raise RuntimeError("A11_SEQUENTIAL_FLATNESS_EVIDENCE_PROVIDER_REQUIRED")
+            evidence = provider(adapter.active_strategy_id)
+            if evidence is not None:
+                adapter.confirm_flat(evidence)
+        except Exception as exc:
+            if self.runtime_stop_switch is not None:
+                self._trip_runtime_stop(f"X2_SEQUENTIAL_ALLOCATOR_EVIDENCE_FAILED:{type(exc).__name__}")
+            raise RuntimeError("A11_SEQUENTIAL_ALLOCATOR_HANDOFF_FAILED_CLOSED") from exc
+
+    def _selected_strategy_keys(self):
+        adapter = getattr(self, "validation_only_sequential_strategy_adapter", None)
+        if adapter is None:
+            return None
+        strategy_keys = getattr(self, "validation_only_sequential_strategy_keys", ())
+        return adapter.selected_strategy_keys(strategy_keys)
+
+    def _run_strategy_hub(self, contexts):
+        return self.strategy_hub.run(contexts, selected=self._selected_strategy_keys())
+
+    def close(self) -> None:
+        if getattr(self, "_closed", False):
+            return
+        try:
+            unsubscribe = getattr(self.bundle.market, "unsubscribe", None)
+            if callable(unsubscribe):
+                unsubscribe(self.on_tick)
+            unsubscribe_quote_only = getattr(self.bundle.market, "unsubscribe_quote_only", None)
+            if callable(unsubscribe_quote_only):
+                unsubscribe_quote_only(self.on_quote_only_tick)
+        finally:
+            close_errors = []
+            for callback in getattr(self, "runtime_close_callbacks", ()):
+                try:
+                    callback()
+                except Exception as exc:  # noqa: BLE001 - always release the global lease
+                    close_errors.append(exc)
+            adapter = getattr(self, "validation_only_sequential_strategy_adapter", None)
+            if adapter is not None:
+                adapter.close()
+            self._closed = True
+            if close_errors:
+                raise RuntimeError("AUTOMATED_RUNTIME_CLOSE_CALLBACK_FAILED") from close_errors[0]
+
     def on_tick(self, tick) -> AutomatedTickResult:
+        if getattr(self, "_closed", False):
+            raise RuntimeError("AUTOMATED_RUNTIME_LOOP_CLOSED")
         as_of = datetime.fromisoformat(tick.timestamp)
         state = MarketState(
             as_of=as_of,
@@ -412,9 +487,14 @@ class AutomatedVirtualTradingLoop:
             except Exception as exc:  # noqa: BLE001 - evidence supervision failure must latch X2
                 self._trip_runtime_stop(f"X2_T5_EVIDENCE_SUPERVISOR_FAILED:{type(exc).__name__}")
         pending_reconciliation_results = self._reconcile_pending_multi_leg(tick)
+        self._advance_sequential_allocator_if_flat()
         self._plan_pending_multi_leg_if_admitted(tick)
         contexts = self.context_builder(tick, state)
-        strategy_result = self.strategy_hub.run(contexts)
+        selected_strategy_keys = self._selected_strategy_keys()
+        if selected_strategy_keys is None:
+            strategy_result = self.strategy_hub.run(contexts)
+        else:
+            strategy_result = self.strategy_hub.run(contexts, selected=selected_strategy_keys)
         track6_state_failure = next((
             failure for failure in strategy_result.failures
             if failure.strategy_id == "track6_daily_tail_insurance"

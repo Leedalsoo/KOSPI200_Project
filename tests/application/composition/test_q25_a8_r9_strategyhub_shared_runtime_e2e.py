@@ -13,6 +13,7 @@ import pytest
 from application.bootstrap import create_virtual_runtime_bootstrap
 from application.composition.automated_virtual_runtime_factory import (
     attach_a11_s6_fail_closed_validation_runtime,
+    attach_a11_s6_s9_sequential_validation_runtime,
     attach_standard_automated_loop,
 )
 from application.strategy_hub.hub import StrategyHub
@@ -1094,7 +1095,7 @@ def test_a11_s6_pair_is_denied_by_dynamic_risk_before_virtual_oms_when_account_p
     def plan_resolver(evaluation, canonical):
         legs = (
             ExecutionLeg("S6_PUT", "BUY", 1, "PUT", Decimal("1030.0"), requested_price=Decimal(str(scenario["hedge_tick"].ask_price))),
-            ExecutionLeg("S6_CALL", "BUY", 1, "CALL", Decimal("1030.0"), requested_price=Decimal(str(entry_tick.ask_price))),
+            ExecutionLeg("S6_CALL", "BUY", 1, "CALL", Decimal("1030.0"), requested_price=Decimal(str(entry_tick.bid_price))),
         )
         bound = []
         for leg in legs:
@@ -1148,3 +1149,111 @@ def test_a11_s6_pair_is_denied_by_dynamic_risk_before_virtual_oms_when_account_p
     assert dynamic_result.verdict == "VALIDATION_ONLY_POLICY_UNSET"
     assert dynamic_result.computed_contracts == 0
     assert loop.multi_leg_bridge.risk_gate.last_evaluation_result.decision == "DENY"
+
+
+def test_a11_sequential_factory_routes_s6_signal_and_holds_s9_with_null_account_policy(tmp_path):
+    from application.composition.validation_only_runtime_auto_stop_switch import (
+        PersistedRuntimeStopState,
+        ValidationOnlyRuntimeAutoStopSwitch,
+    )
+    from application.composition.validation_only_sequential_strategy_runtime import (
+        S6_STRATEGY_KEY,
+        S9_STRATEGY_KEY,
+    )
+    from core.risk.risk_engine import RiskEngine
+    from core.risk.risk_guard import RiskGuard
+    from core.strategy.track6_order_lifecycle import Track6LifecycleConfig
+    from environments.high_speed.replay_runner import HighSpeedReplayRunner
+    from environments.high_speed.synthetic_replay_adapter import SyntheticReplayAdapter
+    from environments.high_speed.synthetic_runtime_sources import (
+        build_synthetic_option_master,
+    )
+    from environments.high_speed.validation_only_track6_execution import (
+        Track6SyntheticExecutionGate,
+    )
+
+    dataset = Path("data/derived_scenario/q25_a2_1_strategy6")
+    manifest = "reports/synth/A11_Q25_A2_1_S6_SYNTHETIC_CALENDAR_SUPPLEMENT_20261204.json"
+    adapter = SyntheticReplayAdapter(dataset, manifest_path=manifest)
+    option_master = build_synthetic_option_master(dataset, validation_only_adapter=adapter)
+    ticks = tuple(islice(HighSpeedReplayRunner(dataset, synthetic_adapter=adapter).events(), 12))
+    timestamp = ticks[0].timestamp
+    quote_set = tuple(tick for tick in ticks if tick.timestamp == timestamp)
+    entry_tick = next(tick for tick in quote_set if tick.option_type == "CALL" and Decimal(str(tick.strike_price)) == Decimal("500.0"))
+    hedge_tick = next(tick for tick in quote_set if tick.option_type == "PUT" and Decimal(str(tick.strike_price)) == Decimal("500.0"))
+    scenario = {"option_master": option_master, "entry_tick": entry_tick, "hedge_tick": hedge_tick,
+                "quote_sets": {timestamp: quote_set}}
+    sources = SyntheticRuntimeSources()
+    bootstrap = create_virtual_runtime_bootstrap(
+        option_master=option_master, initial_capital=250_000_000.0, risk_guard_status_source=sources,
+    )
+    original_loop = bootstrap.automated_loop
+    if original_loop is not None:
+        bootstrap.bundle.market.unsubscribe(original_loop.on_tick)
+    vssf_runtime = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
+    risk_engine = RiskEngine(margin_engine=vssf_runtime.margin_engine)
+
+    class _MemoryStopStateStore:
+        def load(self):
+            return None
+
+        def trip(self, reason, tripped_at):
+            return PersistedRuntimeStopState(tripped_at, (reason,))
+
+    stop_switch = ValidationOnlyRuntimeAutoStopSwitch(
+        risk_guard=RiskGuard(), risk_engine=risk_engine, state_store=_MemoryStopStateStore(),
+    )
+    execution_gate = Track6SyntheticExecutionGate(
+        dataset=dataset, manifest_path="reports/synth/Q25_A2_1_S6_SYN_EVT_MANIFEST_20261102.json",
+    )
+    run_id = "A11-SEQUENTIAL-S6-THEN-S9-NULL-RISK-E2E"
+    loop = attach_a11_s6_s9_sequential_validation_runtime(
+        bootstrap, strategy_keys=(S6_STRATEGY_KEY, S9_STRATEGY_KEY), run_id=run_id,
+        lock_path=tmp_path / "global-runtime.lock", state_store_path=tmp_path / "allocator.sqlite3",
+        synthetic_runtime_sources=sources, validation_only_track6_execution_gate=execution_gate,
+        validation_only_track6_lifecycle_config=Track6LifecycleConfig(first_rank=5, timeout_split="per_order"),
+        validation_only_runtime_stop_switch=stop_switch, risk_engine=risk_engine,
+        risk_guard_status_source=sources, track4_greeks_provider=sources,
+    )
+    registry = StrategyRegistry()
+    s6_driver = _ScenarioLifecycleStrategy(S6_STRATEGY_KEY[0], S6_STRATEGY_KEY[1], ((entry_tick, "BUY", "A11_S6_ENTRY"),))
+    s9_driver = _ScenarioLifecycleStrategy(S9_STRATEGY_KEY[0], S9_STRATEGY_KEY[1], ((entry_tick, "BUY", "A11_S9_SHOULD_NOT_RUN"),))
+    registry.register(s6_driver)
+    registry.register(s9_driver)
+    loop.strategy_hub = StrategyHub(registry, (S6_STRATEGY_KEY, S9_STRATEGY_KEY))
+
+    def plan_resolver(evaluation, canonical):
+        legs = (
+            ExecutionLeg("put", "BUY", 1, "PUT", Decimal("500.0"), requested_price=Decimal(str(hedge_tick.bid_price))),
+            ExecutionLeg("call", "BUY", 1, "CALL", Decimal("500.0"), requested_price=Decimal(str(entry_tick.ask_price))),
+        )
+        bound = []
+        for leg in legs:
+            identity = option_master.find_contract_identity(str(entry_tick.expiry), leg.option_type, Decimal(str(leg.strike)))
+            assert identity is not None
+            bound.append(replace(leg, instrument_identity=OptionInstrumentIdentity(
+                instrument_id=(hedge_tick.instrument_id if leg.option_type == "PUT" else entry_tick.instrument_id),
+                symbol=(hedge_tick.instrument_id if leg.option_type == "PUT" else entry_tick.instrument_id),
+                expiry=str(identity.expiry).replace("-", "")[:8],
+                option_type=str(identity.option_type).upper(), strike=Decimal(str(identity.strike)),
+                contract_multiplier=Decimal(str(identity.contract_multiplier)), identity_source="OPTION_MASTER",
+            )))
+        return MultiLegExecutionPlan(
+            group_id=f"{run_id}-PAIR", strategy_id=S6_STRATEGY_KEY[0],
+            purpose="DAILY_TAIL_INSURANCE_ENTRY", legs=tuple(bound),
+        )
+
+    loop.multi_leg_plan_resolver = plan_resolver
+    try:
+        result = _publish_s6_s9_phase(scenario, bootstrap, loop, sources, {"value": entry_tick}, entry_tick)
+        assert result.signals == 1
+        assert result.routed == 0 and result.rejected == 1
+        assert result.execution_ids == ()
+        assert s9_driver._phase == 0
+        assert loop.validation_only_sequential_strategy_adapter.active_strategy_id == S6_STRATEGY_KEY[0]
+        dynamic_result = loop.multi_leg_bridge.risk_gate.last_dynamic_risk_result
+        assert dynamic_result.verdict == "VALIDATION_ONLY_POLICY_UNSET"
+        assert dynamic_result.computed_contracts == 0
+        assert loop.multi_leg_bridge.risk_gate.last_evaluation_result.decision == "DENY"
+    finally:
+        loop.close()
