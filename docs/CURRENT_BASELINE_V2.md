@@ -1,19 +1,19 @@
-## A10 continuation status - 2026-12-04 KST (latest Notion SSOT: No.2001; prior calibration: No.2000; controlling Stage 5/6 boundary: No.1998 / No.1997 / No.1966)
+## A10 continuation status - 2026-12-04 KST (latest Notion SSOT: No.2002; prior strategy calibration: No.2001; controlling Stage 5/6 boundary: No.1998 / No.1997 / No.1966)
 
 - Completed Stage 0-5 and Stage 6-1 through 6-10 validation-only evidence is reused; do not rerun completed scopes. No.1998 confirms the Stage 6 validation-only report is complete, but this is not approval for actual Stage 6 or live trading.
 - Current strategy order remains S6 then S9, sequentially, one PUT + one CALL pair (one contract per leg). Simultaneous operation is not certified.
-- No.2000 generic dynamic-risk values (pair stress loss KRW 60,000 / premium KRW 100,000 / funding proxy KRW 50,000) are an engine smoke fixture only, not strategy-calibrated inputs. Do not interpret its one-pair ALLOW result as S6/S9 admission.
-- Strategy-specific calibration is recorded in `docs/A10_S6_S9_STRATEGY_RISK_PROFILE_CALIBRATION_20261204.md` and `reports/synth/A10_S6_S9_STRATEGY_RISK_PROFILE_CALIBRATION_20261204.json`.
-- S6 synthetic pair: gross premium KRW 602,500; entry fee reserve KRW 2,383; conservative exit fee reserve KRW 2,383; max-loss reserve / full-funding proxy KRW 607,266; validation cap KRW 622,500.
-- S9 derived synthetic pair: entry asks 5.0 + 5.4 points, synthetic multiplier 100,000, gross premium KRW 1,040,000; synthetic fee reserve KRW 250 entry + KRW 250 exit; max-loss reserve / full-funding proxy KRW 1,040,500. The S9 zero-fee risk profile remains unchanged; the separate KRW 125/fill fee-plumbing fixture is a disclosed sensitivity only.
-- Under the inherited illustrative policy (equity KRW 10,000,000; daily loss cap KRW 200,000; base risk fraction 2%; strategy allocation 50%), strategy budget is KRW 100,000. Both calibrated strategies have zero pair capacity. S9 also fails the synthetic full-funding proxy capacity check. These are not approved account limits or broker margin calculations.
-- Arithmetic base daily risk-budget break-even sensitivities are KRW 1,214,532 for S6 and KRW 2,081,000 for S9 under the same 50% allocation. They are not recommendations or approved limits.
-- Focused regression: 97 passed across dynamic-risk engine, strategy calibration, S6 fee/risk/reserve, S6 gate/close, S9 fee/reject/multiplier/durable-state tests. Ruff, compileall and git diff --check pass.
-- A decimal funding-floor parsing defect in the new validation runner was reproduced by five failing tests and fixed in the runner source. No production dynamic-risk engine or strategy runtime defect was found; no runtime adapter or order path was changed.
-- S9 spec v0.3 remains DRAFT / USER REVIEW REQUIRED / NOT APPROVED FOR RUNTIME. Stage 1-C approved account risk values remain null/fail-closed. Official KIS/KRX identity, multiplier, tick, tradability, calendar, quotes/execution, account fee/tax/slippage/margin and provider ACK/reconciliation remain unresolved.
+- No.2000 generic pair risk inputs are an engine smoke fixture only. No.2001 strategy-specific inputs supersede those generic values for S6/S9 risk sizing.
+- No.2001 calibrated pair reserves: S6 KRW 607,266; S9 KRW 1,040,500. Under the inherited illustrative account policy, both strategies have zero pair capacity. Stage 1-C approved account risk settings remain null/fail-closed.
+- The next market-regime stress matrix is documented in `docs/A10_S6_S9_STRATEGY_RISK_MARKET_REGIME_STRESS_20261204.md` and `reports/synth/A10_S6_S9_STRATEGY_RISK_MARKET_REGIME_STRESS_20261204.json`.
+- Matrix uses a separate, deliberately permissive synthetic capacity envelope only to expose sensitivity. It is not a recommended or user-approved account policy and does not override No.2001's zero-capacity result under the inherited policy.
+- Twelve cases cover baseline, volatility x2, spread x2, half depth, half DTE, 10%/20% account drawdown, combined market shock, one-KRW-below premium cash, one-KRW-below funding proxy, zero depth and stale quote. One-factor 0.5 shocks retain S6 one-pair capacity but reduce S9 to zero; combined market shock and 20% drawdown reduce both to zero.
+- Focused regression: 103 passed / 0 failed across the market matrix, strategy calibration, dynamic-risk engine, S6 fee/risk/reserve/execution, S6 gate/close, and S9 fee/reject/multiplier/durable-state tests. Ruff, compileall, SHA-256 manifest checks and git diff --check pass.
+- Market stress is validation-only. No production dynamic-risk engine, strategy runtime, runtime adapter or order path was changed. An initial runner fixture used strings for Decimal market fields; this harness defect was corrected by normalizing them to Decimal. No production source defect was found.
+- S9 spec v0.3 remains DRAFT / USER REVIEW REQUIRED / NOT APPROVED FOR RUNTIME. Official KIS/KRX identity, multiplier, tick, tradability, calendar, quotes/execution, account fee/tax/slippage/margin and provider ACK/reconciliation remain unresolved.
 - No Live, REAL_VTS, real account, KIS API, order/provider API, new collection, collector restart, .env, token cache, scheduler or operating-setting change was performed. Final readiness remains NOT_READY_FOR_LIVE.
 - Preserve the Root checkout and its pre-existing dirty/untracked files, and preserve the isolated worktree .omo/ untracked data.
 
+---
 ---
 ---
 
