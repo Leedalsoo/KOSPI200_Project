@@ -79,3 +79,12 @@
 - [ ] If account risk values are null, confirm dynamic risk returns zero contracts and RiskGate DENY. Never substitute the synthetic stress envelope for approved account limits.
 - [ ] On X2/manual stop/evidence failure, latch stop and block new entries. Alert events are currently in-memory only; external/mobile delivery is not certified.
 - [ ] No auto-cancel, auto-close, Live/REAL_VTS, account/order/provider API or new data collection.
+
+## A11 validation-only daily checks (2026-12-05)
+
+- Before any test or change, verify `origin/Project200` HEAD and read the remote `AGENTS.md`; work only in an isolated clean worktree, never in the dirty Root checkout.
+- Capital and account-risk inputs remain `null`: verify new-entry quantity is zero and RiskGate denies entry. S6 is the only current candidate; S9 remains disabled until explicit spec approval.
+- Confirm the common admission lock/lease, X2 stop latch, and sequential S6-to-S9 handoff/flatness guards in Virtual validation. No automatic close order is allowed.
+- For missing test inputs, use `tests/data_registry.json` and preserved sources; copy only after exact SHA-256 match, record the source, and remove temporary copies after regression. Never modify Raw/Canonical/accepted originals.
+- Verify D:/E: backup manifests and token exclusions. These backups are same-PC copies, not offsite recovery.
+- Keep Live, REAL_VTS, real-account access, order APIs, credentials, `.env`, scheduler changes, collector restarts, and new collection disabled until separate written Phase B approval.

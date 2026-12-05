@@ -116,3 +116,9 @@ Evidence JSON SHA-256: 615e2d70325db4bba2b9ce243c376b511f384bd9d5aaba50dd8b04365
 - Final full pytest: **2,014 passed / 0 failed / 1 skipped**; the only skip is external real-KIS raw evidence. Ten No.1534 SHA-pinned inputs were temporarily copied and removed; 99/99 registry entries matched across worktree/preserved sources.
 - A-3-4/A-3-5/A-3-6 code commit `4dc8f7336590743ae930ee39e34bdcdb911756ef` was non-force pushed to `origin/Project200` and remote HEAD verified.
 - Overall `NOT_READY_FOR_LIVE` remains.
+
+## A11 full-regression evidence update (2026-12-05 KST)
+
+- The clean A11 worktree initially lacked 97 of 99 SHA-registry inputs. All 97 were restored temporarily from the D: backup and preserved `Q25_A10_D024_FULLRUN_20261202_03` source only after exact `tests/data_registry.json` SHA-256 matches. The 99/99 registry entries matched before the run; the 97 temporary copies were removed after the run. Root and preserved sources were not modified.
+- Full regression: `2015 passed / 0 failed / 0 skipped` in 188.05 seconds. The historical `2026-10-02` KIS VTS raw JSONL and its manifests were included in the SHA-pinned restore; the test verified 87,741 records and the recorded file hash. This is historical VTS artifact consistency only, not Live, REAL_VTS, account, ACK, or provider-capability validation. No API call or new collection was made.
+- This result supersedes the earlier one-skip report for the clean checkout. It does not change the Phase B boundary or `NOT_READY_FOR_LIVE` decision.

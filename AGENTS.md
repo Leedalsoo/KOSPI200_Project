@@ -1,5 +1,22 @@
 ## A11 Phase A 진행 기준 (2026-12-04 KST)
 
+## A11 current state (2026-12-05 KST) — authoritative, supersedes earlier status
+
+**Decision: `NOT_READY_FOR_LIVE` / validation-only scope.** No Phase B work has started.
+
+- Canonical repository/branch: `Leedalsoo/KOSPI200_Project`, `origin/Project200`; base HEAD for this A11 closeout: `886cef37550f5179d698f2932ea5e8080076d0a8`.
+- A11 work branch: `work/q25-a11-phase-a-20261205`. Root checkout remains at `d21f6ab3450b58f03627feee05455cef1afd1cf6`, 205 dirty/untracked entries preserved; no reset, clean, stash, or deletion.
+- A-2: standard KOSPI200 option multiplier KRW 250,000; Mini KRW 50,000. S9 KRW 100,000 remains an explicitly synthetic-only historical fixture. Public-spec review is partial; actual Option Master, account/provider response scales, IV units, fees, margin, slippage, and tradability remain unverified.
+- A-3-1..A-3-6: validation-only lock/lease, dynamic risk path, X2 kill-switch, S6-first sequential allocator, durable restart recovery, and 20-order lineage audit passed. Generic production runtime/provider operation is not certified. S9 remains disabled by default.
+- Full regression on the isolated A11 worktree: `2015 passed / 0 failed / 0 skipped` (`py -m pytest -q -p no:cacheprovider`, 188.05s). The 99-entry data registry matched SHA-256 before the run; 97 missing inputs were temporarily copied from preserved/backup sources after SHA verification and all 97 were removed after the run. Original sources were not modified.
+- The historical 2026-10-02 KIS VTS raw file/manifest hash and 87,741-record count check passed. This is a local historical VTS artifact check only; it is not a Live, account, ACK, or provider-capability test. No API call or new collection occurred.
+- A-4: validation worktree `Q25_A11_OPERATING_BASELINE_20261204` was created from Project200; final clean operating checkout `Q25_A11_OPERATING_BASELINE_FINAL_20261205` is at base HEAD `886cef37550f5179d698f2932ea5e8080076d0a8` and will be advanced after the A11 Project200 push. D:/E: additive backup snapshots have 16/16 core-file SHA matches; `.env` and KIS token caches were excluded. D:/E: are on the same PC; offsite backup is not present.
+- A-5-1: independent review is **BLOCKED**. No reviewer was specified, and Notion agent search requires Notion AI and Custom Agents access; this workspace access was denied. No independent review is claimed. A-5-2 remains pending external review; human/independent review is mandatory before live trading.
+- Defaults remain: capital `null`; account risk `null` and new-entry quantity 0; S9 not approved/disabled; S1/S2/S3/S4/S5/S7/S8 exclusions not formally decided; K-3 branch disposition unresolved; Root and work branches preserved.
+- Hard boundary: no real account, Live/REAL_VTS, order API, credentials, `.env`, scheduler, collector restart, or new data collection before separate written Phase B approval.
+
+Historical A10/A11 notes below are retained as history; this section is the current operating baseline.
+
 - A11 A-1 결정 카드 6장 모두 Notion `질문과답변`에 게시했다. 답변은 미도착 상태로 기본값 적용: 투입 자본/계좌 위험값 null, 신규 진입 차단, S9 미승인·보류, 제외 전략 결정 미확정, K-3/Root 삭제·정리 없음, 독립 검토자 미지정.
 - A-2 공식 기준 대조: 표준 KOSPI200 옵션 승수 250,000원/포인트, Mini 50,000원/포인트. S9 100,000은 합성 fixture로 공식 기준이 아니며 현 단계에서 임의 치환 금지. A-2-2는 공개자료 범위 PARTIAL, 실계좌/API 필드는 Phase B 미검증. A-2-3에서 production defect 재현 없음.
 - A-3-1 / M-001: cross-process admission lease is wired into the A11 validation-only S6?S9 runtime wrapper; the lease is acquired before runtime construction and a second process fails closed. This closes M-001 for this wrapper only, not generic production/provider operation.

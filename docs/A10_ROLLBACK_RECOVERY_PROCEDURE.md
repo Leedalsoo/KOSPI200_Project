@@ -66,3 +66,11 @@
 4. Do not release the S6→S9 allocator or lease while pending orders, open lots, retries, unresolved reservations or incomplete position snapshots remain.
 5. Revert code only in an isolated worktree using an explicit tested revert commit; never reset/clean/stash, delete branches, overwrite Raw/Canonical/manifest or alter the dirty Root checkout.
 6. Restart validation only after an independently complete synthetic flatness/reconciliation record; a synthetic pass does not authorize Live or account access.
+
+## A11 recovery boundaries (2026-12-05)
+
+- On an anomaly, latch X2 and block new entries. Do not send automatic close/cancel orders; recovery is human-controlled and remains Virtual/validation-only.
+- Before restarting a strategy/runtime, reconcile durable account snapshot, positions/lots, pending orders, unresolved multi-leg work, reservations, retries, and order lineage. S9 overnight recovery is complete only after `OVERNIGHT_INSURANCE_CLOSED` and zero durable debt.
+- Restore only from a SHA-verified D:/E: backup or preserved source. Do not alter the dirty Root checkout or original Raw/Canonical/accepted/manifest data.
+- Missing validation inputs may be copied temporarily into an isolated worktree only after registry SHA verification; record provenance and remove the temporary copies after testing.
+- D:/E: backups are on the same PC. No offsite copy is claimed. Live/REAL_VTS/account/order API use remains prohibited before separate written Phase B approval.
