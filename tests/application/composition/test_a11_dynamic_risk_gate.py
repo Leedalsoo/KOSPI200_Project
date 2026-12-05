@@ -14,6 +14,7 @@ from application.composition.automated_virtual_runtime_factory import (
 from application.composition.validation_only_dynamic_risk_gate_adapter import (
     ValidationOnlyDynamicRiskGateAdapter,
     build_a11_fail_closed_dynamic_risk_gate_adapter,
+    build_a12_validation_dynamic_risk_gate_adapter,
 )
 from contracts.risk import RiskApprovalToken, RiskEvaluationResult
 from core.risk.risk_engine import RiskGate
@@ -25,6 +26,7 @@ from environments.high_speed.validation_only_dynamic_risk_engine import (
     DynamicRiskPolicy,
     MarketRiskSnapshot,
     _snapshot_content_sha256,
+    evaluate_dynamic_risk,
 )
 
 
@@ -400,3 +402,106 @@ def test_a12_adapter_fails_closed_when_persisted_risk_checksum_is_corrupt(tmp_pa
     assert result.verdict == "VALIDATION_ONLY_RISK_STATE_CORRUPT"
     assert result.computed_contracts == 0
     assert result.order_submission_enabled is False
+
+
+def _a12_s6_boundary_inputs(*, daily_loss=0, weekly_loss=0, equity=100_000_000, peak=100_000_000):
+    account = _bind_synthetic_provenance(AccountRiskSnapshot(
+        equity_krw=equity,
+        peak_equity_krw=peak,
+        daily_realized_loss_krw=daily_loss,
+        open_risk_total_krw=0,
+        open_risk_by_strategy_krw={},
+        available_cash_krw=2_000_000,
+        available_margin_krw=2_000_000,
+        open_position_count=0,
+        active_strategy_id=None,
+        observed_age_seconds=1,
+        provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "a12-boundary-account", "0" * 64),
+        weekly_realized_loss_krw=weekly_loss,
+    ))
+    market = _bind_synthetic_provenance(MarketRiskSnapshot(
+        current_volatility=Decimal(20),
+        spread_ratio=Decimal(0),
+        available_depth_contracts=2,
+        days_to_expiry=4,
+        quote_age_seconds=0,
+        provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "a12-boundary-market", "0" * 64),
+    ))
+    contract = _bind_synthetic_provenance(ContractRiskInput(
+        stress_loss_per_contract_krw=500_000,
+        premium_per_contract_krw=100_000,
+        margin_per_contract_krw=100_000,
+        provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "a12-boundary-contract", "0" * 64),
+    ))
+    policy = build_a12_validation_dynamic_risk_gate_adapter().policies["track6_daily_tail_insurance"]
+    return account, market, contract, policy
+
+
+def test_a12_s6_per_trade_budget_allows_exact_half_percent_stress_loss():
+    account, market, contract, policy = _a12_s6_boundary_inputs()
+
+    result = evaluate_dynamic_risk(
+        strategy_id="track6_daily_tail_insurance",
+        account=account,
+        market=market,
+        contract=contract,
+        policy=policy,
+    )
+
+    assert result.base_daily_risk_budget_krw == 500_000
+    assert result.adjusted_risk_budget_krw == 500_000
+    assert result.computed_contracts == 1
+    assert result.estimated_stress_loss_krw == 500_000
+
+
+@pytest.mark.parametrize(
+    ("daily_loss", "weekly_loss", "expected_reason"),
+    (
+        (1_500_000, 0, None),
+        (1_500_001, 0, "DAILY_LOSS_LIMIT"),
+        (0, 4_500_000, None),
+        (0, 4_500_001, "WEEKLY_LOSS_LIMIT"),
+    ),
+)
+def test_a12_s6_daily_and_weekly_loss_budget_exact_boundary(
+    daily_loss, weekly_loss, expected_reason,
+):
+    account, market, contract, policy = _a12_s6_boundary_inputs(
+        daily_loss=daily_loss, weekly_loss=weekly_loss,
+    )
+
+    result = evaluate_dynamic_risk(
+        strategy_id="track6_daily_tail_insurance",
+        account=account,
+        market=market,
+        contract=contract,
+        policy=policy,
+    )
+
+    if expected_reason is None:
+        assert result.verdict == "VALIDATION_ONLY_ALLOW"
+        assert result.computed_contracts == 1
+    else:
+        assert result.verdict == "VALIDATION_ONLY_NO_CAPACITY"
+        assert expected_reason in result.reason_codes
+        assert result.computed_contracts == 0
+
+
+def test_a12_s6_exact_ten_percent_drawdown_denies_new_contract():
+    account, market, contract, policy = _a12_s6_boundary_inputs(
+        equity=90_000_000, peak=100_000_000,
+    )
+
+    result = evaluate_dynamic_risk(
+        strategy_id="track6_daily_tail_insurance",
+        account=account,
+        market=market,
+        contract=contract,
+        policy=policy,
+    )
+
+    assert result.account_drawdown_ratio == Decimal("0.10")
+    assert result.account_risk_multiplier == Decimal(0)
+    assert result.verdict == "VALIDATION_ONLY_NO_CAPACITY"
+    assert "ACCOUNT_DRAWDOWN_LIMIT" in result.reason_codes
+    assert result.computed_contracts == 0
