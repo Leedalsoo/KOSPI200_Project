@@ -489,3 +489,118 @@ def test_x2_notification_delivery_failure_does_not_release_latch_or_raise(tmp_pa
     assert any(item.startswith("STOP_NOTIFICATION_FAILED:") for item in state.latch_errors)
     assert state.cancel_orders_requested is False
     assert state.flatten_positions_requested is False
+
+
+def test_x2_persisted_latch_cannot_disappear_when_singleton_row_is_deleted(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "x2-missing-row.sqlite3"
+    store = SqliteRuntimeStopSwitchStateStore(path)
+    store.trip("MANUAL_STOP:TEST", datetime.now(UTC))
+    db = sqlite3.connect(path)
+    try:
+        db.execute(f"DELETE FROM {store.TABLE} WHERE switch_key=?", (store.KEY,))
+        db.commit()
+    finally:
+        db.close()
+
+    with pytest.raises(ValueError, match="X2_PERSISTED_STOP_LATCH_MISSING"):
+        store.load()
+
+
+def test_x2_persisted_latch_database_cannot_be_silently_reinitialized_after_loss(tmp_path):
+    path = tmp_path / "x2-missing-db.sqlite3"
+    store = SqliteRuntimeStopSwitchStateStore(path)
+    store.trip("MANUAL_STOP:TEST", datetime.now(UTC))
+    path.unlink()
+
+    with pytest.raises(RuntimeError, match="X2_PERSISTED_STOP_STATE_DATABASE_MISSING"):
+        SqliteRuntimeStopSwitchStateStore(path)
+
+
+def test_x2_persisted_stop_metadata_checksum_detects_latch_reset_corruption(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "x2-corrupt-meta.sqlite3"
+    store = SqliteRuntimeStopSwitchStateStore(path)
+    store.trip("MANUAL_STOP:TEST", datetime.now(UTC))
+    db = sqlite3.connect(path)
+    try:
+        db.execute(
+            f"UPDATE {store.META_TABLE} SET has_ever_tripped=0 WHERE singleton=1"
+        )
+        db.commit()
+    finally:
+        db.close()
+
+    with pytest.raises(ValueError, match="X2_PERSISTED_STOP_METADATA_INVALID"):
+        store.load()
+
+
+def test_x2_switch_latches_both_gates_when_persisted_latch_row_is_missing(tmp_path):
+    import sqlite3
+
+    inputs = _safe_inputs()
+    path = tmp_path / "x2-lost-row-switch.sqlite3"
+    store = SqliteRuntimeStopSwitchStateStore(path)
+    store.trip("MANUAL_STOP:TEST", datetime.now(UTC))
+    db = sqlite3.connect(path)
+    try:
+        db.execute(f"DELETE FROM {store.TABLE} WHERE switch_key=?", (store.KEY,))
+        db.commit()
+    finally:
+        db.close()
+
+    guard, engine, *_ = inputs
+    switch = ValidationOnlyRuntimeAutoStopSwitch(
+        risk_guard=guard, risk_engine=engine, state_store=store,
+    )
+    state = switch.snapshot()
+
+    assert state.status == "TRIPPED"
+    assert state.order_admission_blocked is True
+    assert state.risk_guard_latched is True
+    assert state.risk_engine_latched is True
+    assert state.persistence_confirmed is False
+    assert "STOP_STATE_LOAD_FAILED:ValueError" in state.latch_errors
+
+
+def test_x2_store_migrates_pre_checksum_metadata_without_clearing_latch(tmp_path):
+    import sqlite3
+    from pathlib import Path
+
+    path = tmp_path / "x2-legacy-meta.sqlite3"
+    store_class = SqliteRuntimeStopSwitchStateStore
+    path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path)
+    try:
+        db.execute(
+            f"CREATE TABLE {store_class.TABLE} (switch_key TEXT PRIMARY KEY, tripped_at TEXT NOT NULL, "
+            "reasons_json TEXT NOT NULL, updated_at TEXT NOT NULL)"
+        )
+        db.execute(
+            f"CREATE TABLE {store_class.META_TABLE} (singleton INTEGER PRIMARY KEY, has_ever_tripped INTEGER NOT NULL)"
+        )
+        tripped_at = datetime.now(UTC)
+        db.execute(
+            f"INSERT INTO {store_class.TABLE}(switch_key,tripped_at,reasons_json,updated_at) VALUES(?,?,?,?)",
+            (store_class.KEY, tripped_at.isoformat(), '["MANUAL_STOP:LEGACY"]', tripped_at.isoformat()),
+        )
+        db.execute(
+            f"INSERT INTO {store_class.META_TABLE}(singleton,has_ever_tripped) VALUES(1,1)"
+        )
+        db.commit()
+    finally:
+        db.close()
+    Path(str(path) + store_class.MARKER_SUFFIX).write_text(
+        "X2_VALIDATION_ONLY_STATE_STORE_V1\n", encoding="utf-8",
+    )
+
+    migrated = store_class(path)
+    state = migrated.load()
+
+    assert state is not None
+    assert state.reasons == ("MANUAL_STOP:LEGACY",)
+    with sqlite3.connect(path) as db:
+        columns = {row[1] for row in db.execute(f"PRAGMA table_info({store_class.META_TABLE})")}
+    assert "meta_sha256" in columns

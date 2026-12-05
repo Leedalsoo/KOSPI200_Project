@@ -4,9 +4,11 @@ import hashlib
 import json
 import re
 import sqlite3
-from datetime import date
+from datetime import date, datetime
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Callable
+from zoneinfo import ZoneInfo
 
 
 @dataclass(frozen=True)
@@ -55,8 +57,11 @@ class SqliteValidationOnlyAccountRiskStateStore:
 
     TABLE = "a12_validation_only_account_risk_state"
 
-    def __init__(self, path: str | Path) -> None:
+    def __init__(
+        self, path: str | Path, *, current_day_provider: Callable[[], date] | None = None,
+    ) -> None:
         self.path = Path(path)
+        self._current_day_provider = current_day_provider or (lambda: datetime.now(ZoneInfo("Asia/Seoul")).date())
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with sqlite3.connect(self.path, timeout=10) as db:
             db.execute(
@@ -76,6 +81,7 @@ class SqliteValidationOnlyAccountRiskStateStore:
         return self._state is None or self._state.drawdown_stop_latched is True
 
     def load(self) -> PersistedAccountRiskState | None:
+        self._state = None
         with sqlite3.connect(self.path, timeout=10) as db:
             row = db.execute(
                 f"SELECT payload, payload_sha256 FROM {self.TABLE} WHERE singleton=1"
@@ -89,12 +95,17 @@ class SqliteValidationOnlyAccountRiskStateStore:
         if not isinstance(values, dict):
             raise RuntimeError("A12_RISK_STATE_PAYLOAD_INVALID")
         state = PersistedAccountRiskState(**values)
+        if date.fromisoformat(state.period_day) > self._current_day_provider():
+            raise RuntimeError("A12_RISK_STATE_PERIOD_IN_FUTURE")
         self._state = state
         return state
 
     def save(self, state: PersistedAccountRiskState) -> PersistedAccountRiskState:
         if not isinstance(state, PersistedAccountRiskState):
             raise TypeError("A12_RISK_STATE_TYPE_REQUIRED")
+        if date.fromisoformat(state.period_day) > self._current_day_provider():
+            raise ValueError("A12_RISK_STATE_PERIOD_IN_FUTURE")
+        self._state = None
         payload, digest = self._encode(state)
         with sqlite3.connect(self.path, timeout=10, isolation_level=None) as db:
             db.execute("BEGIN IMMEDIATE")

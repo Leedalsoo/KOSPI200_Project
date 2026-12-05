@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -587,7 +588,9 @@ def test_a12_risk_state_store_rejects_calendar_invalid_day_and_week_mismatch(tmp
 
 
 def test_a12_risk_state_store_rejects_day_and_week_period_regression(tmp_path):
-    store = SqliteValidationOnlyAccountRiskStateStore(tmp_path / "risk-state.sqlite3")
+    store = SqliteValidationOnlyAccountRiskStateStore(
+        tmp_path / "risk-state.sqlite3", current_day_provider=lambda: date(2026, 12, 7),
+    )
     store.save(PersistedAccountRiskState(
         period_day="2026-12-07", period_week="2026-W50",
         daily_realized_loss_krw=500_000, weekly_realized_loss_krw=900_000,
@@ -604,7 +607,9 @@ def test_a12_risk_state_store_rejects_day_and_week_period_regression(tmp_path):
 
 
 def test_a12_risk_state_store_allows_only_forward_period_counter_resets(tmp_path):
-    store = SqliteValidationOnlyAccountRiskStateStore(tmp_path / "risk-state.sqlite3")
+    store = SqliteValidationOnlyAccountRiskStateStore(
+        tmp_path / "risk-state.sqlite3", current_day_provider=lambda: date(2026, 12, 7),
+    )
     store.save(PersistedAccountRiskState(
         period_day="2026-12-06", period_week="2026-W49",
         daily_realized_loss_krw=500_000, weekly_realized_loss_krw=900_000,
@@ -658,7 +663,9 @@ def test_a12_risk_state_store_refuses_to_overwrite_corrupt_persisted_state(tmp_p
     import sqlite3
 
     path = tmp_path / "risk-state.sqlite3"
-    store = SqliteValidationOnlyAccountRiskStateStore(path)
+    store = SqliteValidationOnlyAccountRiskStateStore(
+        path, current_day_provider=lambda: date(2026, 12, 7),
+    )
     store.save(PersistedAccountRiskState(
         period_day="2026-12-06", period_week="2026-W49",
         daily_realized_loss_krw=100_000, weekly_realized_loss_krw=200_000,
@@ -680,7 +687,9 @@ def test_a12_risk_state_store_refuses_to_overwrite_corrupt_persisted_state(tmp_p
 
 
 def test_a12_risk_state_store_stop_latch_survives_daily_and_weekly_rollover(tmp_path):
-    store = SqliteValidationOnlyAccountRiskStateStore(tmp_path / "risk-state.sqlite3")
+    store = SqliteValidationOnlyAccountRiskStateStore(
+        tmp_path / "risk-state.sqlite3", current_day_provider=lambda: date(2026, 12, 7),
+    )
     store.save(PersistedAccountRiskState(
         period_day="2026-12-06", period_week="2026-W49",
         daily_realized_loss_krw=2_000_000, weekly_realized_loss_krw=5_000_000,
@@ -694,3 +703,115 @@ def test_a12_risk_state_store_stop_latch_survives_daily_and_weekly_rollover(tmp_
             peak_equity_krw=100_000_000, drawdown_stop_latched=False,
             stop_reason=None,
         ))
+
+
+def test_a12_risk_state_store_rejects_future_period_before_counter_reset(tmp_path):
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+
+    future_day = datetime.now(ZoneInfo("Asia/Seoul")).date() + timedelta(days=1)
+    iso = future_day.isocalendar()
+    store = SqliteValidationOnlyAccountRiskStateStore(tmp_path / "future-risk-state.sqlite3")
+    with pytest.raises(ValueError, match="A12_RISK_STATE_PERIOD_IN_FUTURE"):
+        store.save(PersistedAccountRiskState(
+            period_day=future_day.isoformat(), period_week=f"{iso.year}-W{iso.week:02d}",
+            daily_realized_loss_krw=0, weekly_realized_loss_krw=0,
+            peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+            stop_reason=None,
+        ))
+
+
+def test_a12_risk_state_adapter_fails_closed_for_future_persisted_period(tmp_path):
+    import hashlib
+    import json
+    import sqlite3
+    from datetime import datetime, timedelta
+    from types import SimpleNamespace
+    from zoneinfo import ZoneInfo
+
+    future_day = datetime.now(ZoneInfo("Asia/Seoul")).date() + timedelta(days=1)
+    iso = future_day.isocalendar()
+
+    from application.composition.validation_only_dynamic_risk_gate_adapter import (
+        build_a12_validation_dynamic_risk_gate_adapter,
+    )
+
+    path = tmp_path / "future-risk-state.sqlite3"
+    store = SqliteValidationOnlyAccountRiskStateStore(path)
+    future = PersistedAccountRiskState(
+        period_day=future_day.isoformat(), period_week=f"{iso.year}-W{iso.week:02d}",
+        daily_realized_loss_krw=0, weekly_realized_loss_krw=0,
+        peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+        stop_reason=None,
+    )
+    payload = json.dumps(
+        {
+            "period_day": future.period_day,
+            "period_week": future.period_week,
+            "daily_realized_loss_krw": future.daily_realized_loss_krw,
+            "weekly_realized_loss_krw": future.weekly_realized_loss_krw,
+            "peak_equity_krw": future.peak_equity_krw,
+            "drawdown_stop_latched": future.drawdown_stop_latched,
+            "stop_reason": future.stop_reason,
+        },
+        sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    )
+    with sqlite3.connect(path) as db:
+        db.execute(
+            f"INSERT INTO {store.TABLE}(singleton,payload,payload_sha256) VALUES(1,?,?)",
+            (payload, hashlib.sha256(payload.encode("utf-8")).hexdigest()),
+        )
+
+    adapter = build_a12_validation_dynamic_risk_gate_adapter(risk_state_store=store)
+    result = adapter.evaluate(SimpleNamespace(track_id="track6_daily_tail_insurance"), object(), object())
+
+    assert result.verdict == "VALIDATION_ONLY_RISK_STATE_CORRUPT"
+    assert result.computed_contracts == 0
+    assert result.order_submission_enabled is False
+
+
+def test_a12_risk_state_load_invalidates_cached_entry_permission_when_row_disappears(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "removed-risk-state.sqlite3"
+    store = SqliteValidationOnlyAccountRiskStateStore(path)
+    store.save(PersistedAccountRiskState(
+        period_day="2026-12-06", period_week="2026-W49",
+        daily_realized_loss_krw=0, weekly_realized_loss_krw=0,
+        peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+        stop_reason=None,
+    ))
+    assert store.entry_blocked is False
+    db = sqlite3.connect(path)
+    try:
+        db.execute(f"DELETE FROM {store.TABLE} WHERE singleton=1")
+        db.commit()
+    finally:
+        db.close()
+
+    assert store.load() is None
+    assert store.entry_blocked is True
+
+
+def test_a12_risk_state_load_invalidates_cached_entry_permission_on_checksum_error(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "corrupt-risk-state.sqlite3"
+    store = SqliteValidationOnlyAccountRiskStateStore(path)
+    store.save(PersistedAccountRiskState(
+        period_day="2026-12-06", period_week="2026-W49",
+        daily_realized_loss_krw=0, weekly_realized_loss_krw=0,
+        peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+        stop_reason=None,
+    ))
+    assert store.entry_blocked is False
+    db = sqlite3.connect(path)
+    try:
+        db.execute(f"UPDATE {store.TABLE} SET payload_sha256=? WHERE singleton=1", ("0" * 64,))
+        db.commit()
+    finally:
+        db.close()
+
+    with pytest.raises(RuntimeError, match="A12_RISK_STATE_CHECKSUM_MISMATCH"):
+        store.load()
+    assert store.entry_blocked is True

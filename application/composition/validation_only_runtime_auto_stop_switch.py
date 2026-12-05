@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -73,29 +75,108 @@ class RuntimeStopSwitchStateStore(Protocol):
 
 
 class SqliteRuntimeStopSwitchStateStore:
-    """Durable, append-only validation-only stop latch. There is no reset API."""
+    """Durable append-only X2 latch; missing persisted state fails closed."""
 
     TABLE = "validation_only_runtime_stop_switch"
+    META_TABLE = "validation_only_runtime_stop_switch_meta"
     KEY = "X2"
+    MARKER_SUFFIX = ".initialized"
+
+    @staticmethod
+    def _meta_digest(has_ever_tripped: int) -> str:
+        return hashlib.sha256(f"X2_META_V1:{has_ever_tripped}".encode("ascii")).hexdigest()
 
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
+        self.marker_path = self.path.with_name(self.path.name + self.MARKER_SUFFIX)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self.path, timeout=10) as connection:
+        if self.marker_path.exists():
+            if not self.path.exists():
+                raise RuntimeError("X2_PERSISTED_STOP_STATE_DATABASE_MISSING")
+            with closing(sqlite3.connect(self.path, timeout=10, isolation_level=None)) as connection:
+                connection.execute("BEGIN IMMEDIATE")
+                tables = {
+                    row[0] for row in connection.execute(
+                        "SELECT name FROM sqlite_master WHERE type='table'"
+                    ).fetchall()
+                }
+                if not {self.TABLE, self.META_TABLE}.issubset(tables):
+                    raise RuntimeError("X2_PERSISTED_STOP_STATE_SCHEMA_INVALID")
+                columns = {
+                    row[1] for row in connection.execute(
+                        f"PRAGMA table_info({self.META_TABLE})"
+                    ).fetchall()
+                }
+                if "meta_sha256" not in columns:
+                    meta_rows = connection.execute(
+                        f"SELECT singleton,has_ever_tripped FROM {self.META_TABLE}"
+                    ).fetchall()
+                    if len(meta_rows) != 1 or meta_rows[0][0] != 1 or meta_rows[0][1] not in (0, 1):
+                        raise RuntimeError("X2_PERSISTED_STOP_METADATA_INVALID")
+                    connection.execute(
+                        f"ALTER TABLE {self.META_TABLE} ADD COLUMN meta_sha256 TEXT"
+                    )
+                    connection.execute(
+                        f"UPDATE {self.META_TABLE} SET meta_sha256=? WHERE singleton=1",
+                        (self._meta_digest(meta_rows[0][1]),),
+                    )
+                connection.execute("COMMIT")
+            return
+
+        # First initialization or migration from the pre-marker schema. The
+        # metadata row remembers whether an X2 latch has ever been persisted.
+        with closing(sqlite3.connect(self.path, timeout=10, isolation_level=None)) as connection:
+            connection.execute("BEGIN IMMEDIATE")
             connection.execute(
                 f"CREATE TABLE IF NOT EXISTS {self.TABLE} ("
                 "switch_key TEXT PRIMARY KEY, tripped_at TEXT NOT NULL, "
                 "reasons_json TEXT NOT NULL, updated_at TEXT NOT NULL)"
             )
+            connection.execute(
+                f"CREATE TABLE IF NOT EXISTS {self.META_TABLE} ("
+                "singleton INTEGER PRIMARY KEY CHECK(singleton=1), "
+                "has_ever_tripped INTEGER NOT NULL CHECK(has_ever_tripped IN (0,1)), "
+                "meta_sha256 TEXT NOT NULL)"
+            )
+            meta = connection.execute(
+                f"SELECT has_ever_tripped,meta_sha256 FROM {self.META_TABLE} WHERE singleton=1"
+            ).fetchone()
+            if meta is None:
+                existing = connection.execute(
+                    f"SELECT 1 FROM {self.TABLE} WHERE switch_key=?", (self.KEY,)
+                ).fetchone()
+                has_ever_tripped = 1 if existing is not None else 0
+                connection.execute(
+                    f"INSERT INTO {self.META_TABLE}(singleton,has_ever_tripped,meta_sha256) VALUES(1,?,?)",
+                    (has_ever_tripped, self._meta_digest(has_ever_tripped)),
+                )
+            connection.execute("COMMIT")
+        try:
+            with self.marker_path.open("x", encoding="utf-8") as marker:
+                marker.write("X2_VALIDATION_ONLY_STATE_STORE_V1\n")
+        except FileExistsError:
+            pass
 
     def load(self) -> PersistedRuntimeStopState | None:
-        with sqlite3.connect(self.path, timeout=10) as connection:
+        with closing(sqlite3.connect(self.path, timeout=10)) as connection:
+            meta = connection.execute(
+                f"SELECT has_ever_tripped,meta_sha256 FROM {self.META_TABLE} WHERE singleton=1"
+            ).fetchone()
+            if (
+                meta is None or meta[0] not in (0, 1)
+                or meta[1] != self._meta_digest(meta[0])
+            ):
+                raise ValueError("X2_PERSISTED_STOP_METADATA_INVALID")
             row = connection.execute(
                 f"SELECT tripped_at, reasons_json FROM {self.TABLE} WHERE switch_key = ?",
                 (self.KEY,),
             ).fetchone()
         if row is None:
+            if meta[0] == 1:
+                raise ValueError("X2_PERSISTED_STOP_LATCH_MISSING")
             return None
+        if meta[0] != 1:
+            raise ValueError("X2_PERSISTED_STOP_METADATA_MISMATCH")
         reasons = json.loads(row[1])
         if not isinstance(reasons, list) or not reasons or any(not str(x).strip() for x in reasons):
             raise ValueError("X2_PERSISTED_STOP_REASONS_INVALID")
@@ -110,12 +191,24 @@ class SqliteRuntimeStopSwitchStateStore:
             raise ValueError("X2_STOP_REASON_REQUIRED")
         if tripped_at.tzinfo is None or tripped_at.utcoffset() is None:
             raise ValueError("X2_STOP_TIMESTAMP_TIMEZONE_REQUIRED")
-        with sqlite3.connect(self.path, timeout=10, isolation_level=None) as connection:
+        with closing(sqlite3.connect(self.path, timeout=10, isolation_level=None)) as connection:
             connection.execute("BEGIN IMMEDIATE")
+            meta = connection.execute(
+                f"SELECT has_ever_tripped,meta_sha256 FROM {self.META_TABLE} WHERE singleton=1"
+            ).fetchone()
+            if (
+                meta is None or meta[0] not in (0, 1)
+                or meta[1] != self._meta_digest(meta[0])
+            ):
+                raise RuntimeError("X2_PERSISTED_STOP_METADATA_INVALID")
             row = connection.execute(
                 f"SELECT tripped_at, reasons_json FROM {self.TABLE} WHERE switch_key = ?",
                 (self.KEY,),
             ).fetchone()
+            if row is None and meta[0] == 1:
+                raise RuntimeError("X2_PERSISTED_STOP_LATCH_MISSING")
+            if row is not None and meta[0] != 1:
+                raise RuntimeError("X2_PERSISTED_STOP_METADATA_MISMATCH")
             if row is None:
                 original_time = tripped_at
                 reasons = [normalized]
@@ -127,12 +220,18 @@ class SqliteRuntimeStopSwitchStateStore:
             else:
                 original_time = datetime.fromisoformat(str(row[0]))
                 reasons = json.loads(row[1])
+                if not isinstance(reasons, list) or not reasons:
+                    raise ValueError("X2_PERSISTED_STOP_REASONS_INVALID")
                 if normalized not in reasons:
                     reasons.append(normalized)
                     connection.execute(
                         f"UPDATE {self.TABLE} SET reasons_json = ?, updated_at = ? WHERE switch_key = ?",
                         (json.dumps(reasons), datetime.now(UTC).isoformat(), self.KEY),
                     )
+            connection.execute(
+                f"UPDATE {self.META_TABLE} SET has_ever_tripped=1,meta_sha256=? WHERE singleton=1",
+                (self._meta_digest(1),)
+            )
             connection.execute("COMMIT")
         return PersistedRuntimeStopState(original_time, tuple(reasons))
 
