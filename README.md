@@ -1,3 +1,15 @@
+## A12 current state (2026-12-05 KST) — X2 latch sequential handoff checkpoint 10
+
+Decision: `VALIDATION_ONLY_PASS(scope=X2-latched S6→S9 sequential allocator handoff guard)` / `NOT_READY_FOR_LIVE`.
+
+- Test-first reproduced a defect: with X2 already `LATCHED`, valid S6 flat evidence still advanced the sequential allocator to S9. `_advance_sequential_allocator_if_flat()` now checks the stop-switch snapshot first; non-`ARMED` state prevents handoff, and snapshot-read failure latches X2 and fails closed.
+- Added `test_a12_x2_latched_runtime_does_not_advance_s6_allocator_to_s9`. Existing stop-switch test double now models `snapshot()`; Fresh11 RiskGate test double now includes `last_dynamic_risk_result=None` (interface compatibility only).
+- Focused sequential Runtime/auto-stop/RiskGate: **51 passed / 0 failed / 0 skipped**. Full repository pytest: **2,020 passed / 0 failed / 0 skipped** after 97 SHA-verified temporary synthetic/accepted fixtures were restored from preserved sources. All 97 temporary copies were removed after the run; originals unchanged. Restore manifest SHA-256: `7C7909E3F7F58FA17BE96C92AD8722B1254E7471350D89F3B8F52BAB46838C5F`.
+- `compileall`, targeted Ruff F63/F7/F82 and diff-check PASS. Code/test commit `35adbed30cd325a53108144f2abaac72285eb4ee`.
+- No.2005 latest approval remains A12 validation-only; no real account/Live/API/order/credential/collection/operations. Account risk null/fail-closed (0 pairs), S9 unapproved/disabled. Existing two untracked lock files and Root dirty items preserved. `NOT_READY_FOR_LIVE`.
+- Detailed report: `docs/A12_X2_LATCHED_SEQUENTIAL_HANDOFF_CHECKPOINT10_20261205.md`. Stop after checkpoint 10 and await user confirmation.
+
+Historical checkpoints follow.
 ## A12 current state (2026-12-05 KST) ? S6 pair missing-freshness checkpoint 8
 
 Decision: `VALIDATION_ONLY_PASS(scope=S6 sequential pair atomicity when one synthetic leg has no freshness verdict)`; overall `NOT_READY_FOR_LIVE`.
