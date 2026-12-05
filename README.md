@@ -1,3 +1,15 @@
+## A12 current state (2026-12-05 KST) — checkpoint 14: S6 contract-pair multiplier boundary
+
+Decision: VALIDATION_ONLY_PASS(scope=S6 contract source rejects mixed standard/Mini and legacy synthetic 100,000 multiplier pairs) / NOT_READY_FOR_LIVE.
+
+- Added two regression tests to tests/application/composition/test_track6_option_contract_source.py. Mixed standard 250,000 / Mini 50,000 legs and legacy synthetic 100,000 / 100,000 legs are not selected by either select() or select_ranked_candidates().
+- New tests: 2 passed. Focused S6 contract/marks, dynamic-risk, sequential allocator, option lineage, X2 admission and shared StrategyHub suite: 136 passed / 0 failed / 0 skipped.
+- Full repository pytest: 2,025 passed / 0 failed / 0 skipped in 199.58s. compileall and git diff --check PASS.
+- Ruff on changed and directly related Track6 files: PASS. A broader F63,F7,F82 scan across application/core/environments/contracts/shared/tests reports 13 pre-existing F821 undefined-name findings in unrelated files; no such finding in the changed/related files. No unrelated lint defects were changed.
+- No production source defect reproduced; test-only change. Code commit e95aeffc97455725bebc9597b29769cab38cadc8 pushed non-force to A12 work branch and origin/Project200; both remote refs verified at the same SHA.
+- Existing No.1534 data registry inputs: 97/97 target files and preserved source files match their recorded SHA-256. No copies were needed or created for this run. Two existing untracked runtime lock artifacts and the Root dirty/untracked state remain untouched.
+- Standard multiplier 250,000 and Mini 50,000 remain documented validation references; this test does not certify actual KIS Option Master/account responses. S9 v0.3 remains unapproved/disabled. Capital/account risk remain null/fail-closed (0 approved pairs).
+- No real account, Live/REAL_VTS, API, order, credentials, .env, collector, new collection, scheduler, or operations setting was accessed or changed.
 ## A12 current state (2026-12-05 KST) — checkpoint 13: X2 composite admission fail-closed
 
 Decision: `VALIDATION_ONLY_PASS(scope=X2 admission overlay denies orders even when both underlying latch operations fail)` / `NOT_READY_FOR_LIVE`.
