@@ -4,7 +4,12 @@
 
 `VALIDATION_ONLY_PASS(scope=legacy X2 stop latch remains recoverable when external-anchor migration cannot write its destination)` / `NOT_READY_FOR_LIVE`.
 
-## Commits and baseline`r`n`r`n- Test commit: `bd5eb7905ddffc4482fea7bbcfe08d34bf0bc62b` (test-only).`r`n- Documentation commit: recorded after this report is committed.`r`n- `docs/CURRENT_BASELINE_V2.md` SHA-256: `0B2F55EBC98CA5AC823F54E519AF1B17D393B3DB6080B7079C4215783679176E`.`r`n`r`n## Test added
+## Commits and baseline
+
+- Test commit: `bd5eb7905ddffc4482fea7bbcfe08d34bf0bc62b` (test-only).
+- `docs/CURRENT_BASELINE_V2.md` SHA-256: `0B2F55EBC98CA5AC823F54E519AF1B17D393B3DB6080B7079C4215783679176E`.
+
+## Test added
 
 - Added `test_t10_x2_failed_external_anchor_migration_preserves_legacy_trip` to `tests/application/run_hub/test_validation_only_s2_session_factory.py`.
 - The test initializes the legacy sibling anchor, persists a synthetic X2 trip, then makes the configured external anchor root a regular file so the migration destination cannot be created.
