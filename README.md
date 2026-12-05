@@ -1,3 +1,13 @@
+## A12 current state (2026-12-05 KST) — checkpoint 17: S6 rank-6 preflight fallback
+
+Decision: VALIDATION_ONLY_PASS(scope=S6 rank-6 fallback is selected only when rank 5 is unavailable during preflight) / BLOCKED_FULL_SUITE_VALIDATION / NOT_READY_FOR_LIVE.
+
+- Added a strategy-level evaluate_buy regression with only rank-6 available while lifecycle preference remains first_rank=5. The strategy performs the rank-5 preflight miss, selects rank 6, emits RANK:6, binds rank-6 PUT/CALL identities, and persists selected_rank=6 before returning the signal.
+- Focused S6 strategy/lifecycle/spec tests: 35 passed / 0 failed / 0 skipped. compileall, related-file Ruff F63/F7/F82, and git diff --check PASS.
+- No production source defect reproduced; test-only change. Test commit 751bf5cc19025832caacb5b9c9440235bdc98b3f pushed to the A12 work branch only.
+- Full-suite status remains BLOCKED_FULL_SUITE_VALIDATION from checkpoint 16: 2,028 collected tests but no complete pytest result. Project200 remains 657866ce5867cf120fa87961460152a024fce805; no Project200 push.
+- Existing untracked pytest error files and runtime lock artifacts are preserved; No.1534 registry data SHA remains 97/97.
+- Capital/account risk remain null/fail-closed (0 approved pairs). S9 v0.3 remains unapproved/disabled. No real account, Live/REAL_VTS, API, order, credentials, .env, collector, new collection, scheduler, or operations setting was accessed or changed.
 ## A12 current state (2026-12-05 KST) — checkpoint 16: S6 strategy rank-5 entry path
 
 Decision: BLOCKED_FULL_SUITE_VALIDATION / VALIDATION_ONLY_TEST_PASS(scope=S6 evaluate_buy selects configured rank 5 and persists lifecycle state before signal) / NOT_READY_FOR_LIVE.
