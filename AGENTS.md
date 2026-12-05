@@ -1,3 +1,16 @@
+## A12 current state (2026-12-05 KST) ? checkpoint 19: S6 rank-6 restart reconciliation mismatch guard
+
+Decision: `VALIDATION_ONLY_PASS(scope=S6 restored rank-6 lifecycle remains blocked when authoritative order identity reconciliation fails)` / `NOT_READY_FOR_LIVE`.
+
+- Extended `test_sequential_s6_entry_falls_back_to_rank6_only_when_rank5_is_unavailable`: after process restart restores rank 6, a synthetic authoritative reconciliation with `order_ids_match=False` returns `BLOCKED / TRACK6_ORDER_ID_RECONCILIATION_FAILED`; lifecycle remains `RECONCILIATION_REQUIRED`, selected rank remains 6, and `evaluate_buy()` continues to emit no signal.
+- Focused Track6 strategy/lifecycle/contract tests: 39 passed / 0 failed / 0 skipped. New assertion is included in the rank-6 restart test.
+- Full repository pytest, single-process authoritative run: 2,028 passed / 0 failed / 0 skipped in 195.43s. Two earlier overlapping runs are invalid diagnostics only: concurrent pytest cleanup of shared S9 SQLite validation state caused Windows file-lock / missing-table errors. They are not counted as code failures or passes; single-process run completed cleanly.
+- `py -m compileall -q application core environments tests`, Ruff F63/F7/F82 on changed/related Track6 files, and `git diff --check`: PASS. No production source defect reproduced; test-only checkpoint.
+- Test commit: `3e9f820bb648ca01556b68924320895724b84aa8`. Documentation commit follows separately. Work branch: `work/q25-a12-strategy-validation-20261205`.
+- Capital/account risk remain null and fail-closed (0 approved pairs); S6 remains first candidate; S9 v0.3 remains draft/unapproved/disabled. Actual KIS Option Master/account/provider state is not certified. No real account, Live/REAL_VTS, KIS/provider/order API, credentials, .env, collector restart, new collection, scheduler or operations setting was accessed or changed. Overall `NOT_READY_FOR_LIVE`.
+
+Detailed report: `docs/A12_S6_RANK6_RESTART_RECONCILIATION_GUARD_CHECKPOINT19_20261205.md`.
+
 ## A12 current state (2026-12-05 KST) — checkpoint 18: S6 rank-6 restart restore
 
 Decision: VALIDATION_ONLY_PASS(scope=S6 rank-6 selection and contract identities restore after process restart; no re-entry before reconciliation) / NOT_READY_FOR_LIVE.
