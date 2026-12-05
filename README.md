@@ -1,3 +1,16 @@
+## A12 current state (2026-12-05 KST) ? S6 pair dynamic-risk boundary checkpoint 6
+
+Decision: `VALIDATION_ONLY_PASS(scope=S6 pair-level dynamic-risk boundary: null, over-budget, exact-budget)`; overall `NOT_READY_FOR_LIVE`.
+
+- Reconciled latest No.2005/No.2004/No.2003. A-3-1~A-3-6 remain completed only in validation-only scope; not repeated. Latest user Notion comment requires A12 to proceed one step at a time and report before the next step.
+- Added an exact-budget case to `test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9`: null policy denies; 300,000 + 300,000 KRW against 500,000 KRW rejects both before routing; 250,000 + 250,000 KRW at exactly 500,000 KRW is not rejected as over budget and routes two virtual legs in isolated pytest temporary stores.
+- Focused dynamic-risk/RiskGate/S6-S9 stress/pair E2E/Track6/multi-leg identity suite: **72 passed / 0 failed / 0 skipped**. Compileall, targeted Ruff F63/F7/F82 and diff-check PASS. Regression-only checkpoint; no additional source defect reproduced.
+- Test commit `d397c0204df9b1771a670889071439f6ba8d1443` pushed to `work/q25-a12-strategy-validation-20261205`; remote HEAD verified. Project200 remains `c11e27b895cb4968b40bf5e5189d8abcffe5f65c`; full zero-skip suite was not run, so no Project200 push.
+- Detailed report: `docs/A12_S6_PAIR_DYNAMIC_RISK_BOUNDARY_CHECKPOINT6_20261205.md`.
+- Account capital/risk remain null/fail-closed, 0 approved pairs; S6 first; S9 v0.3 draft/unapproved/disabled. No Live/account/API/real orders/credentials/collector/scheduler/new collection touched.
+
+Historical checkpoints follow.
+
 ## A12 current state (2026-12-05 KST) ? S6 pair-level dynamic-risk checkpoint 5
 
 Decision: `NOT_READY_FOR_LIVE`; `VALIDATION_ONLY_PASS(scope=S6 sequential Runtime pair-level dynamic stress-budget enforcement)`.
