@@ -264,6 +264,45 @@ def test_x2_unavailable_state_store_trips_fail_closed():
 
 
 
+def test_x2_trip_persistence_failure_still_latches_both_admission_gates(tmp_path):
+    inputs = _safe_inputs()
+    durable_store = SqliteRuntimeStopSwitchStateStore(tmp_path / "trip-persist-failure.sqlite3")
+
+    class FailingTripStore:
+        def load(self):
+            return durable_store.load()
+
+        def trip(self, reason, tripped_at):
+            raise OSError("synthetic persistence failure after healthy initialization")
+
+    switch = ValidationOnlyRuntimeAutoStopSwitch(
+        risk_guard=inputs[0],
+        risk_engine=inputs[1],
+        state_store=FailingTripStore(),
+    )
+    before = switch.snapshot()
+    assert before.status == "ARMED"
+    assert before.persistence_confirmed is True
+    assert before.order_admission_blocked is False
+
+    state = switch.trip("SYNTHETIC_TRIP_PERSISTENCE_FAILURE")
+
+    assert state.status == "TRIPPED"
+    assert state.reasons == ("SYNTHETIC_TRIP_PERSISTENCE_FAILURE",)
+    assert state.persistence_confirmed is False
+    assert state.latch_confirmed is True
+    assert state.risk_guard_latched is True
+    assert state.risk_engine_latched is True
+    assert state.order_admission_blocked is True
+    assert "STOP_STATE_PERSIST_FAILED:OSError" in state.latch_errors
+
+    approved, token, reason = RiskGate(
+        inputs[1], risk_guard_status_source=inputs[0],
+    ).admit_order(SimpleNamespace(qty=1), account=None)
+    assert approved is False
+    assert token is None
+    assert "RISK_GUARD_BLOCKED:KILL_SWITCH_ENGAGED" in (reason or "")
+
 def test_x2_reports_latch_failure_when_both_admission_gates_cannot_be_engaged(tmp_path):
     class BrokenGuard:
         def engage(self, reason):
