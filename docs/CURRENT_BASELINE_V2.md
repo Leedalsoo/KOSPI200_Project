@@ -1,3 +1,11 @@
+## A12 CHECKPOINT 27 CURRENT STATUS (2026-12-06 KST)
+
+S6 account-equity high-water mark now persists max(previous_peak_equity, current_equity) before drawdown calculation. RED reproduced; subsequent 10% decline from the new peak latches stop and blocks with zero contracts. Focused 154 passed; full pytest 2,059 passed / 0 failed / 0 skipped (201.75s); compileall, changed-file Ruff F63/F7/F82, diff-check PASS. Code commit 44392e10787d65fb539df439e22cb01d0fd92cf8 is pushed and verified on Project200/work branch. Phase B remains unapproved; no Phase B/live/account/API/order/credential/collector/new-collection work. S6 validation-only; S9 disabled; actual account admission 0 pairs; NOT_READY_FOR_LIVE.
+
+The status above supersedes conflicting older A11/A12 summaries below. A-5-1 was completed using ChatGPT adversarial review under explicit user approval, not an external independent review; A-5-2 fixes are complete; A-5-3 closeout is recorded.
+
+---
+
 ## 2026-12-06 A11 A-5 closeout / A12 Phase B draft
 
 Latest code commit: `955ed2531d82d2db1f7ae8eeecd2c1240615093f` (Project200 and work branch match). A-5-1 `USER_APPROVED_CHATGPT_ADVERSARIAL_REVIEW_COMPLETE`; A-5-2 `VALIDATION_ONLY_PASS_WITH_REMAINING_LIMITATIONS`. Fixed future-dated daily/weekly reset, X2 latch row/database loss re-arm, and stale cached risk state. Full pytest: **2,058 passed / 0 failed / 0 skipped**; compileall, scoped Ruff F63/F7/F82, diff-check PASS. Reports: `docs/A11_CHATGPT_ADVERSARIAL_REVIEW_A5_1_A5_2_20261206.md`, `docs/A11_PHASE_A_CLOSEOUT_CURRENT_20261206.md`. A12 Phase B instruction `docs/A12_PHASE_B_EXECUTION_INSTRUCTION_DRAFT_20261206.md` is draft only; the user will separately approve Phase B. No Phase B execution. Residual: KIS account/Option Master/provider/fees/margin/slippage unverified; X2 DB+sidecar simultaneous local loss needs separate backup/anchor; `NOT_READY_FOR_LIVE`.

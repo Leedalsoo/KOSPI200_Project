@@ -1,3 +1,7 @@
+## A12 CHECKPOINT 27 CURRENT STATUS (2026-12-06 KST)
+
+S6 persisted high-water mark fix: full pytest 2,059 passed / 0 failed / 0 skipped; focused 154 passed. Code commit 44392e10787d65fb539df439e22cb01d0fd92cf8 pushed to Project200/work branch. Phase B remains unapproved; S6 validation-only, S9 disabled, account admission 0 pairs, NOT_READY_FOR_LIVE.
+
 ## Latest A11/A12 status (2026-12-06 KST)
 
 A-5-1 ChatGPT adversarial review accepted by user; A-5-2 fixes completed. Three defects fixed: future-dated risk period reset, X2 persisted latch loss/re-arm, stale cached risk-state admission. Full pytest **2,058 passed / 0 failed / 0 skipped**; compileall, scoped Ruff F63/F7/F82, diff-check PASS. Code commit: `955ed2531d82d2db1f7ae8eeecd2c1240615093f`, pushed to Project200 and work branch. Reports: `docs/A11_CHATGPT_ADVERSARIAL_REVIEW_A5_1_A5_2_20261206.md`, `docs/A11_PHASE_A_CLOSEOUT_CURRENT_20261206.md`. Phase B A12 instruction is draft only; user will separately approve. No Phase B, Live, account, credential, or order API work was performed. `NOT_READY_FOR_LIVE`.
