@@ -3479,3 +3479,12 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - A-3-4/A-3-5/A-3-6 validation-only code commit 4dc8f7336590743ae930ee39e34bdcdb911756ef was non-force pushed to origin/Project200; remote HEAD was verified at the same SHA.
 
 - Historical multiplier reconciliation: KRX used KRW 100,000 as the old standard option multiplier before 2012; it phased to KRW 500,000 from 2012-03-09 and fully applied 500,000 by 2012-06-15. On 2017-03-27 KRX reduced standard KOSPI200 options 500,000 → 250,000 and Mini options 100,000 → 50,000. The current KRX rule is 250,000 / 50,000. The KIS English page still showing 100,000 is stale; the S9 100,000 fixture remains synthetic-only. Direct fixture origin is unproven.
+
+## A12 checkpoint 9 — S6 pair gate + shared Bridge lifecycle replay (2026-12-05)
+
+- S6 sequential pair E2E: 5 passed / 0 failed / 0 skipped. Shared Virtual Bridge lifecycle/outbox/cancel/close regression: 17 passed / 0 failed / 0 skipped. Includes partial-fill progression, cancel-race late partial fill, duplicate execution replay idempotency, conflicting execution payload rejection, synthetic U19 reconciliation and unresolved-outbox restart fail-closed.
+- Initial Fresh31 2 failures were missing accepted runtime-v2 fixture inputs, not code failures. Restored 3 files temporarily from preserved Q25_A8_R10 only after SHA-256 verification (3/3 match), ran tests successfully, then removed temporary copies; preserved source unchanged.
+- compileall, targeted Ruff F63/F7/F82, diff-check PASS. No source defect reproduced; no source/test change.
+- A12 work branch only. Project200 remains c11e27b895cb4968b40bf5e5189d8abcffe5f65c; full zero-skip repository suite not run. Existing lock artifacts and Root dirty items preserved.
+- Account risk null/fail-closed (0 pairs); S9 unapproved/disabled. No real account, Live/API/order/credentials/collector/new collection/operations touched. `NOT_READY_FOR_LIVE`; stop pending confirmation before checkpoint 10.
+- Detail: `docs/A12_S6_PAIR_BRIDGE_LIFECYCLE_CHECKPOINT9_20261205.md`.

@@ -1,3 +1,13 @@
+## A12 current state (2026-12-05 KST) — checkpoint 9: S6 pair + shared Bridge lifecycle
+
+Decision: `VALIDATION_ONLY_PASS(scope=S6 pair admission regression + shared Virtual Bridge lifecycle replay)` / overall `NOT_READY_FOR_LIVE`.
+
+- S6 sequential pair E2E: **5 passed / 0 failed / 0 skipped**. Shared Virtual Bridge lifecycle/outbox/cancel/close regression: **17 passed / 0 failed / 0 skipped**. The shared Bridge tests cover partial-fill progression, cancel-race late partial fill, duplicate replay idempotency, conflicting execution payload rejection and synthetic U19 reconciliation; they are not evidence of a live provider.
+- Fresh31 initially failed 2 tests because the accepted runtime-v2 fixture directory was absent. Three preserved Q25_A8_R10 files were SHA-256 checked (3/3), temporarily copied, tests passed, and temporary copies removed. Preserved originals unchanged.
+- `compileall`, targeted Ruff F63/F7/F82, `git diff --check`: PASS. No source defect reproduced; no source/test code changed.
+- Documentation-only checkpoint. A12 work branch only; Project200 remains `c11e27b895cb4968b40bf5e5189d8abcffe5f65c` because the full repository zero-skip gate was not run. Two existing untracked runtime lock files and Root dirty items preserved.
+- Account risk null/fail-closed (0 approved pairs); S9 unapproved/disabled. No real account, Live/API/order/credentials/collector/new collection/operations touched. `NOT_READY_FOR_LIVE`.
+- Detailed report: `docs/A12_S6_PAIR_BRIDGE_LIFECYCLE_CHECKPOINT9_20261205.md`. Stop and await user confirmation before checkpoint 10.
 ## A12 current state (2026-12-05 KST) ? S6 pair missing-freshness checkpoint 8
 
 Decision: `VALIDATION_ONLY_PASS(scope=S6 sequential pair atomicity when one synthetic leg has no freshness verdict)`; overall `NOT_READY_FOR_LIVE`.
