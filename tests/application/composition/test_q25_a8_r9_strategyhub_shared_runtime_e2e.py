@@ -1151,7 +1151,7 @@ def test_a11_s6_pair_is_denied_by_dynamic_risk_before_virtual_oms_when_account_p
     assert loop.multi_leg_bridge.risk_gate.last_evaluation_result.decision == "DENY"
 
 
-@pytest.mark.parametrize("risk_mode", ("null", "synthetic_pair_over_budget"))
+@pytest.mark.parametrize("risk_mode", ("null", "synthetic_pair_over_budget", "synthetic_pair_at_budget"))
 def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path, monkeypatch, risk_mode):
     from application.composition.validation_only_runtime_auto_stop_switch import (
         PersistedRuntimeStopState,
@@ -1231,7 +1231,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
     execution_gate = Track6SyntheticExecutionGate(
         dataset=dataset, manifest_path="reports/synth/Q25_A2_1_S6_SYN_EVT_MANIFEST_20261102.json",
     )
-    if risk_mode == "synthetic_pair_over_budget":
+    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget"}:
         def bind_synthetic_provenance(snapshot):
             provenance = DataProvenance(
                 source_kind="SYNTHETIC_SUPPLEMENT",
@@ -1263,7 +1263,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
             provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "placeholder-market", "0" * 64),
         ))
         synthetic_contract = bind_synthetic_provenance(ContractRiskInput(
-            stress_loss_per_contract_krw=300_000,
+            stress_loss_per_contract_krw=(250_000 if risk_mode == "synthetic_pair_at_budget" else 300_000),
             premium_per_contract_krw=100_000,
             margin_per_contract_krw=100_000,
             provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "placeholder-contract", "0" * 64),
@@ -1339,7 +1339,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
         )
 
     loop.multi_leg_plan_resolver = plan_resolver
-    if risk_mode == "synthetic_pair_over_budget":
+    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget"}:
         def freshness(plan, leg, identity, command):
             observed_at = datetime.fromisoformat(entry_tick.timestamp)
             instrument_id = str(getattr(command, "instrument_id", "") or identity.instrument_id)
@@ -1374,7 +1374,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
             assert dynamic_result.verdict == "VALIDATION_ONLY_POLICY_UNSET"
             assert dynamic_result.computed_contracts == 0
             assert loop.multi_leg_bridge.risk_gate.last_evaluation_result.decision == "DENY"
-        else:
+        elif risk_mode == "synthetic_pair_over_budget":
             assert set(risk_inputs_seen) == {"put", "call"}
             assert dynamic_result.verdict == "VALIDATION_ONLY_ALLOW"
             assert dynamic_result.computed_contracts == 1
@@ -1387,5 +1387,14 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
             }
             assert result.routed == 0
             assert result.execution_ids == ()
+        else:
+            assert set(risk_inputs_seen) == {"put", "call"}
+            assert dynamic_result.verdict == "VALIDATION_ONLY_ALLOW"
+            assert dynamic_result.computed_contracts == 1
+            assert dynamic_result.estimated_stress_loss_krw == 250_000
+            reports = loop.multi_leg_bridge.group_reports(f"{run_id}-PAIR")
+            assert len(reports) == 2
+            assert all(report.rejected_reason != "DYNAMIC_RISK_GROUP_STRESS_LOSS_EXCEEDS_BUDGET" for report in reports)
+            assert result.routed == 2
     finally:
         loop.close()
