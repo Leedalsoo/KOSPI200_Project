@@ -372,10 +372,16 @@ class Track6OrderLifecycle:
         original = self.snapshot
         before = deepcopy(original)
         self.snapshot = deepcopy(original)
-        action = self._complete_restart_reconciliation_staged(
-            open_orders=open_orders, positions=positions,
-            order_ids_match=order_ids_match,
-        )
+        try:
+            action = self._complete_restart_reconciliation_staged(
+                open_orders=open_orders, positions=positions,
+                order_ids_match=order_ids_match,
+            )
+        except Exception:
+            # Malformed authoritative payloads can raise during normalization.
+            # Never leave the lifecycle pointing at the uncommitted staged copy.
+            self.snapshot = original
+            raise
         committed = self.snapshot if action.kind == "RECONCILED" else before
         original.__dict__.clear()
         original.__dict__.update(committed.__dict__)
