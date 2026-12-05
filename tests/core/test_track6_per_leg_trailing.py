@@ -538,3 +538,24 @@ def test_sequential_s6_entry_falls_back_to_rank6_only_when_rank5_is_unavailable(
         assert store.load_latest()["snapshot"]["selected_rank"] == 6
     finally:
         strategy.close_validation_lifecycle()
+
+    restarted = Track6DailyTailInsurance(
+        runtime_config_verified=True,
+        risk_limits_available=True,
+        lifecycle_config=Track6LifecycleConfig(first_rank=5, timeout_split="per_order"),
+        lifecycle_state_store=store,
+        lifecycle_run_id=run_id,
+    )
+    try:
+        restarted.initialize(context)
+
+        assert restarted.lifecycle is not None
+        assert restarted.lifecycle.snapshot.selected_rank == 6
+        assert restarted.lifecycle.snapshot.status.value == "RECONCILIATION_REQUIRED"
+        assert restarted.state.bought_date == "20261102"
+        assert restarted.state.put_instrument_id == rank6_put_id
+        assert restarted.state.call_instrument_id == rank6_call_id
+        assert restarted.evaluate_buy(context) == ()
+        assert store.load_latest()["snapshot"]["selected_rank"] == 6
+    finally:
+        restarted.close_validation_lifecycle()
