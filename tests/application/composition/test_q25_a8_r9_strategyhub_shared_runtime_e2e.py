@@ -1151,7 +1151,7 @@ def test_a11_s6_pair_is_denied_by_dynamic_risk_before_virtual_oms_when_account_p
     assert loop.multi_leg_bridge.risk_gate.last_evaluation_result.decision == "DENY"
 
 
-@pytest.mark.parametrize("risk_mode", ("null", "synthetic_pair_over_budget", "synthetic_pair_at_budget"))
+@pytest.mark.parametrize("risk_mode", ("null", "synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale"))
 def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path, monkeypatch, risk_mode):
     from application.composition.validation_only_runtime_auto_stop_switch import (
         PersistedRuntimeStopState,
@@ -1231,7 +1231,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
     execution_gate = Track6SyntheticExecutionGate(
         dataset=dataset, manifest_path="reports/synth/Q25_A2_1_S6_SYN_EVT_MANIFEST_20261102.json",
     )
-    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget"}:
+    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale"}:
         def bind_synthetic_provenance(snapshot):
             provenance = DataProvenance(
                 source_kind="SYNTHETIC_SUPPLEMENT",
@@ -1339,14 +1339,25 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
         )
 
     loop.multi_leg_plan_resolver = plan_resolver
-    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget"}:
+    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale"}:
+        freshness_seen = []
+
         def freshness(plan, leg, identity, command):
+            freshness_seen.append(leg.leg_id)
             observed_at = datetime.fromisoformat(entry_tick.timestamp)
             instrument_id = str(getattr(command, "instrument_id", "") or identity.instrument_id)
             symbol = str(getattr(command, "broker_symbol", "") or instrument_id)
             return FreshnessVerdict(
-                status=FreshnessStatus.FRESH,
-                reason="A12_SYNTHETIC_PAIR_RISK_TEST_ONLY",
+                status=(
+                    FreshnessStatus.STALE
+                    if risk_mode == "synthetic_pair_one_leg_stale" and leg.leg_id == "put"
+                    else FreshnessStatus.FRESH
+                ),
+                reason=(
+                    "A12_SYNTHETIC_ONE_LEG_STALE"
+                    if risk_mode == "synthetic_pair_one_leg_stale" and leg.leg_id == "put"
+                    else "A12_SYNTHETIC_PAIR_RISK_TEST_ONLY"
+                ),
                 policy_version="A12-PAIR-RISK-TEST-v1",
                 source="DERIVED_SCENARIO_TEST_FIXTURE",
                 tr_id="SYNTHETIC-REPLAY-TEST",
@@ -1384,6 +1395,17 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
             assert all(report.status == "REJECTED" for report in reports)
             assert {report.rejected_reason for report in reports} == {
                 "DYNAMIC_RISK_GROUP_STRESS_LOSS_EXCEEDS_BUDGET"
+            }
+            assert result.routed == 0
+            assert result.execution_ids == ()
+        elif risk_mode == "synthetic_pair_one_leg_stale":
+            assert set(risk_inputs_seen) == {"put", "call"}
+            assert set(freshness_seen) == {"put", "call"}
+            reports = loop.multi_leg_bridge.group_reports(f"{run_id}-PAIR")
+            assert len(reports) == 2
+            assert all(report.status == "REJECTED" for report in reports)
+            assert {report.rejected_reason for report in reports} == {
+                "MARKET_DATA_FRESHNESS_STALE:A12_SYNTHETIC_ONE_LEG_STALE"
             }
             assert result.routed == 0
             assert result.execution_ids == ()
