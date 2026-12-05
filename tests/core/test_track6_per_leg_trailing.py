@@ -474,3 +474,67 @@ def test_sequential_s6_entry_selects_configured_rank5_and_persists_before_signal
         assert store.load_latest()["snapshot"]["selected_rank"] == 5
     finally:
         strategy.close_validation_lifecycle()
+
+
+def test_sequential_s6_entry_falls_back_to_rank6_only_when_rank5_is_unavailable(tmp_path):
+    as_of = datetime(2026, 11, 2, 10, 0, tzinfo=KST)
+    rank6_put_id = "SYNTHETIC_CONTRACT:SYNTH-S6-1-20261102-PUT-485"
+    rank6_call_id = "SYNTHETIC_CONTRACT:SYNTH-S6-1-20261102-CALL-515"
+    ranked = (
+        Track6RankCandidate(
+            6, Decimal("485"), Decimal("515"),
+            SimpleNamespace(instrument_id=rank6_put_id),
+            SimpleNamespace(instrument_id=rank6_call_id),
+        ),
+    )
+    payload = Track6ExecutionInput(
+        strategy_id="track6_daily_tail_insurance",
+        date_str="20261102",
+        time_str="10:00:00",
+        listed_put_strike=Decimal("485"),
+        listed_call_strike=Decimal("515"),
+        contract_multiplier=Decimal("250000"),
+        listed_put_instrument_id=rank6_put_id,
+        listed_call_instrument_id=rank6_call_id,
+        expiry="20261102",
+        option_marks=(
+            mark(rank6_put_id, "PUT", "485", "1.0", as_of),
+            mark(rank6_call_id, "CALL", "515", "1.0", as_of),
+        ),
+        ranked_candidates=ranked,
+    )
+    values = {
+        "price.last": Decimal("500"),
+        "volatility.active": Decimal("30"),
+        "volatility.base": Decimal("20"),
+    }
+    analytics = SimpleNamespace(
+        as_of=as_of,
+        get=lambda key: SimpleNamespace(
+            status=AnalyticsStatus.AVAILABLE, value=values.get(key),
+        ),
+    )
+    context = SimpleNamespace(analytics=analytics, input=SimpleNamespace(payload=payload))
+    run_id = "S6-RANK6-PREFLIGHT-FALLBACK"
+    store = Track6ValidationStateStore(tmp_path, run_id=run_id)
+    strategy = Track6DailyTailInsurance(
+        runtime_config_verified=True,
+        risk_limits_available=True,
+        lifecycle_config=Track6LifecycleConfig(first_rank=5, timeout_split="per_order"),
+        lifecycle_state_store=store,
+        lifecycle_run_id=run_id,
+    )
+
+    try:
+        signals = strategy.evaluate_buy(context)
+
+        assert len(signals) == 1
+        assert "RANK:6" in signals[0].reason
+        assert strategy.state.long_put_strike == Decimal("485")
+        assert strategy.state.long_call_strike == Decimal("515")
+        assert strategy.state.put_instrument_id == rank6_put_id
+        assert strategy.state.call_instrument_id == rank6_call_id
+        assert strategy.lifecycle.snapshot.selected_rank == 6
+        assert store.load_latest()["snapshot"]["selected_rank"] == 6
+    finally:
+        strategy.close_validation_lifecycle()
