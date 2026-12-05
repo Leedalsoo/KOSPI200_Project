@@ -65,7 +65,7 @@ def _snapshot_content_sha256(snapshot: object) -> str:
     payload = {
         item.name: getattr(snapshot, item.name)
         for item in fields(snapshot)
-        if item.name != "provenance"
+        if item.name != "provenance" and not (item.name == "weekly_realized_loss_krw" and getattr(snapshot, item.name) == 0)
     }
     canonical = json.dumps(
         {"type": type(snapshot).__name__, "values": _json_safe(payload)},
@@ -109,6 +109,7 @@ class AccountRiskSnapshot:
     active_strategy_id: str | None
     observed_age_seconds: int
     provenance: DataProvenance
+    weekly_realized_loss_krw: int = 0
 
 
 @dataclass(frozen=True)
@@ -146,6 +147,10 @@ class DynamicRiskPolicy:
     validation_only: bool = True
     runtime_eligible: bool = False
     allow_live_orders: bool = False
+    per_trade_risk_ratio: Decimal | None = None
+    daily_loss_limit_ratio: Decimal | None = None
+    weekly_loss_limit_ratio: Decimal | None = None
+    max_concurrent_risk_ratio: Decimal | None = None
 
     def __post_init__(self) -> None:
         if self.validation_only is not True or self.runtime_eligible is not False or self.allow_live_orders is not False:
@@ -174,6 +179,20 @@ class DynamicRiskPolicy:
         object.__setattr__(self, "max_drawdown_ratio", _decimal(self.max_drawdown_ratio, "MAX_DRAWDOWN_RATIO"))
         if max(self.max_margin_utilization_ratio, self.max_drawdown_ratio, self.max_spread_ratio) > 1:
             raise ValueError("DYNAMIC_RISK_RATIO_OUT_OF_RANGE")
+        ratio_fields = (
+            "per_trade_risk_ratio", "daily_loss_limit_ratio",
+            "weekly_loss_limit_ratio", "max_concurrent_risk_ratio",
+        )
+        supplied_ratios = [getattr(self, name) is not None for name in ratio_fields]
+        if any(supplied_ratios) and not all(supplied_ratios):
+            raise ValueError("A12_ACCOUNT_RISK_RATIOS_MUST_BE_COMPLETE")
+        for name in ratio_fields:
+            value = getattr(self, name)
+            if value is not None:
+                parsed = _decimal(value, name.upper())
+                if parsed > 1:
+                    raise ValueError("A12_ACCOUNT_RISK_RATIO_OUT_OF_RANGE")
+                object.__setattr__(self, name, parsed)
         _integer(self.required_depth_contracts, "REQUIRED_DEPTH")
         _integer(self.minimum_days_to_expiry, "MINIMUM_DAYS_TO_EXPIRY")
         _integer(self.max_quote_age_seconds, "MAX_QUOTE_AGE", allow_zero=True)
@@ -211,7 +230,7 @@ def _validate_inputs(
     _validate_provenance(contract.provenance, contract)
     for name in (
         "equity_krw", "peak_equity_krw", "daily_realized_loss_krw",
-        "open_risk_total_krw", "available_cash_krw", "available_margin_krw",
+        "weekly_realized_loss_krw", "open_risk_total_krw", "available_cash_krw", "available_margin_krw",
     ):
         _integer(getattr(account, name), name.upper(), allow_zero=name not in {"equity_krw", "peak_equity_krw"})
     _integer(account.open_position_count, "OPEN_POSITION_COUNT", allow_zero=True)
@@ -289,7 +308,9 @@ def evaluate_dynamic_risk(
         raise ValueError("STRATEGY_ID_REQUIRED")
     fallback_used = False
     market_fallback_used = False
-    if policy.daily_loss_limit_krw is None or policy.base_risk_fraction is None:
+    ratio_mode = policy.per_trade_risk_ratio is not None
+    legacy_policy_unset = policy.daily_loss_limit_krw is None or policy.base_risk_fraction is None
+    if not ratio_mode and legacy_policy_unset:
         return _result("VALIDATION_ONLY_POLICY_UNSET", ("APPROVED_ACCOUNT_RISK_POLICY_REQUIRED",), contract=contract)
     if account is None:
         if synthetic_fallback_account is None:
@@ -365,13 +386,31 @@ def evaluate_dynamic_risk(
             contract=contract,
         )
 
-    base_budget = min(
-        policy.daily_loss_limit_krw,
-        _floor(Decimal(account.equity_krw) * policy.base_risk_fraction),
-    )
-    remaining_account = max(0, base_budget - account.daily_realized_loss_krw - account.open_risk_total_krw)
+    if ratio_mode:
+        daily_limit = _floor(Decimal(account.equity_krw) * policy.daily_loss_limit_ratio)
+        weekly_limit = _floor(Decimal(account.equity_krw) * policy.weekly_loss_limit_ratio)
+        concurrent_limit = _floor(Decimal(account.equity_krw) * policy.max_concurrent_risk_ratio)
+        per_trade_limit = _floor(Decimal(account.equity_krw) * policy.per_trade_risk_ratio)
+        remaining_daily = max(0, daily_limit - account.daily_realized_loss_krw - account.open_risk_total_krw)
+        remaining_weekly = max(0, weekly_limit - account.weekly_realized_loss_krw - account.open_risk_total_krw)
+        remaining_concurrent = max(0, concurrent_limit - account.open_risk_total_krw)
+        base_budget = min(per_trade_limit, daily_limit, weekly_limit, concurrent_limit)
+        remaining_account = min(remaining_daily, remaining_weekly, remaining_concurrent)
+    else:
+        daily_limit = policy.daily_loss_limit_krw
+        weekly_limit = None
+        concurrent_limit = None
+        per_trade_limit = None
+        base_budget = min(
+            policy.daily_loss_limit_krw,
+            _floor(Decimal(account.equity_krw) * policy.base_risk_fraction),
+        )
+        remaining_account = max(0, base_budget - account.daily_realized_loss_krw - account.open_risk_total_krw)
     strategy_allocation = _floor(Decimal(base_budget) * policy.strategy_allocation_weight)
-    strategy_realized_loss = _floor(Decimal(account.daily_realized_loss_krw) * policy.strategy_allocation_weight)
+    strategy_realized_loss = (
+        0 if ratio_mode
+        else _floor(Decimal(account.daily_realized_loss_krw) * policy.strategy_allocation_weight)
+    )
     strategy_open_risk = account.open_risk_by_strategy_krw.get(strategy_id, 0)
     strategy_budget = max(0, strategy_allocation - strategy_realized_loss - strategy_open_risk)
     available_risk = min(remaining_account, strategy_budget)
@@ -429,9 +468,9 @@ def evaluate_dynamic_risk(
             + Decimal(account.daily_realized_loss_krw + account.open_risk_total_krw)
         )
         required_base_budget = _ceil(max(strategy_base_required, account_base_required))
-        if required_base_budget <= policy.daily_loss_limit_krw:
+        if required_base_budget <= daily_limit:
             risk_capital = _ceil(
-                Decimal(required_base_budget) / policy.base_risk_fraction
+                Decimal(required_base_budget) / (policy.per_trade_risk_ratio if ratio_mode else policy.base_risk_fraction)
             )
             margin_capital = _ceil(
                 Decimal(contract.margin_per_contract_krw) / policy.max_margin_utilization_ratio
@@ -449,6 +488,12 @@ def evaluate_dynamic_risk(
         reasons.append("LIQUIDITY_CAPACITY")
     if account_factor == 0:
         reasons.append("ACCOUNT_DRAWDOWN_LIMIT")
+    if ratio_mode and remaining_daily < per_trade_limit:
+        reasons.append("DAILY_LOSS_LIMIT")
+    if ratio_mode and remaining_weekly < per_trade_limit:
+        reasons.append("WEEKLY_LOSS_LIMIT")
+    if ratio_mode and remaining_concurrent == 0:
+        reasons.append("MAX_CONCURRENT_RISK_LIMIT")
     if market_factor == 0:
         reasons.append("MARKET_RISK_LIMIT")
     verdict = "VALIDATION_ONLY_ALLOW" if quantity > 0 else "VALIDATION_ONLY_NO_CAPACITY"

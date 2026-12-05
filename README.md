@@ -1,3 +1,7 @@
+## A12 account risk validation status (2026-12-06)
+
+Checkpoint 25 validation-only risk policy and persistence gate: per-trade 0.5%, concurrent open risk 1.0%, daily loss 2.0%, weekly loss 5.0%, max drawdown 10%; S6 allocation 100%, S9 held at 0%. SQLite state persists daily/weekly realized loss, peak equity and an append-only drawdown latch. The A12 Dynamic Risk Gate adapter fails closed on missing/corrupt/mismatched state and persists the latch at 10% drawdown. Focused tests 53 passed; full pytest 2,041 passed / 0 failed / 0 skipped. Synthetic validation only; account/provider/KIS-KRX live facts remain unverified; NOT_READY_FOR_LIVE. Details: docs/A12_ACCOUNT_RISK_POLICY_CHECKPOINT25_20261206.md.
+
 ## A12 current state (2026-12-05 KST) — checkpoint 24: authoritative full-suite rerun
 
 Decision: FULL_SUITE_VALIDATION_PASS / VALIDATION_ONLY_SCOPE_PASS (checkpoint-22 S6 restart force-close gate) / NOT_READY_FOR_LIVE.

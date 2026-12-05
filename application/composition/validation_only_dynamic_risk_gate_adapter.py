@@ -8,6 +8,11 @@ from environments.high_speed.validation_only_dynamic_risk_engine import (
     DynamicRiskPolicy,
     DynamicRiskResult,
     evaluate_dynamic_risk,
+    _result,
+)
+
+from environments.high_speed.validation_only_dynamic_risk_state_store import (
+    SqliteValidationOnlyAccountRiskStateStore,
 )
 
 S6_STRATEGY_ID = "track6_daily_tail_insurance"
@@ -29,9 +34,11 @@ class ValidationOnlyDynamicRiskGateAdapter:
         policies: Mapping[str, DynamicRiskPolicy],
         *,
         input_provider: Callable[[object, object, object], Mapping[str, Any]] | None = None,
+        risk_state_store: SqliteValidationOnlyAccountRiskStateStore | None = None,
     ) -> None:
         self.policies = dict(policies)
         self.input_provider = input_provider
+        self.risk_state_store = risk_state_store
         if not self.policies:
             raise ValueError("DYNAMIC_RISK_POLICY_MAP_REQUIRED")
         for strategy_id, policy in self.policies.items():
@@ -54,6 +61,46 @@ class ValidationOnlyDynamicRiskGateAdapter:
             inputs = self.input_provider(command, account, positions)
             if not isinstance(inputs, Mapping):
                 raise TypeError("DYNAMIC_RISK_INPUT_PROVIDER_MAPPING_REQUIRED")
+        if self.risk_state_store is not None:
+            persisted = self.risk_state_store.load()
+            if persisted is None:
+                return _result("VALIDATION_ONLY_RISK_STATE_UNAVAILABLE", ("PERSISTED_ACCOUNT_RISK_STATE_REQUIRED",))
+            if persisted.drawdown_stop_latched:
+                return _result("VALIDATION_ONLY_STOP_LATCHED", (persisted.stop_reason or "PERSISTED_DRAWDOWN_STOP",))
+            account_snapshot = inputs.get("account")
+            if account_snapshot is None:
+                account_snapshot = inputs.get("synthetic_fallback_account")
+            if account_snapshot is None:
+                return _result("VALIDATION_ONLY_INPUT_INCOMPLETE", ("ACCOUNT_SNAPSHOT_MISSING",))
+            persisted_values = (
+                persisted.daily_realized_loss_krw,
+                persisted.weekly_realized_loss_krw,
+                persisted.peak_equity_krw,
+            )
+            supplied_values = (
+                getattr(account_snapshot, "daily_realized_loss_krw", None),
+                getattr(account_snapshot, "weekly_realized_loss_krw", None),
+                getattr(account_snapshot, "peak_equity_krw", None),
+            )
+            if supplied_values != persisted_values:
+                return _result("VALIDATION_ONLY_RISK_STATE_MISMATCH", ("ACCOUNT_RISK_SNAPSHOT_NOT_RESTORED_FROM_PERSISTED_STATE",))
+            equity = getattr(account_snapshot, "equity_krw", None)
+            peak_equity = persisted.peak_equity_krw
+            if isinstance(equity, int) and not isinstance(equity, bool) and equity >= 0:
+                drawdown = Decimal(peak_equity - equity) / Decimal(peak_equity)
+                if drawdown >= policy.max_drawdown_ratio:
+                    self.risk_state_store.save(
+                        type(persisted)(
+                            period_day=persisted.period_day,
+                            period_week=persisted.period_week,
+                            daily_realized_loss_krw=persisted.daily_realized_loss_krw,
+                            weekly_realized_loss_krw=persisted.weekly_realized_loss_krw,
+                            peak_equity_krw=peak_equity,
+                            drawdown_stop_latched=True,
+                            stop_reason="MAX_DRAWDOWN_10_PERCENT",
+                        )
+                    )
+                    return _result("VALIDATION_ONLY_STOP_LATCHED", ("MAX_DRAWDOWN_10_PERCENT",))
         return evaluate_dynamic_risk(
             strategy_id=strategy_id,
             account=inputs.get("account"),
@@ -95,4 +142,30 @@ def build_a11_fail_closed_dynamic_risk_gate_adapter() -> ValidationOnlyDynamicRi
             S6_STRATEGY_ID: policy,
             S9_STRATEGY_ID: policy,
         }
+    )
+
+def build_a12_validation_dynamic_risk_gate_adapter(
+    *, risk_state_store: SqliteValidationOnlyAccountRiskStateStore | None = None,
+) -> ValidationOnlyDynamicRiskGateAdapter:
+    """Build the approved A12 policy for synthetic validation only; S9 stays held."""
+    policy = DynamicRiskPolicy(
+        daily_loss_limit_krw=None,
+        base_risk_fraction=None,
+        strategy_allocation_weight=Decimal("1.0"),
+        baseline_volatility=Decimal(20),
+        max_spread_ratio=Decimal("0.20"),
+        required_depth_contracts=2,
+        minimum_days_to_expiry=4,
+        max_quote_age_seconds=5,
+        max_account_age_seconds=10,
+        max_margin_utilization_ratio=Decimal("0.75"),
+        max_drawdown_ratio=Decimal("0.10"),
+        max_contracts_per_order=1,
+        per_trade_risk_ratio=Decimal("0.005"),
+        daily_loss_limit_ratio=Decimal("0.02"),
+        weekly_loss_limit_ratio=Decimal("0.05"),
+        max_concurrent_risk_ratio=Decimal("0.01"),
+    )
+    return ValidationOnlyDynamicRiskGateAdapter(
+        {S6_STRATEGY_ID: policy}, risk_state_store=risk_state_store
     )

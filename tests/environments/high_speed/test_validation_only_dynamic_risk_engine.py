@@ -30,7 +30,7 @@ def _bind_provenance(snapshot_type: str, values: dict) -> DataProvenance:
         return supplied
     source_kind = supplied.source_kind if supplied is not None else "SYNTHETIC_SUPPLEMENT"
     source_ref = supplied.source_ref if supplied is not None else snapshot_type.lower()
-    payload = {key: value for key, value in values.items() if key != "provenance"}
+    payload = {key: value for key, value in values.items() if key != "provenance" and not (key == "weekly_realized_loss_krw" and value == 0)}
     canonical = json.dumps(
         {"type": snapshot_type, "values": payload},
         sort_keys=True,
@@ -63,6 +63,7 @@ def account(**overrides) -> AccountRiskSnapshot:
         "equity_krw": 10_000_000,
         "peak_equity_krw": 10_000_000,
         "daily_realized_loss_krw": 0,
+        "weekly_realized_loss_krw": 0,
         "open_risk_total_krw": 0,
         "open_risk_by_strategy_krw": {},
         "available_cash_krw": 2_000_000,
@@ -456,3 +457,112 @@ def test_stale_synthetic_market_fallback_is_not_accepted():
     assert result.verdict == "VALIDATION_ONLY_INPUT_INCOMPLETE"
     assert result.reason_codes == ("SYNTHETIC_MARKET_FALLBACK_STALE",)
     assert result.computed_contracts == 0
+
+def test_a12_approved_ratio_policy_caps_trade_daily_weekly_and_drawdown_risk():
+    approved = policy(
+        daily_loss_limit_krw=None,
+        base_risk_fraction=None,
+        per_trade_risk_ratio=Decimal("0.005"),
+        daily_loss_limit_ratio=Decimal("0.02"),
+        weekly_loss_limit_ratio=Decimal("0.05"),
+        max_concurrent_risk_ratio=Decimal("0.01"),
+        strategy_allocation_weight=Decimal("1.0"),
+        max_drawdown_ratio=Decimal("0.10"),
+    )
+    result = evaluate_dynamic_risk(
+        strategy_id="track6_daily_tail_insurance",
+        account=account(equity_krw=100_000_000, peak_equity_krw=100_000_000),
+        market=market(),
+        contract=contract(stress_loss_per_contract_krw=400_000),
+        policy=approved,
+    )
+    assert result.verdict == "VALIDATION_ONLY_ALLOW"
+    assert result.adjusted_risk_budget_krw == 500_000
+    assert result.computed_contracts == 1
+
+
+@pytest.mark.parametrize(
+    ("account_changes", "expected_reason"),
+    [
+        ({"daily_realized_loss_krw": 1_700_000}, "DAILY_LOSS_LIMIT"),
+        ({"weekly_realized_loss_krw": 4_700_000}, "WEEKLY_LOSS_LIMIT"),
+        ({"equity_krw": 90_000_000, "peak_equity_krw": 100_000_000}, "ACCOUNT_DRAWDOWN_LIMIT"),
+    ],
+)
+def test_a12_approved_ratio_policy_blocks_daily_weekly_and_drawdown_limits(account_changes, expected_reason):
+    approved = policy(
+        daily_loss_limit_krw=None,
+        base_risk_fraction=None,
+        per_trade_risk_ratio=Decimal("0.005"),
+        daily_loss_limit_ratio=Decimal("0.02"),
+        weekly_loss_limit_ratio=Decimal("0.05"),
+        max_concurrent_risk_ratio=Decimal("0.01"),
+        strategy_allocation_weight=Decimal("1.0"),
+        max_drawdown_ratio=Decimal("0.10"),
+    )
+    result = evaluate_dynamic_risk(
+        strategy_id="track6_daily_tail_insurance",
+        account=account(**({"equity_krw": 100_000_000, "peak_equity_krw": 100_000_000} | account_changes)),
+        market=market(),
+        contract=contract(stress_loss_per_contract_krw=400_000),
+        policy=approved,
+    )
+    assert result.computed_contracts == 0
+    assert expected_reason in result.reason_codes
+from environments.high_speed.validation_only_dynamic_risk_state_store import (
+    PersistedAccountRiskState,
+    SqliteValidationOnlyAccountRiskStateStore,
+)
+
+
+def test_a12_risk_state_store_restores_daily_weekly_peak_and_stop_latch_after_restart(tmp_path):
+    path = tmp_path / "account-risk.sqlite3"
+    first = SqliteValidationOnlyAccountRiskStateStore(path)
+    state = PersistedAccountRiskState(
+        period_day="2026-12-06",
+        period_week="2026-W49",
+        daily_realized_loss_krw=1_250_000,
+        weekly_realized_loss_krw=3_400_000,
+        peak_equity_krw=100_000_000,
+        drawdown_stop_latched=True,
+        stop_reason="MAX_DRAWDOWN_10_PERCENT",
+    )
+    first.save(state)
+
+    restarted = SqliteValidationOnlyAccountRiskStateStore(path)
+    assert restarted.load() == state
+    assert restarted.entry_blocked is True
+
+
+def test_a12_risk_state_store_rejects_loss_regression_and_cannot_clear_stop_latch(tmp_path):
+    store = SqliteValidationOnlyAccountRiskStateStore(tmp_path / "account-risk.sqlite3")
+    store.save(PersistedAccountRiskState(
+        period_day="2026-12-06", period_week="2026-W49",
+        daily_realized_loss_krw=100_000, weekly_realized_loss_krw=200_000,
+        peak_equity_krw=100_000_000, drawdown_stop_latched=True,
+        stop_reason="MAX_DRAWDOWN_10_PERCENT",
+    ))
+    with pytest.raises(ValueError, match="A12_RISK_STATE_LOSS_REGRESSION"):
+        store.save(PersistedAccountRiskState(
+            period_day="2026-12-06", period_week="2026-W49",
+            daily_realized_loss_krw=0, weekly_realized_loss_krw=0,
+            peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+            stop_reason=None,
+        ))
+
+
+def test_a12_risk_state_store_stop_latch_is_append_only(tmp_path):
+    store = SqliteValidationOnlyAccountRiskStateStore(tmp_path / "account-risk.sqlite3")
+    store.save(PersistedAccountRiskState(
+        period_day="2026-12-06", period_week="2026-W49",
+        daily_realized_loss_krw=100_000, weekly_realized_loss_krw=200_000,
+        peak_equity_krw=100_000_000, drawdown_stop_latched=True,
+        stop_reason="MAX_DRAWDOWN_10_PERCENT",
+    ))
+    with pytest.raises(ValueError, match="A12_RISK_STATE_STOP_LATCH_CANNOT_CLEAR"):
+        store.save(PersistedAccountRiskState(
+            period_day="2026-12-06", period_week="2026-W49",
+            daily_realized_loss_krw=100_000, weekly_realized_loss_krw=200_000,
+            peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+            stop_reason=None,
+        ))

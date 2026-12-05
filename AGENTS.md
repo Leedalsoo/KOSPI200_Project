@@ -1,3 +1,7 @@
+## A12 current state (2026-12-06 KST) ? checkpoint 25 VALIDATION_ONLY_PASS
+
+Approved risk policy is implemented in DynamicRiskPolicy/S6-only adapter. SQLite persistence stores daily/weekly realized loss, peak equity and append-only drawdown latch with SHA-256 integrity and monotonic checks. A12 adapter consults persisted state each evaluation; missing state, latched stop, or snapshot/state mismatch blocks with zero contracts. Reaching 10% drawdown automatically persists the stop latch. Restart/missing-state/drawdown-latch tests pass. Focused regression 53 passed; authoritative single-process full pytest 2,041 passed / 0 failed / 0 skipped in 197.85s. compileall, scoped Ruff F63/F7/F82, diff-check PASS. Validation-only; S9 held; NOT_READY_FOR_LIVE. See docs/A12_ACCOUNT_RISK_POLICY_CHECKPOINT25_20261206.md.
+
 ## A12 current state (2026-12-05 KST) — checkpoint 24: authoritative full-suite rerun
 
 Decision: FULL_SUITE_VALIDATION_PASS / VALIDATION_ONLY_SCOPE_PASS (checkpoint-22 S6 restart force-close gate) / NOT_READY_FOR_LIVE.

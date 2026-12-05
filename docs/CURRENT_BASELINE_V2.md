@@ -1,3 +1,7 @@
+## 2026-12-06 A12 checkpoint 25 ? account risk persistence and restart gate (VALIDATION_ONLY_PASS)
+
+SQLite risk-state persistence is integrated with the A12 validation-only Dynamic Risk Gate adapter. Missing state, persistent drawdown stop latch, or mismatch against restored account snapshot blocks S6 with zero contracts; reaching 10% drawdown persists an append-only stop latch. Restart/missing-state/drawdown tests pass. Focused regression 53 passed; authoritative single-process full pytest 2,041 passed / 0 failed / 0 skipped in 197.85s. compileall, scoped Ruff F63/F7/F82 and diff-check PASS. S9 remains unapproved/disabled; no live/account/order access; NOT_READY_FOR_LIVE. See docs/A12_ACCOUNT_RISK_POLICY_CHECKPOINT25_20261206.md.
+
 ## A12 current state (2026-12-05 KST) — checkpoint 24: authoritative full-suite rerun
 
 Decision: FULL_SUITE_VALIDATION_PASS / VALIDATION_ONLY_SCOPE_PASS (checkpoint-22 S6 restart force-close gate) / NOT_READY_FOR_LIVE.
