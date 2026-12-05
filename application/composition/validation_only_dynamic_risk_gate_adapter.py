@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from decimal import Decimal
+import sqlite3
 from typing import Any
 
 from environments.high_speed.validation_only_dynamic_risk_engine import (
@@ -96,31 +97,43 @@ class ValidationOnlyDynamicRiskGateAdapter:
                 # Otherwise a later loss can be measured against an obsolete peak.
                 updated_peak_equity = max(peak_equity, equity)
                 if updated_peak_equity > peak_equity:
-                    persisted = self.risk_state_store.save(
-                        type(persisted)(
-                            period_day=persisted.period_day,
-                            period_week=persisted.period_week,
-                            daily_realized_loss_krw=persisted.daily_realized_loss_krw,
-                            weekly_realized_loss_krw=persisted.weekly_realized_loss_krw,
-                            peak_equity_krw=updated_peak_equity,
-                            drawdown_stop_latched=persisted.drawdown_stop_latched,
-                            stop_reason=persisted.stop_reason,
+                    try:
+                        persisted = self.risk_state_store.save(
+                            type(persisted)(
+                                period_day=persisted.period_day,
+                                period_week=persisted.period_week,
+                                daily_realized_loss_krw=persisted.daily_realized_loss_krw,
+                                weekly_realized_loss_krw=persisted.weekly_realized_loss_krw,
+                                peak_equity_krw=updated_peak_equity,
+                                drawdown_stop_latched=persisted.drawdown_stop_latched,
+                                stop_reason=persisted.stop_reason,
+                            )
                         )
-                    )
+                    except (RuntimeError, ValueError, sqlite3.Error) as exc:
+                        return _result(
+                            "VALIDATION_ONLY_RISK_STATE_CONFLICT",
+                            (f"RISK_STATE_PEAK_WRITE_REJECTED:{type(exc).__name__}",),
+                        )
                     peak_equity = persisted.peak_equity_krw
                 drawdown = Decimal(peak_equity - equity) / Decimal(peak_equity)
                 if drawdown >= policy.max_drawdown_ratio:
-                    self.risk_state_store.save(
-                        type(persisted)(
-                            period_day=persisted.period_day,
-                            period_week=persisted.period_week,
-                            daily_realized_loss_krw=persisted.daily_realized_loss_krw,
-                            weekly_realized_loss_krw=persisted.weekly_realized_loss_krw,
-                            peak_equity_krw=peak_equity,
-                            drawdown_stop_latched=True,
-                            stop_reason="MAX_DRAWDOWN_10_PERCENT",
+                    try:
+                        self.risk_state_store.save(
+                            type(persisted)(
+                                period_day=persisted.period_day,
+                                period_week=persisted.period_week,
+                                daily_realized_loss_krw=persisted.daily_realized_loss_krw,
+                                weekly_realized_loss_krw=persisted.weekly_realized_loss_krw,
+                                peak_equity_krw=peak_equity,
+                                drawdown_stop_latched=True,
+                                stop_reason="MAX_DRAWDOWN_10_PERCENT",
+                            )
                         )
-                    )
+                    except (RuntimeError, ValueError, sqlite3.Error) as exc:
+                        return _result(
+                            "VALIDATION_ONLY_RISK_STATE_CONFLICT",
+                            (f"RISK_STATE_STOP_LATCH_WRITE_REJECTED:{type(exc).__name__}",),
+                        )
                     return _result("VALIDATION_ONLY_STOP_LATCHED", ("MAX_DRAWDOWN_10_PERCENT",))
         return evaluate_dynamic_risk(
             strategy_id=strategy_id,
