@@ -1,3 +1,8 @@
+## A12 CHECKPOINT 29 CURRENT STATUS (2026-12-06 KST)
+
+S6 SQLite risk-state peak monotonicity is now covered across separate spawned processes. Child loads KRW 100m; parent persists KRW 130m; child stale KRW 120m write is rejected with A12_RISK_STATE_PEAK_EQUITY_REGRESSION, and persisted peak remains KRW 130m. Test-only change; no source defect reproduced. Focused risk/lock/sequential regression: 28 passed; full single-process pytest: 2,061 passed / 0 failed / 0 skipped (197.09s); compileall, changed-file Ruff F63/F7/F82, diff-check PASS. Report: docs/A12_S6_CROSS_PROCESS_RISK_STATE_CHECKPOINT29_20261206.md. This is deterministic local two-process validation, not high-contention or multi-host proof. S6 validation-only; S9 unapproved/disabled; account admission null/fail-closed (0 pairs); Phase B unapproved; NOT_READY_FOR_LIVE.
+
+---
 ## A12 CHECKPOINT 28 CURRENT STATUS (2026-12-06 KST)
 
 S6 risk-state concurrent-write conflict reproduced and fixed. A stale high-water-mark write rejected by SQLite no longer escapes the RiskGate path: persistence conflicts/integrity/SQLite failures return `VALIDATION_ONLY_RISK_STATE_CONFLICT`, zero contracts and order submission disabled. Focused S6 risk/Runtime regression: 113 passed; full pytest: **2,060 passed / 0 failed / 0 skipped** (201.02s); compileall, changed-file Ruff F63/F7/F82, diff-check PASS. Code commit `6106077c7440d3a73b567e69881f967f5450efba` pushed non-force to Project200 and work branch. Report: `docs/A12_S6_CONCURRENT_RISK_STATE_WRITE_CHECKPOINT28_20261206.md`. S6 validation-only; S9 unapproved/disabled; account admission null/fail-closed (0 pairs); Phase B unapproved; `NOT_READY_FOR_LIVE`.
