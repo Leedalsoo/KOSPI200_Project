@@ -1,3 +1,14 @@
+## A12 current state (2026-12-05 KST) — checkpoint 11: X2 stop snapshot read failure
+
+Decision: `VALIDATION_ONLY_PASS(scope=sequential allocator fails closed when X2 stop snapshot is unavailable)` / `NOT_READY_FOR_LIVE`.
+
+- Added `test_a12_sequential_handoff_latches_x2_when_stop_snapshot_is_unavailable`: synthetic `snapshot()` raises `OSError`; handoff raises `A11_SEQUENTIAL_ALLOCATOR_STOP_STATUS_UNAVAILABLE`, records `X2_SEQUENTIAL_ALLOCATOR_STOP_STATUS_FAILED:OSError`, and keeps S6 active with no completed strategy. This confirms the existing fail-closed source path; no source defect reproduced and no production source changed.
+- Focused sequential allocator + X2 auto-stop + X2 virtual-admission regression: **70 passed / 0 failed / 0 skipped**. The new test alone: **1 passed**. `compileall`, targeted Ruff F63/F7/F82, and `git diff --check`: PASS.
+- Full repository pytest was not run for this test-only checkpoint; therefore no Project200 promotion. Work-branch-only commit; `origin/Project200` remains unchanged at checkpoint-10 HEAD `0f2451f0137d28a3c611350c8200744989239f1a` until a full zero-skip gate is run.
+- Account capital/risk remain null/fail-closed (0 approved pairs); S9 v0.3 remains unapproved/disabled. Two existing untracked runtime lock files and Root dirty/untracked items remain untouched. No account, Live/REAL_VTS, API, order, credential, `.env`, collector, new collection, scheduler, or operations setting was touched.
+- Detailed report: `docs/A12_X2_STOP_SNAPSHOT_FAILURE_CHECKPOINT11_20261205.md`.
+
+Historical checkpoints follow.
 ## A12 current state (2026-12-05 KST) — X2 latch sequential handoff checkpoint 10
 
 Decision: `VALIDATION_ONLY_PASS(scope=X2-latched S6→S9 sequential allocator handoff guard)` / `NOT_READY_FOR_LIVE`.
