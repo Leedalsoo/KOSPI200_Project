@@ -1,3 +1,16 @@
+## A12 current state (2026-12-05 KST) — checkpoint 23: S9 SQLite cleanup-lock diagnosis
+
+Decision: DIAGNOSTIC_PARTIAL / BLOCKED_FULL_SUITE_VALIDATION / NOT_READY_FOR_LIVE. No source defect was reproduced; the checkpoint-22 full-suite PermissionError [WinError 32] root cause remains unconfirmed.
+
+- Current work HEAD before this documentation update: 6f76848301dd04b12dce071a770dc570a4b8360d; origin/work/q25-a12-strategy-validation-20261205 matched. origin/Project200 remains ce0beb167db3afe1ed46072168bd27e3bf58498a.
+- Full collection: 2,030 tests collected. S9 runtime E2E: 11 passed. Combined S9 runtime E2E + S9 durable-store + sequential StrategyHub runtime: 44 passed / 0 failed / 0 skipped.
+- Inspected tests/conftest.py:107-113: pytest_runtest_setup deletes manifest*.s9-validation-state.sqlite3* throughout data/derived_scenario before every test. Inspected S9 durable-store connection paths: they use explicit closing(); no persistent SQLite connection field was found.
+- No Python/pytest process was active before diagnostic execution. The S9 test groups passed in a single foreground run. A valid full-suite rerun was not completed: remote background-launch calls returned internal errors after spawning duplicate pytest processes; those two processes were identified as this diagnostic's own launches and terminated. Their partial results are not counted.
+- Therefore the earlier WinError 32 is not yet tied to a specific source/test defect. Do not change fixture cleanup or suppress the exception without a failing reproducer. Full-suite gate remains BLOCKED_FULL_SUITE_VALIDATION.
+- No source/test edits. No Project200 push. Existing untracked diagnostics and two runtime lock artifacts preserved. No Root checkout changes.
+- Account capital/risk remain null/fail-closed (0 approved pairs); S9 v0.3 remains draft/unapproved/disabled. No real account, Live/REAL_VTS, provider/order API, credentials, .env, collector, new collection, scheduler, or operations setting accessed or changed.
+
+Detailed report: docs/A12_S9_SQLITE_CLEANUP_LOCK_DIAGNOSIS_CHECKPOINT23_20261205.md.
 ## A12 current state (2026-12-05 KST) ? checkpoint 22: S6 restart force-close reconciliation gate
 
 Decision: `VALIDATION_ONLY_PASS(scope=S6 force-close action remains blocked until authoritative post-restart position reconciliation)` / `BLOCKED_FULL_SUITE_VALIDATION` / `NOT_READY_FOR_LIVE`.
