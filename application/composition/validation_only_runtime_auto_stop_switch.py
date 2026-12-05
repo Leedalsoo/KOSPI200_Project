@@ -82,14 +82,61 @@ class SqliteRuntimeStopSwitchStateStore:
     KEY = "X2"
     MARKER_SUFFIX = ".initialized"
 
+    ANCHOR_VERSION = "X2_EXTERNAL_ANCHOR_V1"
+
     @staticmethod
     def _meta_digest(has_ever_tripped: int) -> str:
         return hashlib.sha256(f"X2_META_V1:{has_ever_tripped}".encode("ascii")).hexdigest()
 
-    def __init__(self, path: str | Path) -> None:
+    @classmethod
+    def _anchor_digest(cls, has_ever_tripped: int) -> str:
+        return hashlib.sha256(
+            f"{cls.ANCHOR_VERSION}:{has_ever_tripped}".encode("ascii")
+        ).hexdigest()
+
+    def _read_anchor(self) -> int | None:
+        if not self.anchor_path.exists():
+            return None
+        try:
+            payload = json.loads(self.anchor_path.read_text(encoding="utf-8"))
+            value = payload["has_ever_tripped"]
+            if (
+                payload.get("version") != self.ANCHOR_VERSION
+                or value not in (0, 1)
+                or payload.get("sha256") != self._anchor_digest(value)
+            ):
+                raise ValueError("anchor fields or digest mismatch")
+            return value
+        except Exception as exc:
+            raise RuntimeError("X2_PERSISTED_STOP_ANCHOR_INVALID") from exc
+
+    def _write_anchor(self, has_ever_tripped: int) -> None:
+        current = self._read_anchor()
+        if current == 1 and has_ever_tripped != 1:
+            raise RuntimeError("X2_PERSISTED_STOP_ANCHOR_REGRESSION")
+        value = 1 if current == 1 or has_ever_tripped == 1 else 0
+        payload = {
+            "version": self.ANCHOR_VERSION,
+            "has_ever_tripped": value,
+            "sha256": self._anchor_digest(value),
+        }
+        self.anchor_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = self.anchor_path.with_name(self.anchor_path.name + ".tmp")
+        temporary.write_text(json.dumps(payload, sort_keys=True) + "\n", encoding="utf-8")
+        temporary.replace(self.anchor_path)
+
+    def __init__(self, path: str | Path, *, anchor_path: str | Path | None = None) -> None:
         self.path = Path(path)
         self.marker_path = self.path.with_name(self.path.name + self.MARKER_SUFFIX)
+        self.anchor_path = (
+            Path(anchor_path)
+            if anchor_path is not None
+            else self.path.with_name(self.path.name + ".anchor.json")
+        )
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        anchor_state = self._read_anchor()
+        if anchor_state == 1 and (not self.path.exists() or not self.marker_path.exists()):
+            raise RuntimeError("X2_PERSISTED_STOP_STATE_DATABASE_MISSING")
         if self.marker_path.exists():
             if not self.path.exists():
                 raise RuntimeError("X2_PERSISTED_STOP_STATE_DATABASE_MISSING")
@@ -120,6 +167,21 @@ class SqliteRuntimeStopSwitchStateStore:
                         f"UPDATE {self.META_TABLE} SET meta_sha256=? WHERE singleton=1",
                         (self._meta_digest(meta_rows[0][1]),),
                     )
+                meta_state = connection.execute(
+                    f"SELECT has_ever_tripped,meta_sha256 FROM {self.META_TABLE} WHERE singleton=1"
+                ).fetchone()
+                if (
+                    meta_state is None
+                    or meta_state[0] not in (0, 1)
+                    or meta_state[1] != self._meta_digest(meta_state[0])
+                ):
+                    raise RuntimeError("X2_PERSISTED_STOP_METADATA_INVALID")
+                if anchor_state == 1 and meta_state[0] != 1:
+                    raise RuntimeError("X2_PERSISTED_STOP_ANCHOR_METADATA_MISMATCH")
+                if meta_state[0] == 1:
+                    self._write_anchor(1)
+                elif anchor_state is None:
+                    self._write_anchor(0)
                 connection.execute("COMMIT")
             return
 
@@ -156,6 +218,21 @@ class SqliteRuntimeStopSwitchStateStore:
                 marker.write("X2_VALIDATION_ONLY_STATE_STORE_V1\n")
         except FileExistsError:
             pass
+        with closing(sqlite3.connect(self.path, timeout=10, isolation_level=None)) as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            meta_state = connection.execute(
+                f"SELECT has_ever_tripped,meta_sha256 FROM {self.META_TABLE} WHERE singleton=1"
+            ).fetchone()
+            if (
+                meta_state is None
+                or meta_state[0] not in (0, 1)
+                or meta_state[1] != self._meta_digest(meta_state[0])
+            ):
+                raise RuntimeError("X2_PERSISTED_STOP_METADATA_INVALID")
+            if anchor_state == 1 and meta_state[0] != 1:
+                raise RuntimeError("X2_PERSISTED_STOP_ANCHOR_METADATA_MISMATCH")
+            self._write_anchor(meta_state[0])
+            connection.execute("COMMIT")
 
     def load(self) -> PersistedRuntimeStopState | None:
         with closing(sqlite3.connect(self.path, timeout=10)) as connection:
@@ -201,6 +278,9 @@ class SqliteRuntimeStopSwitchStateStore:
                 or meta[1] != self._meta_digest(meta[0])
             ):
                 raise RuntimeError("X2_PERSISTED_STOP_METADATA_INVALID")
+            # Persist the independent monotonic anchor before committing the DB
+            # latch. If the DB write later fails, the anchor still fails closed.
+            self._write_anchor(1)
             row = connection.execute(
                 f"SELECT tripped_at, reasons_json FROM {self.TABLE} WHERE switch_key = ?",
                 (self.KEY,),

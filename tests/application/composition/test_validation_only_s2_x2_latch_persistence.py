@@ -194,3 +194,53 @@ def test_t12_repeated_stale_tick_keeps_x2_tripped_without_duplicate_side_effects
     assert second_snapshot.cancel_orders_requested is False
     assert second_snapshot.flatten_positions_requested is False
     assert second_snapshot.runtime_stop_requested is False
+
+
+def test_x2_trip_cannot_rearm_after_database_and_marker_loss_when_anchor_survives(tmp_path):
+    database_path = tmp_path / "x2.sqlite3"
+    anchor_path = tmp_path / "separate-anchor-volume" / "independent-x2-anchor.json"
+    store = SqliteRuntimeStopSwitchStateStore(database_path, anchor_path=anchor_path)
+    stop = ValidationOnlyRuntimeAutoStopSwitch(
+        risk_guard=RiskGuard(),
+        risk_engine=_RiskEngine(),
+        state_store=store,
+    )
+
+    tripped = stop.trip("SYNTHETIC:ANCHOR:STOP")
+    assert tripped.status == "TRIPPED"
+    assert anchor_path.is_file()
+
+    database_path.unlink()
+    database_path.with_name(database_path.name + ".initialized").unlink()
+
+    with pytest.raises(RuntimeError, match="X2_PERSISTED_STOP_STATE_DATABASE_MISSING"):
+        SqliteRuntimeStopSwitchStateStore(database_path, anchor_path=anchor_path)
+
+
+
+def test_x2_corrupt_independent_anchor_fails_closed(tmp_path):
+    database_path = tmp_path / "x2.sqlite3"
+    anchor_path = tmp_path / "separate-anchor-volume" / "independent-x2-anchor.json"
+    store = SqliteRuntimeStopSwitchStateStore(database_path, anchor_path=anchor_path)
+    stop = ValidationOnlyRuntimeAutoStopSwitch(
+        risk_guard=RiskGuard(),
+        risk_engine=_RiskEngine(),
+        state_store=store,
+    )
+    assert stop.trip("SYNTHETIC:ANCHOR:CORRUPTION").status == "TRIPPED"
+
+    anchor_path.write_text('{"version":"X2_EXTERNAL_ANCHOR_V1","has_ever_tripped":0,"sha256":"bad"}', encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="X2_PERSISTED_STOP_ANCHOR_INVALID"):
+        SqliteRuntimeStopSwitchStateStore(database_path, anchor_path=anchor_path)
+
+
+
+def test_x2_armed_store_load_does_not_trip_independent_anchor(tmp_path):
+    database_path = tmp_path / "x2.sqlite3"
+    anchor_path = tmp_path / "separate-anchor-volume" / "independent-x2-anchor.json"
+    first = SqliteRuntimeStopSwitchStateStore(database_path, anchor_path=anchor_path)
+    assert first.load() is None
+    second = SqliteRuntimeStopSwitchStateStore(database_path, anchor_path=anchor_path)
+    assert second.load() is None
+    assert second._read_anchor() == 0
