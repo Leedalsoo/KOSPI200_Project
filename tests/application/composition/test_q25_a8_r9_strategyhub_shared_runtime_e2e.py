@@ -1310,6 +1310,13 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
         validation_only_runtime_stop_switch=stop_switch, risk_engine=risk_engine,
         risk_guard_status_source=sources, track4_greeks_provider=sources,
     )
+    assert loop.standard_runtime_input_provider.track6_first_rank == 5
+    assert len(loop.runtime_close_callbacks) == 1
+    s6_strategy = loop.runtime_close_callbacks[0].__self__
+    assert s6_strategy.lifecycle_config == Track6LifecycleConfig(
+        first_rank=5, timeout_split="per_order",
+    )
+    assert loop.s9_strategy is None
     registry = StrategyRegistry()
     s6_driver = _ScenarioLifecycleStrategy(S6_STRATEGY_KEY[0], S6_STRATEGY_KEY[1], ((entry_tick, "BUY", "A11_S6_ENTRY"),))
     s9_driver = _ScenarioLifecycleStrategy(S9_STRATEGY_KEY[0], S9_STRATEGY_KEY[1], ((entry_tick, "BUY", "A11_S9_SHOULD_NOT_RUN"),))
