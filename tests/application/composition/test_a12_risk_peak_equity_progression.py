@@ -104,3 +104,78 @@ def test_a12_adapter_fails_closed_when_concurrent_writer_advances_peak_equity(tm
     persisted = store.load()
     assert persisted is not None
     assert persisted.peak_equity_krw == 130_000_000
+
+def _persist_stale_peak_from_child(path: str, loaded, ready, proceed, results) -> None:
+    store = SqliteValidationOnlyAccountRiskStateStore(path)
+    assert loaded.peak_equity_krw == 100_000_000
+    ready.set()
+    if not proceed.wait(10):
+        results.put("CHILD_BARRIER_TIMEOUT")
+        return
+    stale = PersistedAccountRiskState(
+        period_day="2026-12-06",
+        period_week="2026-W49",
+        daily_realized_loss_krw=0,
+        weekly_realized_loss_krw=0,
+        peak_equity_krw=120_000_000,
+        drawdown_stop_latched=False,
+        stop_reason=None,
+    )
+    try:
+        store.save(stale)
+    except ValueError as exc:
+        results.put(str(exc))
+    else:
+        results.put("STALE_WRITE_ACCEPTED")
+
+
+def test_a12_sqlite_risk_state_rejects_stale_peak_from_separate_process(tmp_path):
+    import multiprocessing
+
+    path = tmp_path / "cross-process-risk-state.sqlite3"
+    parent_store = SqliteValidationOnlyAccountRiskStateStore(path)
+    initial = PersistedAccountRiskState(
+        period_day="2026-12-06",
+        period_week="2026-W49",
+        daily_realized_loss_krw=0,
+        weekly_realized_loss_krw=0,
+        peak_equity_krw=100_000_000,
+        drawdown_stop_latched=False,
+        stop_reason=None,
+    )
+    parent_store.save(initial)
+
+    context = multiprocessing.get_context("spawn")
+    ready = context.Event()
+    proceed = context.Event()
+    results = context.Queue()
+    child = context.Process(
+        target=_persist_stale_peak_from_child,
+        args=(str(path), initial, ready, proceed, results),
+    )
+    child.start()
+    try:
+        assert ready.wait(10), "child process did not load the original peak"
+        parent_store.save(
+            PersistedAccountRiskState(
+                period_day="2026-12-06",
+                period_week="2026-W49",
+                daily_realized_loss_krw=0,
+                weekly_realized_loss_krw=0,
+                peak_equity_krw=130_000_000,
+                drawdown_stop_latched=False,
+                stop_reason=None,
+            )
+        )
+        proceed.set()
+        assert results.get(timeout=10) == "A12_RISK_STATE_PEAK_EQUITY_REGRESSION"
+    finally:
+        proceed.set()
+        child.join(10)
+        if child.is_alive():
+            child.terminate()
+            child.join(5)
+    assert child.exitcode == 0
+    persisted = parent_store.load()
+    assert persisted is not None
+    assert persisted.peak_equity_krw == 130_000_000
