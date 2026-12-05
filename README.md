@@ -1,3 +1,17 @@
+## A12 current state (2026-12-05 KST) ? checkpoint 22: S6 restart force-close reconciliation gate
+
+Decision: `VALIDATION_ONLY_PASS(scope=S6 force-close action remains blocked until authoritative post-restart position reconciliation)` / `BLOCKED_FULL_SUITE_VALIDATION` / `NOT_READY_FOR_LIVE`.
+
+- RED reproduced: after restoring a one-leg-filled S6 lifecycle, status was `RECONCILIATION_REQUIRED` but `force_close_due(15:10 KST)` emitted `FORCE_CLOSE` using persisted, not yet authoritative, position quantity.
+- Source fix: `force_close_due()` now returns `RECONCILE` without state mutation while reconciliation is required. Matching synthetic authoritative positions reconcile the lifecycle; only then can 15:10 force-close be emitted.
+- Lifecycle file **22 passed**. Focused S6 lifecycle/trailing/spec/restart-budget/state-store/outbox/close-bridge/entry-cutoff **83 passed / 0 failed / 0 skipped**. Isolated U19 test **1 passed**.
+- compileall, Ruff F63/F7/F82 on changed files, and diff-check PASS.
+- Full pytest attempts (single process): 2,027 passed/3 errors, then 2,029 passed/1 error, then 2,029 passed/1 error. Repeated setup-time `PermissionError [WinError 32]` in `tests/conftest.py:113` while unlinking S9 validation SQLite `data/derived_scenario/q25_s9_independent_overnight_stop_loss_20261108/manifest.s9-validation-state.sqlite3`; isolated affected U19 test passes. Full-suite gate remains `BLOCKED_FULL_SUITE_VALIDATION`, not PASS.
+- Code/test commit `7696933e96a5e6b1655a1c951a7ab72185a29c63` pushed non-force to A12 work branch; remote work HEAD verified. Project200 promotion withheld; remote Project200 remains `ce0beb167db3afe1ed46072168bd27e3bf58498a` because full-suite zero-error gate failed.
+- Account capital/risk remain null/fail-closed (0 approved pairs); S9 v0.3 remains draft/unapproved/disabled; overall `NOT_READY_FOR_LIVE`. No real account, Live/API/order, credentials, `.env`, collector, new collection, scheduler, or operations setting touched.
+
+Detailed report: `docs/A12_S6_RESTART_FORCE_CLOSE_RECONCILIATION_GATE_CHECKPOINT22_20261205.md`.
+
 ## A12 current state (2026-12-05 KST) ? checkpoint 21: S6 restart reconciliation exception rollback
 
 Decision: `VALIDATION_ONLY_PASS(scope=S6 restart reconciliation restores original snapshot identity when malformed authoritative payload normalization raises)` / `NOT_READY_FOR_LIVE`.
