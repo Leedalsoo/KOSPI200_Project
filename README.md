@@ -1,3 +1,16 @@
+## A12 current state (2026-12-05 KST) ? checkpoint 20: atomic S6 restart reconciliation
+
+Decision: `VALIDATION_ONLY_PASS(scope=failed S6 restart reconciliation preserves the pre-attempt lifecycle state and can be retried safely)` / `NOT_READY_FOR_LIVE`.
+
+- Test-first RED reproduced a defect: terminal `FILLED` report with an authoritative position mismatch returned `BLOCKED` but had already cleared `working_client_order_id` and applied fill quantity/price to the in-memory lifecycle snapshot.
+- Source fix stages restart reconciliation on a deep copy and commits the staged snapshot only for `RECONCILED`; all blocked outcomes restore the original snapshot while preserving snapshot object identity. A subsequent matching authoritative synthetic position report successfully reconciles the same pending order.
+- Focused Track6/lifecycle/contract/runtime/dynamic-risk regression: **157 passed / 0 failed / 0 skipped** (core subset 57 passed).
+- Full repository pytest, single process: **2,028 passed / 0 failed / 0 skipped** in **205.47s**. `py -m compileall`, Ruff F63/F7/F82 on changed files, and `git diff --check`: PASS.
+- Code/test commit: `5fda346c1448c32b46009867cbe5e7b2ded9e07b`. Documentation commit follows separately. Project200 promotion is gated on verified non-force fast-forward ancestry and exact remote HEAD check.
+- Validation-only synthetic evidence. Account capital/risk remain null/fail-closed (0 approved pairs); S6 remains first candidate; S9 v0.3 remains draft/unapproved/disabled. Actual KIS Option Master/account/provider evidence is not certified. No real account, Live/REAL_VTS, KIS/provider/order API, credentials, `.env`, collector restart, new collection, scheduler, or operations setting was accessed or changed.
+
+Detailed report: `docs/A12_S6_RESTART_RECONCILIATION_ATOMICITY_CHECKPOINT20_20261205.md`.
+
 ## A12 current state (2026-12-05 KST) ? checkpoint 19: S6 rank-6 restart reconciliation mismatch guard
 
 Decision: `VALIDATION_ONLY_PASS(scope=S6 restored rank-6 lifecycle remains blocked when authoritative order identity reconciliation fails)` / `NOT_READY_FOR_LIVE`.
