@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from contracts.analytics import AnalyticsStatus
 from types import SimpleNamespace
 
 import pytest
@@ -403,3 +404,73 @@ def test_track6_same_process_close_callback_retry_after_persist_failure_is_idemp
     assert strategy.state.put_open is False
     assert strategy.state.call_open is True
     assert store.load_latest()["snapshot"]["open_quantity"] == {"put": 0, "call": 1}
+
+
+def test_sequential_s6_entry_selects_configured_rank5_and_persists_before_signal(tmp_path):
+    as_of = datetime(2026, 11, 2, 10, 0, tzinfo=KST)
+    rank6_put_id = "SYNTHETIC_CONTRACT:SYNTH-S6-1-20261102-PUT-485"
+    rank6_call_id = "SYNTHETIC_CONTRACT:SYNTH-S6-1-20261102-CALL-515"
+    ranked = (
+        Track6RankCandidate(
+            5, Decimal("487.5"), Decimal("512.5"),
+            SimpleNamespace(instrument_id=PUT_ID),
+            SimpleNamespace(instrument_id=CALL_ID),
+        ),
+        Track6RankCandidate(
+            6, Decimal("485"), Decimal("515"),
+            SimpleNamespace(instrument_id=rank6_put_id),
+            SimpleNamespace(instrument_id=rank6_call_id),
+        ),
+    )
+    payload = Track6ExecutionInput(
+        strategy_id="track6_daily_tail_insurance",
+        date_str="20261102",
+        time_str="10:00:00",
+        listed_put_strike=Decimal("487.5"),
+        listed_call_strike=Decimal("512.5"),
+        contract_multiplier=Decimal("250000"),
+        listed_put_instrument_id=PUT_ID,
+        listed_call_instrument_id=CALL_ID,
+        expiry="20261102",
+        option_marks=(
+            mark(PUT_ID, "PUT", "487.5", "1.0", as_of),
+            mark(CALL_ID, "CALL", "512.5", "1.0", as_of),
+        ),
+        ranked_candidates=ranked,
+    )
+    values = {
+        "price.last": Decimal("500"),
+        "volatility.active": Decimal("30"),
+        "volatility.base": Decimal("20"),
+    }
+    analytics = SimpleNamespace(
+        as_of=as_of,
+        get=lambda key: SimpleNamespace(
+            status=AnalyticsStatus.AVAILABLE, value=values.get(key),
+        ),
+    )
+    context = SimpleNamespace(analytics=analytics, input=SimpleNamespace(payload=payload))
+    run_id = "S6-RANK5-RUNTIME-ENTRY"
+    store = Track6ValidationStateStore(tmp_path, run_id=run_id)
+    strategy = Track6DailyTailInsurance(
+        runtime_config_verified=True,
+        risk_limits_available=True,
+        lifecycle_config=Track6LifecycleConfig(first_rank=5, timeout_split="per_order"),
+        lifecycle_state_store=store,
+        lifecycle_run_id=run_id,
+    )
+
+    try:
+        signals = strategy.evaluate_buy(context)
+
+        assert len(signals) == 1
+        assert "RANK:5" in signals[0].reason
+        assert strategy.state.long_put_strike == Decimal("487.5")
+        assert strategy.state.long_call_strike == Decimal("512.5")
+        assert strategy.state.put_instrument_id == PUT_ID
+        assert strategy.state.call_instrument_id == CALL_ID
+        assert strategy.lifecycle.snapshot.selected_rank == 5
+        assert strategy.lifecycle.config.timeout_split == "per_order"
+        assert store.load_latest()["snapshot"]["selected_rank"] == 5
+    finally:
+        strategy.close_validation_lifecycle()
