@@ -601,3 +601,49 @@ def test_t10_x2_failed_external_anchor_migration_preserves_legacy_trip(tmp_path)
     assert fallback_anchor == legacy_anchor
     assert fallback_store._read_anchor() == 1
     assert fallback_store.load().reasons == ("SYNTHETIC:MIGRATION:STOP",)
+
+
+def test_t10_x2_anchor_migration_fails_closed_if_legacy_trip_races_copy(
+    tmp_path, monkeypatch,
+):
+    import sqlite3
+
+    from application.composition.validation_only_runtime_auto_stop_switch import (
+        SqliteRuntimeStopSwitchStateStore,
+    )
+    from application.run_hub.virtual_session_factory import build_validation_only_x2_state_store
+
+    run_id = "SYNTHETIC:T10:X2-MIGRATION-RACE"
+    state_root = tmp_path / "state"
+    legacy_store, state_path, legacy_anchor = build_validation_only_x2_state_store(
+        run_id, state_root=state_root, anchor_root=state_root,
+    )
+    with sqlite3.connect(state_path) as connection:
+        connection.execute(
+            f"CREATE TRIGGER force_x2_meta_commit_failure "
+            f"BEFORE UPDATE OF has_ever_tripped ON {SqliteRuntimeStopSwitchStateStore.META_TABLE} "
+            "BEGIN SELECT RAISE(ABORT, 'synthetic commit failure'); END"
+        )
+
+    original_read_anchor = SqliteRuntimeStopSwitchStateStore._read_anchor
+    reads_by_store = {}
+
+    def inject_trip_between_legacy_read_and_external_copy(store):
+        value = original_read_anchor(store)
+        if store is not legacy_store and store.anchor_path == legacy_anchor:
+            reads_by_store[id(store)] = reads_by_store.get(id(store), 0) + 1
+            if reads_by_store[id(store)] == 2:
+                with pytest.raises(sqlite3.DatabaseError):
+                    legacy_store.trip("SYNTHETIC:RACE:ANCHOR_ADVANCED_DB_ROLLED_BACK", datetime.now(UTC))
+        return value
+
+    monkeypatch.setattr(
+        SqliteRuntimeStopSwitchStateStore,
+        "_read_anchor",
+        inject_trip_between_legacy_read_and_external_copy,
+    )
+
+    with pytest.raises(RuntimeError, match="X2_PERSISTED_STOP_ANCHOR_MIGRATION_MISMATCH"):
+        build_validation_only_x2_state_store(
+            run_id, state_root=state_root, anchor_root=tmp_path / "external-anchor",
+        )

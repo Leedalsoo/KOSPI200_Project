@@ -146,17 +146,17 @@ def build_validation_only_x2_state_store(
             state_path, anchor_path=legacy_anchor_path,
         )
         legacy_state = legacy_store._read_anchor()
-        if anchor_path.exists():
-            external_store = SqliteRuntimeStopSwitchStateStore(
-                state_path, anchor_path=anchor_path,
-            )
-            if external_store._read_anchor() != legacy_state:
-                raise RuntimeError("X2_PERSISTED_STOP_ANCHOR_MIGRATION_MISMATCH")
-            store = external_store
-        else:
-            legacy_store.anchor_path = anchor_path
-            legacy_store._write_anchor(legacy_state if legacy_state is not None else 0)
-            store = legacy_store
+        external_store = SqliteRuntimeStopSwitchStateStore(
+            state_path, anchor_path=anchor_path,
+        )
+        observed_legacy_state = legacy_store._read_anchor()
+        observed_external_state = external_store._read_anchor()
+        if (
+            observed_legacy_state != legacy_state
+            or observed_external_state != observed_legacy_state
+        ):
+            raise RuntimeError("X2_PERSISTED_STOP_ANCHOR_MIGRATION_MISMATCH")
+        store = external_store
     else:
         store = SqliteRuntimeStopSwitchStateStore(state_path, anchor_path=anchor_path)
     return store, state_path, anchor_path
