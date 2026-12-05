@@ -1,3 +1,11 @@
+## A12 current state (2026-12-05 KST) — checkpoint 12: X2 trip persistence failure
+
+Decision: `VALIDATION_ONLY_PASS(scope=X2 trip persistence failure preserves both independent admission gates)` / `NOT_READY_FOR_LIVE`.
+
+- Added a synthetic case where state-store `load()` succeeds and initial X2 state is ARMED, but subsequent `trip()` persistence raises `OSError`. Actual X2 switch still latches RiskGuard and RiskEngine; `persistence_confirmed=False`, `latch_confirmed=True`, `order_admission_blocked=True`, and actual RiskGate denies the synthetic order.
+- Focused X2 auto-stop + X2 Virtual admission + sequential allocator: **71 passed / 0 failed / 0 skipped**. Full repository pytest after restoring 97 SHA-verified preserved synthetic/accepted fixtures: **2,022 passed / 0 failed / 0 skipped**. All 97 temporary copies removed after the run; preserved originals unchanged. Restore manifest SHA-256 `0D9F1A34AE5314B58D73AD937F924BB871573F1F2266D7EB1B87F9E4C5335038`.
+- `compileall`, targeted Ruff F63/F7/F82, and diff-check PASS. No production source defect reproduced; test-only change. Report: `docs/A12_X2_TRIP_PERSISTENCE_FAILURE_CHECKPOINT12_20261205.md`.
+- Project200 live remote baseline at start `0f2451f0137d28a3c611350c8200744989239f1a`; No.2005 historical HEAD differs (`44173832...`), so live Git ref used. Account risk null/fail-closed (0 pairs); S9 unapproved/disabled. No Live/account/API/order/credentials/collector/new collection/scheduler/operations touched.
 
 ## Checkpoint 11 verification-strengthening correction (2026-12-05)
 
@@ -6,7 +14,9 @@ The first checkpoint-11 test double only recorded the `trip()` reason. It proved
 - Replaced the recording-only fake with the actual `ValidationOnlyRuntimeAutoStopSwitch` and SQLite state store behind a proxy whose `snapshot()` raises a synthetic `OSError`; `trip()` delegates to the real validation-only switch.
 - Verified persisted X2 status `TRIPPED`, exact failure reason, `persistence_confirmed=True`, `latch_confirmed=True`, `order_admission_blocked=True`, RiskGuard latched, RiskEngine kill switch latched, and allocator remains on S6 with zero completed strategies.
 - Focused sequential allocator + X2 auto-stop + X2 virtual-admission regression: **70 passed / 0 failed / 0 skipped**. compileall, targeted Ruff F63/F7/F82, and diff-check PASS.
-- This is a test-coverage correction only. No production source defect reproduced; no production source changed. Full repository pytest not run, so Project200 promotion remains gated. Detailed evidence is in the checkpoint-11 report.## A12 current state (2026-12-05 KST) — checkpoint 11: X2 stop snapshot read failure
+- This is a test-coverage correction only. No production source defect reproduced; no production source changed. Full repository pytest not run, so Project200 promotion remains gated. Detailed evidence is in the checkpoint-11 report.
+
+## A12 current state (2026-12-05 KST) — checkpoint 11: X2 stop snapshot read failure
 
 Decision: `VALIDATION_ONLY_PASS(scope=sequential allocator fails closed when X2 stop snapshot is unavailable)` / `NOT_READY_FOR_LIVE`.
 
