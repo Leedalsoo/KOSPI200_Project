@@ -1,3 +1,17 @@
+## A12 current state (2026-12-05 KST) ? S6 pair one-leg stale-quote checkpoint 7
+
+Decision: `VALIDATION_ONLY_PASS(scope=S6 sequential pair atomicity when one synthetic leg quote is stale)`; overall `NOT_READY_FOR_LIVE`.
+
+- Reconciled No.2005 latest discussion and Current Baseline; A12 proceeds one checkpoint at a time. No.2004 A-3-1..A-3-6 validation-only evidence is reused, not repeated.
+- Added a synthetic S6 pair case with PUT quote STALE and CALL quote FRESH. Both legs' dynamic-risk inputs and freshness are checked; both legs reject with `MARKET_DATA_FRESHNESS_STALE:A12_SYNTHETIC_ONE_LEG_STALE`; routed legs 0 and execution IDs 0.
+- New E2E case: 1 passed. Final focused set: **83 passed / 0 failed / 0 skipped**. A broader shared-runtime file run had 24 skips, all existing No.1534 missing-derived-dataset guards; those unrelated cases were excluded from the final zero-skip focused set.
+- `py -m compileall -q application core environments tests`, targeted Ruff F63/F7/F82, and `git diff --check`: PASS. No source defect reproduced; test-only change.
+- Test commit `a86e5323d67809e004064c4e340f5b46c7ab877b` pushed to `work/q25-a12-strategy-validation-20261205`; remote work HEAD verified. `origin/Project200` remains `c11e27b895cb4968b40bf5e5189d8abcffe5f65c`; no full repository zero-skip promotion run, so no Project200 push.
+- Detailed report: `docs/A12_S6_PAIR_ONE_LEG_STALE_QUOTE_CHECKPOINT7_20261205.md`.
+- Account capital/risk remain null/fail-closed (0 approved pairs); S6 first; S9 v0.3 unapproved/disabled. Two existing untracked lock artifacts remain untouched. No Live/account/API/credentials/orders/collector/scheduler/new collection touched.
+
+Historical checkpoints follow.
+
 ## A12 current state (2026-12-05 KST) ? S6 pair dynamic-risk boundary checkpoint 6
 
 Decision: `VALIDATION_ONLY_PASS(scope=S6 pair-level dynamic-risk boundary: null, over-budget, exact-budget)`; overall `NOT_READY_FOR_LIVE`.
