@@ -290,3 +290,22 @@ def test_restart_reconciliation_blocks_terminal_fill_position_mismatch():
     )
     assert action.kind == "BLOCKED"
     assert action.reason == "TRACK6_POSITION_STATE_MISMATCH"
+    # A failed reconciliation must not consume the pending order or partially
+    # apply a fill that the authoritative position snapshot contradicts.
+    assert restored.snapshot.status == Track6LifecycleStatus.RECONCILIATION_REQUIRED
+    assert restored.snapshot.working_client_order_id == "P-1"
+    assert restored.snapshot.working_leg == "put"
+    assert restored.snapshot.filled_quantity == {"put": 0, "call": 0}
+    assert restored.snapshot.open_quantity == {"put": 0, "call": 0}
+    assert restored.snapshot.average_fill_price == {"put": None, "call": None}
+    # The same authoritative report can be retried after the position source
+    # catches up; the failed attempt must not have consumed its order identity.
+    recovered = restored.complete_restart_reconciliation(
+        open_orders={"P-1": report}, positions={"put": 1, "call": 0},
+        order_ids_match=True,
+    )
+    assert recovered.kind == "RECONCILED"
+    assert restored.snapshot.status == Track6LifecycleStatus.SINGLE_LEG_HELD
+    assert restored.snapshot.working_client_order_id is None
+    assert restored.snapshot.open_quantity == {"put": 1, "call": 0}
+    assert restored.snapshot.average_fill_price["put"] == Decimal("1.35")

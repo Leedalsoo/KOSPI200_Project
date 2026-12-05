@@ -7,6 +7,7 @@ entry rather than receiving inferred defaults.
 """
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -366,6 +367,24 @@ class Track6OrderLifecycle:
     def complete_restart_reconciliation(self, *, open_orders: dict[str, Any],
                                          positions: dict[str, int],
                                          order_ids_match: bool) -> Track6LifecycleAction:
+        # Reconciliation is an atomic state transition: terminal order details
+        # may update fills/working IDs, but only after positions also agree.
+        original = self.snapshot
+        before = deepcopy(original)
+        self.snapshot = deepcopy(original)
+        action = self._complete_restart_reconciliation_staged(
+            open_orders=open_orders, positions=positions,
+            order_ids_match=order_ids_match,
+        )
+        committed = self.snapshot if action.kind == "RECONCILED" else before
+        original.__dict__.clear()
+        original.__dict__.update(committed.__dict__)
+        self.snapshot = original
+        return action
+
+    def _complete_restart_reconciliation_staged(self, *, open_orders: dict[str, Any],
+                                                 positions: dict[str, int],
+                                                 order_ids_match: bool) -> Track6LifecycleAction:
         if self.snapshot.status != Track6LifecycleStatus.RECONCILIATION_REQUIRED:
             raise Track6LifecycleError("TRACK6_RESTART_RECONCILIATION_STATE_REQUIRED")
         if not order_ids_match:
