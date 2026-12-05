@@ -1,3 +1,14 @@
+## A12 current state (2026-12-05 KST) — checkpoint 18: S6 rank-6 restart restore
+
+Decision: VALIDATION_ONLY_PASS(scope=S6 rank-6 selection and contract identities restore after process restart; no re-entry before reconciliation) / NOT_READY_FOR_LIVE.
+
+- Extended the S6 rank-6 preflight fallback regression: after the initial strategy selects rank 6 and persists its lifecycle snapshot, a new strategy instance reloads the same validation-only store. It restores selected_rank=6, the rank-6 PUT/CALL IDs and trading date, enters RECONCILIATION_REQUIRED, and emits no duplicate BUY signal before reconciliation.
+- Focused S6 strategy/lifecycle/contract/dynamic-risk/sequential/X2/lineage regression: 123 passed / 0 failed / 0 skipped. The new restart case: 1 passed.
+- Full repository pytest: 2,028 passed / 0 failed / 0 skipped in 195.46s. This single-process run includes D-036 Mini multiplier resolver fix (a28ad583) and the checkpoint-18 regression; it supersedes the earlier checkpoint-16/17 BLOCKED_FULL_SUITE_VALIDATION status. No temporary fixture restore or original-data modification was needed.
+- compileall, Ruff F63/F7/F82 on changed/related S6 files, and git diff --check: PASS. No new production source defect reproduced; checkpoint-18 change is test-only.
+- Test commit 7779fbbafa7e0c516a333c63270d82841c520d21. Work branch: work/q25-a12-strategy-validation-20261205. Project200 promotion is eligible only after verifying current remote ancestry and non-force fast-forward.
+- Current safety state: capital/account risk null and fail-closed (0 approved pairs); S6 first candidate; S9 v0.3 remains draft/unapproved/disabled. D-036 fix does not certify actual KIS Option Master/account data. No real account, Live/REAL_VTS, KIS/provider/order API, credentials, .env, collector restart, new collection, scheduler, or operations setting was accessed or changed. Overall NOT_READY_FOR_LIVE.
+
 ## A11/A12 current state (2026-12-05 KST) — A-2-2 public contract crosswalk update
 
 Decision: A-2-2 = PARTIAL_PUBLIC_RULES_CROSSWALK_COMPLETE_API_ACCOUNT_FIELDS_UNVERIFIED. A-2-3 = D-036 legacy Mini multiplier parser defect reproduced and fixed. Overall NOT_READY_FOR_LIVE.
