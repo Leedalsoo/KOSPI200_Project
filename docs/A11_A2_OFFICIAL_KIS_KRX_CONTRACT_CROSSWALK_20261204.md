@@ -122,3 +122,50 @@ Evidence JSON SHA-256: 615e2d70325db4bba2b9ce243c376b511f384bd9d5aaba50dd8b04365
 - The clean A11 worktree initially lacked 97 of 99 SHA-registry inputs. All 97 were restored temporarily from the D: backup and preserved `Q25_A10_D024_FULLRUN_20261202_03` source only after exact `tests/data_registry.json` SHA-256 matches. The 99/99 registry entries matched before the run; the 97 temporary copies were removed after the run. Root and preserved sources were not modified.
 - Full regression: `2015 passed / 0 failed / 0 skipped` in 188.05 seconds. The historical `2026-10-02` KIS VTS raw JSONL and its manifests were included in the SHA-pinned restore; the test verified 87,741 records and the recorded file hash. This is historical VTS artifact consistency only, not Live, REAL_VTS, account, ACK, or provider-capability validation. No API call or new collection was made.
 - This result supersedes the earlier one-skip report for the clean checkout. It does not change the Phase B boundary or `NOT_READY_FOR_LIVE` decision.
+## A11 Phase A A-2-2 / A-2-3 current public-source update (2026-12-05 KST)
+
+### Public sources checked
+
+1. KIS domestic futures/options product guide: https://m.koreainvestment.com/main/bond/domestic/_static/TF03bd010100.jsp
+2. KRX derivatives trading hours and night session: https://regulation.krx.co.kr/contents/RGL/03/03050100/RGL03050100T4.jsp
+3. KRX annual derivatives calendar (2026 download option is present): https://open.krx.co.kr/contents/MKD/01/0110/01100303/MKD01100303.jsp
+4. KIS official Open Trading API REST sample: https://github.com/koreainvestment/open-trading-api/blob/main/examples_llm/domestic_futureoption.json
+5. KIS official WebSocket sample: https://github.com/koreainvestment/open-trading-api/blob/main/examples_user/domestic_futureoption/domestic_futureoption_functions_ws.py
+6. KIS official index-option master archive URL (not downloaded in this validation): https://new.real.download.dws.co.kr/common/master/fo_idx_code_mts.mst.zip
+
+### Updated field-by-field crosswalk
+
+| Field | Public rule / official sample | Code comparison | Disposition |
+|---|---|---|---|
+| Standard option multiplier | 250,000 KRW per point | Core OptionMaster and product-spec helper use 250,000 | Public rule aligned; actual account master still unverified |
+| Mini option multiplier | 50,000 KRW per point | Core OptionMaster/new master parser classify Mini; legacy resolver defect D-036 fixed | Public rule aligned; Mini remains outside S6/S9 scope |
+| Standard option premium tick | Below 10 points: 0.01; 10 or more: 0.05 | kis_option_price_tick implements this standard schedule | Standard helper aligned |
+| Mini option premium tick | Below 3: 0.01; 3 to below 10: 0.02; 10 or more: 0.05 | No Mini-specific tick helper found | OPEN: add before Mini is ever enabled |
+| Monthly standard strikes | KIS guide: nearest 3 months ATM ±80 / 2.5 spacing; 4th-8th month ±120 / 5; far 3 months ±120 / 10 | Code selects listed strikes from Option Master; no grid generation | A11-F08 remains OPEN because KRX and KIS public strike-range pages differ; never synthesize a grid |
+| Weekly standard strikes/expiry | KIS guide: ATM ±40 / 2.5; Monday and Thursday weekly expiries; same expiry as monthly series is not listed | New parser separates Monday/Thursday weekly series | Exact expiry and listed strikes still require current master/calendar evidence |
+| Mini strikes | KIS guide: nearest 3 months ±80 / 2.5; 4th-6th month ±80 / 5 | No Mini runtime candidate | Documented only; not enabled |
+| Monthly expiry | Second Thursday of settlement month; advance to preceding trading day if holiday | calculate_kis_monthly_option_expiry uses injected calendar | Rule implemented; exact current calendar version/date evidence still required |
+| Regular session | 08:45-15:45; equity derivatives on final trading day 08:45-15:20 | Runtime time policy is validation-only | Public hours confirmed; account/product eligibility not confirmed |
+| Night session | 18:00-next day 06:00; order acceptance begins 17:50 | Session-date attribution and exact holiday behavior still require calendar tests | Public hours confirmed; date-by-date calendar not yet validated |
+| REST option quote | KIS sample: /uapi/domestic-futureoption/v1/quotations/inquire-price, TR FHMIF10000000; FID_COND_MRKT_DIV_CODE=O and option symbol input | Public sample establishes request path/inputs, not complete response schema | Exact response fields and units remain API-document-required |
+| REST option orderbook | Public sample does not establish a definitive option-specific REST orderbook mapping | Do not infer support from futures examples | OPEN / API-document-required |
+| WebSocket option orderbook | KIS sample TR H0IOASP0; five ask/bid levels and quantities | Adapter candidates exist in contracts/kis_option_market_ws_adapter.py | Field mapping candidate only; actual subscription/response not validated |
+| WebSocket option trade | KIS sample TR H0IOCNT0; option symbol/time, price/OHLC, last quantity, cumulative volume/value, Greeks/IV fields | Existing parser maps raw fields; source-time/receive-time semantics remain unresolved | Field names partially crosswalked; live response not verified |
+| IV/Greeks | KIS sample includes hts_ints_vltl; public sample does not establish scale/unit/annualization semantics | Current code preserves source-native decimal; no /100 or *100 inferred | OPEN / official field schema required |
+| Open/close and settlement | KIS/KRX product guide specifies cash settlement and European exercise; price-field semantics require API docs | Current evidence includes synthetic/proxy paths | Official source field and timestamp required |
+| Fees, margin, slippage | Public product guide does not determine account-specific discounted fees, margin, or realized slippage | Current reserves are synthetic/validation-only | Account/provider evidence required |
+| 2026 holidays and exact expiries | KRX annual derivatives calendar page offers a 2026 download | No calendar file downloaded or date rows parsed in this phase | OPEN; no new collection or API call performed |
+
+### A-2-3 code comparison and D-036
+
+D-036 (Medium): infrastructure/kis/krx_kis_option_identity_resolver.py accepted KIS Mini type codes D/E but assigned the standard multiplier 250,000 to every parsed identity. The defect was reproduced RED with synthetic master rows: Mini expected 50,000, actual parser returned 250,000. The source now determines instrument_family from D/E and calls kis_option_contract_multiplier(family); it also stores product_series. Regression verifies standard 5/6 remain 250,000 and Mini D/E become 50,000.
+
+- Test-first RED: 1 failed with actual 250,000 vs expected 50,000.
+- After source fix: new parser test 1 passed; combined KIS master/WebSocket/product spec/Track6 option identity regression 53 passed / 0 failed / 0 skipped.
+- compileall, changed/related Ruff F63/F7/F82, and diff-check PASS.
+- The legacy resolver is called by kis_vts_weekday_collector, but the current weekday target planner selects STANDARD monthly rows. No collector restart, master download, or new collection was performed.
+- Code commit a28ad5835c20474a72431f27e36d1206f0551de9 is pushed to work/q25-a12-strategy-validation-20261205 only. Project200 promotion remains withheld because the full-suite gate is still blocked.
+
+### Remaining A-2 evidence
+
+A-2-2 remains PARTIAL_PUBLIC_RULES_CROSSWALK_COMPLETE_API_ACCOUNT_FIELDS_UNVERIFIED. Required later evidence: current KIS master snapshot and hash, exact listed symbol/expiry/tradability, API response field schemas and units, official IV scale, 2026 holiday/calendar file, account fee/margin schedule, and actual provider lifecycle semantics. These require a separate approved phase; this update does not authorize Phase B.

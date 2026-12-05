@@ -58,3 +58,11 @@ No Live, REAL_VTS, real account, order/provider API, collector restart, new data
 ## A11 superseding status (2026-12-05)
 
 M-001 is closed for the A11 validation-only S6→S9 runtime entry path: the common cross-process admission lease is acquired before runtime construction and held for the run; a second process is rejected. This does not certify generic production runtime, broker/provider ownership, ACK, or standalone adapter use. S9 remains disabled by default and unapproved for runtime.
+## A11 A-2-3 additional finding D-036 (2026-12-05)
+
+- D-036 Medium — legacy KIS index-option identity resolver assigned the STANDARD 250,000 multiplier to Mini master type codes D/E.
+- Reproduction: synthetic KIS master rows for standard 5/6 and Mini D/E; RED showed Mini CALL returned 250,000 instead of 50,000.
+- Fix: resolver now maps D/E to MINI, uses kis_option_contract_multiplier(instrument_family), and retains product_series metadata. Standard rows remain 250,000; Mini rows return 50,000.
+- Focused KIS/OptionMaster/Track6 regression: 53 passed / 0 failed / 0 skipped. compileall, targeted Ruff F63/F7/F82, diff-check PASS.
+- Code commit a28ad5835c20474a72431f27e36d1206f0551de9; work branch only. No Project200 push because full-suite validation remains blocked.
+- This legacy resolver is used by the VTS weekday collector; its current target planner selects standard monthly rows only. No collector restart, master download, or new collection was performed.
