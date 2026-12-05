@@ -1,15 +1,17 @@
-## A12 current state (2026-12-05 KST) — synthetic strategy validation checkpoint 1
+## A12 current state (2026-12-05 KST) — synthetic identity lineage checkpoint 2
 
-Decision: NOT_READY_FOR_LIVE; VALIDATION_ONLY_PASS(scope=S6/S9 targeted regression and synthetic identity tests). User Phase B start approval is recorded in Notion No.2005 discussion. This does not authorize real-account access, Live/REAL_VTS, order/provider APIs, credential/token/.env handling, collector restart, or new data collection.
+Decision: NOT_READY_FOR_LIVE; VALIDATION_ONLY_PASS(scope=synthetic Option Master → Quote → OrderBook → Execution identity lineage). This is not real execution or production certification.
 
-- Canonical base: origin/Project200 at 44173832a95f02d5eb487f082a2523b8dab41ff6; isolated branch work/q25-a12-strategy-validation-20261205.
-- S6/S9 targeted tests: 136 passed / 0 failed; S6/S9 identity/contract/quote tests: 30 passed / 0 failed. Compileall, targeted Ruff F63/F7/F82, and diff-check PASS.
-- A broader tests/environments/high_speed + tests/validation_only run: 384 passed / 23 failed. All 23 failures are missing S7/S8 synthetic manifests/datasets in the clean checkout; no source defect was reproduced. Do not infer permanent strategy exclusions. Do not fabricate fixtures.
-- B-1 local inventory: no .env or KIS token cache; .env.example values blank; no KIS environment-variable names. No secret values were read, no API/token/order action occurred. Credential-dependent checks remain pending.
-- Capital/account risk values remain null/fail-closed (0 new pairs). S6 first; S9 spec v0.3 remains unapproved/disabled. Official Option Master and real provider data remain unverified.
-- Detailed checkpoint: docs/A12_S6_S9_SYNTHETIC_VALIDATION_CHECKPOINT1_20261205.md.
+- Canonical base: origin/Project200 at c11e27b895cb4968b40bf5e5189d8abcffe5f65c; isolated branch work/q25-a12-strategy-validation-20261205.
+- Focused identity regression: 58 passed / 0 failed across 10 files; deeper overlapping lineage cross-check: 36 passed / 0 failed; three explicit lineage cases: 3 passed.
+- 18-contract synthetic chain: 18/18 quote/master identity, orderbook identity, quote→orderbook lineage, execution identity, and execution→orderbook evidence links matched. Execution rows are validation-only synthetic fills; no real execution evidence.
+- Execution→OrderBook linkage requires payload SHA-256 plus exact receive time; absent evidence is not inferred from symbol equality. Synthetic multiplier is not authoritative KIS evidence.
+- Compileall, targeted Ruff F63/F7/F82, and git diff-check PASS. No source defect reproduced; no source/test files changed.
+- Capital/account risk remains null/fail-closed (0 new pairs). S6 first; S9 v0.3 remains unapproved/disabled. Official KIS/KRX and provider criteria remain unverified.
+- No credentials, .env/token, account, Live/REAL_VTS, KIS/provider/order API, collector, scheduler, operating settings, or new collection touched.
+- Detail: docs/A12_SYNTHETIC_OPTION_IDENTITY_LINEAGE_CHECKPOINT2_20261205.md.
 
-Historical A11 status below is retained as history; this A12 section is the current validation checkpoint.
+Historical A11/A12 checkpoints below are retained as history; this section is the current A12 validation checkpoint.
 
 ## A11 Phase A 진행 기준 (2026-12-04 KST)
 
