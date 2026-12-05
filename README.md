@@ -1,3 +1,16 @@
+## A12 current state (2026-12-05 KST) ? S6 pair missing-freshness checkpoint 8
+
+Decision: `VALIDATION_ONLY_PASS(scope=S6 sequential pair atomicity when one synthetic leg has no freshness verdict)`; overall `NOT_READY_FOR_LIVE`.
+
+- Reconciled No.2005 latest discussion, Current Baseline checkpoints 6?7 and local A12 work branch. Written Phase B approval is explicitly limited to A12 validation-only; real account/Live/order/API/credentials/collection and production-operation work remain excluded. Continue one checkpoint at a time.
+- Added a synthetic PUT missing-freshness verdict (`None`) while CALL returns FRESH. Both legs' dynamic-risk and freshness checks run; both legs reject with `MARKET_DATA_FRESHNESS_VERDICT_REQUIRED`, routed legs=0 and execution IDs=0.
+- Pair E2E modes: 5 passed / 0 failed / 0 skipped. Focused risk/Track6/freshness/identity suites: 120 passed / 0 failed / 0 skipped. Combined: **125 passed / 0 failed / 0 skipped**. Compileall, Ruff F63/F7/F82 and diff-check PASS.
+- No source defect reproduced; test-only. Test commit `47891ffac68bdf18d220c60298a0bc147871fbe9` pushed to `work/q25-a12-strategy-validation-20261205`; remote work HEAD verified. Project200 remains `c11e27b895cb4968b40bf5e5189d8abcffe5f65c`; no full repository zero-skip run, no Project200 push.
+- Detailed report: `docs/A12_S6_PAIR_MISSING_FRESHNESS_ATOMICITY_CHECKPOINT8_20261205.md`. Two existing untracked runtime lock artifacts and Root dirty items remain untouched.
+- Account risk remains null/fail-closed (0 approved pairs); S9 v0.3 remains unapproved/disabled. No real account, Live/API/order, credentials, collector, scheduler or new collection touched. `NOT_READY_FOR_LIVE`.
+
+Historical checkpoints follow.
+
 ## A12 current state (2026-12-05 KST) ? S6 pair one-leg stale-quote checkpoint 7
 
 Decision: `VALIDATION_ONLY_PASS(scope=S6 sequential pair atomicity when one synthetic leg quote is stale)`; overall `NOT_READY_FOR_LIVE`.
