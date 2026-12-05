@@ -146,6 +146,37 @@ def test_1510_force_close_uses_actual_residual_quantities_and_flat_confirmation(
     assert m.snapshot.status == Track6LifecycleStatus.FLAT_CONFIRMED
 
 
+def test_restart_reconciliation_required_blocks_force_close_until_authoritative_positions():
+    m = prepared()
+    m.submit_order(leg_id="put", client_order_id="P-1", quantity=1, now=T0)
+    m.execution_report(
+        leg_id="put", client_order_id="P-1", status="FILLED",
+        filled_quantity=1, remaining_quantity=0,
+        average_fill_price=Decimal("1.0"), now=T0 + timedelta(seconds=1),
+    )
+    restored = Track6OrderLifecycle.restore_snapshot(
+        Track6LifecycleConfig(first_rank=5, timeout_split="per_order"), m.export_snapshot(),
+    )
+    assert restored.snapshot.status == Track6LifecycleStatus.RECONCILIATION_REQUIRED
+
+    action = restored.force_close_due(datetime(2026, 11, 5, 6, 10, tzinfo=UTC))
+
+    assert action.kind == "RECONCILE"
+    assert action.reason == "TRACK6_RESTART_AUTHORITATIVE_RECONCILIATION_REQUIRED"
+    assert restored.snapshot.status == Track6LifecycleStatus.RECONCILIATION_REQUIRED
+    assert restored.snapshot.open_quantity == {"put": 1, "call": 0}
+
+    reconciled = restored.complete_restart_reconciliation(
+        open_orders={}, positions={"put": 1, "call": 0}, order_ids_match=True,
+    )
+    assert reconciled.kind == "RECONCILED"
+    assert restored.snapshot.status == Track6LifecycleStatus.SINGLE_LEG_HELD
+
+    force_close = restored.force_close_due(datetime(2026, 11, 5, 6, 10, tzinfo=UTC))
+    assert force_close.kind == "FORCE_CLOSE"
+    assert force_close.quantity == 1
+
+
 def test_restart_requires_authoritative_order_and_position_reconciliation():
     m = prepared()
     m.submit_order(leg_id="put", client_order_id="P-1", quantity=1, now=T0)

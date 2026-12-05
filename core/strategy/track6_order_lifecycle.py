@@ -272,6 +272,12 @@ class Track6OrderLifecycle:
         return Track6LifecycleAction("NOOP")
 
     def force_close_due(self, now: datetime) -> Track6LifecycleAction:
+        if self.snapshot.status == Track6LifecycleStatus.RECONCILIATION_REQUIRED:
+            return Track6LifecycleAction(
+                "RECONCILE",
+                reason=(self.snapshot.last_reason
+                        or "TRACK6_RESTART_AUTHORITATIVE_RECONCILIATION_REQUIRED"),
+            )
         now = self._aware(now)
         kst_now = now.astimezone(ZoneInfo("Asia/Seoul"))
         if kst_now.strftime("%H:%M:%S") < "15:10:00":
