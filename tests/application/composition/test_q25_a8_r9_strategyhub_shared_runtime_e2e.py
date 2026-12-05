@@ -1151,7 +1151,7 @@ def test_a11_s6_pair_is_denied_by_dynamic_risk_before_virtual_oms_when_account_p
     assert loop.multi_leg_bridge.risk_gate.last_evaluation_result.decision == "DENY"
 
 
-@pytest.mark.parametrize("risk_mode", ("null", "synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness"))
+@pytest.mark.parametrize("risk_mode", ("null", "synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch"))
 def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path, monkeypatch, risk_mode):
     from application.composition.validation_only_runtime_auto_stop_switch import (
         PersistedRuntimeStopState,
@@ -1231,7 +1231,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
     execution_gate = Track6SyntheticExecutionGate(
         dataset=dataset, manifest_path="reports/synth/Q25_A2_1_S6_SYN_EVT_MANIFEST_20261102.json",
     )
-    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness"}:
+    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch"}:
         def bind_synthetic_provenance(snapshot):
             provenance = DataProvenance(
                 source_kind="SYNTHETIC_SUPPLEMENT",
@@ -1283,15 +1283,39 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
             max_contracts_per_order=1,
         )
         risk_inputs_seen = []
-        synthetic_risk_adapter = ValidationOnlyDynamicRiskGateAdapter(
-            {S6_STRATEGY_KEY[0]: synthetic_policy, S9_STRATEGY_KEY[0]: synthetic_policy},
-            input_provider=lambda command, account, positions: (
+        synthetic_risk_adapter_kwargs = {
+            "input_provider": lambda command, account, positions: (
                 risk_inputs_seen.append(str(getattr(command, "tag_id", ""))) or {
                     "account": synthetic_account,
                     "market": synthetic_market,
                     "contract": synthetic_contract,
                 }
             ),
+        }
+        if risk_mode in {"persisted_stop_latched", "persisted_snapshot_mismatch"}:
+            from environments.high_speed.validation_only_dynamic_risk_state_store import (
+                PersistedAccountRiskState,
+                SqliteValidationOnlyAccountRiskStateStore,
+            )
+
+            persisted_state_path = tmp_path / "persisted-risk-state.sqlite3"
+            initial_store = SqliteValidationOnlyAccountRiskStateStore(persisted_state_path)
+            is_latched = risk_mode == "persisted_stop_latched"
+            initial_store.save(PersistedAccountRiskState(
+                period_day="2026-12-06",
+                period_week="2026-W49",
+                daily_realized_loss_krw=(200_000 if is_latched else 1),
+                weekly_realized_loss_krw=(500_000 if is_latched else 0),
+                peak_equity_krw=100_000_000,
+                drawdown_stop_latched=is_latched,
+                stop_reason=("MAX_DRAWDOWN_10_PERCENT" if is_latched else None),
+            ))
+            # Reopen from disk to model a new runtime process after restart.
+            persisted_store = SqliteValidationOnlyAccountRiskStateStore(persisted_state_path)
+            synthetic_risk_adapter_kwargs["risk_state_store"] = persisted_store
+        synthetic_risk_adapter = ValidationOnlyDynamicRiskGateAdapter(
+            {S6_STRATEGY_KEY[0]: synthetic_policy, S9_STRATEGY_KEY[0]: synthetic_policy},
+            **synthetic_risk_adapter_kwargs,
         )
         monkeypatch.setattr(
             dynamic_risk_adapter_module,
@@ -1346,7 +1370,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
         )
 
     loop.multi_leg_plan_resolver = plan_resolver
-    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness"}:
+    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch"}:
         freshness_seen = []
 
         def freshness(plan, leg, identity, command):
@@ -1405,6 +1429,24 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
             assert {report.rejected_reason for report in reports} == {
                 "DYNAMIC_RISK_GROUP_STRESS_LOSS_EXCEEDS_BUDGET"
             }
+            assert result.routed == 0
+            assert result.execution_ids == ()
+        elif risk_mode in {"persisted_stop_latched", "persisted_snapshot_mismatch"}:
+            assert set(risk_inputs_seen) == {"put", "call"}
+            expected_verdict = (
+                "VALIDATION_ONLY_STOP_LATCHED"
+                if risk_mode == "persisted_stop_latched"
+                else "VALIDATION_ONLY_RISK_STATE_MISMATCH"
+            )
+            assert dynamic_result.verdict == expected_verdict
+            assert dynamic_result.computed_contracts == 0
+            reports = loop.multi_leg_bridge.group_reports(f"{run_id}-PAIR")
+            assert len(reports) == 2
+            assert all(report.status == "REJECTED" for report in reports)
+            assert all(
+                f"DYNAMIC_RISK_{expected_verdict}" in str(report.rejected_reason)
+                for report in reports
+            )
             assert result.routed == 0
             assert result.execution_ids == ()
         elif risk_mode in {"synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness"}:
