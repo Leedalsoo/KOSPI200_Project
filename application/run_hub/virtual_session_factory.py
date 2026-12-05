@@ -109,6 +109,59 @@ def attach_validation_only_s2_quote_only_replay(loop, bundle, evidence_chain):
     return candidate_tick
 
 
+def resolve_validation_only_x2_anchor_root(state_root: str | Path) -> Path:
+    """Resolve the X2 anchor root; default preserves the legacy sibling-anchor location."""
+    configured = os.environ.get("KOSPI200_X2_ANCHOR_ROOT")
+    if configured:
+        root = Path(configured).expanduser()
+        if not root.is_absolute():
+            raise ValueError("X2_ANCHOR_ROOT_MUST_BE_ABSOLUTE")
+        return root
+    root = Path(state_root)
+    if not root.is_absolute():
+        raise ValueError("X2_ANCHOR_ROOT_MUST_BE_ABSOLUTE")
+    return root
+
+
+def build_validation_only_x2_state_store(
+    run_id: str, *, state_root: str | Path, anchor_root: str | Path,
+) -> tuple[SqliteRuntimeStopSwitchStateStore, Path, Path]:
+    normalized_run_id = str(run_id or "").strip()
+    if not normalized_run_id:
+        raise ValueError("X2_STOP_STATE_RUN_ID_REQUIRED")
+    state_root_path = Path(state_root)
+    anchor_root_path = Path(anchor_root)
+    run_key = hashlib.sha256(normalized_run_id.encode("utf-8")).hexdigest()
+    state_path = state_root_path / f"{run_key}.sqlite3"
+    legacy_anchor_path = state_path.with_name(state_path.name + ".anchor.json")
+
+    if anchor_root_path.resolve() == state_root_path.resolve():
+        anchor_path = legacy_anchor_path
+        store = SqliteRuntimeStopSwitchStateStore(state_path, anchor_path=anchor_path)
+        return store, state_path, anchor_path
+
+    anchor_path = anchor_root_path / f"{run_key}.json"
+    if legacy_anchor_path.exists():
+        legacy_store = SqliteRuntimeStopSwitchStateStore(
+            state_path, anchor_path=legacy_anchor_path,
+        )
+        legacy_state = legacy_store._read_anchor()
+        if anchor_path.exists():
+            external_store = SqliteRuntimeStopSwitchStateStore(
+                state_path, anchor_path=anchor_path,
+            )
+            if external_store._read_anchor() != legacy_state:
+                raise RuntimeError("X2_PERSISTED_STOP_ANCHOR_MIGRATION_MISMATCH")
+            store = external_store
+        else:
+            legacy_store.anchor_path = anchor_path
+            legacy_store._write_anchor(legacy_state if legacy_state is not None else 0)
+            store = legacy_store
+    else:
+        store = SqliteRuntimeStopSwitchStateStore(state_path, anchor_path=anchor_path)
+    return store, state_path, anchor_path
+
+
 def create_virtual_run_session(
     context: RunContext,
     option_master: Any,
@@ -208,11 +261,19 @@ def create_virtual_run_session(
     stop_state_root = Path(
         os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")
     ) / "KOSPI200_Project" / "validation_only_runtime_stop_switch"
+    stop_anchor_root = resolve_validation_only_x2_anchor_root(stop_state_root)
     run_key = hashlib.sha256(context.run_id.encode("utf-8")).hexdigest()
+    runtime_stop_state_store, stop_state_path, stop_anchor_path = (
+        build_validation_only_x2_state_store(
+            context.run_id,
+            state_root=stop_state_root,
+            anchor_root=stop_anchor_root,
+        )
+    )
     runtime_stop_switch = ValidationOnlyRuntimeAutoStopSwitch(
         risk_guard=RiskGuard(),
         risk_engine=risk_engine,
-        state_store=SqliteRuntimeStopSwitchStateStore(stop_state_root / f"{run_key}.sqlite3"),
+        state_store=runtime_stop_state_store,
     )
     strategy_hub = None
     track3_replay_source = None
@@ -237,7 +298,8 @@ def create_virtual_run_session(
         track3_runtime_input_source=track3_replay_source,
     )
     strategy_hub = loop.strategy_hub
-    loop.runtime_stop_state_path = stop_state_root / f"{run_key}.sqlite3"
+    loop.runtime_stop_state_path = stop_state_path
+    loop.runtime_stop_anchor_path = stop_anchor_path
     execution_bridge = loop.multi_leg_bridge
     validation_only_s2_evidence_chain = None
     if validation_only_s2_replay:

@@ -1,3 +1,5 @@
+﻿
+from datetime import UTC, datetime
 
 import pytest
 
@@ -470,3 +472,106 @@ def test_t10_s2_virtual_market_rejects_same_contract_duplicate_tick_in_same_invo
     assert market.recent_ticks == recent_before
     assert market.clock.current_time == clock_before
     assert market.last_tick is tick
+
+def test_t10_x2_anchor_root_defaults_to_separate_localappdata_directory(tmp_path, monkeypatch):
+    from application.run_hub.virtual_session_factory import resolve_validation_only_x2_anchor_root
+
+    local_app_data = tmp_path / "localappdata"
+    monkeypatch.setenv("LOCALAPPDATA", str(local_app_data))
+    monkeypatch.delenv("KOSPI200_X2_ANCHOR_ROOT", raising=False)
+
+    assert resolve_validation_only_x2_anchor_root(
+        local_app_data / "KOSPI200_Project" / "validation_only_runtime_stop_switch"
+    ) == local_app_data / "KOSPI200_Project" / "validation_only_runtime_stop_switch"
+
+
+def test_t10_x2_anchor_root_accepts_explicit_absolute_external_path(tmp_path, monkeypatch):
+    from application.run_hub.virtual_session_factory import resolve_validation_only_x2_anchor_root
+
+    external_root = tmp_path / "external-anchor"
+    monkeypatch.setenv("KOSPI200_X2_ANCHOR_ROOT", str(external_root))
+
+    assert resolve_validation_only_x2_anchor_root(tmp_path / "state") == external_root
+
+
+def test_t10_x2_anchor_root_rejects_relative_override(tmp_path, monkeypatch):
+    from application.run_hub.virtual_session_factory import resolve_validation_only_x2_anchor_root
+
+    monkeypatch.setenv("KOSPI200_X2_ANCHOR_ROOT", "relative\\anchor")
+
+    with pytest.raises(ValueError, match="X2_ANCHOR_ROOT_MUST_BE_ABSOLUTE"):
+        resolve_validation_only_x2_anchor_root(tmp_path)
+
+
+
+def test_t10_x2_factory_state_store_uses_separate_anchor_root(tmp_path):
+    from application.run_hub.virtual_session_factory import build_validation_only_x2_state_store
+
+    store, state_path, anchor_path = build_validation_only_x2_state_store(
+        "SYNTHETIC:T10:X2-PATHS",
+        state_root=tmp_path / "state-db",
+        anchor_root=tmp_path / "anchor-store",
+    )
+
+    assert state_path.parent == tmp_path / "state-db"
+    assert anchor_path.parent == tmp_path / "anchor-store"
+    assert state_path.is_file()
+    assert anchor_path.is_file()
+    assert store.path == state_path
+    assert store.anchor_path == anchor_path
+
+
+def test_t10_x2_factory_state_store_paths_are_run_scoped(tmp_path):
+    from application.run_hub.virtual_session_factory import build_validation_only_x2_state_store
+
+    _, first_db, first_anchor = build_validation_only_x2_state_store(
+        "SYNTHETIC:T10:RUN-A", state_root=tmp_path / "db", anchor_root=tmp_path / "anchor",
+    )
+    _, second_db, second_anchor = build_validation_only_x2_state_store(
+        "SYNTHETIC:T10:RUN-B", state_root=tmp_path / "db", anchor_root=tmp_path / "anchor",
+    )
+
+    assert first_db != second_db
+    assert first_anchor != second_anchor
+
+
+
+def test_t10_x2_factory_migrates_legacy_anchor_to_configured_root(tmp_path):
+    from application.run_hub.virtual_session_factory import build_validation_only_x2_state_store
+
+    run_id = "SYNTHETIC:T10:X2-LEGACY-MIGRATION"
+    state_root = tmp_path / "state"
+    legacy_store, state_path, legacy_anchor = build_validation_only_x2_state_store(
+        run_id, state_root=state_root, anchor_root=state_root,
+    )
+    assert legacy_store.trip("SYNTHETIC:LEGACY:TRIPPED", datetime.now(UTC)).reasons
+
+    migrated, migrated_db, external_anchor = build_validation_only_x2_state_store(
+        run_id, state_root=state_root, anchor_root=tmp_path / "external-anchor",
+    )
+
+    assert migrated_db == state_path
+    assert legacy_anchor.is_file()
+    assert external_anchor.is_file()
+    assert migrated.anchor_path == external_anchor
+    assert migrated._read_anchor() == 1
+    assert migrated.load().reasons == ("SYNTHETIC:LEGACY:TRIPPED",)
+
+
+def test_t10_x2_external_anchor_migration_does_not_ignore_legacy_trip_after_db_loss(tmp_path):
+    from application.run_hub.virtual_session_factory import build_validation_only_x2_state_store
+
+    run_id = "SYNTHETIC:T10:X2-LEGACY-LOSS"
+    state_root = tmp_path / "state"
+    legacy_store, state_path, legacy_anchor = build_validation_only_x2_state_store(
+        run_id, state_root=state_root, anchor_root=state_root,
+    )
+    legacy_store.trip("SYNTHETIC:LEGACY:STOP", datetime.now(UTC))
+    state_path.unlink()
+    state_path.with_name(state_path.name + ".initialized").unlink()
+
+    with pytest.raises(RuntimeError, match="X2_PERSISTED_STOP_STATE_DATABASE_MISSING"):
+        build_validation_only_x2_state_store(
+            run_id, state_root=state_root, anchor_root=tmp_path / "external-anchor",
+        )
+    assert legacy_anchor.is_file()
