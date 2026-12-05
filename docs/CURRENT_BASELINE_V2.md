@@ -1,3 +1,11 @@
+## A12 current state (2026-12-05 KST) — checkpoint 13: X2 composite admission fail-closed
+
+Decision: `VALIDATION_ONLY_PASS(scope=X2 admission overlay denies orders even when both underlying latch operations fail)` / `NOT_READY_FOR_LIVE`.
+
+- Synthetic failure of both RiskGuard latch operations and RiskEngine kill-switch operation leaves diagnostic X2 state `TRIP_LATCH_FAILED`; the integrated `ValidationOnlyRuntimeStopAdmissionSource` still projects `admission_allowed=False`, `kill_switch_engaged=True`, and actual RiskGate rejects the synthetic order. No order submitted.
+- Focused X2 auto-stop + Virtual admission + sequential allocator: **72 passed / 0 failed / 0 skipped**. Full repository pytest after 97 SHA-verified preserved synthetic/accepted fixture restores: **2,023 passed / 0 failed / 0 skipped**. All temporary copies removed; original source hashes unchanged 97/97.
+- `compileall`, Ruff F63/F7/F82, diff-check PASS. No production source defect reproduced; test-only. Restore manifest SHA-256 `0BEB0587D1F2F8C30459C8B4A213A365F5E2463941D421A00C2C14DFEDE28CC8`. Report: `docs/A12_X2_COMPOSITE_ADMISSION_FAIL_CLOSED_CHECKPOINT13_20261205.md`.
+- Prior Project200 HEAD `6ade31c915528998f9f02612930eb68d850b0d9e`. Capital/account risk null/fail-closed (0 pairs); S9 unapproved/disabled. No Live/account/API/order/credentials/collector/new collection/scheduler/operations touched.
 ## A12 current state (2026-12-05 KST) — checkpoint 12: X2 trip persistence failure
 
 Decision: `VALIDATION_ONLY_PASS(scope=X2 trip persistence failure preserves both independent admission gates)` / `NOT_READY_FOR_LIVE`.
