@@ -84,3 +84,63 @@ def test_global_admission_lock_rejects_missing_owner_identity(tmp_path):
             strategy_id="",
             instance_id="S6-EMPTY-STRATEGY",
         )
+
+
+def _race_global_lock(lock_path: str, contender_id: int, start, results, release) -> None:
+    start.wait(10)
+    try:
+        with acquire_strategy_runtime_admission_lock(
+            lock_path,
+            strategy_id="S6" if contender_id % 2 == 0 else "S9",
+            instance_id=f"CONTENDER-{contender_id}",
+        ):
+            results.put(("acquired", contender_id))
+            release.wait(15)
+    except StrategyRuntimeAdmissionLocked:
+        results.put(("locked", contender_id))
+    except Exception as exc:  # pragma: no cover - diagnostic surfaced to parent
+        results.put(("error", contender_id, repr(exc)))
+
+
+def test_global_admission_lock_allows_exactly_one_of_eight_racing_processes(tmp_path):
+    context = multiprocessing.get_context("spawn")
+    lock_path = tmp_path / "contention" / ".strategy-runtime-global.lock"
+    lock_path.parent.mkdir(parents=True)
+    lock_path.write_bytes(b"\0")
+
+    for round_index in range(3):
+        start = context.Event()
+        release = context.Event()
+        results = context.Queue()
+        processes = [
+            context.Process(
+                target=_race_global_lock,
+                args=(str(lock_path), round_index * 8 + contender, start, results, release),
+            )
+            for contender in range(8)
+        ]
+        try:
+            for process in processes:
+                process.start()
+            start.set()
+            outcomes = [results.get(timeout=15) for _ in processes]
+            assert sum(outcome[0] == "acquired" for outcome in outcomes) == 1
+            assert sum(outcome[0] == "locked" for outcome in outcomes) == 7
+            assert not [outcome for outcome in outcomes if outcome[0] == "error"]
+        finally:
+            release.set()
+            for process in processes:
+                process.join(10)
+                if process.is_alive():
+                    process.terminate()
+                    process.join(5)
+            results.close()
+            results.join_thread()
+        assert all(process.exitcode == 0 for process in processes)
+
+    with acquire_strategy_runtime_admission_lock(
+        lock_path,
+        strategy_id="S6",
+        instance_id="AFTER-CONTENTION-ROUNDS",
+    ):
+        assert lock_path.is_file()
