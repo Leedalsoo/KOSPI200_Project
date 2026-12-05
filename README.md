@@ -1,3 +1,7 @@
+## Latest pre-live status (2026-12-06 KST)
+
+`NOT_READY_FOR_LIVE` / `VALIDATION_ONLY_SCOPE_PASS`. Latest Project200 HEAD: `f795d92dbe43c6aec6278a30d090c7fdc4c20fc8`. A12 risk-state checkpoints 25/26 are complete validation-only: SQLite restart persistence, period rollover chronology, checksum fail-closed. Latest full pytest: 2,049 passed / 0 failed / 0 skipped. S6 is the only validation candidate; S9 remains unapproved/disabled; actual account entry remains fail-closed. A11 A-5-1 independent review is blocked by reviewer access/credit/key limits; A-5-2 pending; A-5-3 report updated. See `docs/A11_PHASE_A_CLOSEOUT_CURRENT_20261206.md`. Phase B requires separate Notion written approval and separate A12 instruction; no live/account/order API or credential access.
+
 ## A12 latest validation status ? 2026-12-06 checkpoint 26
 
 Risk-state period/integrity hardening completed validation-only: impossible dates and ISO-week mismatch rejected; period regression blocked; daily/weekly counters reset only at valid forward boundaries; drawdown latch survives rollover; checksum corruption cannot be overwritten and adapter fails closed with zero contracts. Focused tests 61 passed; full pytest 2,049 passed / 0 failed / 0 skipped (200.37s). compileall/scoped Ruff/diff-check PASS. S9 unapproved/disabled; actual account/provider/KIS-KRX evidence remains unverified; `NOT_READY_FOR_LIVE`. Details: `docs/A12_RISK_STATE_PERIOD_INTEGRITY_CHECKPOINT26_20261206.md`.
