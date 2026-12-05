@@ -1,3 +1,18 @@
+## A12 current state (2026-12-05 KST) ? dynamic-risk capacity/gate checkpoint 4
+
+Decision: `NOT_READY_FOR_LIVE`; `VALIDATION_ONLY_PASS(scope=dynamic-risk engine capacity and RiskGate admission paths)`. This is synthetic validation only, not an approved account policy or Production/provider certification.
+
+- Latest controlling Notion records reconciled: No.2005 A11 closeout (`NOT_READY_FOR_LIVE`, independent review blocked); No.2003 official multiplier/public-spec crosswalk (partial); No.2004 S6-first sequential runtime/recovery/lineage (validation-only); A12 checkpoint 3 null-risk runtime E2E.
+- A12 checkpoint 4: dynamic-risk engine and RiskGate regression **48 passed / 0 failed / 0 skipped** across four focused files. Coverage includes synthetic allow/quantity cap, market/account shocks, stale/missing/provenance inputs, null policy fail-closed, BUY entry gate and SELL/reduction boundary.
+- `py -m compileall -q application core environments tests`, targeted Ruff F63/F7/F82, and `git diff --check`: PASS. No source defect reproduced; no source/test edits.
+- Detailed report: `docs/A12_DYNAMIC_RISK_CAPACITY_GATE_CHECKPOINT4_20261205.md`.
+- Current A12 work branch: `work/q25-a12-strategy-validation-20261205`; prior code/doc checkpoint HEAD `ae5b310315c4de1278fff149967bb62f959185f2`. Project200 remains `c11e27b895cb4968b40bf5e5189d8abcffe5f65c`; this documentation checkpoint is not yet committed.
+- Capital/account risk remain null/fail-closed; approved new-entry capacity is 0 pairs. S6 remains first; S9 v0.3 remains DRAFT/unapproved/disabled. Synthetic capacity numbers are test fixtures, not user-approved operating limits.
+- Independent human/external review, official Option Master/account/provider fields, fees/margin/slippage/tradability and authoritative quote/reference sources remain unresolved. No Live, real account, credentials, KIS/provider/order API, collector, scheduler, `.env`, token or new collection touched.
+- Existing checkpoint-3 one-byte untracked lock artifact remains untouched. A path-targeting mismatch also created a duplicate new untracked report at `C:\Users\white\Desktop\MovingProject\KOSPI200_Project\docs\A12_DYNAMIC_RISK_CAPACITY_GATE_CHECKPOINT4_20261205.md`; the Root copy is left untouched and is not committed. Full-repository zero-skip acceptance was not run; do not push this checkpoint to Project200.
+
+Historical A12 checkpoint 3 and A11/A10 entries follow.
+
 ## A12 current state (2026-12-05 KST) — S6 sequential runtime checkpoint 3
 
 Decision: NOT_READY_FOR_LIVE; VALIDATION_ONLY_PASS(scope=S6-first sequential StrategyHub/Runtime integration with null-risk fail-closed policy). Validation-only only; no Production/provider certification.
