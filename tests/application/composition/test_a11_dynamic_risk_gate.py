@@ -361,3 +361,42 @@ def test_a12_adapter_persists_drawdown_latch_when_threshold_is_reached(tmp_path)
     restored = SqliteValidationOnlyAccountRiskStateStore(path).load()
     assert restored is not None and restored.drawdown_stop_latched is True
     assert restored.stop_reason == "MAX_DRAWDOWN_10_PERCENT"
+
+
+def test_a12_adapter_fails_closed_when_persisted_risk_checksum_is_corrupt(tmp_path):
+    import sqlite3
+
+    from application.composition.validation_only_dynamic_risk_gate_adapter import (
+        build_a12_validation_dynamic_risk_gate_adapter,
+    )
+    from environments.high_speed.validation_only_dynamic_risk_state_store import (
+        PersistedAccountRiskState,
+        SqliteValidationOnlyAccountRiskStateStore,
+    )
+
+    path = tmp_path / "risk-state.sqlite3"
+    store = SqliteValidationOnlyAccountRiskStateStore(path)
+    store.save(PersistedAccountRiskState(
+        period_day="2026-12-06", period_week="2026-W49",
+        daily_realized_loss_krw=0, weekly_realized_loss_krw=0,
+        peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+        stop_reason=None,
+    ))
+    with sqlite3.connect(path) as db:
+        db.execute(
+            f"UPDATE {store.TABLE} SET payload_sha256=? WHERE singleton=1",
+            ("0" * 64,),
+        )
+    adapter = build_a12_validation_dynamic_risk_gate_adapter(risk_state_store=store)
+    adapter.input_provider = lambda command, account, positions: {
+        "account": SimpleNamespace(
+            equity_krw=100_000_000, peak_equity_krw=100_000_000,
+            daily_realized_loss_krw=0, weekly_realized_loss_krw=0,
+        )
+    }
+    result = adapter.evaluate(
+        SimpleNamespace(track_id="track6_daily_tail_insurance"), object(), object(),
+    )
+    assert result.verdict == "VALIDATION_ONLY_RISK_STATE_CORRUPT"
+    assert result.computed_contracts == 0
+    assert result.order_submission_enabled is False

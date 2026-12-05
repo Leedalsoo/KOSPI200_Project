@@ -62,7 +62,12 @@ class ValidationOnlyDynamicRiskGateAdapter:
             if not isinstance(inputs, Mapping):
                 raise TypeError("DYNAMIC_RISK_INPUT_PROVIDER_MAPPING_REQUIRED")
         if self.risk_state_store is not None:
-            persisted = self.risk_state_store.load()
+            try:
+                persisted = self.risk_state_store.load()
+            except RuntimeError as exc:
+                if not str(exc).startswith("A12_RISK_STATE_"):
+                    raise
+                return _result("VALIDATION_ONLY_RISK_STATE_CORRUPT", (str(exc),))
             if persisted is None:
                 return _result("VALIDATION_ONLY_RISK_STATE_UNAVAILABLE", ("PERSISTED_ACCOUNT_RISK_STATE_REQUIRED",))
             if persisted.drawdown_stop_latched:

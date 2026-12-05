@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import sqlite3
+from datetime import date
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -23,6 +24,18 @@ class PersistedAccountRiskState:
             raise ValueError("A12_RISK_STATE_DAY_INVALID")
         if re.fullmatch(r"\d{4}-W\d{2}", self.period_week) is None:
             raise ValueError("A12_RISK_STATE_WEEK_INVALID")
+        try:
+            day = date.fromisoformat(self.period_day)
+        except ValueError as exc:
+            raise ValueError("A12_RISK_STATE_DAY_INVALID") from exc
+        try:
+            declared_year, declared_week = int(self.period_week[:4]), int(self.period_week[6:])
+            date.fromisocalendar(declared_year, declared_week, 1)
+        except ValueError as exc:
+            raise ValueError("A12_RISK_STATE_WEEK_INVALID") from exc
+        week_year, week_number, _ = day.isocalendar()
+        if (week_year, week_number) != (declared_year, declared_week):
+            raise ValueError("A12_RISK_STATE_PERIOD_WEEK_MISMATCH")
         for name in ("daily_realized_loss_krw", "weekly_realized_loss_krw", "peak_equity_krw"):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
@@ -86,12 +99,17 @@ class SqliteValidationOnlyAccountRiskStateStore:
         with sqlite3.connect(self.path, timeout=10, isolation_level=None) as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute(
-                f"SELECT payload FROM {self.TABLE} WHERE singleton=1"
+                f"SELECT payload, payload_sha256 FROM {self.TABLE} WHERE singleton=1"
             ).fetchone()
             previous = None
             if row is not None:
-                previous_values = json.loads(str(row[0]))
+                previous_payload, previous_digest = str(row[0]), str(row[1])
+                if hashlib.sha256(previous_payload.encode("utf-8")).hexdigest() != previous_digest:
+                    raise RuntimeError("A12_RISK_STATE_CHECKSUM_MISMATCH")
+                previous_values = json.loads(previous_payload)
                 previous = PersistedAccountRiskState(**previous_values)
+                if date.fromisoformat(state.period_day) < date.fromisoformat(previous.period_day):
+                    raise ValueError("A12_RISK_STATE_PERIOD_REGRESSION")
                 if state.peak_equity_krw < previous.peak_equity_krw:
                     raise ValueError("A12_RISK_STATE_PEAK_EQUITY_REGRESSION")
                 if state.period_day == previous.period_day and state.daily_realized_loss_krw < previous.daily_realized_loss_krw:

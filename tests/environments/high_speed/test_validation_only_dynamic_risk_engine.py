@@ -566,3 +566,131 @@ def test_a12_risk_state_store_stop_latch_is_append_only(tmp_path):
             peak_equity_krw=100_000_000, drawdown_stop_latched=False,
             stop_reason=None,
         ))
+
+
+def test_a12_risk_state_store_rejects_calendar_invalid_day_and_week_mismatch(tmp_path):
+    store = SqliteValidationOnlyAccountRiskStateStore(tmp_path / "risk-state.sqlite3")
+    with pytest.raises(ValueError, match="A12_RISK_STATE_DAY_INVALID"):
+        PersistedAccountRiskState(
+            period_day="2026-02-30", period_week="2026-W09",
+            daily_realized_loss_krw=0, weekly_realized_loss_krw=0,
+            peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+            stop_reason=None,
+        )
+    with pytest.raises(ValueError, match="A12_RISK_STATE_PERIOD_WEEK_MISMATCH"):
+        PersistedAccountRiskState(
+            period_day="2026-12-06", period_week="2026-W50",
+            daily_realized_loss_krw=0, weekly_realized_loss_krw=0,
+            peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+            stop_reason=None,
+        )
+
+
+def test_a12_risk_state_store_rejects_day_and_week_period_regression(tmp_path):
+    store = SqliteValidationOnlyAccountRiskStateStore(tmp_path / "risk-state.sqlite3")
+    store.save(PersistedAccountRiskState(
+        period_day="2026-12-07", period_week="2026-W50",
+        daily_realized_loss_krw=500_000, weekly_realized_loss_krw=900_000,
+        peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+        stop_reason=None,
+    ))
+    with pytest.raises(ValueError, match="A12_RISK_STATE_PERIOD_REGRESSION"):
+        store.save(PersistedAccountRiskState(
+            period_day="2026-12-06", period_week="2026-W49",
+            daily_realized_loss_krw=0, weekly_realized_loss_krw=0,
+            peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+            stop_reason=None,
+        ))
+
+
+def test_a12_risk_state_store_allows_only_forward_period_counter_resets(tmp_path):
+    store = SqliteValidationOnlyAccountRiskStateStore(tmp_path / "risk-state.sqlite3")
+    store.save(PersistedAccountRiskState(
+        period_day="2026-12-06", period_week="2026-W49",
+        daily_realized_loss_krw=500_000, weekly_realized_loss_krw=900_000,
+        peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+        stop_reason=None,
+    ))
+    next_day_same_week = PersistedAccountRiskState(
+        period_day="2026-12-07", period_week="2026-W50",
+        daily_realized_loss_krw=0, weekly_realized_loss_krw=0,
+        peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+        stop_reason=None,
+    )
+    assert store.save(next_day_same_week) == next_day_same_week
+
+
+def test_a12_risk_state_store_preserves_weekly_loss_when_daily_period_rolls(tmp_path):
+    store = SqliteValidationOnlyAccountRiskStateStore(tmp_path / "risk-state.sqlite3")
+    store.save(PersistedAccountRiskState(
+        period_day="2026-12-01", period_week="2026-W49",
+        daily_realized_loss_krw=300_000, weekly_realized_loss_krw=700_000,
+        peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+        stop_reason=None,
+    ))
+    next_day = PersistedAccountRiskState(
+        period_day="2026-12-02", period_week="2026-W49",
+        daily_realized_loss_krw=0, weekly_realized_loss_krw=700_000,
+        peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+        stop_reason=None,
+    )
+    assert store.save(next_day) == next_day
+
+
+def test_a12_risk_state_store_rejects_weekly_loss_reset_inside_same_week(tmp_path):
+    store = SqliteValidationOnlyAccountRiskStateStore(tmp_path / "risk-state.sqlite3")
+    store.save(PersistedAccountRiskState(
+        period_day="2026-12-01", period_week="2026-W49",
+        daily_realized_loss_krw=300_000, weekly_realized_loss_krw=700_000,
+        peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+        stop_reason=None,
+    ))
+    with pytest.raises(ValueError, match="A12_RISK_STATE_LOSS_REGRESSION"):
+        store.save(PersistedAccountRiskState(
+            period_day="2026-12-02", period_week="2026-W49",
+            daily_realized_loss_krw=0, weekly_realized_loss_krw=0,
+            peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+            stop_reason=None,
+        ))
+
+
+def test_a12_risk_state_store_refuses_to_overwrite_corrupt_persisted_state(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "risk-state.sqlite3"
+    store = SqliteValidationOnlyAccountRiskStateStore(path)
+    store.save(PersistedAccountRiskState(
+        period_day="2026-12-06", period_week="2026-W49",
+        daily_realized_loss_krw=100_000, weekly_realized_loss_krw=200_000,
+        peak_equity_krw=100_000_000, drawdown_stop_latched=True,
+        stop_reason="MAX_DRAWDOWN_10_PERCENT",
+    ))
+    with sqlite3.connect(path) as db:
+        db.execute(
+            f"UPDATE {store.TABLE} SET payload_sha256=? WHERE singleton=1",
+            ("0" * 64,),
+        )
+    with pytest.raises(RuntimeError, match="A12_RISK_STATE_CHECKSUM_MISMATCH"):
+        store.save(PersistedAccountRiskState(
+            period_day="2026-12-07", period_week="2026-W50",
+            daily_realized_loss_krw=0, weekly_realized_loss_krw=0,
+            peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+            stop_reason=None,
+        ))
+
+
+def test_a12_risk_state_store_stop_latch_survives_daily_and_weekly_rollover(tmp_path):
+    store = SqliteValidationOnlyAccountRiskStateStore(tmp_path / "risk-state.sqlite3")
+    store.save(PersistedAccountRiskState(
+        period_day="2026-12-06", period_week="2026-W49",
+        daily_realized_loss_krw=2_000_000, weekly_realized_loss_krw=5_000_000,
+        peak_equity_krw=100_000_000, drawdown_stop_latched=True,
+        stop_reason="MAX_DRAWDOWN_10_PERCENT",
+    ))
+    with pytest.raises(ValueError, match="A12_RISK_STATE_STOP_LATCH_CANNOT_CLEAR"):
+        store.save(PersistedAccountRiskState(
+            period_day="2026-12-07", period_week="2026-W50",
+            daily_realized_loss_krw=0, weekly_realized_loss_krw=0,
+            peak_equity_krw=100_000_000, drawdown_stop_latched=False,
+            stop_reason=None,
+        ))

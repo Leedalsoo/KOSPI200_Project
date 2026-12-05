@@ -1,3 +1,7 @@
+## A12 latest validation status ? 2026-12-06 checkpoint 26
+
+Risk-state period/integrity hardening completed validation-only: impossible dates and ISO-week mismatch rejected; period regression blocked; daily/weekly counters reset only at valid forward boundaries; drawdown latch survives rollover; checksum corruption cannot be overwritten and adapter fails closed with zero contracts. Focused tests 61 passed; full pytest 2,049 passed / 0 failed / 0 skipped (200.37s). compileall/scoped Ruff/diff-check PASS. S9 unapproved/disabled; actual account/provider/KIS-KRX evidence remains unverified; `NOT_READY_FOR_LIVE`. Details: `docs/A12_RISK_STATE_PERIOD_INTEGRITY_CHECKPOINT26_20261206.md`.
+
 ## A12 account risk validation status (2026-12-06)
 
 Checkpoint 25 validation-only risk policy and persistence gate: per-trade 0.5%, concurrent open risk 1.0%, daily loss 2.0%, weekly loss 5.0%, max drawdown 10%; S6 allocation 100%, S9 held at 0%. SQLite state persists daily/weekly realized loss, peak equity and an append-only drawdown latch. The A12 Dynamic Risk Gate adapter fails closed on missing/corrupt/mismatched state and persists the latch at 10% drawdown. Focused tests 53 passed; full pytest 2,041 passed / 0 failed / 0 skipped. Synthetic validation only; account/provider/KIS-KRX live facts remain unverified; NOT_READY_FOR_LIVE. Details: docs/A12_ACCOUNT_RISK_POLICY_CHECKPOINT25_20261206.md.
