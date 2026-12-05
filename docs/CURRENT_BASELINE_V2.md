@@ -1,3 +1,8 @@
+## A12 CHECKPOINT 30 CURRENT STATUS (2026-12-06 KST)
+
+S6/S9 global admission lock validated under three rounds of eight simultaneous spawned processes on one Windows host. Each round: exactly 1 lease acquired, 7 rejected with GLOBAL_ADMISSION_LOCKED; all processes exited cleanly and a subsequent S6 lease reacquired. Test-only; no source defect reproduced. Focused lock/sequential-runtime/risk-state regression: 29 passed / 0 failed / 0 skipped; full single-process pytest: 2,062 passed / 0 failed / 0 skipped (203.85s); compileall, changed-file Ruff F63/F7/F82, diff-check PASS. Report: docs/A12_GLOBAL_ADMISSION_LOCK_CONTENTION_CHECKPOINT30_20261206.md. Local single-host deterministic contention only, not multi-host/network-filesystem proof or broker evidence. S6 validation-only; S9 unapproved/disabled; account admission null/fail-closed (0 pairs); Phase B unapproved; NOT_READY_FOR_LIVE.
+
+---
 ## A12 CHECKPOINT 29 CURRENT STATUS (2026-12-06 KST)
 
 S6 SQLite risk-state peak monotonicity is now covered across separate spawned processes. Child loads KRW 100m; parent persists KRW 130m; child stale KRW 120m write is rejected with A12_RISK_STATE_PEAK_EQUITY_REGRESSION, and persisted peak remains KRW 130m. Test-only change; no source defect reproduced. Focused risk/lock/sequential regression: 28 passed; full single-process pytest: 2,061 passed / 0 failed / 0 skipped (197.09s); compileall, changed-file Ruff F63/F7/F82, diff-check PASS. Report: docs/A12_S6_CROSS_PROCESS_RISK_STATE_CHECKPOINT29_20261206.md. This is deterministic local two-process validation, not high-contention or multi-host proof. S6 validation-only; S9 unapproved/disabled; account admission null/fail-closed (0 pairs); Phase B unapproved; NOT_READY_FOR_LIVE.
