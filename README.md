@@ -1,15 +1,15 @@
-## A12 current state (2026-12-05 KST) — synthetic identity lineage checkpoint 2
+## A12 current state (2026-12-05 KST) — S6 sequential runtime checkpoint 3
 
-Decision: NOT_READY_FOR_LIVE; VALIDATION_ONLY_PASS(scope=synthetic Option Master → Quote → OrderBook → Execution identity lineage). This is not real execution or production certification.
+Decision: NOT_READY_FOR_LIVE; VALIDATION_ONLY_PASS(scope=S6-first sequential StrategyHub/Runtime integration with null-risk fail-closed policy). Validation-only only; no Production/provider certification.
 
-- Canonical base: origin/Project200 at c11e27b895cb4968b40bf5e5189d8abcffe5f65c; isolated branch work/q25-a12-strategy-validation-20261205.
-- Focused identity regression: 58 passed / 0 failed across 10 files; deeper overlapping lineage cross-check: 36 passed / 0 failed; three explicit lineage cases: 3 passed.
-- 18-contract synthetic chain: 18/18 quote/master identity, orderbook identity, quote→orderbook lineage, execution identity, and execution→orderbook evidence links matched. Execution rows are validation-only synthetic fills; no real execution evidence.
-- Execution→OrderBook linkage requires payload SHA-256 plus exact receive time; absent evidence is not inferred from symbol equality. Synthetic multiplier is not authoritative KIS evidence.
-- Compileall, targeted Ruff F63/F7/F82, and git diff-check PASS. No source defect reproduced; no source/test files changed.
-- Capital/account risk remains null/fail-closed (0 new pairs). S6 first; S9 v0.3 remains unapproved/disabled. Official KIS/KRX and provider criteria remain unverified.
-- No credentials, .env/token, account, Live/REAL_VTS, KIS/provider/order API, collector, scheduler, operating settings, or new collection touched.
-- Detail: docs/A12_SYNTHETIC_OPTION_IDENTITY_LINEAGE_CHECKPOINT2_20261205.md.
+- Current Project200 base: c11e27b895cb4968b40bf5e5189d8abcffe5f65c. A12 isolated branch: work/q25-a12-strategy-validation-20261205.
+- Latest Notion No.2004 confirms A11 sequential wrapper, M-001 lock, restart recovery and 20-order lineage passed only in validation-only scope. No.2005 retains NOT_READY_FOR_LIVE.
+- Sequential/dynamic-risk/admission-lock focused group: 33 passed / 0 failed / 1 skipped. The one skip is a separate missing P5 derived dataset (No.1534).
+- Dedicated S6 sequential null-risk E2E on existing q25_a2_1_strategy6 synthetic dataset: 1 passed. S6 signal produced 0 routed orders, 1 rejection, 0 execution IDs; dynamic risk computed 0 contracts and RiskGate DENY; S9 did not run and allocator remained S6.
+- Compileall, targeted Ruff F63/F7/F82 and diff-check PASS. No source defect reproduced; no source/test edits.
+- Missing P5 scenario was not fabricated. Test-generated one-byte lock artifact is left untouched and reported in the checkpoint.
+- Capital/risk remains null/fail-closed (0 new pairs); S9 v0.3 DRAFT/unapproved/disabled. No credentials, account, Live/API/orders, collector, scheduler or new collection touched.
+- Detail: docs/A12_S6_SEQUENTIAL_RUNTIME_NULL_RISK_CHECKPOINT3_20261205.md.
 
 Historical A11/A12 checkpoints below are retained as history; this section is the current A12 validation checkpoint.
 
