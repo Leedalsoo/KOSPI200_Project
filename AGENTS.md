@@ -1,3 +1,15 @@
+## A12 current state (2026-12-05 KST) — checkpoint 24: authoritative full-suite rerun
+
+Decision: FULL_SUITE_VALIDATION_PASS / VALIDATION_ONLY_SCOPE_PASS (checkpoint-22 S6 restart force-close gate) / NOT_READY_FOR_LIVE.
+
+- Single-process foreground pytest: **2,030 passed / 0 failed / 0 skipped** in 200.82s. The earlier S9 SQLite journal unlink PermissionError did not recur. Its exact prior handle/lock cause remains undetermined; this run does not prove a root-cause fix.
+- py -m compileall -q application core environments tests: PASS. git diff --check: PASS. Ruff F63/F7/F82 on checkpoint-22 changed code/test files: PASS.
+- Repository-wide Ruff F63/F7/F82 still reports 13 existing F821 findings in unrelated files; no unrelated lint/source edits were made. Full lint is not clean.
+- Current tested code HEAD before this documentation-only checkpoint: 7a61cc8d3d13b7694018ac42e29887bd4cf2d055. Work branch and origin/work match. origin/Project200 was ce0beb167db3afe1ed46072168bd27e3bf58498a; verified ancestor of work HEAD, so non-force fast-forward promotion is eligible after this docs commit.
+- No source/test change in checkpoint 24. Existing diagnostic outputs, PID/log artifacts, and two runtime lock files are preserved. Root dirty/untracked checkout unchanged.
+- Capital/account risk remain null/fail-closed (0 approved pairs); S9 v0.3 remains draft/unapproved/disabled. Overall NOT_READY_FOR_LIVE. No real account, Live/REAL_VTS, provider/order API, credentials, .env, collector restart, new collection, scheduler, or operations setting accessed or changed.
+
+Detailed report: docs/A12_FULL_PYTEST_RECOVERY_CHECKPOINT24_20261205.md.
 ## A12 current state (2026-12-05 KST) — checkpoint 23: S9 SQLite cleanup-lock diagnosis
 
 Decision: DIAGNOSTIC_PARTIAL / BLOCKED_FULL_SUITE_VALIDATION / NOT_READY_FOR_LIVE. No source defect was reproduced; the checkpoint-22 full-suite PermissionError [WinError 32] root cause remains unconfirmed.
