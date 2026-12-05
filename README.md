@@ -1,3 +1,15 @@
+## A12 current state (2026-12-05 KST) — checkpoint 16: S6 strategy rank-5 entry path
+
+Decision: BLOCKED_FULL_SUITE_VALIDATION / VALIDATION_ONLY_TEST_PASS(scope=S6 evaluate_buy selects configured rank 5 and persists lifecycle state before signal) / NOT_READY_FOR_LIVE.
+
+- Added a validation-only regression for the actual Track6DailyTailInsurance.evaluate_buy path. With synthetic fresh identity-bound marks and ranked candidates 5/6, it selects rank 5, emits RANK:5, binds the expected PUT/CALL identities, and persists selected_rank=5 before returning the signal.
+- New test: 1 passed. Core S6 lifecycle/trailing/spec regression: 34 passed. Additional U19 aggregate identity, identity persistence, accepted-lineage and account-snapshot tests: 21 passed.
+- compileall, changed/related-file Ruff F63/F7/F82, and git diff --check PASS. No production source defect reproduced; test-only change.
+- Full test collection: 2,028 tests. Three full-suite attempts did not produce a valid complete result: one overlapping-process run showed error/failure markers; a fail-fast run terminated around 21% without pytest summary; a direct invocation failed at the remote runner. Therefore full-suite status is UNVERIFIED, not PASS.
+- Test commit 9824ade529e99b145b5f46b3aed08d27c714a9c4 pushed to the A12 work branch only. origin/Project200 remains 657866ce5867cf120fa87961460152a024fce805; no Project200 push because the full-suite gate was not met.
+- No.1534 registry inputs remain SHA-verified 97/97. Two existing runtime lock artifacts and two untracked pytest error files are preserved; Root dirty/untracked state remains untouched.
+- Capital/account risk remain null/fail-closed (0 approved pairs). S9 v0.3 remains unapproved/disabled. No actual KIS identity/account/provider response is certified.
+- No real account, Live/REAL_VTS, API, order, credentials, .env, collector, new collection, scheduler, or operations setting was accessed or changed.
 ## A12 current state (2026-12-05 KST) — checkpoint 15: S6 runtime config propagation
 
 Decision: VALIDATION_ONLY_PASS(scope=S6 first_rank=5 and timeout_split=per_order factory-to-runtime wiring) / NOT_READY_FOR_LIVE.
