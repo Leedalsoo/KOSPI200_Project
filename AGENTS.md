@@ -1,3 +1,18 @@
+## A12 current state (2026-12-05 KST) ? S6 pair-level dynamic-risk checkpoint 5
+
+Decision: `NOT_READY_FOR_LIVE`; `VALIDATION_ONLY_PASS(scope=S6 sequential Runtime pair-level dynamic stress-budget enforcement)`.
+
+- Test-first reproduced a pair-level risk defect: each synthetic leg was individually admitted at KRW 300,000 stress against a KRW 500,000 budget, allowing combined KRW 600,000 pair stress to proceed to Virtual submission.
+- Fixed `application/composition/virtual_multi_leg_execution.py`: collect per-leg dynamic-risk results, calculate actual approved-quantity stress loss, and reject the whole pair before routing when combined stress exceeds the conservative group budget. Regression now verifies both legs reject with `DYNAMIC_RISK_GROUP_STRESS_LOSS_EXCEEDS_BUDGET`.
+- Focused dynamic-risk, S6/S9, Track6 and multi-leg regressions: **71 passed / 0 failed / 0 skipped**. Fresh31 Bridge/VSSF/U19: **2 passed** after three SHA-pinned Runtime-v2 temporary copies were restored and removed. Audit manifest: `reports/synth/A12_RUNTIME_V2_TEMP_RESTORE_MANIFEST_20261205.csv`.
+- `compileall`, targeted Ruff F63/F7/F82 and `git diff --check`: PASS. Detailed report: `docs/A12_S6_PAIR_DYNAMIC_RISK_AGGREGATION_CHECKPOINT5_20261205.md`.
+- Code/test commit `93fa95482a55ea629a01788179503f45f1aa3206` pushed to A12 work branch `work/q25-a12-strategy-validation-20261205`; remote HEAD verified. Project200 remains `c11e27b895cb4968b40bf5e5189d8abcffe5f65c`; full zero-skip suite gate not met, so no Project200 push.
+- Initial test reproduction left a git-ignored validation-only S6 outbox with one unresolved synthetic PUT `NEW` intent and a CALL terminal fill. Default recovery gate trips X2; artifact/lock files remain untouched. Subsequent tests isolate outbox/state in pytest temporary paths.
+- Account capital/risk remain null/fail-closed; approved entry capacity 0 pairs. S6 first; S9 v0.3 draft/unapproved/disabled. No Live/account/API/credentials/order/collector/scheduler/`.env`/token/new collection touched.
+- Checkpoint-4 path-targeting mismatch also left one duplicate new untracked report under original Root; preserved untouched and uncommitted.
+
+Historical A12 checkpoint 4 and earlier entries follow.
+
 ## A12 current state (2026-12-05 KST) ? dynamic-risk capacity/gate checkpoint 4
 
 Decision: `NOT_READY_FOR_LIVE`; `VALIDATION_ONLY_PASS(scope=dynamic-risk engine capacity and RiskGate admission paths)`. This is synthetic validation only, not an approved account policy or Production/provider certification.
