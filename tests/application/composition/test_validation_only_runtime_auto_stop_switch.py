@@ -327,6 +327,57 @@ def test_x2_reports_latch_failure_when_both_admission_gates_cannot_be_engaged(tm
     assert len(state.latch_errors) == 3
 
 
+def test_x2_admission_overlay_blocks_when_both_internal_latches_fail(tmp_path):
+    from application.composition.validation_only_runtime_auto_stop_switch import (
+        ValidationOnlyRuntimeStopAdmissionSource,
+    )
+
+    inputs = _safe_inputs()
+
+    class BrokenGuard:
+        def engage(self, reason):
+            raise OSError("synthetic guard latch failure")
+
+        def evaluate(self, *, health, kill_switch_engaged):
+            raise OSError("synthetic guard refresh failure")
+
+        def snapshot(self):
+            return RiskGuardStatusSnapshot(
+                NOW, True, False, SensorLevel.GREEN, "HEALTHY", "synthetic-guard",
+            )
+
+    engine = RiskEngine(margin_engine=_Margin())
+
+    def fail_engine_latch(reason):
+        raise OSError("synthetic engine latch failure")
+
+    engine.trigger_kill_switch = fail_engine_latch
+    switch = ValidationOnlyRuntimeAutoStopSwitch(
+        risk_guard=BrokenGuard(),
+        risk_engine=engine,
+        state_store=SqliteRuntimeStopSwitchStateStore(tmp_path / "both-latches-fail.sqlite3"),
+    )
+
+    stopped = switch.trip("SYNTHETIC_BOTH_INTERNAL_LATCHES_FAILED")
+    assert stopped.status == "TRIP_LATCH_FAILED"
+    assert stopped.latch_confirmed is False
+    assert stopped.order_admission_blocked is False
+
+    admission = ValidationOnlyRuntimeStopAdmissionSource(
+        SimpleNamespace(snapshot=lambda: inputs[4]), switch,
+    )
+    projected = admission.snapshot()
+    assert projected.admission_allowed is False
+    assert projected.kill_switch_engaged is True
+    assert projected.reason.startswith("X2_RUNTIME_STOP_LATCHED:")
+
+    approved, token, reason = RiskGate(
+        engine, risk_guard_status_source=admission,
+    ).admit_order(SimpleNamespace(qty=1), account=None)
+    assert approved is False
+    assert token is None
+    assert "RISK_GUARD_BLOCKED:X2_RUNTIME_STOP_LATCHED:" in (reason or "")
+
 def test_x2_reasserts_latches_after_external_reset(tmp_path):
     inputs = _safe_inputs()
     switch = _switch(inputs, tmp_path)
