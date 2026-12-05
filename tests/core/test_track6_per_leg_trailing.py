@@ -557,5 +557,14 @@ def test_sequential_s6_entry_falls_back_to_rank6_only_when_rank5_is_unavailable(
         assert restarted.state.call_instrument_id == rank6_call_id
         assert restarted.evaluate_buy(context) == ()
         assert store.load_latest()["snapshot"]["selected_rank"] == 6
+
+        blocked = restarted.complete_restart_reconciliation(
+            open_orders={}, positions={"put": 0, "call": 0}, order_ids_match=False,
+        )
+        assert blocked.kind == "BLOCKED"
+        assert blocked.reason == "TRACK6_ORDER_ID_RECONCILIATION_FAILED"
+        assert restarted.lifecycle.snapshot.status.value == "RECONCILIATION_REQUIRED"
+        assert restarted.evaluate_buy(context) == ()
+        assert store.load_latest()["snapshot"]["selected_rank"] == 6
     finally:
         restarted.close_validation_lifecycle()
