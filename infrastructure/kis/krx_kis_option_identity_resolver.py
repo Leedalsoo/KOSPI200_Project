@@ -8,6 +8,7 @@ from decimal import Decimal
 from typing import Mapping
 
 from core.option.option_master import KisOptionContractIdentity
+from contracts.kis_option_product_spec import kis_option_contract_multiplier
 from contracts.types import OptionInstrumentIdentity
 
 
@@ -48,11 +49,15 @@ def parse_kis_index_option_master(raw_text: str) -> dict[str, KisOptionContractI
             exact_expiry = require_exact_option_expiry(expiry_match.group(1))
         except CanonicalOptionExpiryError:
             continue
+        instrument_family = "MINI" if info_type in {"D", "E"} else "STANDARD"
+        product_series = ("MONTHLY" if info_type in {"5", "6", "D", "E"} else "THURSDAY_WEEKLY")
         identity = KisOptionContractIdentity(
             shrn_iscd=shrn_iscd, stnd_iscd=stnd_iscd,
             expiry=exact_expiry, option_type=option_type,
             strike=strike, info_type="KIS_INDEX_OPTION_MASTER",
-            contract_multiplier=Decimal("250000"),
+            contract_multiplier=kis_option_contract_multiplier(instrument_family),
+            instrument_family=instrument_family,
+            product_series=product_series,
         )
         existing = result.get(shrn_iscd)
         if existing is not None and existing != identity:
