@@ -575,3 +575,29 @@ def test_t10_x2_external_anchor_migration_does_not_ignore_legacy_trip_after_db_l
             run_id, state_root=state_root, anchor_root=tmp_path / "external-anchor",
         )
     assert legacy_anchor.is_file()
+
+
+def test_t10_x2_failed_external_anchor_migration_preserves_legacy_trip(tmp_path):
+    from application.run_hub.virtual_session_factory import build_validation_only_x2_state_store
+
+    run_id = "SYNTHETIC:T10:X2-MIGRATION-WRITE-FAILURE"
+    state_root = tmp_path / "state"
+    legacy_store, _, legacy_anchor = build_validation_only_x2_state_store(
+        run_id, state_root=state_root, anchor_root=state_root,
+    )
+    legacy_store.trip("SYNTHETIC:MIGRATION:STOP", datetime.now(UTC))
+
+    external_root = tmp_path / "external-anchor"
+    external_root.write_text("not-a-directory", encoding="utf-8")
+    with pytest.raises((OSError, RuntimeError)):
+        build_validation_only_x2_state_store(
+            run_id, state_root=state_root, anchor_root=external_root,
+        )
+
+    assert legacy_anchor.is_file()
+    fallback_store, _, fallback_anchor = build_validation_only_x2_state_store(
+        run_id, state_root=state_root, anchor_root=state_root,
+    )
+    assert fallback_anchor == legacy_anchor
+    assert fallback_store._read_anchor() == 1
+    assert fallback_store.load().reasons == ("SYNTHETIC:MIGRATION:STOP",)
