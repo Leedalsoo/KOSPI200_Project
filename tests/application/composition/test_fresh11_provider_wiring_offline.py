@@ -23,6 +23,7 @@ class FakeBroker:
 class RiskGateStub:
     def __init__(self):
         self.last_evaluation_result = None
+        self.last_dynamic_risk_result = None
         self.engine = SimpleNamespace(config=SimpleNamespace(max_margin_utilization_ratio=Decimal("1")))
         self.calls = 0
     def admit_order(self, *args, **kwargs):

@@ -423,6 +423,14 @@ class AutomatedVirtualTradingLoop:
         adapter = getattr(self, "validation_only_sequential_strategy_adapter", None)
         if adapter is None or adapter.active_strategy_id is None:
             return
+        stop_switch = getattr(self, "runtime_stop_switch", None)
+        if stop_switch is not None:
+            try:
+                if stop_switch.snapshot().status != "ARMED":
+                    return
+            except Exception as exc:
+                self._trip_runtime_stop(f"X2_SEQUENTIAL_ALLOCATOR_STOP_STATUS_FAILED:{type(exc).__name__}")
+                raise RuntimeError("A11_SEQUENTIAL_ALLOCATOR_STOP_STATUS_UNAVAILABLE") from exc
         try:
             provider = getattr(self, "sequential_flatness_evidence_provider", None)
             if not callable(provider):
@@ -431,7 +439,8 @@ class AutomatedVirtualTradingLoop:
             if evidence is not None:
                 adapter.confirm_flat(evidence)
         except Exception as exc:
-            if self.runtime_stop_switch is not None:
+            stop_switch = getattr(self, "runtime_stop_switch", None)
+            if stop_switch is not None:
                 self._trip_runtime_stop(f"X2_SEQUENTIAL_ALLOCATOR_EVIDENCE_FAILED:{type(exc).__name__}")
             raise RuntimeError("A11_SEQUENTIAL_ALLOCATOR_HANDOFF_FAILED_CLOSED") from exc
 

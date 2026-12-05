@@ -260,6 +260,9 @@ def test_a11_runtime_loop_latches_x2_when_flatness_provider_raises(tmp_path):
         def __init__(self):
             self.reasons = []
 
+        def snapshot(self):
+            return type('Snapshot', (), {'status': 'ARMED'})()
+
         def trip(self, reason):
             self.reasons.append(reason)
 
@@ -313,3 +316,25 @@ def test_a11_s9_flatness_evidence_requires_closed_state_and_zero_runtime_debt():
     )
     assert blocked_open is None
 
+
+
+def test_a12_x2_latched_runtime_does_not_advance_s6_allocator_to_s9(tmp_path):
+    adapter = _adapter(tmp_path, s9_validation_enabled=True)
+
+    class _LatchedStop:
+        def snapshot(self):
+            return type("Snapshot", (), {"status": "LATCHED"})()
+
+        def trip(self, reason):
+            raise AssertionError(f"already-latched stop must not be retripped: {reason}")
+
+    loop = object.__new__(AutomatedVirtualTradingLoop)
+    loop.validation_only_sequential_strategy_adapter = adapter
+    loop.sequential_flatness_evidence_provider = lambda strategy_id: _evidence(strategy_id)
+    loop.runtime_stop_switch = _LatchedStop()
+    try:
+        loop._advance_sequential_allocator_if_flat()
+        assert adapter.active_strategy_id == S6_STRATEGY_KEY[0]
+        assert adapter.snapshot().completed_strategy_ids == ()
+    finally:
+        adapter.close()
