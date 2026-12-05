@@ -160,3 +160,40 @@ def test_ranked_track6_contract_candidates_reject_rows_from_a_different_expiry()
     assert len(candidates) == 1
     assert candidates[0].put.expiry == "20261102"
     assert candidates[0].call.expiry == "20261102"
+
+
+def test_track6_contract_selection_rejects_mixed_standard_and_mini_pair():
+    put = identity(1, "PUT", "487.5")
+    call = identity(1, "CALL", "512.5")
+    call.contract_multiplier = Decimal("50000")
+    source = Track6OptionContractSource(Master((put, call)))
+
+    try:
+        source.select(expiry="20261102", current_price=Decimal("500"))
+    except ValueError as exc:
+        assert str(exc) == "TRACK6_LISTED_STRIKE_NOT_FOUND"
+    else:
+        raise AssertionError("mixed standard/Mini legs must not form an S6 pair")
+
+    assert source.select_ranked_candidates(
+        expiry="20261102", current_price=Decimal("500")
+    ) == ()
+
+
+def test_track6_contract_selection_rejects_legacy_synthetic_100k_multiplier():
+    put = identity(1, "PUT", "487.5")
+    call = identity(1, "CALL", "512.5")
+    put.contract_multiplier = Decimal("100000")
+    call.contract_multiplier = Decimal("100000")
+    source = Track6OptionContractSource(Master((put, call)))
+
+    try:
+        source.select(expiry="20261102", current_price=Decimal("500"))
+    except ValueError as exc:
+        assert str(exc) == "TRACK6_LISTED_STRIKE_NOT_FOUND"
+    else:
+        raise AssertionError("legacy synthetic 100,000 multiplier must not form an S6 pair")
+
+    assert source.select_ranked_candidates(
+        expiry="20261102", current_price=Decimal("500")
+    ) == ()
