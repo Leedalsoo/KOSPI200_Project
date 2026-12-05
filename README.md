@@ -1,3 +1,17 @@
+## A12 current state (2026-12-05 KST) ? checkpoint 21: S6 restart reconciliation exception rollback
+
+Decision: `VALIDATION_ONLY_PASS(scope=S6 restart reconciliation restores original snapshot identity when malformed authoritative payload normalization raises)` / `NOT_READY_FOR_LIVE`.
+
+- Test-first RED reproduced: malformed position quantity raised `ValueError` after `self.snapshot` had been switched to an uncommitted staged deep copy; lifecycle snapshot identity was not restored.
+- Source fix restores the original snapshot reference on exceptions, then re-raises. Existing commit-on-RECONCILED / rollback-on-BLOCKED semantics remain unchanged.
+- Lifecycle file: **21 passed**. Focused S6 lifecycle/trailing/spec/restart-budget/state-store/outbox: **68 passed / 0 failed / 0 skipped**.
+- Full repository pytest, single process: **2,029 passed / 0 failed / 0 skipped** in **201.80s**. compileall, Ruff F63/F7/F82 on changed files, and diff-check PASS.
+- Code/test commit `58f98e574dc99c18e67026495a127f8e278878e4` pushed to the A12 work branch; remote work HEAD verified. Documentation commit and Project200 promotion are recorded separately.
+- Synthetic validation only. Account capital/risk remain null/fail-closed (0 approved pairs); S6 remains first candidate; S9 v0.3 remains draft/unapproved/disabled. Actual KIS Option Master/account/provider evidence is not certified. Overall `NOT_READY_FOR_LIVE`.
+- No real account, Live/REAL_VTS, KIS/provider/order API, credentials, `.env`, collector restart/new collection, scheduler, or operations setting was accessed or changed.
+
+Detailed report: `docs/A12_S6_RESTART_RECONCILIATION_EXCEPTION_ROLLBACK_CHECKPOINT21_20261205.md`.
+
 ## A12 current state (2026-12-05 KST) ? checkpoint 20: atomic S6 restart reconciliation
 
 Decision: `VALIDATION_ONLY_PASS(scope=failed S6 restart reconciliation preserves the pre-attempt lifecycle state and can be retried safely)` / `NOT_READY_FOR_LIVE`.
