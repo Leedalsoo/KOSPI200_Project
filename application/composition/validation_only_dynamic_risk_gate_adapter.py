@@ -92,6 +92,22 @@ class ValidationOnlyDynamicRiskGateAdapter:
             equity = getattr(account_snapshot, "equity_krw", None)
             peak_equity = persisted.peak_equity_krw
             if isinstance(equity, int) and not isinstance(equity, bool) and equity >= 0:
+                # Persist each new high-water mark before evaluating later drawdown.
+                # Otherwise a later loss can be measured against an obsolete peak.
+                updated_peak_equity = max(peak_equity, equity)
+                if updated_peak_equity > peak_equity:
+                    persisted = self.risk_state_store.save(
+                        type(persisted)(
+                            period_day=persisted.period_day,
+                            period_week=persisted.period_week,
+                            daily_realized_loss_krw=persisted.daily_realized_loss_krw,
+                            weekly_realized_loss_krw=persisted.weekly_realized_loss_krw,
+                            peak_equity_krw=updated_peak_equity,
+                            drawdown_stop_latched=persisted.drawdown_stop_latched,
+                            stop_reason=persisted.stop_reason,
+                        )
+                    )
+                    peak_equity = persisted.peak_equity_krw
                 drawdown = Decimal(peak_equity - equity) / Decimal(peak_equity)
                 if drawdown >= policy.max_drawdown_ratio:
                     self.risk_state_store.save(
