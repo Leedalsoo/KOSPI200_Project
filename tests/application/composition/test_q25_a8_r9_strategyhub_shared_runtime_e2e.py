@@ -1151,15 +1151,32 @@ def test_a11_s6_pair_is_denied_by_dynamic_risk_before_virtual_oms_when_account_p
     assert loop.multi_leg_bridge.risk_gate.last_evaluation_result.decision == "DENY"
 
 
-def test_a11_sequential_factory_routes_s6_signal_and_holds_s9_with_null_account_policy(tmp_path):
+@pytest.mark.parametrize("risk_mode", ("null", "synthetic_pair_over_budget"))
+def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path, monkeypatch, risk_mode):
     from application.composition.validation_only_runtime_auto_stop_switch import (
         PersistedRuntimeStopState,
         ValidationOnlyRuntimeAutoStopSwitch,
+    )
+    from application.composition import automated_virtual_runtime_factory as runtime_factory_module
+    from environments.high_speed.track6_validation_outbox_store import Track6ValidationOutboxStore
+    from environments.high_speed.track6_validation_state_store import Track6ValidationStateStore
+
+    monkeypatch.setattr(
+        runtime_factory_module,
+        "Track6ValidationOutboxStore",
+        lambda root, run_id: Track6ValidationOutboxStore(tmp_path / "isolated-outbox", run_id=run_id),
+    )
+    monkeypatch.setattr(
+        runtime_factory_module,
+        "Track6ValidationStateStore",
+        lambda root, run_id: Track6ValidationStateStore(tmp_path / "isolated-state", run_id=run_id),
     )
     from application.composition.validation_only_sequential_strategy_runtime import (
         S6_STRATEGY_KEY,
         S9_STRATEGY_KEY,
     )
+    from application.composition import validation_only_dynamic_risk_gate_adapter as dynamic_risk_adapter_module
+    from application.composition.validation_only_dynamic_risk_gate_adapter import ValidationOnlyDynamicRiskGateAdapter
     from core.risk.risk_engine import RiskEngine
     from core.risk.risk_guard import RiskGuard
     from core.strategy.track6_order_lifecycle import Track6LifecycleConfig
@@ -1167,6 +1184,14 @@ def test_a11_sequential_factory_routes_s6_signal_and_holds_s9_with_null_account_
     from environments.high_speed.synthetic_replay_adapter import SyntheticReplayAdapter
     from environments.high_speed.synthetic_runtime_sources import (
         build_synthetic_option_master,
+    )
+    from environments.high_speed.validation_only_dynamic_risk_engine import (
+        AccountRiskSnapshot,
+        ContractRiskInput,
+        DataProvenance,
+        DynamicRiskPolicy,
+        MarketRiskSnapshot,
+        _snapshot_content_sha256,
     )
     from environments.high_speed.validation_only_track6_execution import (
         Track6SyntheticExecutionGate,
@@ -1206,7 +1231,77 @@ def test_a11_sequential_factory_routes_s6_signal_and_holds_s9_with_null_account_
     execution_gate = Track6SyntheticExecutionGate(
         dataset=dataset, manifest_path="reports/synth/Q25_A2_1_S6_SYN_EVT_MANIFEST_20261102.json",
     )
-    run_id = "A11-SEQUENTIAL-S6-THEN-S9-NULL-RISK-E2E"
+    if risk_mode == "synthetic_pair_over_budget":
+        def bind_synthetic_provenance(snapshot):
+            provenance = DataProvenance(
+                source_kind="SYNTHETIC_SUPPLEMENT",
+                source_ref=f"A12-PAIR-RISK-{type(snapshot).__name__}",
+                sha256="0" * 64,
+            )
+            bound = replace(snapshot, provenance=provenance)
+            return replace(bound, provenance=replace(provenance, sha256=_snapshot_content_sha256(bound)))
+
+        synthetic_account = bind_synthetic_provenance(AccountRiskSnapshot(
+            equity_krw=10_000_000,
+            peak_equity_krw=10_000_000,
+            daily_realized_loss_krw=0,
+            open_risk_total_krw=0,
+            open_risk_by_strategy_krw={},
+            available_cash_krw=10_000_000,
+            available_margin_krw=10_000_000,
+            open_position_count=0,
+            active_strategy_id=None,
+            observed_age_seconds=1,
+            provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "placeholder-account", "0" * 64),
+        ))
+        synthetic_market = bind_synthetic_provenance(MarketRiskSnapshot(
+            current_volatility=Decimal(20),
+            spread_ratio=Decimal("0.10"),
+            available_depth_contracts=4,
+            days_to_expiry=8,
+            quote_age_seconds=1,
+            provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "placeholder-market", "0" * 64),
+        ))
+        synthetic_contract = bind_synthetic_provenance(ContractRiskInput(
+            stress_loss_per_contract_krw=300_000,
+            premium_per_contract_krw=100_000,
+            margin_per_contract_krw=100_000,
+            provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "placeholder-contract", "0" * 64),
+        ))
+        synthetic_policy = DynamicRiskPolicy(
+            daily_loss_limit_krw=500_000,
+            base_risk_fraction=Decimal("0.05"),
+            strategy_allocation_weight=Decimal("1.0"),
+            baseline_volatility=Decimal(20),
+            max_spread_ratio=Decimal("0.20"),
+            required_depth_contracts=2,
+            minimum_days_to_expiry=4,
+            max_quote_age_seconds=5,
+            max_account_age_seconds=10,
+            max_margin_utilization_ratio=Decimal("0.75"),
+            max_drawdown_ratio=Decimal("0.20"),
+            max_contracts_per_order=1,
+        )
+        risk_inputs_seen = []
+        synthetic_risk_adapter = ValidationOnlyDynamicRiskGateAdapter(
+            {S6_STRATEGY_KEY[0]: synthetic_policy, S9_STRATEGY_KEY[0]: synthetic_policy},
+            input_provider=lambda command, account, positions: (
+                risk_inputs_seen.append(str(getattr(command, "tag_id", ""))) or {
+                    "account": synthetic_account,
+                    "market": synthetic_market,
+                    "contract": synthetic_contract,
+                }
+            ),
+        )
+        monkeypatch.setattr(
+            dynamic_risk_adapter_module,
+            "build_a11_fail_closed_dynamic_risk_gate_adapter",
+            lambda: synthetic_risk_adapter,
+        )
+    else:
+        risk_inputs_seen = []
+
+    run_id = f"A12-S6-PAIR-RISK-{risk_mode.upper()}"
     loop = attach_a11_s6_s9_sequential_validation_runtime(
         bootstrap, strategy_keys=(S6_STRATEGY_KEY, S9_STRATEGY_KEY), run_id=run_id,
         lock_path=tmp_path / "global-runtime.lock", state_store_path=tmp_path / "allocator.sqlite3",
@@ -1244,16 +1339,53 @@ def test_a11_sequential_factory_routes_s6_signal_and_holds_s9_with_null_account_
         )
 
     loop.multi_leg_plan_resolver = plan_resolver
+    if risk_mode == "synthetic_pair_over_budget":
+        def freshness(plan, leg, identity, command):
+            observed_at = datetime.fromisoformat(entry_tick.timestamp)
+            instrument_id = str(getattr(command, "instrument_id", "") or identity.instrument_id)
+            symbol = str(getattr(command, "broker_symbol", "") or instrument_id)
+            return FreshnessVerdict(
+                status=FreshnessStatus.FRESH,
+                reason="A12_SYNTHETIC_PAIR_RISK_TEST_ONLY",
+                policy_version="A12-PAIR-RISK-TEST-v1",
+                source="DERIVED_SCENARIO_TEST_FIXTURE",
+                tr_id="SYNTHETIC-REPLAY-TEST",
+                environment="VIRTUAL_VALIDATION_ONLY",
+                instrument_id=instrument_id,
+                symbol=symbol,
+                source_instant=observed_at,
+                received_at=observed_at,
+                evidence_sha256=sha256(
+                    f"{observed_at.isoformat()}|{instrument_id}|{plan.strategy_id}|A12-PAIR-RISK".encode()
+                ).hexdigest(),
+            )
+
+        loop.multi_leg_bridge.freshness_verdict_provider = freshness
+
     try:
         result = _publish_s6_s9_phase(scenario, bootstrap, loop, sources, {"value": entry_tick}, entry_tick)
         assert result.signals == 1
-        assert result.routed == 0 and result.rejected == 1
-        assert result.execution_ids == ()
         assert s9_driver._phase == 0
         assert loop.validation_only_sequential_strategy_adapter.active_strategy_id == S6_STRATEGY_KEY[0]
         dynamic_result = loop.multi_leg_bridge.risk_gate.last_dynamic_risk_result
-        assert dynamic_result.verdict == "VALIDATION_ONLY_POLICY_UNSET"
-        assert dynamic_result.computed_contracts == 0
-        assert loop.multi_leg_bridge.risk_gate.last_evaluation_result.decision == "DENY"
+        if risk_mode == "null":
+            assert result.routed == 0 and result.rejected == 1
+            assert result.execution_ids == ()
+            assert dynamic_result.verdict == "VALIDATION_ONLY_POLICY_UNSET"
+            assert dynamic_result.computed_contracts == 0
+            assert loop.multi_leg_bridge.risk_gate.last_evaluation_result.decision == "DENY"
+        else:
+            assert set(risk_inputs_seen) == {"put", "call"}
+            assert dynamic_result.verdict == "VALIDATION_ONLY_ALLOW"
+            assert dynamic_result.computed_contracts == 1
+            assert dynamic_result.estimated_stress_loss_krw == 300_000
+            reports = loop.multi_leg_bridge.group_reports(f"{run_id}-PAIR")
+            assert len(reports) == 2
+            assert all(report.status == "REJECTED" for report in reports)
+            assert {report.rejected_reason for report in reports} == {
+                "DYNAMIC_RISK_GROUP_STRESS_LOSS_EXCEEDS_BUDGET"
+            }
+            assert result.routed == 0
+            assert result.execution_ids == ()
     finally:
         loop.close()

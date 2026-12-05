@@ -1715,8 +1715,46 @@ class VirtualMultiLegExecutionBridge:
             evaluation = self.risk_gate.last_evaluation_result
             if evaluation is None:
                 raise RuntimeError("MULTI_LEG_RISK_RESULT_UNAVAILABLE")
-            evaluations.append((leg, identity, client_order_id, broker_command, canonical, evaluation, admitted))
+            dynamic_risk_result = self.risk_gate.last_dynamic_risk_result
+            evaluations.append((leg, identity, client_order_id, broker_command, canonical, dynamic_risk_result, evaluation, admitted))
         failed = any(not admitted for *_rest, admitted in evaluations)
+        dynamic_risk_results = [item[5] for item in evaluations if item[5] is not None]
+        dynamic_risk_rejection = None
+        if dynamic_risk_results and not failed:
+            dynamic_entry_evaluations = [
+                item for item in evaluations
+                if str(getattr(item[0], "side", "")).upper() == "BUY"
+            ]
+            if len(dynamic_risk_results) != len(dynamic_entry_evaluations):
+                dynamic_risk_rejection = "DYNAMIC_RISK_GROUP_LEG_RESULT_REQUIRED"
+            else:
+                group_stress_loss = 0
+                for item in evaluations:
+                    dynamic_result = item[5]
+                    if dynamic_result is None:
+                        continue
+                    evaluation = item[6]
+                    capacity = int(getattr(dynamic_result, "computed_contracts", 0) or 0)
+                    estimated_stress = int(getattr(dynamic_result, "estimated_stress_loss_krw", 0) or 0)
+                    approved_quantity = int(getattr(evaluation, "approved_qty", 0) or 0)
+                    if (
+                        capacity <= 0
+                        or estimated_stress < 0
+                        or estimated_stress % capacity != 0
+                        or approved_quantity <= 0
+                    ):
+                        dynamic_risk_rejection = "DYNAMIC_RISK_GROUP_LEG_RESULT_INVALID"
+                        break
+                    per_contract_stress = estimated_stress // capacity
+                    group_stress_loss += per_contract_stress * approved_quantity
+                group_risk_budget = min(
+                    int(getattr(result, "adjusted_risk_budget_krw", 0) or 0)
+                    for result in dynamic_risk_results
+                )
+                if dynamic_risk_rejection is None and group_risk_budget <= 0:
+                    dynamic_risk_rejection = "DYNAMIC_RISK_GROUP_BUDGET_INVALID"
+                elif dynamic_risk_rejection is None and group_stress_loss > group_risk_budget:
+                    dynamic_risk_rejection = "DYNAMIC_RISK_GROUP_STRESS_LOSS_EXCEEDS_BUDGET"
         total_required_margin = sum((evaluation.required_margin or Decimal("0") for *_, evaluation, _admitted in evaluations), Decimal("0"))
         config = self.risk_gate.engine.config
         total_balance = Decimal(str(account_input.total_balance))
@@ -1727,7 +1765,7 @@ class VirtualMultiLegExecutionBridge:
         # Missing provider/evidence is a group-level rejection, never a partial submit.
         freshness_verdict_by_leg: dict[str, FreshnessVerdict] = {}
         freshness_rejection: str | None = None
-        for leg, identity, _client_order_id, broker_command, _canonical, _evaluation, _admitted in evaluations:
+        for leg, identity, _client_order_id, broker_command, _canonical, _dynamic_result, _evaluation, _admitted in evaluations:
             try:
                 verdict = (
                     self.freshness_verdict_provider(plan, leg, identity, broker_command)
@@ -1751,7 +1789,7 @@ class VirtualMultiLegExecutionBridge:
             else:
                 freshness_verdict_by_leg[leg.leg_id] = verdict
 
-        aggregate_rejection = freshness_rejection
+        aggregate_rejection = freshness_rejection or dynamic_risk_rejection
         if aggregate_rejection is None and total_required_margin > free_margin:
             aggregate_rejection = "GROUP_INSUFFICIENT_FREE_MARGIN"
         elif aggregate_rejection is None and group_margin_ratio > Decimal(str(config.max_margin_utilization_ratio)):
@@ -1775,7 +1813,7 @@ class VirtualMultiLegExecutionBridge:
                     "rejection_reason": evaluation.rejection_reason,
                     "required_margin": str(evaluation.required_margin),
                     "estimated_margin_ratio": str(evaluation.estimated_margin_ratio),
-                } for leg, identity, client_order_id, _command, _canonical, evaluation, admitted in evaluations],
+                } for leg, identity, client_order_id, _command, _canonical, _dynamic_result, evaluation, admitted in evaluations],
                 total_required_margin=total_required_margin,
                 total_balance=total_balance,
                 used_margin=used_margin,
@@ -1786,7 +1824,7 @@ class VirtualMultiLegExecutionBridge:
                 leg_rejected=failed,
             )
         if failed or aggregate_rejection:
-            for leg, _identity, client_order_id, _command, _canonical, evaluation, admitted in evaluations:
+            for leg, _identity, client_order_id, _command, _canonical, _dynamic_result, evaluation, admitted in evaluations:
                 reason = self._preflight_rejection_reason(evaluation, admitted, aggregate_rejection)
                 final_evaluation = replace(evaluation, is_approved=False, decision="DENY", rejection_reason=reason)
                 self.risk_approval_read_model.record(RiskApprovalRecord(plan.strategy_id, plan.group_id, leg.leg_id, client_order_id, final_evaluation))
@@ -1853,7 +1891,7 @@ class VirtualMultiLegExecutionBridge:
             ):
                 track2_next_leg_id = None
 
-        for leg, identity, client_order_id, broker_command, canonical, preflight_evaluation, _admitted in evaluations:
+        for leg, identity, client_order_id, broker_command, canonical, _dynamic_result, preflight_evaluation, _admitted in evaluations:
             if plan.strategy_id == "track2_asymmetric_trap" and str(plan.purpose or "").upper() != "TRAP_CLOSE":
                 if track2_next_leg_id is None or leg.leg_id != track2_next_leg_id:
                     continue
