@@ -1,5 +1,7 @@
 
 from datetime import UTC, datetime
+import multiprocessing
+import sqlite3
 from types import SimpleNamespace
 
 import pytest
@@ -21,6 +23,19 @@ from tests.application.composition.test_validation_only_s2_source_evidence_provi
 )
 
 ORIGINAL_ROOT = ROOT.parent / "KOSPI200_Project" / "data" / "kis_market_data_restart"
+
+
+
+def _trip_x2_store_from_process(database_path, anchor_path, index, start, results):
+    if not start.wait(15):
+        results.put(("error", index, "START_BARRIER_TIMEOUT"))
+        return
+    try:
+        store = SqliteRuntimeStopSwitchStateStore(database_path, anchor_path=anchor_path)
+        persisted = store.trip(f"SYNTHETIC:PROCESS:{index}", datetime.now(UTC))
+        results.put(("ok", index, len(persisted.reasons)))
+    except Exception as exc:  # pragma: no cover - surfaced to parent process
+        results.put(("error", index, repr(exc)))
 
 
 class _RiskEngine:
@@ -244,3 +259,81 @@ def test_x2_armed_store_load_does_not_trip_independent_anchor(tmp_path):
     second = SqliteRuntimeStopSwitchStateStore(database_path, anchor_path=anchor_path)
     assert second.load() is None
     assert second._read_anchor() == 0
+
+
+
+def test_x2_anchor_ahead_of_database_after_interrupted_trip_fails_closed(tmp_path):
+    database_path = tmp_path / "x2.sqlite3"
+    anchor_path = tmp_path / "separate-anchor-volume" / "independent-x2-anchor.json"
+    store = SqliteRuntimeStopSwitchStateStore(database_path, anchor_path=anchor_path)
+    assert store.load() is None
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            f"CREATE TRIGGER reject_x2_meta_update BEFORE UPDATE ON {store.META_TABLE} "
+            "BEGIN SELECT RAISE(ABORT, 'SYNTHETIC_DB_COMMIT_FAILURE'); END"
+        )
+
+    with pytest.raises(sqlite3.IntegrityError, match="SYNTHETIC_DB_COMMIT_FAILURE"):
+        store.trip("SYNTHETIC:INTERRUPTED:TRIP", datetime.now(UTC))
+
+    assert store._read_anchor() == 1
+    with pytest.raises(RuntimeError, match="X2_PERSISTED_STOP_ANCHOR_METADATA_MISMATCH"):
+        SqliteRuntimeStopSwitchStateStore(database_path, anchor_path=anchor_path)
+
+
+def test_x2_database_latch_survives_anchor_storage_failure(tmp_path, monkeypatch):
+    database_path = tmp_path / "x2.sqlite3"
+    anchor_path = tmp_path / "separate-anchor-volume" / "independent-x2-anchor.json"
+    store = SqliteRuntimeStopSwitchStateStore(database_path, anchor_path=anchor_path)
+    assert store.load() is None
+
+    def fail_anchor(_value):
+        raise OSError("SYNTHETIC_ANCHOR_STORAGE_FAILURE")
+
+    monkeypatch.setattr(store, "_write_anchor", fail_anchor)
+    with pytest.raises(RuntimeError, match="X2_PERSISTED_STOP_ANCHOR_WRITE_FAILED"):
+        store.trip("SYNTHETIC:DB:FALLBACK", datetime.now(UTC))
+
+    recovered = SqliteRuntimeStopSwitchStateStore(database_path, anchor_path=anchor_path)
+    persisted = recovered.load()
+    assert persisted is not None
+    assert persisted.reasons == ("SYNTHETIC:DB:FALLBACK",)
+    assert recovered._read_anchor() == 1
+
+
+def test_x2_concurrent_process_trips_preserve_all_reasons_and_monotonic_anchor(tmp_path):
+    context = multiprocessing.get_context("spawn")
+    database_path = tmp_path / "shared-x2.sqlite3"
+    anchor_path = tmp_path / "separate-anchor-volume" / "shared-x2-anchor.json"
+    initial = SqliteRuntimeStopSwitchStateStore(database_path, anchor_path=anchor_path)
+    assert initial.load() is None
+
+    start = context.Event()
+    results = context.Queue()
+    processes = [
+        context.Process(
+            target=_trip_x2_store_from_process,
+            args=(str(database_path), str(anchor_path), index, start, results),
+        )
+        for index in range(8)
+    ]
+    try:
+        for process in processes:
+            process.start()
+        start.set()
+        outcomes = [results.get(timeout=30) for _ in processes]
+    finally:
+        for process in processes:
+            process.join(15)
+            if process.is_alive():
+                process.terminate()
+                process.join(5)
+        results.close()
+        results.join_thread()
+
+    assert all(process.exitcode == 0 for process in processes)
+    assert all(outcome[0] == "ok" for outcome in outcomes), outcomes
+    persisted = SqliteRuntimeStopSwitchStateStore(database_path, anchor_path=anchor_path).load()
+    assert persisted is not None
+    assert set(persisted.reasons) == {f"SYNTHETIC:PROCESS:{index}" for index in range(8)}
+    assert initial._read_anchor() == 1

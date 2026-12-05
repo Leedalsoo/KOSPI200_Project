@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sqlite3
 from contextlib import closing
 from dataclasses import dataclass
@@ -122,7 +123,10 @@ class SqliteRuntimeStopSwitchStateStore:
         }
         self.anchor_path.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.anchor_path.with_name(self.anchor_path.name + ".tmp")
-        temporary.write_text(json.dumps(payload, sort_keys=True) + "\n", encoding="utf-8")
+        with temporary.open("w", encoding="utf-8", newline="\n") as stream:
+            stream.write(json.dumps(payload, sort_keys=True) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
         temporary.replace(self.anchor_path)
 
     def __init__(self, path: str | Path, *, anchor_path: str | Path | None = None) -> None:
@@ -268,6 +272,7 @@ class SqliteRuntimeStopSwitchStateStore:
             raise ValueError("X2_STOP_REASON_REQUIRED")
         if tripped_at.tzinfo is None or tripped_at.utcoffset() is None:
             raise ValueError("X2_STOP_TIMESTAMP_TIMEZONE_REQUIRED")
+        anchor_error: Exception | None = None
         with closing(sqlite3.connect(self.path, timeout=10, isolation_level=None)) as connection:
             connection.execute("BEGIN IMMEDIATE")
             meta = connection.execute(
@@ -278,9 +283,13 @@ class SqliteRuntimeStopSwitchStateStore:
                 or meta[1] != self._meta_digest(meta[0])
             ):
                 raise RuntimeError("X2_PERSISTED_STOP_METADATA_INVALID")
-            # Persist the independent monotonic anchor before committing the DB
-            # latch. If the DB write later fails, the anchor still fails closed.
-            self._write_anchor(1)
+            # Attempt the independent anchor before committing the DB latch.
+            # If anchor storage fails, still commit the DB latch; either durable
+            # record must be sufficient to prevent a silent re-arm.
+            try:
+                self._write_anchor(1)
+            except Exception as exc:  # noqa: BLE001 - DB latch remains a fallback
+                anchor_error = exc
             row = connection.execute(
                 f"SELECT tripped_at, reasons_json FROM {self.TABLE} WHERE switch_key = ?",
                 (self.KEY,),
@@ -313,6 +322,8 @@ class SqliteRuntimeStopSwitchStateStore:
                 (self._meta_digest(1),)
             )
             connection.execute("COMMIT")
+        if anchor_error is not None:
+            raise RuntimeError("X2_PERSISTED_STOP_ANCHOR_WRITE_FAILED") from anchor_error
         return PersistedRuntimeStopState(original_time, tuple(reasons))
 
 
