@@ -404,7 +404,11 @@ def test_a12_adapter_fails_closed_when_persisted_risk_checksum_is_corrupt(tmp_pa
     assert result.order_submission_enabled is False
 
 
-def _a12_s6_boundary_inputs(*, daily_loss=0, weekly_loss=0, equity=100_000_000, peak=100_000_000):
+def _a12_s6_boundary_inputs(
+    *, daily_loss=0, weekly_loss=0, equity=100_000_000, peak=100_000_000,
+    account_age=1, quote_age=0, current_volatility=Decimal(20),
+    spread_ratio=Decimal(0), depth=2, days_to_expiry=4,
+):
     account = _bind_synthetic_provenance(AccountRiskSnapshot(
         equity_krw=equity,
         peak_equity_krw=peak,
@@ -415,16 +419,16 @@ def _a12_s6_boundary_inputs(*, daily_loss=0, weekly_loss=0, equity=100_000_000, 
         available_margin_krw=2_000_000,
         open_position_count=0,
         active_strategy_id=None,
-        observed_age_seconds=1,
+        observed_age_seconds=account_age,
         provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "a12-boundary-account", "0" * 64),
         weekly_realized_loss_krw=weekly_loss,
     ))
     market = _bind_synthetic_provenance(MarketRiskSnapshot(
-        current_volatility=Decimal(20),
-        spread_ratio=Decimal(0),
-        available_depth_contracts=2,
-        days_to_expiry=4,
-        quote_age_seconds=0,
+        current_volatility=Decimal(current_volatility),
+        spread_ratio=Decimal(spread_ratio),
+        available_depth_contracts=depth,
+        days_to_expiry=days_to_expiry,
+        quote_age_seconds=quote_age,
         provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "a12-boundary-market", "0" * 64),
     ))
     contract = _bind_synthetic_provenance(ContractRiskInput(
@@ -505,3 +509,66 @@ def test_a12_s6_exact_ten_percent_drawdown_denies_new_contract():
     assert result.verdict == "VALIDATION_ONLY_NO_CAPACITY"
     assert "ACCOUNT_DRAWDOWN_LIMIT" in result.reason_codes
     assert result.computed_contracts == 0
+
+
+@pytest.mark.parametrize(
+    ("current_volatility", "spread_ratio", "depth", "days_to_expiry"),
+    (
+        (Decimal(40), Decimal(0), 2, 4),
+        (Decimal(20), Decimal("0.40"), 2, 4),
+        (Decimal(20), Decimal(0), 1, 4),
+        (Decimal(20), Decimal(0), 2, 2),
+    ),
+)
+def test_a12_s6_market_risk_multiplier_halves_budget_at_each_half_factor(
+    current_volatility, spread_ratio, depth, days_to_expiry,
+):
+    account, market, contract, policy = _a12_s6_boundary_inputs(
+        current_volatility=current_volatility,
+        spread_ratio=spread_ratio,
+        depth=depth,
+        days_to_expiry=days_to_expiry,
+    )
+
+    result = evaluate_dynamic_risk(
+        strategy_id="track6_daily_tail_insurance",
+        account=account,
+        market=market,
+        contract=contract,
+        policy=policy,
+    )
+
+    assert result.market_risk_multiplier == Decimal("0.5")
+    assert result.adjusted_risk_budget_krw == 250_000
+    assert result.computed_contracts == 0
+
+
+@pytest.mark.parametrize(
+    ("account_age", "quote_age", "expected_verdict", "expected_reason"),
+    (
+        (10, 5, "VALIDATION_ONLY_ALLOW", None),
+        (11, 5, "VALIDATION_ONLY_INPUT_INCOMPLETE", "ACCOUNT_SNAPSHOT_STALE"),
+        (10, 6, "VALIDATION_ONLY_INPUT_INCOMPLETE", "MARKET_QUOTE_STALE"),
+    ),
+)
+def test_a12_s6_account_and_quote_freshness_exact_boundary(
+    account_age, quote_age, expected_verdict, expected_reason,
+):
+    account, market, contract, policy = _a12_s6_boundary_inputs(
+        account_age=account_age, quote_age=quote_age,
+    )
+
+    result = evaluate_dynamic_risk(
+        strategy_id="track6_daily_tail_insurance",
+        account=account,
+        market=market,
+        contract=contract,
+        policy=policy,
+    )
+
+    assert result.verdict == expected_verdict
+    if expected_reason is None:
+        assert result.computed_contracts == 1
+    else:
+        assert expected_reason in result.reason_codes
+        assert result.computed_contracts == 0
