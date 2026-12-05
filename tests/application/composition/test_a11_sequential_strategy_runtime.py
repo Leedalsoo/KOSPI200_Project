@@ -338,3 +338,31 @@ def test_a12_x2_latched_runtime_does_not_advance_s6_allocator_to_s9(tmp_path):
         assert adapter.snapshot().completed_strategy_ids == ()
     finally:
         adapter.close()
+
+
+def test_a12_sequential_handoff_latches_x2_when_stop_snapshot_is_unavailable(tmp_path):
+    adapter = _adapter(tmp_path, s9_validation_enabled=True)
+
+    class _UnavailableStop:
+        def __init__(self):
+            self.reasons = []
+
+        def snapshot(self):
+            raise OSError("synthetic stop-state read failure")
+
+        def trip(self, reason):
+            self.reasons.append(reason)
+
+    stop = _UnavailableStop()
+    loop = object.__new__(AutomatedVirtualTradingLoop)
+    loop.validation_only_sequential_strategy_adapter = adapter
+    loop.sequential_flatness_evidence_provider = lambda strategy_id: _evidence(strategy_id)
+    loop.runtime_stop_switch = stop
+    try:
+        with pytest.raises(RuntimeError, match="A11_SEQUENTIAL_ALLOCATOR_STOP_STATUS_UNAVAILABLE"):
+            loop._advance_sequential_allocator_if_flat()
+        assert stop.reasons == ["X2_SEQUENTIAL_ALLOCATOR_STOP_STATUS_FAILED:OSError"]
+        assert adapter.active_strategy_id == S6_STRATEGY_KEY[0]
+        assert adapter.snapshot().completed_strategy_ids == ()
+    finally:
+        adapter.close()
