@@ -1,3 +1,7 @@
+## Latest A11/A12 status (2026-12-06 KST)
+
+A-5-1 ChatGPT adversarial review accepted by user; A-5-2 fixes completed. Three defects fixed: future-dated risk period reset, X2 persisted latch loss/re-arm, stale cached risk-state admission. Full pytest **2,058 passed / 0 failed / 0 skipped**; compileall, scoped Ruff F63/F7/F82, diff-check PASS. Code commit: `955ed2531d82d2db1f7ae8eeecd2c1240615093f`, pushed to Project200 and work branch. Reports: `docs/A11_CHATGPT_ADVERSARIAL_REVIEW_A5_1_A5_2_20261206.md`, `docs/A11_PHASE_A_CLOSEOUT_CURRENT_20261206.md`. Phase B A12 instruction is draft only; user will separately approve. No Phase B, Live, account, credential, or order API work was performed. `NOT_READY_FOR_LIVE`.
+
 ## Latest pre-live status (2026-12-06 KST)
 
 `NOT_READY_FOR_LIVE` / `VALIDATION_ONLY_SCOPE_PASS`. Latest Project200 HEAD: `f795d92dbe43c6aec6278a30d090c7fdc4c20fc8`. A12 risk-state checkpoints 25/26 are complete validation-only: SQLite restart persistence, period rollover chronology, checksum fail-closed. Latest full pytest: 2,049 passed / 0 failed / 0 skipped. S6 is the only validation candidate; S9 remains unapproved/disabled; actual account entry remains fail-closed. A11 A-5-1 independent review is blocked by reviewer access/credit/key limits; A-5-2 pending; A-5-3 report updated. See `docs/A11_PHASE_A_CLOSEOUT_CURRENT_20261206.md`. Phase B requires separate Notion written approval and separate A12 instruction; no live/account/order API or credential access.
