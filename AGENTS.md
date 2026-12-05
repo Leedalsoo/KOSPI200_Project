@@ -1,3 +1,14 @@
+## A12 current state (2026-12-05 KST) — checkpoint 15: S6 runtime config propagation
+
+Decision: VALIDATION_ONLY_PASS(scope=S6 first_rank=5 and timeout_split=per_order factory-to-runtime wiring) / NOT_READY_FOR_LIVE.
+
+- Extended the sequential StrategyHub integration regression to assert the attached StandardRuntimeInputProvider receives track6_first_rank=5, the S6 lifecycle config is first_rank=5 / timeout_split=per_order, and the S9 strategy adapter remains absent by default.
+- Focused S6 lifecycle/provider/contract/sequential StrategyHub tests: 81 passed / 0 failed / 0 skipped.
+- Full repository pytest: 2,025 passed / 0 failed / 0 skipped in 201.20s. compileall, related-file Ruff F63/F7/F82, and git diff --check PASS.
+- No production source defect reproduced; test-only change. Test commit 21783930426e28a3027b894045af2b2c4a5eb7ae pushed non-force to the A12 work branch and origin/Project200; both remote refs verified at the same SHA.
+- No.1534 data remained available; no source/target copies or source data changes were made. Existing two untracked runtime lock artifacts and Root dirty/untracked state remain untouched.
+- Capital/account risk remain null/fail-closed (0 approved pairs). S9 v0.3 remains unapproved/disabled. No actual KIS identity/account/provider response is certified.
+- No real account, Live/REAL_VTS, API, order, credentials, .env, collector, new collection, scheduler, or operations setting was accessed or changed.
 ## A12 current state (2026-12-05 KST) — checkpoint 14: S6 contract-pair multiplier boundary
 
 Decision: VALIDATION_ONLY_PASS(scope=S6 contract source rejects mixed standard/Mini and legacy synthetic 100,000 multiplier pairs) / NOT_READY_FOR_LIVE.
