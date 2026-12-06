@@ -1,3 +1,15 @@
+# A13 / A10 CURRENT GOVERNING STATUS ? 2026-12-06 KST
+
+- Current strategy validation: A13 S1?S9 synthetic T1?T8 matrix is complete; see `reports/synth/A13_STRATEGY_MATRIX_REPORT_20261206.md`. Verdicts are bounded to `VALIDATION_ONLY_PASS(scope)`, `PLUMBING_ONLY`, `PSB_UNVERIFIED`, or `BLOCKED_*`; this is not operating approval. Synthetic validation proves plumbing only, not actual contract identity, fillability, profitability, or Live readiness.
+- A13 final repository checks: full pytest **2,107 passed / 0 failed / 0 skipped** (244.90s); `py -3.14 -m compileall -q core application` PASS; `git diff --check` PASS. No strategy source/test code changed.
+- A10 Stage 6-1?6-10 validation-only execution and final report were already completed under No.1966; reuse that evidence and do not repeat it. No.1998 confirms actual Stage 6, real account, Live/REAL_VTS, and order/provider API activation require separate explicit written approval. Until then: `BLOCKED_BY_SEPARATE_STAGE6_APPROVAL`; only read-only status checks and non-executing decision documentation are allowed.
+- S6 remains first (`first_rank=5`, `timeout_split=per_order`). S9 remains validation-only and `s9_validation_enabled=False` by default. S4 remains `DISABLED`. S2 U17 remains unresolved. S5 D1=A only; D2?D8 unset. Previously excluded strategies remain outside operating candidate scope.
+- Account risk/capital values remain `null` / fail-closed / 0 new pairs. `operational_config_mutated=false`. Standard option multiplier KRW 250,000; Mini KRW 50,000; KRW 100,000 is S9 synthetic fixture only.
+- No Zone R, Phase B, KIS/REAL_VTS/Live, real account, order/provider API, credentials, `.env`, token cache, scheduler, collector restart, or new data collection. Overall: `NOT_READY_FOR_LIVE`.
+- A13 status: **complete, awaiting user decision**. Do not create more strategy checkpoints or repeat completed validation. Historical A12 sections below are retained as history; where their strategy-scope statements differ, this A13/A10 current status governs.
+
+---
+
 # A12 G0-G9 CURRENT GOVERNING STATUS — 2026-12-06 KST
 
 - Overall: `VALIDATION_ONLY_PASS(scope=A12 Zone G)` / `NOT_READY_FOR_LIVE`. Zone G is complete; do not create further hardening checkpoints under this instruction.
