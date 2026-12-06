@@ -1,3 +1,11 @@
+
+## A14 USER DECISION — S4/S5 POLICY BASELINE (2026-12-07)
+
+- S4 is enabled only in the isolated synthetic validation scope. Shared/default runtime, Production Runtime, REAL_VTS, Live and order submission remain disabled; operational settings are unchanged.
+- S5 D2-D8 use the conservative validation baseline in `config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json`. These are initial test assumptions, not universal/proven-optimal values or production authorization.
+- D2 gap >= 1.0pt; D3 adverse 0.5pt confirmed twice before 1.0pt advance, hedge 1; D4 option premium stop -25%, target +50%, trailing after +30% profit with 20% peak retracement; D5 daily whipsaw 2/no same-episode re-entry; D6 30-minute observation and close-all at official session end/no overnight; D7 quote age <=2s, spread/mid <=10%, top depth covers order, BUY ask/SELL bid; D8 reconcile after restart, no blind retry/new entry before reconciliation.
+- Account capital/risk remain null/fail-closed, 0 new pairs, operational_config_mutated=false. S2 U17 and actual broker fills/depth/account-specific fees/margin remain unresolved. Overall NOT_READY_FOR_LIVE.
+- Focused S4/S5 regression: 200 passed / 0 failed / 0 skipped. Report: `reports/synth/A14_S4_S5_POLICY_DECISION_20261207.md`.
 # A14 2026-12-07 SYNTHETIC STAGE 2-4 PROGRESS
 
 - Strategy-focused revalidation completed for all S1-S9 manifest test sets; 1,339 executions (1,333 unique selected tests after shared-file overlap) passed.

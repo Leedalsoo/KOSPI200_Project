@@ -1,0 +1,90 @@
+{
+  "schema_version": "a14-s4-s5-quant-policy-baseline-v1",
+  "policy_version": "A14-S4-S5-QP-20261207-v1",
+  "classification": "SYNTHETIC_VALIDATION_ONLY",
+  "user_decision": "Enable S4 for isolated validation and adopt conservative quant-style D2-D8 baseline for S5",
+  "s4": {
+    "enabled": true,
+    "scope": "ISOLATED_SYNTHETIC_VALIDATION",
+    "shared_runtime_enabled": false,
+    "production_runtime_enabled": false,
+    "real_vts_enabled": false,
+    "live_enabled": false,
+    "orders_enabled": false,
+    "max_option_lots_per_leg": 1,
+    "max_hedge_lots": 1,
+    "requires_owned_option_lot": true,
+    "requires_authoritative_greeks_and_contract_identity_for_non_synthetic_use": true
+  },
+  "s5": {
+    "policy_state": "APPROVED_FOR_SYNTHETIC_VALIDATION_ONLY",
+    "production_entry_approved": false,
+    "D2": {
+      "min_gap_points": 1.0,
+      "gap_boundary_inclusive": true,
+      "anchor": "AUTHORITATIVE_PREVIOUS_CLOSE_AND_OFFICIAL_SESSION_OPEN",
+      "missing_or_unverified_anchor": "BLOCK"
+    },
+    "D3": {
+      "adverse_reversal_points": 0.5,
+      "consecutive_confirmations": 2,
+      "advance_points": 1.0,
+      "hedge_only_before_advance": true,
+      "hedge_quantity": 1,
+      "missing_or_stale_observation": "BLOCK"
+    },
+    "D4": {
+      "stop_loss_from_entry_premium_pct": 25,
+      "take_profit_from_entry_premium_pct": 50,
+      "trailing_activation_profit_pct": 30,
+      "trailing_drawdown_from_peak_pct": 20,
+      "trigger_basis": "EXECUTABLE_OPTION_PREMIUM_NOT_UNDERLYING_PROXY",
+      "exit_side": "CONSERVATIVE_EXECUTABLE_SIDE"
+    },
+    "D5": {
+      "daily_whipsaw_limit": 2,
+      "event_id_deduplication": true,
+      "same_gap_episode_reentry": false,
+      "limit_reached_action": "DISABLE_NEW_ENTRIES_FOR_REMAINDER_OF_SESSION"
+    },
+    "D6": {
+      "opening_observation_window_minutes": 30,
+      "intraday_observation_window_minutes": 30,
+      "session_end_action": "CLOSE_ALL",
+      "overnight_carry": false,
+      "clock_source": "AUTHORITATIVE_KRX_SESSION_CALENDAR_KST",
+      "uncertain_close_state": "RECONCILIATION_REQUIRED"
+    },
+    "D7": {
+      "quote_max_age_seconds": 2,
+      "max_spread_to_mid_pct": 10,
+      "require_top_of_book_quantity_at_least_order_quantity": true,
+      "buy_price_basis": "ASK",
+      "sell_price_basis": "BID",
+      "midpoint_fill_allowed": false,
+      "stale_missing_crossed_or_insufficient_depth": "BLOCK"
+    },
+    "D8": {
+      "restart_requires_order_fill_position_reconciliation": true,
+      "blind_retry": false,
+      "new_entry_before_reconciliation": false,
+      "resume_only_after_authoritative_flat_or_reconciled_positions": true,
+      "mismatch_action": "RECONCILIATION_REQUIRED_AND_NO_NEW_ORDERS"
+    }
+  },
+  "global_risk_overlay": {
+    "account_capital_krw": null,
+    "account_risk_limits_krw": null,
+    "new_pairs_allowed": 0,
+    "operational_config_mutated": false,
+    "real_market_data_may_be_mixed_with_synthetic": false
+  },
+  "authorization_boundary": {
+    "kis_api_calls": false,
+    "real_vts": false,
+    "live_account": false,
+    "live_orders": false,
+    "new_data_collection": false,
+    "scheduler_changes": false
+  }
+}
