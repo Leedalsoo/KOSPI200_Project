@@ -4048,3 +4048,14 @@ A14 2026-12-07 validation-only results: S3 basis PnL/cost/borrow/spread sensitiv
 - Earlier blanket Stage 2–4 BLOCKED statements in the 2026-12-06 audit are superseded for synthetic validation by the 2026-12-07 strategy-specific reports; real-data blockers remain in force.
 
 - A14 final regression 2026-12-07: full pytest 2,130 passed / 0 failed / 0 errors / 0 skipped (249.28s); compileall PASS; git diff --check PASS. See reports/synth/A14_STAGE6_PRELIVE_FINAL_REVIEW_20261207.md.
+
+## A14 remaining blockers — official fee/tax/margin and evidence adjudication (2026-12-07)
+
+See `reports/synth/A14_REMAINING_BLOCKERS_RESOLUTION_20261207.md`.
+
+- S2 opposite-leg Option Master identity code defect was fixed in No.1926; A14 focused identity/source/freshness regression 22 passed. Current U17 is a preserved-data chain/provenance gap, not the same source defect.
+- S4 remains DISABLED. Synthetic Greeks/hedge sensitivity is validation-only; authoritative owned-option-lot, Greek units, broker fill and account risk evidence are absent.
+- S5 D1 option-only structure remains; D2-D8 values are not adopted. The A14 assumed-synthetic boundaries do not constitute user policy decisions.
+- Broker execution identities: 0. H0IOCNT0 market prints are not broker fills. H0IOASP0 has 323 five-level snapshots / 18 contracts, but queue/fillability is unverified; FRESH57 three-source consensus is bid 7/323, ask 1/323.
+- Official public basis: KIS Branch/BanKIS fee scenarios, KRX option BUY full-premium cash rule and risk-based option SELL margin, KIS futures/options transaction tax table, NTS annual derivative transfer-income tax. User account fee tier/basic deposit/account-specific margin remain null.
+- No Zone C activity. `operational_config_mutated=false`; account capital/risk null; overall `NOT_READY_FOR_LIVE`.
