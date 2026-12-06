@@ -39,7 +39,7 @@ The 30-round-trip minimum is not met by synthetic samples and is not waived. Syn
 
 ## Stage 5 readiness
 
-`docs/A14_STAGE5_REAL_VTS_PREPARATION_DRAFT_20261206.md` is updated from public KIS documentation. KIS REST sample includes demo order TR `VTTO1101U`, but public WS sample labels H0IOCNT0/H0IOASP0 live-account-only/mock-unsupported. No authentication, API request, account lookup, or order was performed. Stage 5 remains `DRAFT / NOT AUTHORIZED TO EXECUTE`.
+`docs/A14_STAGE5_REAL_VTS_PREPARATION_DRAFT_20261206.md` is updated from public KIS documentation. KIS REST sample includes demo order TR `VTTO1101U`, but public WS H0IOCNT0/H0IOASP0 are live-account-only/mock-unsupported; separate H0IFCNI0 order/fill notice supports real and mock. No authentication, API request, account lookup, or order was performed. Stage 5 remains `DRAFT / NOT AUTHORIZED TO EXECUTE`.
 
 ## Final safety and conclusion
 

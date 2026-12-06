@@ -15,6 +15,7 @@ Scope: documentation and static endpoint inventory only. No authentication, API 
 | Order/fill history | `/uapi/domestic-futureoption/v1/trading/inquire-ccnl` | Use only after approval; reconcile order number, execution ID, quantity, price and event time. |
 | Balance/positions | `/uapi/domestic-futureoption/v1/trading/inquire-balance` | Read-only account query is still Zone C and requires separate approval. |
 | Amend/cancel | `/uapi/domestic-futureoption/v1/trading/order-rvsecncl` | Ambiguous cancel state must be reconciled before any retry. |
+| Real-time order/fill notice | WS `H0IFCNI0` | Public KIS sample states order acceptance, fills, amend/cancel state changes; real and mock supported. Simulator notices remain simulator evidence only. |
 | WS option trade / orderbook | `H0IOCNT0` / `H0IOASP0` | Public KIS WS sample marks these as live-account-only / mock unsupported. Do not assume REAL_VTS provides them. |
 | Option Master | KIS official product master files / `stocks_info` parsing reference | Require same-session authoritative snapshot, market date, file hash and exact option identity. No unauthoritative alias promotion. |
 
@@ -46,7 +47,7 @@ Public references:
 
 ## 4. Known mock limitations
 
-- Public KIS WS sample identifies `H0IOCNT0` and `H0IOASP0` as live-account-only / mock unsupported. Thus REAL_VTS cannot currently be assumed to prove the actual WS trade/orderbook feed used in U17 or S6/S9.
+- Public KIS WS sample identifies `H0IOCNT0` (index-option realtime conclusion) and `H0IOASP0` (index-option realtime quote) as live-account-only / mock unsupported. The separate `H0IFCNI0` order/fill notice is documented as supporting both real and mock. Thus REAL_VTS may test order/fill-notice state reconciliation, but cannot prove the actual option trade/orderbook feed used in U17 or S6/S9.
 - REST demo examples establish documented demo API paths, not option-chain completeness, market-feed equivalence, realistic queue position, partial/late-fill fidelity, exchange matching priority, fees/margin equivalence or broker fill identity fidelity.
 - `VTTO1101U` demonstrates a documented daytime demo order TR in the public sample; it does not guarantee this user's account/product eligibility or actual simulator behavior.
 - Stage 5 fills are simulator evidence only, never REAL_PRESERVED market execution evidence.
