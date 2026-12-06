@@ -135,4 +135,4 @@ def run() -> dict:
     return payload
 
 if __name__ == '__main__':
-    run()\n
+    run()

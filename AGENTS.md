@@ -3897,3 +3897,30 @@ VALIDATION_ONLY_PASS(scope=S6 pair rejects malformed typed freshness verdict tim
 Follow the latest A14/Notion decision: do not mark missing actual-market inputs as a blanket blocker before live account/API connection. First compare current Notion decisions/results with this isolated checkout and preserved originals; use clearly labeled `SYNTHETIC` / `ASSUMED_SYNTHETIC` validation inputs and keep their provenance and metrics separate from `REAL_PRESERVED`. Temporary assumptions never become user/production decisions. If a repeatable source defect is reproduced, add a failing regression, fix the source, rerun focused and full regression, explicitly stage changed files, commit, push non-force to `origin/Project200`, and verify remote HEAD. Test-only/doc-only evidence must not be described as a source fix.
 
 A14 2026-12-07 validation-only results: S3 basis PnL/cost/borrow/spread sensitivity 486 cases; S5 D2-D8 temporary assumption boundaries and cost sensitivity 108 cases plus lifecycle guards; S4 isolated Greeks/hedge PnL sensitivity while operationally DISABLED; S1/S2/S7/S8 execution-cost envelopes; S1-S9 sequential shared synthetic ledger with S4 skipped. See `reports/synth/A14_SYNTHETIC_STAGE2_4_PROGRESS_20261207.md` and linked A14 per-stage evidence. S2 U17 remains unresolved, S5 D2-D8 remain unset as user decisions, operational capital/risk remain null/fail-closed, 0 new pairs, and `operational_config_mutated=false`. No KIS/REAL_VTS/Live, credentials, real-account/order/provider API, collector, scheduler, or operational-setting changes. Overall `NOT_READY_FOR_LIVE`.
+
+# A14 CURRENT GOVERNING STATUS — 2026-12-07 STAGE 1 ADDENDUM
+
+- Preserved-data audit addendum: `reports/synth/A14_STAGE1_PRESERVED_DATA_QUALITY_ADDENDUM_20261207.md`.
+- Read-only H0IOASP0 CALL/PUT snapshot diagnostic: `reports/synth/A14_S6_S9_PRESERVED_ORDERBOOK_PAIR_DIAGNOSTIC_20261207.json`; 323 raw frames / 18 contracts / 5 same-strike pairs; top-level one-lot quantity present 5/5; hypothetical ask-to-bid spread 1.55–2.60 points (median 2.40). No multiplier, broker fill, strategy signal or PnL inferred.
+- KIS VTS source environment and official event-time semantics remain unverified. REAL_PRESERVED inputs are not automatically verified live-market evidence. Broker execution identity remains 0; no REAL_DATA_PASS for strategy performance.
+- S1–S9 actual Stage 2–4 input sufficiency remains 부족. This does not stop separate SYNTHETIC validation; do not mix provenance or performance metrics.
+- Next Stage 2–4 acceptance criteria fixed in the Stage 1 addendum: at least 30 REAL_PRESERVED closed round trips before PnL distribution; conservative ask/bid fills; synthetic 0/1/2 tick adverse sensitivity only; separate SYNTHETIC_ACCOUNT integration; no parameter retuning on evaluation data.
+- S4 operational DISABLED; S5 D2–D8 undecided; S2 U17 official IV basis unresolved; S9 100,000 multiplier synthetic fixture only. Account capital/risk null/fail-closed; 0 new pairs; `operational_config_mutated=false`.
+- Stage 5 REAL_VTS and Stage 7 live trading remain separate written-approval gates. Overall `NOT_READY_FOR_LIVE`.
+
+# A14 S6/S9 STAGE 2-4 CURRENT ADJUDICATION — 2026-12-07
+
+- Report: `reports/synth/A14_S6_S9_STAGE2_4_REAL_SYNTHETIC_ADJUDICATION_20261207.md`.
+- REAL_PRESERVED S6/S9 Stage 2-4: `BLOCKED_DATA_INSUFFICIENT` because verified live market environment, continuous synchronized quote/depth, official contract identity/units, broker fills, actual fees/margin and S9 official close/open lineage are not established. This is a REAL-data scope verdict only; synthetic validation continues.
+- SYNTHETIC Stage 2: S6 bounded natural-signal path reused (59,475 events / 4 signals / 4 fills / flat); S9 two bounded branches reused (23,332 preserved index observations + 46,668 synthetic overlay events per branch; 4 fills per branch / flat). No 30 completed round trips per strategy established; PnL distribution `PSB_UNVERIFIED(표본 부족)`.
+- SYNTHETIC Stage 3: S6 reserve 607,266 KRW and S9 reserve 1,040,500 KRW remain validation-only. No.2001 stricter synthetic policy capacity = 0 pairs each; No.2002 alternative capacity envelope is separate sensitivity and not an operating decision.
+- SYNTHETIC Stage 4: reuse A14 shared ledger (8 active, S4 disabled skip; gross 330,000 KRW; costs 15,750 KRW; net 314,250 KRW; max DD 303,000 KRW; 42 execution IDs; flat). Not full Production Virtual Runtime natural-signal integration.
+- Focused S6/S9 regression: 121 passed / 0 failed / 0 skipped. No production source defect reproduced; no production strategy/runtime source changed.
+- Next order remains S1, S3, S7, S8, then S2. S4 DISABLED and S5 D2-D8 user decision pending. Overall `NOT_READY_FOR_LIVE`.
+
+# A14 FINAL REGRESSION — 2026-12-07
+
+- Full pytest: **2,130 passed / 0 failed / 0 errors / 0 skipped** (241.37s), one serial process.
+- Fixed literal trailing `\\n` syntax defects in the A14 S3 and S5 validation runner source files after reproducing import failures; related existing tests 9 passed. No strategy/runtime source defect reproduced.
+- Parallel test attempt's SQLite lock and S9 concurrency failure did not reproduce after serial execution: S9 concurrency 1 passed, U19 62 passed, X2 3 passed.
+- `py -3.14 -m compileall -q core application verification`: PASS; `git diff --check`: PASS.

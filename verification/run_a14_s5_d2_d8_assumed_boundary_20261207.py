@@ -85,4 +85,4 @@ def run():
  OUTPUT.parent.mkdir(parents=True,exist_ok=True); OUTPUT.write_text(json.dumps(payload,ensure_ascii=False,indent=2),encoding='utf-8')
  print(json.dumps(payload,ensure_ascii=False,indent=2))
  return payload
-if __name__=='__main__': run()\n
+if __name__=='__main__': run()
