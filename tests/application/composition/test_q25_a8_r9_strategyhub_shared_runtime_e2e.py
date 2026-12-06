@@ -1151,7 +1151,7 @@ def test_a11_s6_pair_is_denied_by_dynamic_risk_before_virtual_oms_when_account_p
     assert loop.multi_leg_bridge.risk_gate.last_evaluation_result.decision == "DENY"
 
 
-@pytest.mark.parametrize("risk_mode", ("null", "synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair", "synthetic_pair_one_leg_provenance_corrupt", "synthetic_pair_one_leg_identity_mismatch"))
+@pytest.mark.parametrize("risk_mode", ("null", "synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair", "synthetic_pair_one_leg_provenance_corrupt", "synthetic_pair_one_leg_identity_mismatch", "synthetic_pair_one_leg_freshness_provider_error"))
 def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path, monkeypatch, risk_mode):
     from application.composition.validation_only_runtime_auto_stop_switch import (
         PersistedRuntimeStopState,
@@ -1231,7 +1231,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
     execution_gate = Track6SyntheticExecutionGate(
         dataset=dataset, manifest_path="reports/synth/Q25_A2_1_S6_SYN_EVT_MANIFEST_20261102.json",
     )
-    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair", "synthetic_pair_one_leg_provenance_corrupt", "synthetic_pair_one_leg_identity_mismatch"}:
+    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair", "synthetic_pair_one_leg_provenance_corrupt", "synthetic_pair_one_leg_identity_mismatch", "synthetic_pair_one_leg_freshness_provider_error"}:
         def bind_synthetic_provenance(snapshot):
             provenance = DataProvenance(
                 source_kind="SYNTHETIC_SUPPLEMENT",
@@ -1424,7 +1424,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
         )
 
     loop.multi_leg_plan_resolver = plan_resolver
-    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair", "synthetic_pair_one_leg_provenance_corrupt", "synthetic_pair_one_leg_identity_mismatch"}:
+    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair", "synthetic_pair_one_leg_provenance_corrupt", "synthetic_pair_one_leg_identity_mismatch", "synthetic_pair_one_leg_freshness_provider_error"}:
         freshness_seen = []
 
         def freshness(plan, leg, identity, command):
@@ -1432,6 +1432,8 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
             observed_at = datetime.fromisoformat(entry_tick.timestamp)
             instrument_id = str(getattr(command, "instrument_id", "") or identity.instrument_id)
             symbol = str(getattr(command, "broker_symbol", "") or instrument_id)
+            if risk_mode == "synthetic_pair_one_leg_freshness_provider_error" and leg.leg_id == "put":
+                raise RuntimeError("A12_SYNTHETIC_FRESHNESS_PROVIDER_FAILURE")
             if risk_mode == "synthetic_pair_one_leg_identity_mismatch" and leg.leg_id == "put":
                 instrument_id = "SYNTHETIC-WRONG-INSTRUMENT"
             if risk_mode == "synthetic_pair_one_leg_missing_freshness" and leg.leg_id == "put":
@@ -1487,6 +1489,17 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
             }
             assert result.routed == 0
             assert result.execution_ids == ()
+        elif risk_mode == "synthetic_pair_one_leg_freshness_provider_error":
+            assert set(risk_inputs_seen) == {"put", "call"}
+            assert set(freshness_seen) == {"put", "call"}
+            reports = loop.multi_leg_bridge.group_reports(f"{run_id}-PAIR")
+            assert len(reports) == 2
+            assert all(report.status == "REJECTED" for report in reports)
+            assert {report.rejected_reason for report in reports} == {
+                "MARKET_DATA_FRESHNESS_PROVIDER_ERROR:RuntimeError"
+            }
+            assert result.routed == 0
+            assert result.execution_ids == ()
         elif risk_mode == "synthetic_pair_one_leg_provenance_corrupt":
             assert set(risk_inputs_seen) == {"put", "call"}
             reports = loop.multi_leg_bridge.group_reports(f"{run_id}-PAIR")
@@ -1519,7 +1532,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
             )
             assert result.routed == 0
             assert result.execution_ids == ()
-        elif risk_mode in {"synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "synthetic_pair_one_leg_identity_mismatch"}:
+        elif risk_mode in {"synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "synthetic_pair_one_leg_identity_mismatch", "synthetic_pair_one_leg_freshness_provider_error"}:
             assert set(risk_inputs_seen) == {"put", "call"}
             assert set(freshness_seen) == {"put", "call"}
             reports = loop.multi_leg_bridge.group_reports(f"{run_id}-PAIR")
