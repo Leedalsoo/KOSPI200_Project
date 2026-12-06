@@ -31,6 +31,7 @@ from contracts.futures_identity_source_port import (
 )
 from contracts.kis_option_product_spec import KIS_KOSPI200_OPTION_CONTRACT_MULTIPLIER
 from contracts.market_data_freshness import (
+    FreshnessStatus,
     FreshnessVerdict,
     admits_freshness_verdict_for_identity,
     permits_risk_increasing_order,
@@ -1774,6 +1775,19 @@ class VirtualMultiLegExecutionBridge:
             except Exception as exc:
                 verdict = None
                 freshness_rejection = freshness_rejection or f"MARKET_DATA_FRESHNESS_PROVIDER_ERROR:{type(exc).__name__}"
+            if verdict is not None and (
+                not isinstance(verdict, FreshnessVerdict)
+                or not isinstance(verdict.status, FreshnessStatus)
+            ):
+                invalid_shape = (
+                    type(verdict).__name__
+                    if not isinstance(verdict, FreshnessVerdict)
+                    else "FreshnessVerdict.status"
+                )
+                freshness_rejection = freshness_rejection or (
+                    f"MARKET_DATA_FRESHNESS_VERDICT_INVALID:{invalid_shape}"
+                )
+                continue
             expected_symbol = str(broker_command.broker_symbol or broker_command.instrument_id or "").strip()
             if not admits_freshness_verdict_for_identity(
                 verdict, expected_instrument_id=broker_command.instrument_id,
