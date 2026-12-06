@@ -1151,7 +1151,7 @@ def test_a11_s6_pair_is_denied_by_dynamic_risk_before_virtual_oms_when_account_p
     assert loop.multi_leg_bridge.risk_gate.last_evaluation_result.decision == "DENY"
 
 
-@pytest.mark.parametrize("risk_mode", ("null", "synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict"))
+@pytest.mark.parametrize("risk_mode", ("null", "synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair"))
 def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path, monkeypatch, risk_mode):
     from application.composition.validation_only_runtime_auto_stop_switch import (
         PersistedRuntimeStopState,
@@ -1231,7 +1231,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
     execution_gate = Track6SyntheticExecutionGate(
         dataset=dataset, manifest_path="reports/synth/Q25_A2_1_S6_SYN_EVT_MANIFEST_20261102.json",
     )
-    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict"}:
+    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair"}:
         def bind_synthetic_provenance(snapshot):
             provenance = DataProvenance(
                 source_kind="SYNTHETIC_SUPPLEMENT",
@@ -1242,7 +1242,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
             return replace(bound, provenance=replace(provenance, sha256=_snapshot_content_sha256(bound)))
 
         synthetic_account = bind_synthetic_provenance(AccountRiskSnapshot(
-            equity_krw=10_000_000,
+            equity_krw=(11_000_000 if risk_mode == "persisted_peak_refresh_pair" else 10_000_000),
             peak_equity_krw=10_000_000,
             daily_realized_loss_krw=0,
             open_risk_total_krw=0,
@@ -1263,7 +1263,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
             provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "placeholder-market", "0" * 64),
         ))
         synthetic_contract = bind_synthetic_provenance(ContractRiskInput(
-            stress_loss_per_contract_krw=(250_000 if risk_mode == "synthetic_pair_at_budget" else 300_000),
+            stress_loss_per_contract_krw=(250_000 if risk_mode in {"synthetic_pair_at_budget", "persisted_peak_refresh_pair"} else 300_000),
             premium_per_contract_krw=100_000,
             margin_per_contract_krw=100_000,
             provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "placeholder-contract", "0" * 64),
@@ -1295,7 +1295,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
         if risk_mode in {
             "persisted_stop_latched", "persisted_snapshot_mismatch",
             "persisted_state_missing", "persisted_state_corrupt",
-            "persisted_peak_write_conflict", "persisted_stop_write_conflict",
+            "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair",
         }:
             import sqlite3
 
@@ -1343,7 +1343,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
                     period_week="2026-W49",
                     daily_realized_loss_krw=(200_000 if is_latched else (1 if risk_mode == "persisted_snapshot_mismatch" else 0)),
                     weekly_realized_loss_krw=(500_000 if is_latched else 0),
-                    peak_equity_krw=100_000_000,
+                    peak_equity_krw=(10_000_000 if risk_mode == "persisted_peak_refresh_pair" else 100_000_000),
                     drawdown_stop_latched=is_latched,
                     stop_reason=("MAX_DRAWDOWN_10_PERCENT" if is_latched else None),
                 ))
@@ -1416,7 +1416,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
         )
 
     loop.multi_leg_plan_resolver = plan_resolver
-    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict"}:
+    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair"}:
         freshness_seen = []
 
         def freshness(plan, leg, identity, command):

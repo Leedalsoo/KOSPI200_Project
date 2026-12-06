@@ -78,19 +78,30 @@ class ValidationOnlyDynamicRiskGateAdapter:
                 account_snapshot = inputs.get("synthetic_fallback_account")
             if account_snapshot is None:
                 return _result("VALIDATION_ONLY_INPUT_INCOMPLETE", ("ACCOUNT_SNAPSHOT_MISSING",))
-            persisted_values = (
+            persisted_loss_values = (
                 persisted.daily_realized_loss_krw,
                 persisted.weekly_realized_loss_krw,
-                persisted.peak_equity_krw,
             )
-            supplied_values = (
+            supplied_loss_values = (
                 getattr(account_snapshot, "daily_realized_loss_krw", None),
                 getattr(account_snapshot, "weekly_realized_loss_krw", None),
-                getattr(account_snapshot, "peak_equity_krw", None),
             )
-            if supplied_values != persisted_values:
-                return _result("VALIDATION_ONLY_RISK_STATE_MISMATCH", ("ACCOUNT_RISK_SNAPSHOT_NOT_RESTORED_FROM_PERSISTED_STATE",))
             equity = getattr(account_snapshot, "equity_krw", None)
+            supplied_peak_equity = getattr(account_snapshot, "peak_equity_krw", None)
+            if supplied_loss_values != persisted_loss_values:
+                return _result("VALIDATION_ONLY_RISK_STATE_MISMATCH", ("ACCOUNT_RISK_SNAPSHOT_NOT_RESTORED_FROM_PERSISTED_STATE",))
+            # Pair legs may evaluate the same account snapshot sequentially. The first
+            # leg can persist that snapshot's new high-water mark before the second
+            # leg reads it. Accept the stale lower peak only when current equity is
+            # already at or above the persisted peak, so no drawdown is hidden.
+            if supplied_peak_equity != persisted.peak_equity_krw and not (
+                isinstance(equity, int)
+                and not isinstance(equity, bool)
+                and isinstance(supplied_peak_equity, int)
+                and not isinstance(supplied_peak_equity, bool)
+                and 0 < supplied_peak_equity < persisted.peak_equity_krw <= equity
+            ):
+                return _result("VALIDATION_ONLY_RISK_STATE_MISMATCH", ("ACCOUNT_RISK_SNAPSHOT_NOT_RESTORED_FROM_PERSISTED_STATE",))
             peak_equity = persisted.peak_equity_krw
             if isinstance(equity, int) and not isinstance(equity, bool) and equity >= 0:
                 # Persist each new high-water mark before evaluating later drawdown.

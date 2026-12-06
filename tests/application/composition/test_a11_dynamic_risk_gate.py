@@ -572,3 +572,101 @@ def test_a12_s6_account_and_quote_freshness_exact_boundary(
     else:
         assert expected_reason in result.reason_codes
         assert result.computed_contracts == 0
+
+
+def test_a12_repeated_pair_leg_evaluation_is_idempotent_after_persisting_new_peak(tmp_path):
+    from environments.high_speed.validation_only_dynamic_risk_state_store import (
+        PersistedAccountRiskState,
+        SqliteValidationOnlyAccountRiskStateStore,
+    )
+
+    path = tmp_path / "risk-state.sqlite3"
+    store = SqliteValidationOnlyAccountRiskStateStore(path)
+    store.save(PersistedAccountRiskState(
+        period_day="2026-12-06",
+        period_week="2026-W49",
+        daily_realized_loss_krw=0,
+        weekly_realized_loss_krw=0,
+        peak_equity_krw=100_000_000,
+        drawdown_stop_latched=False,
+        stop_reason=None,
+    ))
+    account_snapshot = _bind_synthetic_provenance(AccountRiskSnapshot(
+        equity_krw=110_000_000,
+        peak_equity_krw=100_000_000,
+        daily_realized_loss_krw=0,
+        open_risk_total_krw=0,
+        open_risk_by_strategy_krw={},
+        available_cash_krw=110_000_000,
+        available_margin_krw=110_000_000,
+        open_position_count=0,
+        active_strategy_id=None,
+        observed_age_seconds=1,
+        provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "A12-pair-new-peak-account", "0" * 64),
+        weekly_realized_loss_krw=0,
+    ))
+    market_snapshot = _bind_synthetic_provenance(MarketRiskSnapshot(
+        current_volatility=Decimal(20),
+        spread_ratio=Decimal("0.10"),
+        available_depth_contracts=4,
+        days_to_expiry=8,
+        quote_age_seconds=1,
+        provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "A12-pair-new-peak-market", "0" * 64),
+    ))
+    contract_input = _bind_synthetic_provenance(ContractRiskInput(
+        stress_loss_per_contract_krw=500_000,
+        premium_per_contract_krw=100_000,
+        margin_per_contract_krw=50_000,
+        provenance=DataProvenance("SYNTHETIC_SUPPLEMENT", "A12-pair-new-peak-contract", "0" * 64),
+    ))
+    adapter = build_a12_validation_dynamic_risk_gate_adapter(risk_state_store=store)
+    adapter.input_provider = lambda command, account, positions: {
+        "account": account_snapshot,
+        "market": market_snapshot,
+        "contract": contract_input,
+    }
+
+    command = SimpleNamespace(track_id="track6_daily_tail_insurance")
+    first_leg = adapter.evaluate(command, object(), object())
+    second_leg = adapter.evaluate(command, object(), object())
+
+    assert first_leg.verdict == "VALIDATION_ONLY_ALLOW"
+    assert second_leg.verdict == "VALIDATION_ONLY_ALLOW"
+    assert first_leg.computed_contracts == second_leg.computed_contracts == 1
+    persisted = SqliteValidationOnlyAccountRiskStateStore(path).load()
+    assert persisted is not None
+    assert persisted.peak_equity_krw == 110_000_000
+
+
+def test_a12_stale_peak_snapshot_cannot_hide_persisted_drawdown(tmp_path):
+    from environments.high_speed.validation_only_dynamic_risk_state_store import (
+        PersistedAccountRiskState,
+        SqliteValidationOnlyAccountRiskStateStore,
+    )
+
+    store = SqliteValidationOnlyAccountRiskStateStore(tmp_path / "risk-state.sqlite3")
+    store.save(PersistedAccountRiskState(
+        period_day="2026-12-06",
+        period_week="2026-W49",
+        daily_realized_loss_krw=0,
+        weekly_realized_loss_krw=0,
+        peak_equity_krw=110_000_000,
+        drawdown_stop_latched=False,
+        stop_reason=None,
+    ))
+    adapter = build_a12_validation_dynamic_risk_gate_adapter(risk_state_store=store)
+    adapter.input_provider = lambda command, account, positions: {
+        "account": SimpleNamespace(
+            equity_krw=100_000_000,
+            peak_equity_krw=100_000_000,
+            daily_realized_loss_krw=0,
+            weekly_realized_loss_krw=0,
+        )
+    }
+
+    result = adapter.evaluate(
+        SimpleNamespace(track_id="track6_daily_tail_insurance"), object(), object(),
+    )
+
+    assert result.verdict == "VALIDATION_ONLY_RISK_STATE_MISMATCH"
+    assert result.computed_contracts == 0
