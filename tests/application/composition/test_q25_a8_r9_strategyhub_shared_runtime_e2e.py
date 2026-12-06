@@ -1151,7 +1151,7 @@ def test_a11_s6_pair_is_denied_by_dynamic_risk_before_virtual_oms_when_account_p
     assert loop.multi_leg_bridge.risk_gate.last_evaluation_result.decision == "DENY"
 
 
-@pytest.mark.parametrize("risk_mode", ("null", "synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair"))
+@pytest.mark.parametrize("risk_mode", ("null", "synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair", "synthetic_pair_one_leg_provenance_corrupt"))
 def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path, monkeypatch, risk_mode):
     from application.composition.validation_only_runtime_auto_stop_switch import (
         PersistedRuntimeStopState,
@@ -1231,7 +1231,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
     execution_gate = Track6SyntheticExecutionGate(
         dataset=dataset, manifest_path="reports/synth/Q25_A2_1_S6_SYN_EVT_MANIFEST_20261102.json",
     )
-    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair"}:
+    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair", "synthetic_pair_one_leg_provenance_corrupt"}:
         def bind_synthetic_provenance(snapshot):
             provenance = DataProvenance(
                 source_kind="SYNTHETIC_SUPPLEMENT",
@@ -1283,19 +1283,27 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
             max_contracts_per_order=1,
         )
         risk_inputs_seen = []
-        synthetic_risk_adapter_kwargs = {
-            "input_provider": lambda command, account, positions: (
-                risk_inputs_seen.append(str(getattr(command, "tag_id", ""))) or {
-                    "account": synthetic_account,
-                    "market": synthetic_market,
-                    "contract": synthetic_contract,
-                }
-            ),
-        }
+        def provide_synthetic_risk_inputs(command, account, positions):
+            tag_id = str(getattr(command, "tag_id", ""))
+            risk_inputs_seen.append(tag_id)
+            market_snapshot = synthetic_market
+            if risk_mode == "synthetic_pair_one_leg_provenance_corrupt" and tag_id == "put":
+                market_snapshot = replace(
+                    synthetic_market,
+                    provenance=replace(synthetic_market.provenance, sha256="0" * 64),
+                )
+            return {
+                "account": synthetic_account,
+                "market": market_snapshot,
+                "contract": synthetic_contract,
+            }
+
+        synthetic_risk_adapter_kwargs = {"input_provider": provide_synthetic_risk_inputs}
         if risk_mode in {
             "persisted_stop_latched", "persisted_snapshot_mismatch",
             "persisted_state_missing", "persisted_state_corrupt",
-            "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair",
+            "persisted_peak_write_conflict", "persisted_stop_write_conflict",
+            "persisted_peak_refresh_pair",
         }:
             import sqlite3
 
@@ -1416,7 +1424,7 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
         )
 
     loop.multi_leg_plan_resolver = plan_resolver
-    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair"}:
+    if risk_mode in {"synthetic_pair_over_budget", "synthetic_pair_at_budget", "synthetic_pair_one_leg_stale", "synthetic_pair_one_leg_missing_freshness", "persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict", "persisted_peak_refresh_pair", "synthetic_pair_one_leg_provenance_corrupt"}:
         freshness_seen = []
 
         def freshness(plan, leg, identity, command):
@@ -1475,6 +1483,17 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
             assert {report.rejected_reason for report in reports} == {
                 "DYNAMIC_RISK_GROUP_STRESS_LOSS_EXCEEDS_BUDGET"
             }
+            assert result.routed == 0
+            assert result.execution_ids == ()
+        elif risk_mode == "synthetic_pair_one_leg_provenance_corrupt":
+            assert set(risk_inputs_seen) == {"put", "call"}
+            reports = loop.multi_leg_bridge.group_reports(f"{run_id}-PAIR")
+            assert len(reports) == 2
+            assert all(report.status == "REJECTED" for report in reports)
+            assert any(
+                "DYNAMIC_RISK_ADAPTER_FAILED:ValueError" in str(report.rejected_reason)
+                for report in reports
+            )
             assert result.routed == 0
             assert result.execution_ids == ()
         elif risk_mode in {"persisted_stop_latched", "persisted_snapshot_mismatch", "persisted_state_missing", "persisted_state_corrupt", "persisted_peak_write_conflict", "persisted_stop_write_conflict"}:
