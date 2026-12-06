@@ -1,0 +1,247 @@
+{
+  "schema_version": "a13-strategy-validation-manifest-v1",
+  "strategy_id": "S2",
+  "implementation_strategy_id": "track2_asymmetric_trap",
+  "scenario_ids": [
+    "S2_U17_SYNTHETIC_CONTRACT_4LEG"
+  ],
+  "provenance": "SYNTHETIC:DERIVED_SCENARIO",
+  "validation_only": true,
+  "runtime_eligible": false,
+  "production_runtime_eligible": false,
+  "kis_api_allowed": false,
+  "real_vts_allowed": false,
+  "live_api_allowed": false,
+  "real_account_allowed": false,
+  "orders_allowed": false,
+  "operational_config_mutated": false,
+  "identity_namespace": "SYNTHETIC_CONTRACT:S2-U17-VALIDATION:",
+  "contract_profile": {
+    "namespace": "SYNTHETIC_CONTRACT:S2-U17-VALIDATION:",
+    "family": "STANDARD_OPTION",
+    "multiplier_krw_per_point": 250000,
+    "authority": "NONE; U17 actual identity remains unresolved"
+  },
+  "source_artifacts": [
+    {
+      "label": "checkout",
+      "path": "data/derived_scenario/q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115/manifest.json",
+      "sha256": "13580e010c34c74a1787bffb6b6b72adebdc4964f848937c0894bfa0fd4918b7",
+      "bytes": 8689
+    },
+    {
+      "label": "checkout",
+      "path": "data/derived_scenario/q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115/four_leg_quotes.jsonl",
+      "sha256": "466c796c536d48a91fd548e6c61c597da4bde558bd56a079cc8956a9f882786e",
+      "bytes": 318695
+    },
+    {
+      "label": "checkout",
+      "path": "data/derived_scenario/q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115/four_leg_quotes.exit_path_test.v3.rebound.jsonl",
+      "sha256": "03decb8449543fdf9027ddf5ee2013b78307386f192365b1f662c10c7208c4dc",
+      "bytes": 340619
+    },
+    {
+      "label": "checkout",
+      "path": "config/validation_only/track2/risk_profile.v1.json",
+      "sha256": "4f767bc62318d6151ebc7544e358a2896876c01c5e414b41876959ba3d4592bc",
+      "bytes": 1111
+    }
+  ],
+  "price_path": {
+    "label": "checkout",
+    "path": "data/derived_scenario/q25_a8_p2_recovered_track2_four_leg_quotes_v3_market_calibrated_r3_20261115/four_leg_quotes.jsonl",
+    "sha256": "466c796c536d48a91fd548e6c61c597da4bde558bd56a079cc8956a9f882786e",
+    "bytes": 318695
+  },
+  "test_files": [
+    {
+      "path": "tests/application/composition/test_s2_s3_s5_callback_replay.py",
+      "sha256": "90cff0f85bda59faf27c3da487b021f08fd9b0b4c829e1f8948cbadc4310474f"
+    },
+    {
+      "path": "tests/application/composition/test_track2_execution_plan_adapter.py",
+      "sha256": "4c97236a404e41d964385dd6675cec81c340d3b0e8b5fc8761af3ee5e796f1d3"
+    },
+    {
+      "path": "tests/application/composition/test_track2_group_pnl_mid_marks.py",
+      "sha256": "9cd80b4d3e7293f24321cb4261e1adf405925472bf88568178198075fa808ff0"
+    },
+    {
+      "path": "tests/application/composition/test_track2_monthly_option_contract_source.py",
+      "sha256": "8275703285c36f83d570edca256ea0b5539c27e9aeea3336694f9e7a249e48e3"
+    },
+    {
+      "path": "tests/application/composition/test_track2_product_spec_runtime_identity.py",
+      "sha256": "5f223b87f58aa490b36a68fb490dcc1158d0bd3572bbe0f768f76ad2c2e04bf3"
+    },
+    {
+      "path": "tests/application/composition/test_track2_sequential_runtime_progression.py",
+      "sha256": "18935eb5da7270bb44279a447ec485d3306ab932fa0b9f21a4500992782e0bce"
+    },
+    {
+      "path": "tests/application/composition/test_track2_u16_runtime_coordinator.py",
+      "sha256": "b2ad075df7af9142433f79d6d825fcc7ad4b84b4f007acf43b208e909b53be47"
+    },
+    {
+      "path": "tests/application/composition/test_track2_u19_ledger_snapshot_builder.py",
+      "sha256": "5c4322057d702fe5f452d0c2f701819e91eb6fa72b3f2045b4a572750d06ad5b"
+    },
+    {
+      "path": "tests/application/composition/test_validation_only_s2_identity_rehydration.py",
+      "sha256": "35644278f854cefdb5b167af69f32e22e05da2bd3a0f09f5cfff02cd8f1bc351"
+    },
+    {
+      "path": "tests/application/composition/test_validation_only_s2_quote_only_replay.py",
+      "sha256": "2f251acc98f748fef4eb92e943db5619657377a91abfea67ee81a5d1e6810740"
+    },
+    {
+      "path": "tests/application/composition/test_validation_only_s2_scenario_alternative_provider.py",
+      "sha256": "d1181024a8b5b5682dd78d48eae71ac487007b18615da5de74c177e95be81dc5"
+    },
+    {
+      "path": "tests/application/composition/test_validation_only_s2_source_evidence_providers.py",
+      "sha256": "8c597c15c44b033437f04d23eb31e35f75e51ec3ea9787a85d2cc88883fc40d9"
+    },
+    {
+      "path": "tests/application/composition/test_validation_only_s2_x2_latch_persistence.py",
+      "sha256": "774854cae9c04e85eb4ab077ccd4f4a92070da516b4e4cfadcac6e0f2593b6c5"
+    },
+    {
+      "path": "tests/application/run_hub/test_validation_only_s2_session_factory.py",
+      "sha256": "6eb93ca1fd00f14c3d2cf42e5a105eb1ffb5bb6f182481f90b24589d5d3c5481"
+    },
+    {
+      "path": "tests/application/test_track2_option_iv_runtime_freshness.py",
+      "sha256": "c52e0b688df10c04f79d1feb8cad5f166cd69c4a821316cc85cde1de7b2a0eba"
+    },
+    {
+      "path": "tests/application/test_track2_option_iv_symbol_identity.py",
+      "sha256": "eceae917bf1e7aa28baf100b6866a4dd91aac23b9fbc3f53bef8d5cdbdcd63b2"
+    },
+    {
+      "path": "tests/core/test_track2_option_pnl_fail_closed.py",
+      "sha256": "d83cf00b44c2ce0ea4eb30fb9f9b954953af1207298fb06a95bd5af6f2419b3c"
+    },
+    {
+      "path": "tests/core/test_track2_spec_alignment.py",
+      "sha256": "437e0143dd28eddaea3137810d82ab4a728703803eee79f0b505a1bb369b0e92"
+    },
+    {
+      "path": "tests/core/test_track2_synthetic_scenario_profile.py",
+      "sha256": "b2119eff9883150ff141c0511ba4b3cf212ed2351e37d4d966d603933ad8e452"
+    },
+    {
+      "path": "tests/core/test_track2_u16_repair_lifecycle.py",
+      "sha256": "0f60f6baa11b3892b604c3cd3e79ac5eb462cf684fa4d8cfe199411e6a2a5520"
+    },
+    {
+      "path": "tests/core/test_track2_u18_exit_policy.py",
+      "sha256": "0124fcf5da1e323dfddb870cdc6a08c214f2e7977d0ea3d8b0bd2433cbdf7ef3"
+    },
+    {
+      "path": "tests/core/test_track2_u19_recovery.py",
+      "sha256": "2a5ecb0be73a8767523dd37b01f671617246338c7c1904ea15e8e24b5d809b52"
+    },
+    {
+      "path": "tests/core/test_track2_u21_quote_policy.py",
+      "sha256": "cc0b60e57ff0e76325c9fbcfd0459f470bc4d127b12049dccc08ec887d77ce82"
+    },
+    {
+      "path": "tests/core/test_track2_validation_only_controls.py",
+      "sha256": "b2d2019ee5c698024440bff8e6051d06fe2ffc994440c1f462aa1a54a6f9bb3c"
+    },
+    {
+      "path": "tests/environments/high_speed/test_validation_only_track2_runtime_adapter.py",
+      "sha256": "c0a707d975acab83fa5cf57de74cbed2931e35b8b73a28646547758b91b059bd"
+    },
+    {
+      "path": "tests/infrastructure/test_track2_market_metrics_source.py",
+      "sha256": "f5bfcb9778eb93dbb0af83fdc086b84ea473d8dcbfda5d2b9543e85de67491cf"
+    },
+    {
+      "path": "tests/infrastructure/test_track2_option_iv_source.py",
+      "sha256": "271c5c8743f3c6a0cd1baa0bf9d94d5409627baca01e08c10754ed82bdf2774b"
+    },
+    {
+      "path": "tests/verification/test_q25_a8_r9_s2_u18_stop_close_runtime_e2e.py",
+      "sha256": "40c8f0ba3b728f09d914014b0dc488c8ee023317aff6f353f5a10943e9d417b6"
+    },
+    {
+      "path": "tests/verification/test_q25_a8_r9_s2_u18_trailing_runtime_e2e.py",
+      "sha256": "78c93a6848f286b317a97ab6d45653ce5b52944e380f6911e5df73fde795bf8a"
+    },
+    {
+      "path": "tests/verification/test_q25_a8_r9_s2_u19_runtime_restart_e2e.py",
+      "sha256": "4f65ca2eb117c2ebb0b5126cc23bca7a55a457c19c2a8b9bff200d4db2d48921"
+    },
+    {
+      "path": "tests/verification/test_run_track2_market_calibrated_runtime_replay.py",
+      "sha256": "2629ef3c068d7baf22605d45d5e3ac54d74983f94beea09e22a89c8f500821c8"
+    },
+    {
+      "path": "tests/verification/test_track2_market_calibrated_quote_scenario.py",
+      "sha256": "6131e59ee165c61faf4501637229cc7f98d567a0f1daa95cdba11109102e5e3e"
+    },
+    {
+      "path": "tests/verification/test_track2_quote_profile_binding.py",
+      "sha256": "013e981397bd052df1c15c2af1de51e841fb8e0b37311753aecdcc2debab7377"
+    },
+    {
+      "path": "tests/verification/test_track2_synthetic_quote_scenario.py",
+      "sha256": "02918f8007ebd467ff0cccb9d543ae9434d2f8498eae336d08eb70843d104a8c"
+    }
+  ],
+  "test_run": {
+    "command": "py -3.14 -m pytest -q -rs <strategy-matched test files>",
+    "passed": 437,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "t8_shared_test_file": {
+      "path": "tests/application/composition/test_a11_sequential_strategy_runtime.py",
+      "sha256": "2daea0889836778a66616df7871edacaecea67f259ab5e55dde0cee38830044d",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "T1_T8": {
+    "T1": "VALIDATION_ONLY_PASS(scope=v0.5-spec-crosswalk)",
+    "T2": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_CONTRACT)",
+    "T3": "PLUMBING_ONLY",
+    "T4": "VALIDATION_ONLY_PASS(scope=U17-IV-event-time-logic-only)",
+    "T5": "VALIDATION_ONLY_PASS(scope=U16-repair-and-partial)",
+    "T6": "VALIDATION_ONLY_PASS(scope=U19-synthetic-restart)",
+    "T7": "BLOCKED_ACCOUNT_RISK_NULL",
+    "T8": "VALIDATION_ONLY_PASS(scope=not-selected-held)"
+  },
+  "verdict": "PSB_UNVERIFIED",
+  "assumed_synthetic_value_count": 2,
+  "source_registry": {
+    "path": "tests/data_registry.json",
+    "sha256": "5d3ea7b6fa4201495d5a2357b93209087c2e77a0e58eb72309cfe673876a5709",
+    "No.1534_sha_verified_inputs": 99,
+    "missing": 0,
+    "mismatch": 0
+  },
+  "notes": [
+    "Synthetic output validates plumbing only; it does not prove real contract identity, fillability, profitability, or Live readiness.",
+    "All source datasets and profiles remain non-authoritative; raw originals were not modified.",
+    "No operational runtime, account, KIS/REAL_VTS/Live API or order route was enabled."
+  ],
+  "assumptions_file": {
+    "path": "config/validation_only/a13_assumptions_20261206.yaml",
+    "sha256": "31ad97bbae19f4d78f38ffa6268ca1102733390d98b37254aec3975ebf5dfd32"
+  },
+  "t1_spec_crosswalk": {
+    "path": "docs/A13_T1_SPEC_CROSSWALK_20261206.md",
+    "sha256": "c38ba9a5981197b77a2047597795e56f32328de8604d375f28845c605ce8c217"
+  },
+  "repository_full_suite": {
+    "passed": 2107,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 244.9
+  }
+}

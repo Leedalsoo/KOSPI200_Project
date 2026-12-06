@@ -3827,3 +3827,20 @@ VALIDATION_ONLY_PASS(scope=S6 pair rejects malformed typed freshness verdict tim
 - CP48 S9-focused suite: **163 passed / 0 failed / 0 skipped**. `compileall`, Ruff F63/F7/F82 on 17 related test files, and diff-check PASS. No source defect reproduced; no code change. Full suite not rerun; latest authoritative full pytest remains CP47 at 2,107 passed / 0 failed / 0 skipped.
 - Official KIS identity/tradability/quote timestamp/IV/calendar/open-close, account fee/margin/slippage, broker ACK/reconciliation and 1-C risk remain unverified/null. Synthetic KRW 100,000 multiplier remains synthetic-only. Actual account admission 0 pairs; Phase B not entered; `NOT_READY_FOR_LIVE`.
 - Detail: `docs/A12_S9_STRATEGY_POLICY_REGRESSION_CHECKPOINT48_20261206.md`.
+
+
+## A13 S1~S9 synthetic strategy matrix (2026-12-06)
+
+- User A13 explicitly authorizes validation-only synthetic coverage of S1~S9, including strategies outside the current operating candidate scope. This does not approve operating runtime, real account, KIS/REAL_VTS/Live, order APIs or Phase B.
+- Fixed matrix only: T1~T8 for each strategy. No new checkpoints or common X1/X2/U16/U19/admission/risk-state hardening. Strategy-specific High defects only may be fixed if reproduced; no such defect was reproduced in A13.
+- Per-strategy tests: S1 81, S2 437, S3 57, S4 193, S5 32, S6 225, S7 99, S8 93, S9 141 passed; 0 failed / 0 skipped in each focused run. Shared T8 sequential runtime: 22 passed. Detailed T1~T8 status and manifest hashes are in reports/synth/A13_STRATEGY_MATRIX_REPORT_20261206.md and A13_S1~S9_STRATEGY_MANIFEST_20261206.json files.
+- No.1534 registry: 99/99 preserved inputs SHA-256 matched. Original Root Raw/Canonical/accepted data unchanged. All A13 manifests bind source/test file hashes and preserve SYNTHETIC_CONTRACT identity namespaces.
+- S5 D1=A only; D2-D8 remain unset. S2 U17 actual verification remains PSB_UNVERIFIED. S4 remains DISABLED. S6 remains first_rank=5 / timeout_split=per_order. S9 remains validation-only with default s9_validation_enabled=False; 100,000 KRW multiplier is S9 fixture-only. Account risk remains null/fail-closed; operational_config_mutated=false.
+- Synthetic results prove plumbing only, not actual contract identity, fillability, profitability or Live readiness. Overall NOT_READY_FOR_LIVE. No Phase B or Zone R action.
+- Crosswalk: docs/A13_T1_SPEC_CROSSWALK_20261206.md; assumptions: config/validation_only/a13_assumptions_20261206.yaml; report: reports/synth/A13_STRATEGY_MATRIX_REPORT_20261206.md.
+
+
+### A13 final repository verification (2026-12-06)
+
+- Full pytest: 2,107 passed / 0 failed / 0 skipped (244.90s). compileall core/application PASS; git diff --check PASS.
+- No active pytest process, no residual No.1534 registry materializations, and no S9 journal cleanup target. Root checkout HEAD/status preserved.

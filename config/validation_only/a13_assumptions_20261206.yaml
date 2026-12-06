@@ -1,0 +1,223 @@
+schema_version: a13-assumptions-v1
+validation_only: true
+operational_config_mutated: false
+account_risk:
+  capital_krw: null
+  max_loss_krw: null
+  daily_risk_krw: null
+  weekly_risk_krw: null
+  concurrent_risk_krw: null
+  behavior: fail_closed_zero_new_pairs
+multipliers:
+  standard_option_krw_per_point:
+    value: 250000
+    source: EXISTING_A12_G4_KRX_PUBLIC_RULE_CROSSWALK
+    needs_user_decision: false
+    real_data_check: match captured official Option Master product family, expiry, option type, strike and multiplier
+  mini_option_krw_per_point:
+    value: 50000
+    source: EXISTING_A12_G4_KRX_PUBLIC_RULE_CROSSWALK
+    needs_user_decision: false
+    real_data_check: match captured official Mini Option Master row and product family
+  s9_fixture_krw_per_point:
+    value: 100000
+    source: ASSUMED_SYNTHETIC
+    scope: S9_SYNTHETIC_FIXTURE_ONLY
+    needs_user_decision: false
+    real_data_check: replace only after authoritative S9 product identity and multiplier are independently confirmed
+generic_synthetic_defaults:
+  quantity_per_leg:
+    value: 1
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: compare with explicit strategy quantity decision and captured actual fill quantities
+  slippage:
+    value: 1
+    unit: tick_unscaled
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: compare fill price with contemporaneous executable ask for BUY / bid for SELL and official tick schedule
+  latency_ms:
+    value: 50
+    source: EXISTING_A12_G5_GENERIC_VIRTUAL_DEFAULT
+    needs_user_decision: false
+    real_data_check: compare provider receive, broker ACK and execution timestamps
+cost_profiles:
+  S1:
+    fee_krw: null
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: reconcile account fee statement and execution ledger
+    status: existing No.1921 fee-inclusive evidence is historical validation-only; no portable approved fee profile
+  S2:
+    fee_krw_per_leg: 1000
+    tick_size: 0.05
+    slippage_ticks: 1
+    source: EXISTING_A12_G5_TRACK2_SYNTHETIC_PROFILE
+    needs_user_decision: false
+    real_data_check: reconcile official account fee schedule, tick and actual fills
+  S3:
+    fee_krw: null
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: verify exchange/broker fees, borrow, spread and actual fill costs
+    status: BLOCKED_NO_COST_PROFILE
+  S4:
+    fee_krw: null
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: verify option and Mini Futures fee/tax/margin from official account statements
+  S5:
+    fee_krw: null
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: verify option execution fee and any hedge costs from official account statements
+    status: BLOCKED_NO_COST_PROFILE
+  S6:
+    source: EXISTING_CONFIG_VALIDATION_ONLY_Q25_S6_V1
+    entry_and_conservative_exit_fee_reserve: included
+    slippage_included: false
+    margin_included: false
+    tax_included: false
+    needs_user_decision: true
+    real_data_check: reconcile account fee statement, fill-vs-quote slippage, margin and tax
+  S7:
+    fee_krw: null
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: reconcile weekly option fees, slippage and margin from actual fills
+  S8:
+    fee_krw: null
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: reconcile monthly option fees, slippage and margin from actual fills
+  S9:
+    fee_krw_per_contract: 0
+    source: EXISTING_SYNTHETIC_ZERO_FEE_ASSUMPTION
+    needs_user_decision: true
+    real_data_check: reconcile actual account brokerage, exchange and clearing fee schedule
+    alternate_test_fixture_fee_krw_per_contract: 125
+    alternate_source: EXISTING_S9_FEE_LEDGER_REGRESSION_FIXTURE
+S5_user_decisions:
+  D1:
+    value: A
+    source: USER_DECISION_2026_12_06
+    needs_user_decision: false
+    meaning: option-only; gap-up CALL BUY 1 / gap-down PUT BUY 1; opposite-option hedge
+  D2:
+    value: null
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: confirm with user before strategy parameterization
+  D3:
+    value: null
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: confirm with user before strategy parameterization
+  D4:
+    value: null
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: confirm with user before strategy parameterization
+  D5:
+    value: null
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: confirm with user before strategy parameterization
+  D6:
+    value: null
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: confirm with user before strategy parameterization
+  D7:
+    value: null
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: confirm with user before strategy parameterization
+  D8:
+    value: null
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: confirm with user before strategy parameterization
+strategy_specific:
+  S1:
+    provisional_base_qty_per_leg: 1
+    provisional_short_step_pt: 2.5
+    provisional_short_offset_pt: 7.5
+    provisional_total_short_cap: 10
+    hedge_trigger_distance_pt: null
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: validate listed option strikes, actual hedge fill quantity, trigger/release distances and DTE calendar
+  S3:
+    entry_abs_z: 2.0
+    convergence_exit_abs_z: 0.5
+    stop_abs_z: 3.5
+    max_hold_minutes: 60
+    source: ASSUMED_SYNTHETIC
+    needs_user_decision: true
+    real_data_check: reconcile with approved No.956 spread definition, source timing, cost and market regime policy
+  S4:
+    active_vol: 20
+    base_vol: 15
+    current_delta: 1000000
+    current_gamma: 1
+    current_theta: -0.5
+    initial_pnl_krw: 50000
+    retrace_pnl_krw: 40000
+    synthetic_equity_krw: 1000000
+    premium_spent_krw: 15000
+    max_hedge_qty: 2
+    deadband: 0
+    source: EXISTING_Q25_S3_S4_VALIDATION_PROFILE
+    needs_user_decision: false
+    real_data_check: compare authoritative option Greeks, actual lots, Mini Futures multiplier and account equity
+    status: synthetic stress inputs only; S4 remains DISABLED
+  S6:
+    first_rank: 5
+    timeout_split: per_order
+    quantity_per_leg: 1
+    pair_max_loss_reserve_krw: 607266
+    source: EXISTING_A12_A10_VALIDATION_DEFAULTS
+    needs_user_decision: false
+    real_data_check: verify official contract identity, actual fees, margin, slippage and account risk after separate approval
+  S7:
+    quantity_per_leg: 1
+    trailing_retain_ratio: 0.80
+    synthetic_budget_krw: 3300000
+    source: EXISTING_Q25_S7_VALIDATION_PROFILE
+    needs_user_decision: true
+    real_data_check: verify official weekly series, expiry, quote depth, costs and user risk limits
+  S8:
+    normal_call_qty: 1
+    normal_put_qty: 1
+    high_vol_call_qty: 1
+    high_vol_put_qty: 2
+    trailing_retain_ratio: 0.85
+    dte_entry_minimum: 10
+    synthetic_budget_krw: 2300000
+    source: EXISTING_Q25_S8_VALIDATION_PROFILE_AND_NO1169
+    needs_user_decision: true
+    real_data_check: verify official monthly expiry, DTE calendar, macro regime inputs and account cost/risk
+  S9:
+    entry_time_kst: "15:00:00"
+    opening_move_threshold: 0.01
+    timeout_minutes: 5
+    post_cancel_wait_minutes: 5
+    retry_policy: residual_only
+    quantity_per_leg: 1
+    max_loss_reserve_krw: 1040500
+    source: EXISTING_S9_V0_3_AND_A10_VALIDATION_PROFILE
+    needs_user_decision: false
+    real_data_check: compare official previous close/next open, actual cancel ACK/fill times, contract identity and fees
+sensitivity:
+  rule: one existing parameter step up/down only; no additional analysis
+  S1: one strike/tick step can change candidate strike or hedge trigger branch
+  S2: one IV/regime threshold step can change 4-leg entry admission; U17 remains unresolved
+  S3: one z-score step can change entry/exit/stop classification
+  S4: one delta/deadband step can change hedge quantity; strategy remains DISABLED
+  S5: one gap/reversal step can change entry/hedge branch; D2-D8 remain unset
+  S6: one rank/quote-tick step can change candidate admission or reserve
+  S7: one trailing percentage-point step can change exit timing
+  S8: one trailing percentage-point step can change exit timing
+  S9: one percentage-point step around 1.00% can change CLOSE_INSURANCE vs STOP_LOSS branch

@@ -1,0 +1,127 @@
+{
+  "schema_version": "a13-strategy-validation-manifest-v1",
+  "strategy_id": "S5",
+  "implementation_strategy_id": "track5_gap_divergence",
+  "scenario_ids": [
+    "S5_DAILY_BOUNDARY_SYMBOL_GATE"
+  ],
+  "provenance": "SYNTHETIC",
+  "validation_only": true,
+  "runtime_eligible": false,
+  "production_runtime_eligible": false,
+  "kis_api_allowed": false,
+  "real_vts_allowed": false,
+  "live_api_allowed": false,
+  "real_account_allowed": false,
+  "orders_allowed": false,
+  "operational_config_mutated": false,
+  "identity_namespace": "SYNTHETIC_CONTRACT:S5-OPTION-VALIDATION:",
+  "contract_profile": {
+    "namespace": "SYNTHETIC_CONTRACT:S5-OPTION-VALIDATION:",
+    "family": "STANDARD_OPTION",
+    "multiplier_krw_per_point": 250000,
+    "authority": "NONE; D1=A only, D2-D8 unset"
+  },
+  "source_artifacts": [
+    {
+      "label": "preserved_root",
+      "path": "data/synthetic_market_data/20261022_s5_daily_boundary/manifest.json",
+      "sha256": "4edbdb34f2ca0480f57b40907ab1aeba2180cc66234f7dd6a2ced5d2dfee4689",
+      "bytes": 610
+    },
+    {
+      "label": "preserved_root",
+      "path": "data/synthetic_market_data/20261022_s5_daily_boundary/20261020.jsonl",
+      "sha256": "495d264d5e0979877fae3772d0178e2143d4ead0e2f5c941950620b1b3a7237e",
+      "bytes": 211277
+    },
+    {
+      "label": "checkout",
+      "path": "docs/strategy_specifications/strategy_5_gap_divergence_spec_v0.4.md",
+      "sha256": "7faebefd30721b8780d966f8f9d1a6d30441d55e116421e15cf454b213b73e2a",
+      "bytes": 32140
+    }
+  ],
+  "price_path": {
+    "label": "preserved_root",
+    "path": "data/synthetic_market_data/20261022_s5_daily_boundary/20261020.jsonl",
+    "sha256": "495d264d5e0979877fae3772d0178e2143d4ead0e2f5c941950620b1b3a7237e",
+    "bytes": 211277
+  },
+  "test_files": [
+    {
+      "path": "tests/application/composition/test_s2_s3_s5_callback_replay.py",
+      "sha256": "90cff0f85bda59faf27c3da487b021f08fd9b0b4c829e1f8948cbadc4310474f"
+    },
+    {
+      "path": "tests/application/test_track5_analytics_provider.py",
+      "sha256": "e74674d0d7a2ad5f0492d5e7c96f4265adf8be8aa2c07b59e94b5853d310ec0c"
+    },
+    {
+      "path": "tests/application/test_track5_option_contract_source.py",
+      "sha256": "999953cea1983fc4d864dbbf1c04913c854c2daf26fad4b8318a72df8b74b0a0"
+    },
+    {
+      "path": "tests/core/test_track5_spec_alignment.py",
+      "sha256": "3a814987f5ddd3c8c97c0170ae1cd7f1984bd04fb5e21dd205182a472c70c700"
+    },
+    {
+      "path": "tests/environments/high_speed/test_validation_only_s5_seed_ingestion.py",
+      "sha256": "4d3c0a1e461d2dc942ef6841cc7d35e738eb4bb196f4149e4a82b5bda3695acd"
+    }
+  ],
+  "test_run": {
+    "command": "py -3.14 -m pytest -q -rs <strategy-matched test files>",
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "t8_shared_test_file": {
+      "path": "tests/application/composition/test_a11_sequential_strategy_runtime.py",
+      "sha256": "2daea0889836778a66616df7871edacaecea67f259ab5e55dde0cee38830044d",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "T1_T8": {
+    "T1": "PSB_UNVERIFIED",
+    "T2": "VALIDATION_ONLY_PASS(scope=SYNTHETIC-daily-boundary)",
+    "T3": "BLOCKED_NO_COST_PROFILE",
+    "T4": "PLUMBING_ONLY",
+    "T5": "PLUMBING_ONLY",
+    "T6": "PSB_UNVERIFIED",
+    "T7": "BLOCKED_ACCOUNT_RISK_NULL",
+    "T8": "VALIDATION_ONLY_PASS(scope=not-selected-held)"
+  },
+  "verdict": "PLUMBING_ONLY",
+  "assumed_synthetic_value_count": 10,
+  "source_registry": {
+    "path": "tests/data_registry.json",
+    "sha256": "5d3ea7b6fa4201495d5a2357b93209087c2e77a0e58eb72309cfe673876a5709",
+    "No.1534_sha_verified_inputs": 99,
+    "missing": 0,
+    "mismatch": 0
+  },
+  "notes": [
+    "Synthetic output validates plumbing only; it does not prove real contract identity, fillability, profitability, or Live readiness.",
+    "All source datasets and profiles remain non-authoritative; raw originals were not modified.",
+    "No operational runtime, account, KIS/REAL_VTS/Live API or order route was enabled.",
+    "The reused No.1326 S5 daily-boundary fixture declares source_type=SYNTHETIC; it is not relabelled as DERIVED_SCENARIO."
+  ],
+  "source_provenance": "SYNTHETIC",
+  "assumptions_file": {
+    "path": "config/validation_only/a13_assumptions_20261206.yaml",
+    "sha256": "31ad97bbae19f4d78f38ffa6268ca1102733390d98b37254aec3975ebf5dfd32"
+  },
+  "t1_spec_crosswalk": {
+    "path": "docs/A13_T1_SPEC_CROSSWALK_20261206.md",
+    "sha256": "c38ba9a5981197b77a2047597795e56f32328de8604d375f28845c605ce8c217"
+  },
+  "repository_full_suite": {
+    "passed": 2107,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 244.9
+  }
+}

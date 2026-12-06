@@ -1,0 +1,189 @@
+{
+  "schema_version": "a13-strategy-validation-manifest-v1",
+  "strategy_id": "S9",
+  "implementation_strategy_id": "track9_event_overnight_insurance",
+  "scenario_ids": [
+    "S9_INDEPENDENT_ATM_OVERNIGHT_001",
+    "S9_INDEPENDENT_ATM_OVERNIGHT_STOP_LOSS_001"
+  ],
+  "provenance": "SYNTHETIC:DERIVED_SCENARIO",
+  "validation_only": true,
+  "runtime_eligible": false,
+  "production_runtime_eligible": false,
+  "kis_api_allowed": false,
+  "real_vts_allowed": false,
+  "live_api_allowed": false,
+  "real_account_allowed": false,
+  "orders_allowed": false,
+  "operational_config_mutated": false,
+  "identity_namespace": "SYNTHETIC_CONTRACT:S9-",
+  "contract_profile": {
+    "namespace": "SYNTHETIC_CONTRACT:S9-",
+    "family": "STANDARD_OPTION_FIXTURE",
+    "multiplier_krw_per_point": 100000,
+    "multiplier_scope": "S9_SYNTHETIC_FIXTURE_ONLY",
+    "authority": "NONE; not KRX/KIS standard multiplier"
+  },
+  "source_artifacts": [
+    {
+      "label": "checkout",
+      "path": "data/derived_scenario/q25_s9_independent_overnight_20261108/manifest.json",
+      "sha256": "142f92d1cd8f88ce12dfacde247efbd4bb923bdac1c31ceb257f7369cbc91623",
+      "bytes": 3516
+    },
+    {
+      "label": "checkout",
+      "path": "data/derived_scenario/q25_s9_independent_overnight_20261108/20261106.jsonl",
+      "sha256": "6c67810dbbcda69df86bebb0f304e005b2ec0f2e27af97cca9ccc54e4eee098b",
+      "bytes": 5292
+    },
+    {
+      "label": "checkout",
+      "path": "data/derived_scenario/q25_s9_independent_overnight_stop_loss_20261108/manifest.json",
+      "sha256": "a901ff355a3117a46448f3e75beefd973a454d0097f70960cc484702d410a047",
+      "bytes": 3480
+    },
+    {
+      "label": "checkout",
+      "path": "data/derived_scenario/q25_s9_independent_overnight_stop_loss_20261108/20261106.jsonl",
+      "sha256": "e6947156a17886615b901b03ce59c7c89f662e2b1b39410463ac1179e16b944b",
+      "bytes": 5362
+    },
+    {
+      "label": "checkout",
+      "path": "config/validation_only/track9_independent_synthetic_contract_profile.json",
+      "sha256": "d7c7cb9be3383d033bdef10c27102f06946dc30b314fe2e92615658522b7f1bd",
+      "bytes": 1176
+    },
+    {
+      "label": "checkout",
+      "path": "config/validation_only/q25_s9_independent_overnight_20261108/risk_profile.json",
+      "sha256": "cea09c560c3fd24ee3cb008a4191a3d6768f2d15c5e279269fa16184323379bf",
+      "bytes": 1434
+    }
+  ],
+  "price_path": {
+    "label": "checkout",
+    "path": "data/derived_scenario/q25_s9_independent_overnight_20261108/20261106.jsonl",
+    "sha256": "6c67810dbbcda69df86bebb0f304e005b2ec0f2e27af97cca9ccc54e4eee098b",
+    "bytes": 5292
+  },
+  "test_files": [
+    {
+      "path": "tests/application/composition/test_s1_s9_freshness_admission_coverage.py",
+      "sha256": "728a1f428e3dab757bf9685bd08d8ee9af38ae2cfd043f053e9a507f56fbf5fe"
+    },
+    {
+      "path": "tests/application/composition/test_s8_s9_pending_reservation_release.py",
+      "sha256": "3610c569d432ad21882d2bb6e515d05b69c05746f9bc916b66e0ef1aeac4bd7f"
+    },
+    {
+      "path": "tests/application/composition/test_s9_entry_retry_lifecycle.py",
+      "sha256": "aa73cc6e3b5f1a264b8b86d2ad60472e115d6431fd8e7c74fbdc2633c6f91921"
+    },
+    {
+      "path": "tests/application/composition/test_s9_fee_inclusive_natural_runtime_e2e.py",
+      "sha256": "1f1f4e276ceb371188f0bc4119213d5e20bc2a6621ad87c4a6c8a1d1907274ae"
+    },
+    {
+      "path": "tests/application/composition/test_s9_partial_reject_runtime_e2e.py",
+      "sha256": "51915958b2265cc3967be5ce9296e1ef068f1ddf42f40ec253351703074c353b"
+    },
+    {
+      "path": "tests/application/test_track9_option_contract_source.py",
+      "sha256": "6d6e19705d76348763254db9e6a4c9aa34f622312a0872dc1628ffcc9a7761c9"
+    },
+    {
+      "path": "tests/application/test_track9_validation_only_contract_adapter.py",
+      "sha256": "c5cec0d9ce0e15ee6bc41ec4d911326ec2f576b60be2b767d73d59f255c2c8fa"
+    },
+    {
+      "path": "tests/core/test_track9_independent_policy.py",
+      "sha256": "2deac9476155fa9c26ed0903a70429fe93372e234a000ff6ea24abe2b5bbff0b"
+    },
+    {
+      "path": "tests/core/test_track9_independent_strategy_recovery.py",
+      "sha256": "21204841437a6716a1ab5061aa1fcabafd7bb4cafad90c48b2a9e6a2eb05855b"
+    },
+    {
+      "path": "tests/core/test_track9_s1_put_insurance_gate.py",
+      "sha256": "3c4d356d26715f248d198afc4829b922ac96b31fc9bb85283069ade9f139dc55"
+    },
+    {
+      "path": "tests/core/test_track9_s1_put_insurance_policy.py",
+      "sha256": "725687e2f86239e4aca6cae4cd6971e4261d057a04fd89fb5c8dfdcfc109e00d"
+    },
+    {
+      "path": "tests/environments/high_speed/test_a10_s6_s9_dynamic_risk_scenario_validation.py",
+      "sha256": "edc28cc5bc7ff7dabf1987a21bc55f472b758d101aae599443819cc090075f82"
+    },
+    {
+      "path": "tests/environments/high_speed/test_a10_s6_s9_strategy_risk_market_regime_stress_20261204.py",
+      "sha256": "062734f517c77d8a04855f8a9c796185ccf89add2ff63dd4a35aee846a6bf2e2"
+    },
+    {
+      "path": "tests/environments/high_speed/test_a10_s6_s9_strategy_risk_profile_calibration.py",
+      "sha256": "a3b9b0117247f352a5b05ca5833c05138d04e43070323c7bd48b3d87be94cd79"
+    },
+    {
+      "path": "tests/environments/virtual/test_s9_synthetic_contract_multiplier_pnl.py",
+      "sha256": "93a85fcfed783128d2be87519c8e15b412cd234a69280c90b3fa293a69a31d00"
+    },
+    {
+      "path": "tests/validation_only/test_s9_validation_durable_state_store.py",
+      "sha256": "d57d9fde544e90efbf0b34819968cb0bd4c4d18981703dc305b58122c4bf6ff5"
+    }
+  ],
+  "test_run": {
+    "command": "py -3.14 -m pytest -q -rs <strategy-matched test files>",
+    "passed": 141,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "t8_shared_test_file": {
+      "path": "tests/application/composition/test_a11_sequential_strategy_runtime.py",
+      "sha256": "2daea0889836778a66616df7871edacaecea67f259ab5e55dde0cee38830044d",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "T1_T8": {
+    "T1": "VALIDATION_ONLY_PASS(scope=v0.3-validation-spec)",
+    "T2": "VALIDATION_ONLY_PASS(scope=manifest-bound-synthetic-contract)",
+    "T3": "VALIDATION_ONLY_PASS(scope=ATM-PUT-CALL-overnight-close)",
+    "T4": "VALIDATION_ONLY_PASS(scope=exact-1.00pct-boundary)",
+    "T5": "VALIDATION_ONLY_PASS(scope=5min-timeout-cancel-5min-wait-residual-retry)",
+    "T6": "PLUMBING_ONLY",
+    "T7": "VALIDATION_ONLY_PASS(scope=reserve-1040500-and-null-account-risk)",
+    "T8": "VALIDATION_ONLY_PASS(scope=default-held-explicit-synthetic-opt-in)"
+  },
+  "verdict": "VALIDATION_ONLY_PASS(scope=S9-synthetic-validation-matrix)",
+  "assumed_synthetic_value_count": 2,
+  "source_registry": {
+    "path": "tests/data_registry.json",
+    "sha256": "5d3ea7b6fa4201495d5a2357b93209087c2e77a0e58eb72309cfe673876a5709",
+    "No.1534_sha_verified_inputs": 99,
+    "missing": 0,
+    "mismatch": 0
+  },
+  "notes": [
+    "Synthetic output validates plumbing only; it does not prove real contract identity, fillability, profitability, or Live readiness.",
+    "All source datasets and profiles remain non-authoritative; raw originals were not modified.",
+    "No operational runtime, account, KIS/REAL_VTS/Live API or order route was enabled."
+  ],
+  "assumptions_file": {
+    "path": "config/validation_only/a13_assumptions_20261206.yaml",
+    "sha256": "31ad97bbae19f4d78f38ffa6268ca1102733390d98b37254aec3975ebf5dfd32"
+  },
+  "t1_spec_crosswalk": {
+    "path": "docs/A13_T1_SPEC_CROSSWALK_20261206.md",
+    "sha256": "c38ba9a5981197b77a2047597795e56f32328de8604d375f28845c605ce8c217"
+  },
+  "repository_full_suite": {
+    "passed": 2107,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 244.9
+  }
+}

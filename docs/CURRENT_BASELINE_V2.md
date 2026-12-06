@@ -3913,3 +3913,16 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - CP48 S9-focused suite: **163 passed / 0 failed / 0 skipped**. `compileall`, Ruff F63/F7/F82 on 17 related test files, and diff-check PASS. No source defect reproduced; no code change. Full suite not rerun; latest authoritative full pytest remains CP47 at 2,107 passed / 0 failed / 0 skipped.
 - Official KIS identity/tradability/quote timestamp/IV/calendar/open-close, account fee/margin/slippage, broker ACK/reconciliation and 1-C risk remain unverified/null. Synthetic KRW 100,000 multiplier remains synthetic-only. Actual account admission 0 pairs; Phase B not entered; `NOT_READY_FOR_LIVE`.
 - Detail: `docs/A12_S9_STRATEGY_POLICY_REGRESSION_CHECKPOINT48_20261206.md`.
+
+
+## 2026-12-06 A13 S1~S9 synthetic strategy matrix
+
+- A13 authorizes S1~S9 validation-only synthetic coverage, including current candidate-excluded strategies. This is not operating approval.
+- Focused tests: S1 81, S2 437, S3 57, S4 193, S5 32, S6 225, S7 99, S8 93, S9 141 passed; each 0 failed / 0 skipped. Shared sequential T8: 22 passed. Counts overlap shared test coverage.
+- T1~T8 status for every strategy is fully populated in reports/synth/A13_STRATEGY_MATRIX_REPORT_20261206.md. Per-strategy manifest JSONs and SHA-256 sidecars are in reports/synth. T1 crosswalk: docs/A13_T1_SPEC_CROSSWALK_20261206.md. Assumptions: config/validation_only/a13_assumptions_20261206.yaml.
+- No.1534 registry 99/99 SHA-256 verified. Original Raw/Canonical/accepted data preserved. No source-code defect reproduced; no strategy source/test code changed. operational_config_mutated=false.
+- S5 D1=A only; D2-D8 unset. S2 U17 actual evidence unresolved. S4 DRAFT/UNVERIFIED/UNAPPROVED/DISABLED. S6 first_rank=5 / timeout_split=per_order. S9 validation-only; s9_validation_enabled=False by default; 100,000 KRW multiplier fixture-only. Account risk null/fail-closed, 0 new pairs.
+- Synthetic validation proves plumbing only, not actual contract identity, fillability, profitability or Live readiness. NOT_READY_FOR_LIVE. No Zone R, Phase B, KIS/REAL_VTS/Live, real account or order API.
+
+
+- A13 final repository verification: full pytest 2,107 passed / 0 failed / 0 skipped (244.90s); py -3.14 -m compileall -q core application PASS; git diff --check PASS. No residual temporary registry files or S9 journal cleanup targets. Root HEAD d21f6ab3450b58f03627feee05455cef1afd1cf6 and its pre-existing 211 status entries unchanged.

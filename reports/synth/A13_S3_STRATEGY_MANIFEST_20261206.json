@@ -1,0 +1,127 @@
+{
+  "schema_version": "a13-strategy-validation-manifest-v1",
+  "strategy_id": "S3",
+  "implementation_strategy_id": "track3_statistical_arbitrage",
+  "scenario_ids": [
+    "S3_FUTURES_INDEX_BASIS_Z_2_5"
+  ],
+  "provenance": "SYNTHETIC:DERIVED_SCENARIO",
+  "validation_only": true,
+  "runtime_eligible": false,
+  "production_runtime_eligible": false,
+  "kis_api_allowed": false,
+  "real_vts_allowed": false,
+  "live_api_allowed": false,
+  "real_account_allowed": false,
+  "orders_allowed": false,
+  "operational_config_mutated": false,
+  "identity_namespace": "SYNTHETIC_CONTRACT:KOSPI200_FUTURES_VALIDATION",
+  "contract_profile": {
+    "namespace": "SYNTHETIC_CONTRACT:KOSPI200_FUTURES_VALIDATION",
+    "family": "STANDARD_FUTURES",
+    "multiplier_krw_per_point": 250000,
+    "authority": "NONE; validation fixture only"
+  },
+  "source_artifacts": [
+    {
+      "label": "checkout",
+      "path": "config/validation_only/q25_s3_s4/profile.v1.json",
+      "sha256": "95aad13a19d7e961b0cd0bcbc06f65cc52c4035c6cf231b69918c193ee57d939",
+      "bytes": 9408
+    },
+    {
+      "label": "checkout",
+      "path": "docs/strategy_specifications/strategy_3_synthetic_basis_validation_profile_v0.1.md",
+      "sha256": "b10ced5f075c6f08864d04deab35f62071d993596ce342505a25c7ecb7d1d734",
+      "bytes": 12332
+    }
+  ],
+  "price_path": {
+    "label": "checkout",
+    "path": "config/validation_only/q25_s3_s4/profile.v1.json",
+    "sha256": "95aad13a19d7e961b0cd0bcbc06f65cc52c4035c6cf231b69918c193ee57d939",
+    "bytes": 9408
+  },
+  "test_files": [
+    {
+      "path": "tests/application/composition/test_s2_s3_s5_callback_replay.py",
+      "sha256": "90cff0f85bda59faf27c3da487b021f08fd9b0b4c829e1f8948cbadc4310474f"
+    },
+    {
+      "path": "tests/application/test_q25_s3_s4_mini_futures_validation_profile.py",
+      "sha256": "1fd70a1f01b2f7d84b5c80c56c36582266b42d4b47cce21a2e6d3d437e8d937a"
+    },
+    {
+      "path": "tests/application/test_q25_s3_s4_validation_only_profile.py",
+      "sha256": "bd4f367ea33169cc47637822f30d53c9d2d0661264bd251fc100d03117ec7ef7"
+    },
+    {
+      "path": "tests/application/test_track3_spread_leg_definition_block.py",
+      "sha256": "533867c2602e5c96b1ef8a84dc9a90e5f94ed756a730daa0ac14717e71acf841"
+    },
+    {
+      "path": "tests/core/test_track3_spec_alignment.py",
+      "sha256": "6b89f62cf19492aa03cfd11bd37379596c1fa9550a078f0f439c489945b8ed8e"
+    },
+    {
+      "path": "tests/infrastructure/kis/test_track3_runtime_input_source.py",
+      "sha256": "94e37222b370d38bfee2dc976ac3af50b4145170eea936a763c16f665991a530"
+    },
+    {
+      "path": "tests/validation_only/test_s3_synthetic_basis_spread_model.py",
+      "sha256": "0e06b0b2cdcdbea42c8ca780974f7904dc03dd6f69faf6e78c85ec2165b67c98"
+    }
+  ],
+  "test_run": {
+    "command": "py -3.14 -m pytest -q -rs <strategy-matched test files>",
+    "passed": 57,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "t8_shared_test_file": {
+      "path": "tests/application/composition/test_a11_sequential_strategy_runtime.py",
+      "sha256": "2daea0889836778a66616df7871edacaecea67f259ab5e55dde0cee38830044d",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "T1_T8": {
+    "T1": "PSB_UNVERIFIED",
+    "T2": "VALIDATION_ONLY_PASS(scope=SYNTHETIC:DERIVED_SCENARIO-profile)",
+    "T3": "PLUMBING_ONLY",
+    "T4": "VALIDATION_ONLY_PASS(scope=z-score-entry-exit-stop-boundaries)",
+    "T5": "VALIDATION_ONLY_PASS(scope=asymmetric-partial-fill)",
+    "T6": "VALIDATION_ONLY_PASS(scope=restart-observation-only)",
+    "T7": "BLOCKED_NO_COST_PROFILE",
+    "T8": "VALIDATION_ONLY_PASS(scope=not-selected-held)"
+  },
+  "verdict": "PLUMBING_ONLY",
+  "assumed_synthetic_value_count": 2,
+  "source_registry": {
+    "path": "tests/data_registry.json",
+    "sha256": "5d3ea7b6fa4201495d5a2357b93209087c2e77a0e58eb72309cfe673876a5709",
+    "No.1534_sha_verified_inputs": 99,
+    "missing": 0,
+    "mismatch": 0
+  },
+  "notes": [
+    "Synthetic output validates plumbing only; it does not prove real contract identity, fillability, profitability, or Live readiness.",
+    "All source datasets and profiles remain non-authoritative; raw originals were not modified.",
+    "No operational runtime, account, KIS/REAL_VTS/Live API or order route was enabled."
+  ],
+  "assumptions_file": {
+    "path": "config/validation_only/a13_assumptions_20261206.yaml",
+    "sha256": "31ad97bbae19f4d78f38ffa6268ca1102733390d98b37254aec3975ebf5dfd32"
+  },
+  "t1_spec_crosswalk": {
+    "path": "docs/A13_T1_SPEC_CROSSWALK_20261206.md",
+    "sha256": "c38ba9a5981197b77a2047597795e56f32328de8604d375f28845c605ce8c217"
+  },
+  "repository_full_suite": {
+    "passed": 2107,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 244.9
+  }
+}

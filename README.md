@@ -3748,3 +3748,15 @@ S1 validation-input/spec and shared single-order/multi-leg Virtual Runtime plumb
 ## 2026-12-06 A12 CP48 — S9 strategy regression
 
 S9 is approved only as an isolated manifest-bound synthetic validation candidate. CP48 S9-focused strategy/runtime suite: **163 passed / 0 failed / 0 skipped**; compileall, scoped Ruff F63/F7/F82, and diff-check PASS. No source defect reproduced and no code change. Latest authoritative full pytest remains CP47: 2,107 passed / 0 failed / 0 skipped; CP48 did not rerun the full suite. Sequential factory default `s9_validation_enabled=False`; S6-only default unchanged. KIS/REAL_VTS/Live/real-account/order APIs remain disabled; account risk null/fail-closed (0 pairs); Phase B not entered; `NOT_READY_FOR_LIVE`. See `docs/A12_S9_STRATEGY_POLICY_REGRESSION_CHECKPOINT48_20261206.md`.
+
+
+## A13 Strategy validation update (2026-12-06)
+
+- S1~S9 validation-only synthetic matrix executed in the authorized order. Focused test totals by strategy: S1 81, S2 437, S3 57, S4 193, S5 32, S6 225, S7 99, S8 93, S9 141; each 0 failed / 0 skipped. Shared sequential T8 regression: 22 passed. These counts overlap shared regression coverage and are not a unique-test total.
+- Nine strategy manifests, the T1 spec crosswalk and centralized assumptions are stored under reports/synth, docs and config/validation_only.
+- S5 D2-D8 unset; S2 U17 remains PSB_UNVERIFIED; S4 remains DISABLED; S9 default remains held (s9_validation_enabled=False). Standard/Mini multipliers remain 250,000 / 50,000 KRW; S9 100,000 KRW remains synthetic fixture-only.
+- No real account/API/order/Live action, no new data collection, no operational configuration mutation. Account risk null/fail-closed. Synthetic plumbing only; NOT_READY_FOR_LIVE.
+- Full repository pytest/compileall/diff-check status is recorded in the A13 final report after the final validation pass.
+
+
+- A13 final repository verification: full pytest 2,107 passed / 0 failed / 0 skipped (244.90s); compileall core/application PASS; git diff --check PASS.

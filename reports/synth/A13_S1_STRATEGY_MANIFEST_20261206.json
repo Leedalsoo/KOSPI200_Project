@@ -1,0 +1,149 @@
+{
+  "schema_version": "a13-strategy-validation-manifest-v1",
+  "strategy_id": "S1",
+  "implementation_strategy_id": "track1_tail_defense",
+  "scenario_ids": [
+    "S1_R2_BASE_STRANGLE_3LEG"
+  ],
+  "provenance": "SYNTHETIC:DERIVED_SCENARIO",
+  "validation_only": true,
+  "runtime_eligible": false,
+  "production_runtime_eligible": false,
+  "kis_api_allowed": false,
+  "real_vts_allowed": false,
+  "live_api_allowed": false,
+  "real_account_allowed": false,
+  "orders_allowed": false,
+  "operational_config_mutated": false,
+  "identity_namespace": "SYNTHETIC_CONTRACT:S1-VALIDATION:",
+  "contract_profile": {
+    "namespace": "SYNTHETIC_CONTRACT:S1-VALIDATION:",
+    "family": "STANDARD_OPTION",
+    "multiplier_krw_per_point": 250000,
+    "authority": "NONE; synthetic namespace only"
+  },
+  "source_artifacts": [
+    {
+      "label": "checkout",
+      "path": "data/derived_scenario/q25_a8_r2_s1_base_strangle_validation_only_20261117/manifest.json",
+      "sha256": "66614e9a04a1c37787fb41753140b4270863b75d744513363288475749267d15",
+      "bytes": 12089
+    },
+    {
+      "label": "checkout",
+      "path": "data/derived_scenario/q25_a8_r2_s1_base_strangle_validation_only_20261117/quotes.jsonl",
+      "sha256": "68fe5a947702cf98a1a6ba1181f353ad3abadb0662a075a6f5f43db29a2adf1f",
+      "bytes": 10657
+    },
+    {
+      "label": "checkout",
+      "path": "config/validation_only/q25_a5_s15a_s1_runtime_input/manifest.json",
+      "sha256": "dfea365d27d4051465413e44b4b73a3e2e38c88ca7af0b28cd2d73d310239864",
+      "bytes": 1313
+    }
+  ],
+  "price_path": {
+    "label": "checkout",
+    "path": "data/derived_scenario/q25_a8_r2_s1_base_strangle_validation_only_20261117/quotes.jsonl",
+    "sha256": "68fe5a947702cf98a1a6ba1181f353ad3abadb0662a075a6f5f43db29a2adf1f",
+    "bytes": 10657
+  },
+  "test_files": [
+    {
+      "path": "tests/application/composition/test_s1_s9_freshness_admission_coverage.py",
+      "sha256": "728a1f428e3dab757bf9685bd08d8ee9af38ae2cfd043f053e9a507f56fbf5fe"
+    },
+    {
+      "path": "tests/application/composition/test_s1_validation_only_runtime_input.py",
+      "sha256": "67e8935f3f8150873a92d87aab393a0ebb8e0fa5bb3701e4722e0feda776bbb4"
+    },
+    {
+      "path": "tests/core/test_track1_spec_alignment.py",
+      "sha256": "d883967914d77de2de553786cf46f74bc9a2db925d765ceed7b288c9aa28f769"
+    },
+    {
+      "path": "tests/core/test_track9_s1_put_insurance_gate.py",
+      "sha256": "3c4d356d26715f248d198afc4829b922ac96b31fc9bb85283069ade9f139dc55"
+    },
+    {
+      "path": "tests/core/test_track9_s1_put_insurance_policy.py",
+      "sha256": "725687e2f86239e4aca6cae4cd6971e4261d057a04fd89fb5c8dfdcfc109e00d"
+    },
+    {
+      "path": "tests/verification/test_q25_a5_s15b_observed_s1_call_alignment.py",
+      "sha256": "0a3b14bda4c7c0b1b3ccb9f90f3596d7aa89e1f60263626b2e0e6966051687f7"
+    },
+    {
+      "path": "tests/verification/test_q25_a5_s15b_option_orderbook_supplement.py",
+      "sha256": "68c517fcbc00779400de94a9e498749fdce217a27f268a0b2cbe64f7aa697305"
+    },
+    {
+      "path": "tests/verification/test_q25_a5_s15b_option_quote_supplement.py",
+      "sha256": "2eb78da02e4d276108a0b91d029234a89f4291bd58bc5f5a5c1fd3b96b34f95a"
+    },
+    {
+      "path": "tests/verification/test_q25_a5_s15b_option_runtime_e2e.py",
+      "sha256": "a7255a228e325696f43a00f4576fc8f17fea31a82dc3bf2809677b63a1ba8677"
+    },
+    {
+      "path": "tests/verification/test_q25_a8_r2_s1_base_strangle_e2e.py",
+      "sha256": "3583d22eb2021f5203fbc07a3baabf57639e3c311c0fbd89d99455e7b7f31f5c"
+    },
+    {
+      "path": "tests/verification/test_validation_only_s15b_option_adapter.py",
+      "sha256": "7c1a7e07f0783158ae7c35eccc4494c41702bed038770ccbe7f25d7881d194d0"
+    }
+  ],
+  "test_run": {
+    "command": "py -3.14 -m pytest -q -rs <strategy-matched test files>",
+    "passed": 81,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "t8_shared_test_file": {
+      "path": "tests/application/composition/test_a11_sequential_strategy_runtime.py",
+      "sha256": "2daea0889836778a66616df7871edacaecea67f259ab5e55dde0cee38830044d",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "T1_T8": {
+    "T1": "PSB_UNVERIFIED",
+    "T2": "VALIDATION_ONLY_PASS(scope=R2-manifest)",
+    "T3": "VALIDATION_ONLY_PASS(scope=historical-3-leg-synthetic-e2e)",
+    "T4": "PLUMBING_ONLY",
+    "T5": "PSB_UNVERIFIED",
+    "T6": "PSB_UNVERIFIED",
+    "T7": "BLOCKED_ACCOUNT_RISK_NULL",
+    "T8": "VALIDATION_ONLY_PASS(scope=not-selected-held)"
+  },
+  "verdict": "PLUMBING_ONLY",
+  "assumed_synthetic_value_count": 2,
+  "source_registry": {
+    "path": "tests/data_registry.json",
+    "sha256": "5d3ea7b6fa4201495d5a2357b93209087c2e77a0e58eb72309cfe673876a5709",
+    "No.1534_sha_verified_inputs": 99,
+    "missing": 0,
+    "mismatch": 0
+  },
+  "notes": [
+    "Synthetic output validates plumbing only; it does not prove real contract identity, fillability, profitability, or Live readiness.",
+    "All source datasets and profiles remain non-authoritative; raw originals were not modified.",
+    "No operational runtime, account, KIS/REAL_VTS/Live API or order route was enabled."
+  ],
+  "assumptions_file": {
+    "path": "config/validation_only/a13_assumptions_20261206.yaml",
+    "sha256": "31ad97bbae19f4d78f38ffa6268ca1102733390d98b37254aec3975ebf5dfd32"
+  },
+  "t1_spec_crosswalk": {
+    "path": "docs/A13_T1_SPEC_CROSSWALK_20261206.md",
+    "sha256": "c38ba9a5981197b77a2047597795e56f32328de8604d375f28845c605ce8c217"
+  },
+  "repository_full_suite": {
+    "passed": 2107,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 244.9
+  }
+}
