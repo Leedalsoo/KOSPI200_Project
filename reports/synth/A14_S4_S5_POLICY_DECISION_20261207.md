@@ -30,3 +30,9 @@ This is a validation-policy decision, not permission for shared production runti
 ## Artifact
 
 Machine-readable policy: `config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json`.
+
+## Follow-up execution alignment
+
+- The S5 D2-D8 runner now loads the approved JSON policy directly instead of its superseded temporary assumptions. D4 uses premium-percent boundaries and D7 uses spread-to-mid percentage, BUY ask / SELL bid, and no midpoint fill.
+- S4 isolated strategy instance is enabled only with `capital_gate_min=None` and `risk_limits_available=False`; this preserves fail-closed entry and does not activate shared/default runtime.
+- Follow-up focused Stage 2-4 regression and the full repository regression are recorded in the subsequent execution report.

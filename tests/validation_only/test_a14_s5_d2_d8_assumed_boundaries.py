@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 import json
 from pathlib import Path
 import pytest
@@ -14,6 +14,9 @@ def test_s5_d2_gap_direction_and_inclusive_boundary_are_explicit(evidence):
     assert rows['-1']['primary_option_buy'] == 'PUT'
     assert rows['0']['primary_option_buy'] is None
     assert rows['1']['eligible_at_min_gap'] is True
+    missing_anchor = next(r for r in evidence['d2_gap_direction_matrix'] if r.get('anchor_verified') is False)
+    assert missing_anchor['eligible_at_min_gap'] is False
+    assert missing_anchor['reason'] == 'MISSING_OR_UNVERIFIED_ANCHOR'
 
 def test_s5_d3_requires_confirmed_adverse_move_before_advance(evidence):
     cases = evidence['d3_hedge_boundary_cases']
@@ -39,7 +42,7 @@ def test_s5_d5_d8_idempotency_and_restart_are_fail_closed(evidence):
     assert evidence['d8_restart_reconciliation']['restart_allows_new_entry_before_reconciliation'] is False
 
 def test_s5_assumptions_do_not_enable_production_entry_or_ordering(evidence):
-    assert evidence['assumptions_status'] == 'TEMPORARY_EXPERIMENTAL_ONLY_NOT_USER_DECISIONS'
+    assert evidence['assumptions_status'] == 'USER_APPROVED_SYNTHETIC_VALIDATION_ONLY'
     assert evidence['production_s5_entry_policy_approved'] is False
     assert evidence['runtime_eligible'] is False
     assert evidence['kis_api_calls'] == 0

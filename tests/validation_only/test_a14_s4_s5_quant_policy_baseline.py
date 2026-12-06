@@ -1,4 +1,5 @@
 import json
+import runpy
 from pathlib import Path
 
 
@@ -45,3 +46,26 @@ def test_s5_d2_d8_quant_baseline_and_fail_closed_boundaries() -> None:
     assert policy["global_risk_overlay"]["account_risk_limits_krw"] is None
     assert policy["global_risk_overlay"]["new_pairs_allowed"] == 0
     assert policy["global_risk_overlay"]["operational_config_mutated"] is False
+
+
+def test_s5_runner_uses_approved_policy_file_not_superseded_assumptions() -> None:
+    root = Path(__file__).resolve().parents[2]
+    namespace = runpy.run_path(str(root / "verification" / "run_a14_s5_d2_d8_assumed_boundary_20261207.py"))
+    assumptions = namespace["ASSUMPTIONS"]
+    assert assumptions["D4"]["stop_loss_from_entry_premium_pct"] == 25
+    assert assumptions["D4"]["take_profit_from_entry_premium_pct"] == 50
+    assert assumptions["D4"]["trailing_activation_profit_pct"] == 30
+    assert assumptions["D4"]["trailing_drawdown_from_peak_pct"] == 20
+    assert assumptions["D7"]["max_spread_to_mid_pct"] == 10
+    assert assumptions["D7"]["buy_price_basis"] == "ASK"
+    assert assumptions["D7"]["sell_price_basis"] == "BID"
+    assert assumptions["D7"]["midpoint_fill_allowed"] is False
+
+
+def test_s4_isolated_activation_keeps_account_gates_closed() -> None:
+    from core.strategy.track4_gamma_scalping import Track4GammaScalping
+
+    strategy = Track4GammaScalping(enabled=True, capital_gate_min=None, risk_limits_available=False)
+    assert strategy.enabled is True
+    assert strategy.capital_gate_min is None
+    assert strategy.risk_limits_available is False

@@ -1,3 +1,13 @@
+# A14 latest user decision ? 2026-12-07 (supersedes earlier pending/disabled notes)
+
+- Notion No.2015 is the latest user decision: S4 enabled only in `ISOLATED_SYNTHETIC_VALIDATION`; S5 D2-D8 policy values approved for SYNTHETIC validation only.
+- S4 shared/default/Production Runtime, REAL_VTS, Live and order submission remain disabled. `capital_gate_min=null`, `risk_limits_available=false`; no account risk or pair capacity is authorized.
+- S5 policy source of truth: `config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json`. D2 gap >=1.0pt; D3 0.5pt adverse x2 before 1.0pt advance, hedge 1; D4 premium stop -25%, target +50%, trailing activate +30% / peak retrace 20%; D5 daily whipsaw 2 / no same-episode re-entry; D6 30-minute observation / close all at official session end / no overnight; D7 quote age <=2s / spread-to-mid <=10% / top depth sufficient / BUY ask and SELL bid / no midpoint; D8 reconcile before new entry / no blind retry.
+- This supersedes prior A14 statements that S4 remained DISABLED and S5 D2-D8 awaited user decision. It does not resolve S2 U17 or actual broker fill/depth/account fee/margin evidence. `NOT_READY_FOR_LIVE` remains.
+- No Zone C actions; no API/auth/token/.env/REAL_VTS/live/account/order/new collection/scheduler/operational setting changes. Account capital and KRW risk remain null/fail-closed; `operational_config_mutated=false`.
+
+---
+
 
 ## A14 USER DECISION — S4/S5 POLICY BASELINE (2026-12-07)
 
@@ -4067,3 +4077,12 @@ See `reports/synth/A14_REMAINING_BLOCKERS_RESOLUTION_20261207.md`.
 - Broker execution identities: 0. H0IOCNT0 market prints are not broker fills. H0IOASP0 has 323 five-level snapshots / 18 contracts, but queue/fillability is unverified; FRESH57 three-source consensus is bid 7/323, ask 1/323.
 - Official public basis: KIS Branch/BanKIS fee scenarios, KRX option BUY full-premium cash rule and risk-based option SELL margin, KIS futures/options transaction tax table, NTS annual derivative transfer-income tax. User account fee tier/basic deposit/account-specific margin remain null.
 - No Zone C activity. `operational_config_mutated=false`; account capital/risk null; overall `NOT_READY_FOR_LIVE`.
+
+
+## A14 S4/S5 user-policy Stage 2-4 follow-up ? 2026-12-07
+
+- Controlling decision: Notion No.2015 supersedes prior S4 DISABLED / S5 D2-D8 pending statements. S4 enabled only in isolated synthetic validation; S5 D2-D8 approved for synthetic policy-boundary validation only.
+- S5 validation runner now loads the authoritative policy JSON and applies D4 premium percentages and D7 spread-to-mid/ask-bid/no-midpoint rules. S4 isolated object can be enabled with capital and risk gates still null/closed. Shared/default runtime, Production Runtime, REAL_VTS, Live, orders and operational settings remain disabled/unchanged.
+- S4/S5 focused follow-up: 128 passed / 0 failed / 0 skipped. S5 cases: D2 10, D3 4, D4/cost 108, D5 3, D6 7, D7 5, D8 1. Final full pytest 2,134 passed / 0 failed / 0 errors / 0 skipped (239.43s); compileall and diff-check PASS.
+- S4 remains isolated calculation/harness evidence only; no natural-signal production replay or actual owned-lot/Greeks/hedge fill certification. S5 is not REAL_PRESERVED profitability evidence. S2 U17 remains BLOCKED_U17; actual broker fills/depth/account fees/margin remain unverified. Overall NOT_READY_FOR_LIVE.
+- Detailed report: `reports/synth/A14_S4_S5_STAGE2_4_USER_POLICY_VALIDATION_20261207.md`.
