@@ -1778,11 +1778,16 @@ class VirtualMultiLegExecutionBridge:
             if verdict is not None and (
                 not isinstance(verdict, FreshnessVerdict)
                 or not isinstance(verdict.status, FreshnessStatus)
+                or not isinstance(verdict.policy_version, str)
             ):
                 invalid_shape = (
                     type(verdict).__name__
                     if not isinstance(verdict, FreshnessVerdict)
-                    else "FreshnessVerdict.status"
+                    else (
+                        "FreshnessVerdict.status"
+                        if not isinstance(verdict.status, FreshnessStatus)
+                        else "FreshnessVerdict.policy_version"
+                    )
                 )
                 freshness_rejection = freshness_rejection or (
                     f"MARKET_DATA_FRESHNESS_VERDICT_INVALID:{invalid_shape}"
