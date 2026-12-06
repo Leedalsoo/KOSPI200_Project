@@ -1,0 +1,185 @@
+{
+  "report_id": "A14_S2_STAGE2_4_SYNTHETIC_AND_U17_ADJUDICATION_20261207",
+  "date": "2026-12-07",
+  "strategy": "S2",
+  "implementation_strategy_id": "track2_asymmetric_trap",
+  "overall_verdict": "NOT_READY_FOR_LIVE",
+  "real_data_verdict": {
+    "stage2": "BLOCKED_U17",
+    "stage3": "BLOCKED_DATA_INSUFFICIENT",
+    "stage4": "BLOCKED_DATA_INSUFFICIENT"
+  },
+  "synthetic_verdict": {
+    "stage2": "VALIDATION_ONLY_PASS(scope=S2-bounded-synthetic-entry-and-U18-stop-close-path)",
+    "stage3": "VALIDATION_ONLY_PASS(scope=S2-27-case-synthetic-execution-cost-envelope)",
+    "stage4": "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-synthetic-shared-ledger; S4-disabled-skipped)",
+    "production_virtual_runtime": "PLUMBING_ONLY"
+  },
+  "real_preserved": {
+    "source": "REAL_PRESERVED",
+    "market_environment": "KIS_VTS_LABELLED; official KIS H0IOCNT0/H0IOASP0 sample capability conflict unresolved",
+    "date_partitions": [
+      "20261012",
+      "20261013"
+    ],
+    "runtime_v2_rows": 2072,
+    "timestamp_groups": 1596,
+    "base_manifest_sha256": "7657c90f13a81a7f98a8ccd075a259c8ec9795477a2a0541366094cd87e0360f",
+    "canonical_source_sha256": [
+      "d1ed2a00b8db6b067ff087d93e0500c30332b54341a27ee5556f20dc81908ebd",
+      "5a62079c536b9ed38d49a53493abd88bc2940e97d972d5f1e72b4b4ca2045140"
+    ],
+    "actual_account_execution_identity_count": 0,
+    "real_depth_quantity_rows": 0,
+    "u17": "BLOCKED_U17"
+  },
+  "synthetic_runtime_replay": {
+    "provenance": "SYNTHETIC:DERIVED_SCENARIO",
+    "run_id": "A14-S2-SYNTHETIC-RUNTIME-20261207",
+    "events": 2072,
+    "signals": 1,
+    "approved": 1,
+    "routed": 4,
+    "filled": 4,
+    "rejected": 0,
+    "realized_pnl_krw": 0,
+    "unrealized_and_reported_net_pnl_krw": -787500,
+    "completed_round_trips": 0,
+    "open_legs_at_end": 4,
+    "trace_sha256": "e3d5e0943fe4baef90f08333167efc0b4da048dc48a7e36cf25640738ff70cf1",
+    "trace_path": "reports\\synth\\A14_S2_SYNTHETIC_RUNTIME_REPLAY_20261207.jsonl",
+    "profile_sha256": "c0607c405abba4d2500bd8d5572db0270a9bdc61ab7e4943b1fd3c73d6181b18",
+    "quote_manifest_sha256": "13580e010c34c74a1787bffb6b6b72adebdc4964f848937c0894bfa0fd4918b7",
+    "quote_file_sha256": "466c796c536d48a91fd548e6c61c597da4bde558bd56a079cc8956a9f882786e",
+    "order_purposes": {
+      "ASYMMETRIC_TRAP_NARROW": 4
+    },
+    "fill_ids": [
+      "EXEC-000001",
+      "EXEC-000002",
+      "EXEC-000003",
+      "EXEC-000004"
+    ],
+    "interpretation": "Entry path only; dataset exhaustion did not supply a natural exit. The unrealized mark is synthetic replay evidence, not a realized strategy PnL or REAL performance metric."
+  },
+  "synthetic_u18_stop_close": {
+    "provenance": "SYNTHETIC:DERIVED_SCENARIO",
+    "run_id": "A14-S2-U18-STOP-CLOSE-20261207",
+    "events": 87,
+    "signals": 2,
+    "approved": 2,
+    "routed": 8,
+    "filled": 8,
+    "rejected": 0,
+    "order_purposes": {
+      "ASYMMETRIC_TRAP_NARROW": 4,
+      "TRAP_CLOSE": 4
+    },
+    "realized_pnl_krw": -3575000,
+    "unrealized_pnl_krw": 0,
+    "net_pnl_krw": -3575000,
+    "final_flat": true,
+    "completed_round_trips": 1,
+    "stop_profile_id": "S2-MARKET-CALIBRATED-EXIT-PATH-TEST-v3",
+    "stop_loss_ratio_assumption": "-0.40",
+    "synthetic_shock": "POSITION_AWARE_MID_STRESS_PRESERVE_SOURCE_SPREAD_AND_DEPTH",
+    "synthetic_snapshot": {
+      "candidate_id": "S2-U18-STOP-LOSS",
+      "timestamp": "2026-10-12T09:26:21+09:00",
+      "quote_rows": 4,
+      "source_anchor_timestamp": "2026-10-12T09:26:00+09:00",
+      "source_anchor_age_seconds": 21,
+      "source_anchor_max_age_seconds": 854,
+      "underlying_anchor_price": "1034.97",
+      "deterministic": true,
+      "validation_only": true
+    },
+    "trace_sha256": "fee6764c6eb8e388fbcde2434091a1375ca5e19e3e392ddba1c52411a2a73c5a",
+    "trace_path": "reports\\synth\\A14_S2_U18_STOP_CLOSE_REPLAY_20261207.jsonl",
+    "scenario_manifest_sha256": "e4ad060e0f70f958f92082989accebf03e262354ba79742ad92ba29d3f76026d",
+    "bound_manifest_sha256": "73f14b6f409c01e6399008d825bf182e0be3ce9b80bdf4195eb4e027418f1043",
+    "interpretation": "Deterministic stop-close route validation only. Stress quote shock is not an observed market quote. Realized loss overshoots the assumed -0.40 trigger due to the deliberately adverse discrete price shock and executable bid/ask close; this is a gap/slippage stress observation, not a guaranteed loss cap or actual market result."
+  },
+  "stage3_synthetic_cost_envelope": {
+    "provenance": "SYNTHETIC",
+    "cases_per_strategy": 27,
+    "fee_krw_per_fill": [
+      0,
+      125,
+      1000
+    ],
+    "slippage_krw_per_fill": [
+      0,
+      125,
+      1000
+    ],
+    "spread_cost_krw_per_fill": [
+      0,
+      125,
+      500
+    ],
+    "s2_round_trip_fills": 8,
+    "max_cost_krw": 20000,
+    "interpretation": "Break-even/cost envelope only; not applied to the above replay PnL and not official account fee/tax/margin."
+  },
+  "stage4_synthetic_portfolio": {
+    "provenance": "SYNTHETIC_ACCOUNT",
+    "active_strategies": 8,
+    "s4_disabled_skipped": true,
+    "peak_reserve_krw": 3997766,
+    "synthetic_budget_krw": 5000000,
+    "gross_pnl_krw": 330000,
+    "costs_krw": 15750,
+    "net_pnl_krw": 314250,
+    "max_drawdown_krw": 303000,
+    "execution_ids": 42,
+    "remaining_positions": 0,
+    "interpretation": "Shared ledger validation only; not S2 standalone PnL and not full Production Virtual Runtime natural-signal integration."
+  },
+  "sample_policy": {
+    "minimum_completed_round_trips": 30,
+    "observed_synthetic_completed_round_trips": 1,
+    "verdict": "PSB_UNVERIFIED(표본 부족)",
+    "profitability_conclusion_permitted": false
+  },
+  "focused_tests": {
+    "s2_source_replay_subset_passed": 51,
+    "group_pnl_and_u18_stop_trailing_passed": 36,
+    "failed": 0,
+    "skipped": 0,
+    "note": "Disjoint test-file sets; existing A13 S2 manifest regression was 437 passed."
+  },
+  "u17_blockers": [
+    "2026-10-13 REST target set 26 contracts / 202611 / strikes 1030-1060; H0IOCNT0 WS 53 symbols / strikes 910-1020; exact symbol overlap 0 and month/strike/side overlap 0.",
+    "Recorded A05611 Mini F 202611 underlying 943.18 vs REST target center 1045.00; anchor provenance not reconciled.",
+    "Master snapshot fetched 2026-10-14 00:46 KST; 20261013 alias manifest has no market_date.",
+    "KIS official sample lists H0IOCNT0/H0IOASP0 live-account-only / mock unsupported, conflicting with VTS-labelled preserved files.",
+    "Only 3 exact HHMMSS CALL/PUT pairs among 13/23 candidate pairs; source timezone/event-time semantics not certified.",
+    "REST IV source event time absent; zero hts_ints_vltl rows 125/4661 and 821/5894.",
+    "Official hts_ints_vltl numeric unit/annualization unresolved; avrg_vltl is a distinct field and not a substitute."
+  ],
+  "required_data_spec": [
+    "Same-session authoritative Option Master with explicit market_date and SHA tied to both REST and WS contract symbols.",
+    "Reconciled underlying anchor provenance used to select the ATM±15-point chain.",
+    "Officially supported Live H0IOCNT0 or documented VTS-equivalent feed for the exact same symbols.",
+    "Certified BSOP_HOUR timezone/event-time semantics and approved CALL/PUT maximum skew.",
+    "Official unit/annualization definitions for hts_ints_vltl and avrg_vltl; REST source event timestamp.",
+    "Reconciled collector manifest status and raw-row lineage."
+  ],
+  "safety": {
+    "live_api_enabled": false,
+    "real_vts_api_enabled": false,
+    "order_submission_enabled": false,
+    "new_api_calls": false,
+    "new_collection": false,
+    "credentials_or_env_accessed": false,
+    "operational_config_mutated": false,
+    "account_capital": null,
+    "account_risk_limits": null,
+    "new_pairs": 0,
+    "s4_operational_state": "DISABLED",
+    "s5_d2_d8": "USER_DECISION_PENDING"
+  },
+  "source_code_defect_reproduced": false,
+  "production_source_changed": false
+}

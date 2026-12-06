@@ -1,0 +1,50 @@
+{
+  "provenance": "SYNTHETIC:DERIVED_SCENARIO",
+  "run_id": "A14-S2-U18-STOP-CLOSE-20261207",
+  "events": 87,
+  "signals": 2,
+  "approved": 2,
+  "routed": 8,
+  "filled": 8,
+  "rejected": 0,
+  "exhausted": false,
+  "realized_pnl": -3574999.9999999995,
+  "unrealized_pnl": 0.0,
+  "net_pnl": -3574999.9999999995,
+  "order_purposes": {
+    "ASYMMETRIC_TRAP_NARROW": 4,
+    "TRAP_CLOSE": 4
+  },
+  "fill_count": 8,
+  "execution_ids": [
+    "EXEC-000001",
+    "EXEC-000002",
+    "EXEC-000003",
+    "EXEC-000004",
+    "EXEC-000005",
+    "EXEC-000006",
+    "EXEC-000007",
+    "EXEC-000008"
+  ],
+  "scenario_manifest_sha256": "e4ad060e0f70f958f92082989accebf03e262354ba79742ad92ba29d3f76026d",
+  "bound_manifest_sha256": "73f14b6f409c01e6399008d825bf182e0be3ce9b80bdf4195eb4e027418f1043",
+  "trace_sha256": "fee6764c6eb8e388fbcde2434091a1375ca5e19e3e392ddba1c52411a2a73c5a",
+  "trace_path": "reports/synth/A14_S2_U18_STOP_CLOSE_REPLAY_20261207.jsonl",
+  "scenario_snapshots": [
+    {
+      "candidate_id": "S2-U18-STOP-LOSS",
+      "timestamp": "2026-10-12T09:26:21+09:00",
+      "quote_rows": 4,
+      "source_anchor_timestamp": "2026-10-12T09:26:00+09:00",
+      "source_anchor_age_seconds": 21,
+      "source_anchor_max_age_seconds": 854,
+      "underlying_anchor_price": "1034.97",
+      "deterministic": true,
+      "validation_only": true
+    }
+  ],
+  "production_policy_approval": false,
+  "live_api_enabled": false,
+  "real_vts_api_enabled": false,
+  "order_submission_enabled": false
+}\n

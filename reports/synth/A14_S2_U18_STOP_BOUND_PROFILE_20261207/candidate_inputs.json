@@ -1,0 +1,713 @@
+[
+  {
+    "candidate_id": "S2-CANDIDATE-001",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "1032.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "1037.5"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "1027.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "1042.5"
+      }
+    ],
+    "observed_at": "2026-10-12T09:26:00+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-12T09:26:00+09:00",
+    "underlying_price": "1034.62"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-002",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "1017.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "1027.5"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "1012.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "1032.5"
+      }
+    ],
+    "observed_at": "2026-10-12T11:47:17+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-12T11:47:17+09:00",
+    "underlying_price": "1021.61"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-003",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "1017.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "1022.5"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "1012.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "1027.5"
+      }
+    ],
+    "observed_at": "2026-10-12T11:48:58+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-12T11:48:58+09:00",
+    "underlying_price": "1019.42"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-004",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "1007.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "1012.5"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "1002.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "1017.5"
+      }
+    ],
+    "observed_at": "2026-10-12T13:22:24+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-12T13:22:24+09:00",
+    "underlying_price": "1011.87"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-005",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "1007.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "1012.5"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "1002.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "1017.5"
+      }
+    ],
+    "observed_at": "2026-10-12T13:27:03+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-12T13:27:03+09:00",
+    "underlying_price": "1012.41"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-006",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "1010.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "1020.0"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "1005.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "1025.0"
+      }
+    ],
+    "observed_at": "2026-10-12T13:41:52+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-12T13:41:52+09:00",
+    "underlying_price": "1016.22"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-007",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "1045.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "1050.0"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "1040.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "1055.0"
+      }
+    ],
+    "observed_at": "2026-10-13T08:49:10+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-13T08:49:10+09:00",
+    "underlying_price": "1048.0484"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-008",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "1045.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "1050.0"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "1040.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "1055.0"
+      }
+    ],
+    "observed_at": "2026-10-13T08:57:45+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-13T08:57:45+09:00",
+    "underlying_price": "1048.4217"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-009",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "955.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "965.0"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "950.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "970.0"
+      }
+    ],
+    "observed_at": "2026-10-13T09:15:25+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-13T09:15:25+09:00",
+    "underlying_price": "961.04"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-010",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "952.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "957.5"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "947.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "962.5"
+      }
+    ],
+    "observed_at": "2026-10-13T09:22:20+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-13T09:22:20+09:00",
+    "underlying_price": "954.8"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-011",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "950.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "955.0"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "945.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "960.0"
+      }
+    ],
+    "observed_at": "2026-10-13T09:31:48+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-13T09:31:48+09:00",
+    "underlying_price": "953.52"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-012",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "942.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "952.5"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "937.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "957.5"
+      }
+    ],
+    "observed_at": "2026-10-13T10:05:14+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-13T10:05:14+09:00",
+    "underlying_price": "946.82"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-013",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "937.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "942.5"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "932.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "947.5"
+      }
+    ],
+    "observed_at": "2026-10-13T10:23:57+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-13T10:23:57+09:00",
+    "underlying_price": "941.0"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-014",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "935.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "945.0"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "930.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "950.0"
+      }
+    ],
+    "observed_at": "2026-10-13T10:31:06+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-13T10:31:06+09:00",
+    "underlying_price": "940.14"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-015",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "930.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "935.0"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "925.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "940.0"
+      }
+    ],
+    "observed_at": "2026-10-13T10:56:46+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-13T10:56:46+09:00",
+    "underlying_price": "933.12"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-016",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "925.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "935.0"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "920.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "940.0"
+      }
+    ],
+    "observed_at": "2026-10-13T12:01:34+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-13T12:01:34+09:00",
+    "underlying_price": "930.71"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-017",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "930.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "935.0"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "925.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "940.0"
+      }
+    ],
+    "observed_at": "2026-10-13T12:04:12+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-13T12:04:12+09:00",
+    "underlying_price": "932.6"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-018",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "930.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "935.0"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "925.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "940.0"
+      }
+    ],
+    "observed_at": "2026-10-13T12:15:34+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-13T12:15:34+09:00",
+    "underlying_price": "931.57"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-019",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "925.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "935.0"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "920.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "940.0"
+      }
+    ],
+    "observed_at": "2026-10-13T12:18:50+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-13T12:18:50+09:00",
+    "underlying_price": "929.09"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-020",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "932.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "937.5"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "927.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "942.5"
+      }
+    ],
+    "observed_at": "2026-10-13T12:57:09+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-13T12:57:09+09:00",
+    "underlying_price": "934.27"
+  },
+  {
+    "candidate_id": "S2-CANDIDATE-021",
+    "expiry": "20261112",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "935.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "945.0"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "930.0"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "950.0"
+      }
+    ],
+    "observed_at": "2026-10-13T14:34:34+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-13T14:34:34+09:00",
+    "underlying_price": "940.08"
+  },
+  {
+    "candidate_id": "S2-U18-STOP-LOSS",
+    "expiry": "20261112",
+    "generated_quote_timestamp": "2026-10-12T09:26:21+09:00",
+    "legs": [
+      {
+        "option_type": "PUT",
+        "role": "inner_put",
+        "strike": "1032.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "inner_call",
+        "strike": "1037.5"
+      },
+      {
+        "option_type": "PUT",
+        "role": "outer_put",
+        "strike": "1027.5"
+      },
+      {
+        "option_type": "CALL",
+        "role": "outer_call",
+        "strike": "1042.5"
+      }
+    ],
+    "observed_at": "2026-10-12T09:26:21+09:00",
+    "role_mapping_provenance": "ALIGNED_TO_core.oms.multi_leg_plan.build_trap_plan_LONG_LEGS_INNER_SHORT_LEGS_OUTER",
+    "source_anchor_observation_id": "accepted-runtime-v2-event:2026-10-12T09:26:00+09:00",
+    "source_anchor_quote_sha256": "7b85c97df5e187c177dbd6b26009750326441be106e24a28aefd532de43c8613",
+    "source_anchor_timestamp": "2026-10-12T09:26:00+09:00",
+    "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+    "source_observation_id": "accepted-runtime-v2-event:2026-10-12T09:26:21+09:00",
+    "synthetic_generation": {
+      "deterministic": true,
+      "generated_quote_timestamp": "2026-10-12T09:26:21+09:00",
+      "inner_long_mid_shift_points": "-2.00",
+      "market_observation_claim": false,
+      "namespace": "SYNTHETIC:DERIVED_SCENARIO",
+      "outer_short_mid_shift_points": "+2.00",
+      "production_policy_approval": false,
+      "purpose": "U18_STOP_LOSS_EXIT_RUNTIME_VALIDATION_ONLY",
+      "rule": "POSITION_AWARE_MID_STRESS_PRESERVE_SOURCE_SPREAD_AND_DEPTH",
+      "source_anchor_age_seconds": 21,
+      "source_anchor_quote_sha256": "7b85c97df5e187c177dbd6b26009750326441be106e24a28aefd532de43c8613",
+      "source_anchor_timestamp": "2026-10-12T09:26:00+09:00",
+      "underlying_anchor_observation_ids": [
+        "583371e6d310761baa998d4b"
+      ],
+      "underlying_anchor_price": "1034.97",
+      "underlying_anchor_source": "KIS:H0UPCNT0",
+      "underlying_anchor_timestamp": "2026-10-12T09:26:21+09:00",
+      "validation_only": true
+    },
+    "underlying_anchor_observation_ids": [
+      "583371e6d310761baa998d4b"
+    ],
+    "underlying_anchor_source": "KIS:H0UPCNT0",
+    "underlying_price": "1034.97"
+  }
+]

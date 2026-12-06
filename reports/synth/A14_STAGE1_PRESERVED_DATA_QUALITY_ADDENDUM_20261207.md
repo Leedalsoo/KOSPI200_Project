@@ -110,3 +110,26 @@ These criteria are fixed before the next formal Stage 2–4 run; exploratory sna
 - `py -3.14 -m compileall -q core application verification`: PASS.
 - `git diff --check`: PASS.
 - No production strategy/runtime source changed. Root checkout remains at `d21f6ab3450b58f03627feee05455cef1afd1cf6`, status count 211; preserved without modification.
+
+## S2 U17 preserved IV/identity/synchronization audit — 2026-12-07
+
+- Detailed report: `reports/synth/A14_S2_U17_PRESERVED_IV_IDENTITY_SYNC_AUDIT_20261207.md`; evidence JSON: `reports/synth/A14_S2_U17_PRESERVED_IV_IDENTITY_SYNC_AUDIT_20261207.json`.
+- 2026-10-13 REST target set: 26 contracts, 13 CALL + 13 PUT, 202611 monthly, strikes 1030–1060. H0IOCNT0 WS: 53 symbols / 1,386 records, strikes 910–1020. Both map to the preserved post-session Master, but exact symbol overlap = 0 and month/strike/side overlap = 0.
+- Recorded Mini F 202611 underlying reference A05611 = 943.18; REST target center = 1045.00, gap 101.82 points. The target set is labelled ATM±15 points, but the anchor provenance is not reconciled.
+- The 20261013/14 KIS master archive is identical SHA but fetched 2026-10-14 00:46 KST; 20261013 alias manifest has no market_date. It is not a same-session Master proof.
+- H0IOCNT0 has 13/23 same-strike CALL/PUT IV pairs; only 3 pairs per date share exact HHMMSS. Receive-gap threshold counts are diagnostic only; no production skew tolerance changed. REST IV has 125/4,661 and 821/5,894 zero values, with no source event timestamp. 20261012 REST manifest says NOT_STARTED despite raw rows; 20261013 says RUNNING at SESSION_END.
+- Official KIS sample marks H0IOCNT0 and H0IOASP0 as live-account-only / mock unsupported and lists `hts_ints_vltl` and `avrg_vltl` separately. Preserved stream is VTS-labelled; numeric IV unit remains unverified. Do not substitute `avrg_vltl` or scale values by inference.
+- `BLOCKED_U17` retained. Missing data spec: same-session authoritative Master; reconciled underlying anchor/target chain; supported Live or documented VTS feed for same symbols; certified BSOP_HOUR timezone/event-time semantics and approved CALL/PUT skew; official numeric unit/annualization for both IV fields; REST source event time and manifest reconciliation.
+- S2 focused source/freshness/identity tests: 22 passed / 0 failed. No production code defect reproduced; no production source changed. Synthetic S2 cost/portfolio evidence remains separate. Overall `NOT_READY_FOR_LIVE`.
+
+## A14 S2 Stage 2–4 synthetic execution update — 2026-12-07
+
+- Detailed report: `reports/synth/A14_S2_STAGE2_4_SYNTHETIC_AND_U17_ADJUDICATION_20261207.md` (JSON + SHA-256 sidecars).
+- REAL_PRESERVED: S2 Stage 2 `BLOCKED_U17`; Stage 3/4 `BLOCKED_DATA_INSUFFICIENT`. No real market PnL or signal accuracy is claimed.
+- Synthetic full replay: 2,072 events, 1 signal, 4/4 entry fills, 0 rejects, no natural exit, 4 open legs at exhaustion; synthetic unrealized/net mark -787,500 KRW. This is not a completed trade or realized PnL.
+- Isolated U18 stop-close path: 87 events, 1 entry + 1 stop-close signal, 8/8 fills, 0 rejects, final flat; synthetic realized PnL -3,575,000 KRW. Deterministic position-aware stress quote is not an observed market quote; adverse discrete price shock caused loss overshoot beyond the test-only -0.40 stop trigger. No loss-cap guarantee.
+- Stage 3 S2 cost envelope: 27 combinations; max synthetic round-trip cost 20,000 KRW. Stage 4 S1-S9 shared ledger remains 8 active strategies (S4 skipped), peak reserve 3,997,766/5,000,000 KRW, gross 330,000, cost 15,750, net 314,250, max DD 303,000, 42 execution IDs, flat end. Synthetic only.
+- A14 sample gate: 30 completed round trips. S2 has one synthetic stop-close scenario; full replay has zero completed round trips. `PSB_UNVERIFIED(표본 부족)`, no profitability conclusion.
+- Focused S2 tests: 51 + 36 = 87 passed, 0 failed, 0 skipped. No production source defect reproduced; no production source change.
+- U17 blockers and required data specification remain in `A14_S2_U17_PRESERVED_IV_IDENTITY_SYNC_AUDIT_20261207.md`.
+- Safety unchanged: no API/auth/collection/REAL_VTS/live orders; `operational_config_mutated=false`; actual account capital/risk null; 0 new pairs; S4 `DISABLED`; S5 D2-D8 user decision pending; overall `NOT_READY_FOR_LIVE`.

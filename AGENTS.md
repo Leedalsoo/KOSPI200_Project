@@ -3924,3 +3924,32 @@ A14 2026-12-07 validation-only results: S3 basis PnL/cost/borrow/spread sensitiv
 - Fixed literal trailing `\\n` syntax defects in the A14 S3 and S5 validation runner source files after reproducing import failures; related existing tests 9 passed. No strategy/runtime source defect reproduced.
 - Parallel test attempt's SQLite lock and S9 concurrency failure did not reproduce after serial execution: S9 concurrency 1 passed, U19 62 passed, X2 3 passed.
 - `py -3.14 -m compileall -q core application verification`: PASS; `git diff --check`: PASS.
+
+# A14 S1/S3/S7/S8 STAGE 2-4 — 2026-12-07
+
+- REAL_PRESERVED Stage 2-4 for S1/S3/S7/S8: `BLOCKED_DATA_INSUFFICIENT`; this is a real-data scope verdict only, not a stop to synthetic validation.
+- SYNTHETIC Stage 2: S1 bounded A8 R2 lifecycle 1 signal / 3 entry fills / 3 close fills / flat; S3 basis/cost harness only (historical signal replay `PSB_UNVERIFIED`); S7 6 signals / 8 fills / 0 rejects/runtime failures; S8 NORMAL/HIGH_VOL 216 events per scenario / 2 fills / complete two-leg group. PnL sample remains below 30 completed round trips or not established.
+- SYNTHETIC Stage 3: S1/S7/S8 27-case cost envelopes (15,000 / 10,000 / 10,000 KRW max round-trip cost); S3 486 basis/cash-proxy cases (324 net positive / 162 negative). No official account fee/tax/margin applied.
+- SYNTHETIC Stage 4: A14 shared ledger 8 active / S4 disabled skip; gross 330,000; costs 15,750; net 314,250; max DD 303,000; 42 execution IDs; final flat. Full Production Virtual Runtime natural-signal integration remains `PLUMBING_ONLY`.
+- Focused revalidation: S1 40, S3 55, S7 96, S8 93 — **284 passed / 0 failed / 0 skipped**. No production source defect reproduced.
+- Next order: S2 U17 investigation from preserved data/public specs; if unresolved, specify missing data and keep `BLOCKED_U17` / `PSB_UNVERIFIED`. Overall `NOT_READY_FOR_LIVE`.
+
+# A14 S2 U17 PRESERVED IV AUDIT — 2026-12-07
+
+- Detailed audit: `reports/synth/A14_S2_U17_PRESERVED_IV_IDENTITY_SYNC_AUDIT_20261207.md` and JSON evidence.
+- 2026-10-13 REST target chain: 26 contracts / strikes 1030–1060. H0IOCNT0 WS: 53 symbols / strikes 910–1020. Exact symbol overlap 0; month/strike/side overlap 0. Underlying A05611 Mini F 202611 = 943.18 vs target center 1045.00 (101.82 points discrepancy).
+- Same KIS Master archive SHA is post-session (2026-10-14 00:46 KST); 20261013 alias lacks market_date. H0IOCNT0 VTS path conflicts with official KIS sample stating live-account-only/mock unsupported. `hts_ints_vltl` unit/time semantics unresolved; `avrg_vltl` is distinct and not a substitute.
+- Only 3 exact HHMMSS pairs among 13/23 same-strike CALL/PUT IV candidates. REST IV zero rows 125/4,661 and 821/5,894; source event time absent. REST collector manifest status is inconsistent with raw row counts.
+- Verdict `BLOCKED_U17`; required data spec is recorded in the report. S2 focused tests 22 passed; no production code defect reproduced; no production source change. Synthetic logic/cost/portfolio validation remains separate.
+
+## A14 S2 Stage 2–4 synthetic execution update — 2026-12-07
+
+- Detailed report: `reports/synth/A14_S2_STAGE2_4_SYNTHETIC_AND_U17_ADJUDICATION_20261207.md` (JSON + SHA-256 sidecars).
+- REAL_PRESERVED: S2 Stage 2 `BLOCKED_U17`; Stage 3/4 `BLOCKED_DATA_INSUFFICIENT`. No real market PnL or signal accuracy is claimed.
+- Synthetic full replay: 2,072 events, 1 signal, 4/4 entry fills, 0 rejects, no natural exit, 4 open legs at exhaustion; synthetic unrealized/net mark -787,500 KRW. This is not a completed trade or realized PnL.
+- Isolated U18 stop-close path: 87 events, 1 entry + 1 stop-close signal, 8/8 fills, 0 rejects, final flat; synthetic realized PnL -3,575,000 KRW. Deterministic position-aware stress quote is not an observed market quote; adverse discrete price shock caused loss overshoot beyond the test-only -0.40 stop trigger. No loss-cap guarantee.
+- Stage 3 S2 cost envelope: 27 combinations; max synthetic round-trip cost 20,000 KRW. Stage 4 S1-S9 shared ledger remains 8 active strategies (S4 skipped), peak reserve 3,997,766/5,000,000 KRW, gross 330,000, cost 15,750, net 314,250, max DD 303,000, 42 execution IDs, flat end. Synthetic only.
+- A14 sample gate: 30 completed round trips. S2 has one synthetic stop-close scenario; full replay has zero completed round trips. `PSB_UNVERIFIED(표본 부족)`, no profitability conclusion.
+- Focused S2 tests: 51 + 36 = 87 passed, 0 failed, 0 skipped. No production source defect reproduced; no production source change.
+- U17 blockers and required data specification remain in `A14_S2_U17_PRESERVED_IV_IDENTITY_SYNC_AUDIT_20261207.md`.
+- Safety unchanged: no API/auth/collection/REAL_VTS/live orders; `operational_config_mutated=false`; actual account capital/risk null; 0 new pairs; S4 `DISABLED`; S5 D2-D8 user decision pending; overall `NOT_READY_FOR_LIVE`.

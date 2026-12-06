@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "report_id": "A14_S2_U17_PRESERVED_IV_IDENTITY_SYNC_AUDIT_20261207",
+  "data_provenance": "REAL_PRESERVED",
+  "source_environment": "KIS_VTS_INFERRED_FROM_RUN_ID_AND_RAW_PATH",
+  "market_capability_status": "UNVERIFIED_CONFLICT: official KIS sample marks H0IOCNT0/H0IOASP0 live-account-only; preserved files are VTS-labelled",
+  "master": {
+    "archive_sha256": "f0205b443b0680bcfc93d310a30636d4fa4a08ebc2a63c3742ad59cf38bf557e",
+    "archive_bytes": 83512,
+    "parsed_option_rows": 6976,
+    "unique_short_codes": 6976,
+    "instrument_family_counts": {
+      "STANDARD": 4760,
+      "MINI": 2216
+    },
+    "series_counts": {
+      "MONTHLY": 6502,
+      "THURSDAY_WEEKLY": 248,
+      "MONDAY_WEEKLY": 226
+    },
+    "manifest_20261013_sha256": "7b4dcfa15253de91893e891d5ee17b9c9121b732cbaab03f44c15654134c16a5",
+    "manifest_20261014_sha256": "2f2024f34a755f80ddb70e2ba4d470717e2132384abc91d484390f47ec04a506",
+    "fetched_at_utc": "2026-10-13T15:46:15.213598+00:00",
+    "fetched_at_kst": "2026-10-14T00:46:15.213598+09:00",
+    "manifest_20261013_market_date": null,
+    "manifest_20261014_market_date": "20261014",
+    "same_archive_hash_for_both_manifests": true,
+    "same_day_master_for_20261013_session": false
+  },
+  "days": [
+    {
+      "day": "20261012",
+      "run_id": "vts-rest-daily-2026-10-12",
+      "rest_collector_status": "NOT_STARTED",
+      "rest_raw_rows": 4661,
+      "ws_h0iocnt0_frames": 636,
+      "ws_h0iocnt0_records": 686,
+      "ws_unique_symbols": 30,
+      "ws_master_matched_records": 686,
+      "ws_master_match_pct": 100.0,
+      "ws_symbol_mismatches": 0,
+      "ws_strike_range": [
+        1000.0,
+        1050.0
+      ],
+      "hts_ints_vltl": {
+        "present": 686,
+        "zero": 0,
+        "min": "33.47",
+        "median": "37.62",
+        "max": "39.16"
+      },
+      "avrg_vltl": {
+        "present": 686,
+        "zero": 146,
+        "min": "0.00",
+        "median": "704.45",
+        "max": "9600.00"
+      },
+      "same_month_strike_call_put_iv_pairs": 13,
+      "same_hhmmss_pairs": 3,
+      "nearest_receive_gap_seconds": {
+        "median": 8.462908,
+        "max": 2335.070558
+      },
+      "receive_gap_sensitivity_counts": {
+        "le_1s": 4,
+        "le_5s": 6,
+        "le_10s": 7,
+        "le_30s": 9,
+        "le_60s": 9,
+        "le_300s": 12,
+        "le_600s": 12
+      },
+      "rest_iv": {
+        "rows": 4661,
+        "master_code_matches": 4661,
+        "hts_ints_vltl_present": 4661,
+        "zero_values": 125,
+        "missing": 0,
+        "min": "0.0000",
+        "median": "36.9368",
+        "max": "52.1838",
+        "source_event_time_fields_present": 0
+      },
+      "manifest_hash": "b4355b6e21adcb92acd8d54ece72db88e8926fc0c7602939a935be4e2bf66231",
+      "daily_status_hash": "01736cdef97590952f4b7d7eeb3f2fb7921180255ccf31cacc1f68942054205e",
+      "raw_sha256": {
+        "ws": "17940636bdf18c0b5ab8d128c524fd8c7593fb3db66dc9d5c6a696873a98145f",
+        "rest": "5704e805f8b8c62771408f2b315d6ee9f324bee515e3be7677b33fac9b98da27"
+      },
+      "raw_sha_matches_manifest": {
+        "ws": true,
+        "rest": true
+      },
+      "manifest_status_mismatch": "REST collector NOT_STARTED while REST raw contains 4,661 rows"
+    },
+    {
+      "day": "20261013",
+      "run_id": "vts-rest-daily-2026-10-13",
+      "rest_collector_status": "RUNNING",
+      "rest_last_result_count": 26,
+      "rest_raw_rows": 5894,
+      "rest_target_contracts": 26,
+      "rest_target_side_counts": {
+        "CALL": 13,
+        "PUT": 13
+      },
+      "rest_target_month": "202611",
+      "rest_target_strike_range": [
+        1030.0,
+        1060.0
+      ],
+      "rest_target_center_strike": 1045.0,
+      "futures_underlying_rest": {
+        "symbol": "A05611",
+        "contract_name": "Mini F 202611",
+        "price": 943.18,
+        "source": "KIS_VTS_REST"
+      },
+      "target_center_minus_futures_price_points": 101.82,
+      "ws_h0iocnt0_frames": 1234,
+      "ws_h0iocnt0_records": 1386,
+      "ws_unique_symbols": 53,
+      "ws_master_matched_records": 1386,
+      "ws_master_match_pct": 100.0,
+      "ws_side_counts": {
+        "CALL": 673,
+        "PUT": 713
+      },
+      "ws_family_counts": {
+        "STANDARD": 1386
+      },
+      "ws_series_counts": {
+        "MONTHLY": 1386
+      },
+      "ws_strike_range": [
+        910.0,
+        1020.0
+      ],
+      "ws_symbol_mismatches": 0,
+      "ws_target_symbol_overlap": 0,
+      "ws_same_month_strike_side_overlap": 0,
+      "hts_ints_vltl": {
+        "present": 1386,
+        "zero": 0,
+        "min": "25.60",
+        "median": "46.445",
+        "max": "55.65"
+      },
+      "avrg_vltl": {
+        "present": 1386,
+        "zero": 254,
+        "min": "0.00",
+        "median": "62.91",
+        "max": "9033.33"
+      },
+      "same_month_strike_call_put_iv_pairs": 23,
+      "same_hhmmss_pairs": 3,
+      "nearest_receive_gap_seconds": {
+        "median": 41.28758,
+        "max": 3071.942963
+      },
+      "receive_gap_sensitivity_counts": {
+        "le_1s": 4,
+        "le_5s": 8,
+        "le_10s": 10,
+        "le_30s": 10,
+        "le_60s": 13,
+        "le_300s": 19,
+        "le_600s": 21
+      },
+      "rest_iv": {
+        "rows": 5894,
+        "master_code_matches": 5894,
+        "hts_ints_vltl_present": 5894,
+        "zero_values": 821,
+        "missing": 0,
+        "min": "0.0000",
+        "median": "46.1149",
+        "max": "65.8976",
+        "source_event_time_fields_present": 0
+      },
+      "manifest_hash": "8820ef2aa3b03a9a82639386c2d73367d7898eb88a33eae4a43253f8e5b0b31a",
+      "daily_status_hash": "1053881cd1e78c1f93e23dc7594e1c0d005ea3c1500c4c2701c55cd37d358a91",
+      "raw_sha256": {
+        "ws": "3432d42ad0a90ad453a703bce9b0d08421db085e36f2bdc31aaad2b9002b4b30",
+        "rest": "b62611fe485db101ea370b8585b3e44ccc3a4c1bd7ea5da61f575925addc2ac9"
+      },
+      "raw_sha_matches_manifest": {
+        "ws": true,
+        "rest": true
+      },
+      "manifest_status_mismatch": "REST collector RUNNING at SESSION_END with last_result_count 26 while REST raw contains 5,894 rows"
+    }
+  ],
+  "source_code_semantics": {
+    "websocket_iv_field": "H0IOCNT0 field index 33 = hts_ints_vltl",
+    "other_volatility_field": "H0IOCNT0 field index 52 = avrg_vltl; do not substitute without official definition",
+    "source_time": "BSOP_HOUR mapped as candidate/unverified; source timezone semantics unverified",
+    "track9_pair_gate": "call.observed_at == put.observed_at (exact equality)",
+    "rest_time": "REST hts_ints_vltl rows have receipt/collection timestamps only; source event time unresolved"
+  },
+  "official_documentation": [
+    {
+      "url": "https://github.com/koreainvestment/open-trading-api/blob/main/examples_user/domestic_futureoption/domestic_futureoption_functions_ws.py",
+      "finding": "KIS sample marks H0IOCNT0 index-option real-time conclusion as live-account-only / mock unsupported; lists hts_ints_vltl and avrg_vltl as separate fields, without numeric unit in the public sample."
+    },
+    {
+      "url": "https://apiportal.koreainvestment.com/apiservice",
+      "finding": "Official KIS Developers portal lists index-option real-time quote and conclusion APIs under domestic futures/options."
+    }
+  ],
+  "conclusion": {
+    "verdict": "BLOCKED_U17",
+    "reason_codes": [
+      "VTS_LIVE_ONLY_CAPABILITY_CONFLICT",
+      "REST_WS_CONTRACT_CHAIN_DISJOINT",
+      "MASTER_POST_SESSION_ALIAS",
+      "CALL_PUT_EVENT_TIME_SKEW",
+      "IV_NUMERIC_UNIT_UNVERIFIED",
+      "REST_MANIFEST_STATUS_MISMATCH"
+    ],
+    "no_production_code_defect_reproduced": true,
+    "production_source_changed": false,
+    "new_api_or_collection": false,
+    "authority_claimed": false,
+    "gate_release_permitted": false,
+    "mutation_applied": false
+  },
+  "required_data_spec": [
+    "Same-session authoritative Option Master snapshot with explicit market_date and SHA, tied to both REST target symbols and WS subscription symbols.",
+    "Underlying anchor provenance (source code, event timestamp, price) used to select the 2026-10-13 monthly ATM±15-point target set; reconcile 943.18 underlying reference against 1045.00 target center.",
+    "Officially supported Live H0IOCNT0 source or documented VTS-equivalent capability for the exact same option symbols; no new call until Zone C approval.",
+    "Certified BSOP_HOUR timezone/event-time semantics and an approved CALL/PUT maximum skew; current 0-second equality remains unchanged.",
+    "Official numeric unit/annualization/definition for hts_ints_vltl and avrg_vltl, plus REST hts_ints_vltl semantics; do not scale or substitute by inference.",
+    "REST source event timestamp and reconciled collector manifest state/raw-row counts."
+  ]
+}

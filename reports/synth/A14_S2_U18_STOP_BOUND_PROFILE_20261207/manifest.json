@@ -1,0 +1,300 @@
+{
+  "anchor_policy": {
+    "cross_type_iv_fallback": "SAME_DATE_PRIOR_PUT_OR_CALL_IV_MEDIAN; EXPLICITLY_RECORDED",
+    "future_option_observations_allowed": false,
+    "max_source_anchor_age_seconds": 900,
+    "per_contract_anchor_deduplication": "LATEST_OBSERVATION_PER_SYMBOL_AT_OR_BEFORE_CANDIDATE",
+    "same_type_or_cross_type_fallback_max_distance": 60,
+    "same_type_strike_distance_preferred": 25,
+    "spread_outlier_filter": "EXCLUDE_SOURCE_SPREAD_ABOVE_SAME_DATASET_P95",
+    "trading_date_scope": "SAME_DATE_ONLY"
+  },
+  "base_data_partitions": [
+    {
+      "date": "20261012",
+      "rows": 686,
+      "sha256": "c360b12e4c55551542490e73693ca59d42c3eb3135496d310cee7ee9fead62b5"
+    },
+    {
+      "date": "20261013",
+      "rows": 1386,
+      "sha256": "331c01e819e9ddd4d0c39e98bf0c9d43b9a82e575743c0c34b74e8178f494cf5"
+    }
+  ],
+  "base_manifest_sha256": "7657c90f13a81a7f98a8ccd075a259c8ec9795477a2a0541366094cd87e0360f",
+  "base_registry_id": "KOSPI200_ACCEPTED_MARKET_DATA_20261114",
+  "candidate_calibration": [
+    {
+      "candidate_id": "S2-CANDIDATE-001",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 833,
+      "quote_rows": 4,
+      "timestamp": "2026-10-12T09:26:00+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-002",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 388,
+      "quote_rows": 4,
+      "timestamp": "2026-10-12T11:47:17+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-003",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 489,
+      "quote_rows": 4,
+      "timestamp": "2026-10-12T11:48:58+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-004",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 694,
+      "quote_rows": 4,
+      "timestamp": "2026-10-12T13:22:24+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-005",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 881,
+      "quote_rows": 4,
+      "timestamp": "2026-10-12T13:27:03+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-006",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 444,
+      "quote_rows": 4,
+      "timestamp": "2026-10-12T13:41:52+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-007",
+      "cross_type_iv_fallback_legs": 2,
+      "max_source_anchor_age_seconds": 95,
+      "quote_rows": 4,
+      "timestamp": "2026-10-13T08:49:10+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-008",
+      "cross_type_iv_fallback_legs": 2,
+      "max_source_anchor_age_seconds": 429,
+      "quote_rows": 4,
+      "timestamp": "2026-10-13T08:57:45+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-009",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 790,
+      "quote_rows": 4,
+      "timestamp": "2026-10-13T09:15:25+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-010",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 745,
+      "quote_rows": 4,
+      "timestamp": "2026-10-13T09:22:20+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-011",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 860,
+      "quote_rows": 4,
+      "timestamp": "2026-10-13T09:31:48+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-012",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 720,
+      "quote_rows": 4,
+      "timestamp": "2026-10-13T10:05:14+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-013",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 874,
+      "quote_rows": 4,
+      "timestamp": "2026-10-13T10:23:57+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-014",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 543,
+      "quote_rows": 4,
+      "timestamp": "2026-10-13T10:31:06+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-015",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 854,
+      "quote_rows": 4,
+      "timestamp": "2026-10-13T10:56:46+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-016",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 831,
+      "quote_rows": 4,
+      "timestamp": "2026-10-13T12:01:34+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-017",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 849,
+      "quote_rows": 4,
+      "timestamp": "2026-10-13T12:04:12+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-018",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 893,
+      "quote_rows": 4,
+      "timestamp": "2026-10-13T12:15:34+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-019",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 878,
+      "quote_rows": 4,
+      "timestamp": "2026-10-13T12:18:50+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-020",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 765,
+      "quote_rows": 4,
+      "timestamp": "2026-10-13T12:57:09+09:00"
+    },
+    {
+      "candidate_id": "S2-CANDIDATE-021",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 855,
+      "quote_rows": 4,
+      "timestamp": "2026-10-13T14:34:34+09:00"
+    },
+    {
+      "candidate_id": "S2-U18-STOP-LOSS",
+      "cross_type_iv_fallback_legs": 0,
+      "max_source_anchor_age_seconds": 854,
+      "quote_rows": 4,
+      "timestamp": "2026-10-12T09:26:21+09:00"
+    }
+  ],
+  "candidate_count": 22,
+  "candidate_input_file": {
+    "path": "candidate_inputs.json",
+    "sha256": "80869ff63e6f7b2f6997d34344d75a18d7ff00084799147d6fef20f37e1c3c19"
+  },
+  "candidate_role_mapping_contract": {
+    "authority": "core/oms/multi_leg_plan.py:build_trap_plan",
+    "candidate_role_mapping_provenance": "ALIGNED_TO_EXECUTION_PLAN",
+    "inner_call": "LONG_CALL",
+    "inner_put": "LONG_PUT",
+    "outer_call": "SHORT_CALL",
+    "outer_put": "SHORT_PUT"
+  },
+  "contract_specification": {
+    "contract_cycle": "MONTHLY",
+    "multiplier": "250000",
+    "multiplier_provenance": "KIS_OFFICIAL_PRODUCT_SPEC",
+    "product_family": "STANDARD",
+    "source_url": "https://m.koreainvestment.com/main/bond/domestic/_static/TF03bd010100.jsp"
+  },
+  "empirical_spread_reference": {
+    "actual_quote_rows": 2071,
+    "not_a_production_u21_approval": true,
+    "observed_spread_p95": "4.65",
+    "skipped_rows_with_generated_bid_or_ask": 1,
+    "spread_quantile": 0.95,
+    "spread_quantile_method": "NEAREST_RANK",
+    "validation_buffer": "ONE_TICK_FOR_BID_ASK_ROUNDING",
+    "validation_profile_max_spread": "4.70"
+  },
+  "execution_enabled": false,
+  "leg_order": [
+    "inner_put",
+    "inner_call",
+    "outer_put",
+    "outer_call"
+  ],
+  "limitations": [
+    "Four-leg snapshots are synchronized synthetic scenarios derived from prior non-simultaneous actual L1 observations",
+    "Some source underlying values are accepted KRX-derived scenario fills; source provenance remains explicit",
+    "The option price model is a zero-rate/zero-dividend Black-Scholes scenario model, not a KIS quote",
+    "The empirical spread p95 plus one tick is a validation-only test threshold, not approved production U21 policy",
+    "Depth quantities are synthetic accepted-data proxies; actual multi-level depth is not claimed",
+    "Synthetic contract IDs are not actual KIS instrument IDs",
+    "U18 stop supplement uses a deterministic position-aware mid stress shock; it is not an observed option quote or model reprice."
+  ],
+  "live_api_enabled": false,
+  "order_submission_enabled": false,
+  "price_model": "BLACK_SCHOLES_ZERO_RATE_EMPIRICAL_IV_V1",
+  "price_model_assumptions": {
+    "day_count": "ACT_365",
+    "dividend_yield": 0.0,
+    "expiry_time_kst": "15:20:00",
+    "generated_iv_fields_used": false,
+    "iv_anchor_price": "OBSERVED_BID_ASK_MID",
+    "iv_source": "PRIOR_SAME_DATE_ACCEPTED_KIS_H0IOCNT0_L1",
+    "risk_free_rate": 0.0
+  },
+  "profile_id": "S2-MARKET-CALIBRATED-EXIT-PATH-TEST-v3",
+  "profile_sha256": "6c17b94112d12ba01361bfa1d6cdfbfe810b4f08a20033a4fbfa83905b28d726",
+  "quote_file": {
+    "path": "four_leg_quotes.profile_bound.jsonl",
+    "rows": 88,
+    "sha256": "62d0dd41c4ee77656e09027fe2e8c22e2f77f975c2f9ff4b371ad04c989aec23"
+  },
+  "quote_rows": 88,
+  "real_vts_api_enabled": false,
+  "scenario_id": "S2-MARKET-CALIBRATED-FOUR-LEG-QUOTES-v3",
+  "schema_version": "track2-synthetic-four-leg-scenario-manifest-v3",
+  "source_candidate_inputs_sha256": "9af166e9fabb4e2fedabe555568ef36a4467e9e0d03922c04b7c7a2a13974445",
+  "spread_model": "MEDIAN_PRIOR_ACCEPTED_ACTUAL_L1_SPREAD_BY_LOCAL_CONTRACT_NEIGHBORHOOD",
+  "status": "SYNTHETIC_VALIDATION_ONLY_MARKET_CALIBRATED_NOT_OBSERVED_QUOTES",
+  "strategy_id": "track2_asymmetric_trap",
+  "u18_stop_supplement": {
+    "generation_rule": "POSITION_AWARE_MID_STRESS_PRESERVE_SOURCE_SPREAD_AND_DEPTH",
+    "market_observation_claim": false,
+    "production_policy_approval": false,
+    "snapshots": [
+      {
+        "candidate_id": "S2-U18-STOP-LOSS",
+        "deterministic": true,
+        "quote_rows": 4,
+        "source_anchor_age_seconds": 21,
+        "source_anchor_max_age_seconds": 854,
+        "source_anchor_timestamp": "2026-10-12T09:26:00+09:00",
+        "timestamp": "2026-10-12T09:26:21+09:00",
+        "underlying_anchor_price": "1034.97",
+        "validation_only": true
+      }
+    ],
+    "source_anchor_quote_sha256": "7b85c97df5e187c177dbd6b26009750326441be106e24a28aefd532de43c8613",
+    "source_candidate_inputs_sha256": "d2d96b35d0402c1bdf8a6b07e771e9bdc593772985610dc68d3fd74f615b5a32",
+    "source_manifest_sha256": "13580e010c34c74a1787bffb6b6b72adebdc4964f848937c0894bfa0fd4918b7",
+    "source_quote_sha256": "466c796c536d48a91fd548e6c61c597da4bde558bd56a079cc8956a9f882786e",
+    "supplemental_price_model": "POSITION_AWARE_MID_STRESS_V1",
+    "underlying_anchor_observation_ids": [
+      "583371e6d310761baa998d4b"
+    ],
+    "underlying_anchor_source": "KIS:H0UPCNT0",
+    "underlying_anchor_timestamp": "2026-10-12T09:26:21+09:00",
+    "validation_only": true
+  },
+  "u21": {
+    "max_age_seconds": "5",
+    "max_spread": "4.70",
+    "tick_size": "0.05"
+  },
+  "unique_synthetic_contract_ids": 48,
+  "validation_profile_binding": {
+    "bound_profile_id": "S2-MARKET-CALIBRATED-EXIT-PATH-TEST-v3",
+    "bound_profile_sha256": "6c17b94112d12ba01361bfa1d6cdfbfe810b4f08a20033a4fbfa83905b28d726",
+    "production_policy_approval": false,
+    "purpose": "U18_STOP_PATH_VALIDATION_ONLY_MARKET_ANCHORED_POSITION_AWARE_STRESS",
+    "quote_prices_sizes_timestamps_and_market_calibration_changed": false,
+    "source_manifest_sha256": "e4ad060e0f70f958f92082989accebf03e262354ba79742ad92ba29d3f76026d",
+    "source_profile_id": "S2-MARKET-CALIBRATED-SYNTHETIC-SCENARIO-v2",
+    "source_profile_sha256": "c0607c405abba4d2500bd8d5572db0270a9bdc61ab7e4943b1fd3c73d6181b18"
+  }
+}
