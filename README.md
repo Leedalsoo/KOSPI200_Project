@@ -1,3 +1,16 @@
+# A14 CURRENT GOVERNING STATUS — CORRECTED 2026-12-07
+
+- 사용자 정정: 실계좌 전 2~4단계는 실제 시장 데이터 부족만으로 BLOCKED 처리하지 않는다. 부족 입력은 ASSUMED_SYNTHETIC / SYNTHETIC으로 보완해 신호·재생, 비용·위험, 가상 통합 검증을 수행한다.
+- A13 T1-T8 합성 배관 검증은 완료됐으나, A14 Stage 2-4의 손익 재생·비용/위험 민감도·다전략 통합 검증 완료를 의미하지 않는다.
+- S1-S9 Stage 2-4 현재 상태: SYNTHETIC_VALIDATION_PENDING (차단 아님). 전용 합성 재생/위험/통합 증거를 생성하기 전 PASS로 표기하지 않는다.
+- REAL_PRESERVED와 SYNTHETIC 결과는 분리한다. 합성 결과는 실계좌 전 validation-only 증거로 인정하되 실제 시장 수익성·브로커 체결 품질·Live 준비를 증명하지 않는다.
+- S4 운영 DISABLED 유지(격리 validation-only harness만 가능). S5 D2-D8 미결정 유지(테스트 가정만 ASSUMED_SYNTHETIC). S2 U17 synthetic logic 검증은 공식 IV 증거 해결이 아니다.
+- 계좌 자본/위험 null/fail-closed, 신규 pair 0, operational_config_mutated=false. KIS/REAL_VTS/Live·인증·계좌/주문 API·신규 수집 없음.
+- Stage 5 REAL_VTS와 Stage 7 소액 실거래는 별도 서면 승인 게이트. 전체 상태 NOT_READY_FOR_LIVE.
+- 이 최신 보정이 아래 2026-12-06 A14 BLOCKED 표기를 합성 검증 범위에 한해 대체한다.
+
+---
+
 # A14 CURRENT GOVERNING STATUS — 2026-12-06 KST
 
 - A14 Zone G audit: Stage 1 inventory/quality/public-rule/assumption review completed with PARTIAL data-quality verdicts. Report: reports/synth/A14_PRELIVE_REAL_DATA_AUDIT_20261206.md; Notion No.2007.

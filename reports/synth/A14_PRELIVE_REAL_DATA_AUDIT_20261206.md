@@ -112,3 +112,8 @@ Stage 1 audit completed with PARTIAL data-quality verdicts. Stages 2-4 are adjud
 - Sampled daily manifests: 2026-10-12/13 raw WS and raw REST/observation payload files matched their listed hashes. Some mutable metadata/sidecar manifest files did not match parent manifest hashes; 2026-10-02 derived observations artifact also mismatched while its Raw file matched. These are manifest/derived-artifact reconciliation items, not proof that Raw originals changed.
 - Root HEAD remains d21f6ab3450b58f03627feee05455cef1afd1cf6; Root status count observed 321 before/after A14. Prior records state 211; path-level delta not reconciled. Root was not modified.
 - Isolated checkout tracked modifications are exactly AGENTS.md, README.md, docs/CURRENT_BASELINE_V2.md; three new A14 documents are untracked pending explicit commit. Existing 171 untracked artifacts remain preserved.
+---
+
+## 9. 2026-12-07 사용자 기준 보정
+
+A14의 기존 BLOCKED 판정은 실제 데이터 기반 결과에만 적용한다. 2~4단계 자체를 중단한다는 의미로 사용하지 않는다. 실계좌 전에는 합성 데이터·합성 수치로 Stage 2 신호/재생, Stage 3 비용/위험, Stage 4 가상 통합 검증을 진행한다. 현재 합성 Stage 2~4는 SYNTHETIC_VALIDATION_PENDING이며, A13 T1-T8 배관 검증을 Stage 2~4 성과 검증 완료로 간주하지 않는다. 세부 실행 기준은 reports/synth/A14_SYNTHETIC_STAGE2_4_CORRECTION_20261207.md 참조. 실제 성과와 합성 결과는 분리하며 NOT_READY_FOR_LIVE 유지.
