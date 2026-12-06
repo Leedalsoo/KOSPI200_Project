@@ -1,3 +1,13 @@
+# A14 2026-12-07 SYNTHETIC STAGE 2-4 PROGRESS
+
+- Strategy-focused revalidation completed for all S1-S9 manifest test sets; 1,339 executions (1,333 unique selected tests after shared-file overlap) passed.
+- Full pytest 2,107 passed / 0 failed / 0 skipped (249.58s); compileall and git diff --check PASS.
+- This is NOT a claim that all Stage 2-4 tasks passed. S1/S2/S6/S7/S8/S9 have synthetic natural-signal/runtime evidence; S3/S4/S5 remain partial. Stage 3 cost sensitivity remains partial for S1/S2/S7/S8 and pending for S3/S4/S5. Unified S1-S9 sequential synthetic portfolio integration remains pending.
+- A14 Stage 2-4 must continue with synthetic assumptions; missing REAL_PRESERVED data is not a blocker. Keep synthetic and real evidence separate.
+- S4 operational DISABLED; S5 D2-D8 unset; S2 U17 official IV basis unresolved; S9 multiplier 100,000 synthetic fixture only. Account risk null/fail-closed, 0 new pairs, operational_config_mutated=false. NOT_READY_FOR_LIVE.
+
+---
+
 # A14 CURRENT GOVERNING STATUS — CORRECTED 2026-12-07
 
 - 사용자 정정: 실계좌 전 2~4단계는 실제 시장 데이터 부족만으로 BLOCKED 처리하지 않는다. 부족 입력은 ASSUMED_SYNTHETIC / SYNTHETIC으로 보완해 신호·재생, 비용·위험, 가상 통합 검증을 수행한다.

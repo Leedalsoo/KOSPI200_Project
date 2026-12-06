@@ -43,3 +43,11 @@ SYNTHETIC_VALIDATION_PENDING means the work remains to be executed; it is not a 
 ## Current truthful status
 
 A14 Stage 1 real-data audit is complete. A13 T1-T8 synthetic plumbing validation is complete. A14 Stage 2-4 synthetic performance/risk/portfolio replay has NOT yet been executed by this correction. Therefore Stage 2-4 are NOT BLOCKED; they are SYNTHETIC_VALIDATION_PENDING. Overall real-investment readiness remains NOT_READY_FOR_LIVE. Stage 5 REAL_VTS and Stage 7 live small-trade remain separate written-approval gates.
+
+---
+
+## 2026-12-07 진행 재검증 갱신
+
+S1~S9 strategy manifest test sets focused revalidation: 1,339 executions; 1,333 unique selected tests after shared-file overlap. Full pytest 2,107 passed / 0 failed / 0 skipped (249.58s), compileall PASS, git diff --check PASS. Stage 2~4의 전략별 기존 synthetic E2E/risk evidence를 재분류한 상세표는 reports/synth/A14_SYNTHETIC_STAGE2_4_PROGRESS_20261207.md에 기록했다.
+
+현재 Stage 2는 S1/S2/S6/S7/S8/S9에서 validation-only natural-signal/runtime evidence가 있고 S3/S4/S5는 partial이다. Stage 3은 S6/S9 risk sensitivity가 상대적으로 완료됐으나 S1/S2/S7/S8의 adverse fee/slippage sensitivity 및 S3/S4/S5 synthetic cost profile은 추가 작업이 남았다. Stage 4는 S6/S9 순차, S7/S8 group lifecycle 등 부분 evidence가 있으나 S1-S9 unified sequential synthetic portfolio는 미완료다. 전체 Stage 2~4 완료로 표시하지 않는다. NOT_READY_FOR_LIVE 유지.
