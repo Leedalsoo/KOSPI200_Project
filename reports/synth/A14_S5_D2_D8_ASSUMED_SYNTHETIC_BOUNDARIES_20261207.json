@@ -1,0 +1,1347 @@
+{
+  "schema_version": "a14-s5-assumed-synthetic-boundaries-v1",
+  "source_type": "SYNTHETIC + ASSUMED_SYNTHETIC",
+  "validation_only": true,
+  "runtime_eligible": false,
+  "production_runtime_eligible": false,
+  "source_dataset": "data/synthetic_market_data/20261022_s5_daily_boundary/20261020.jsonl",
+  "source_dataset_sha256": "495d264d5e0979877fae3772d0178e2143d4ead0e2f5c941950620b1b3a7237e",
+  "source_manifest_sha256": "4edbdb34f2ca0480f57b40907ab1aeba2180cc66234f7dd6a2ced5d2dfee4689",
+  "source_rows": 155,
+  "assumptions_status": "TEMPORARY_EXPERIMENTAL_ONLY_NOT_USER_DECISIONS",
+  "assumptions": {
+    "D1_user_decision_reused": {
+      "direction": "gap-up CALL BUY 1; gap-down PUT BUY 1",
+      "pre_advance_adverse_hedge": "opposite option BUY 1",
+      "mini_futures_new_entry": false
+    },
+    "D2": {
+      "min_gap_points": 1.0,
+      "opening_gap_and_first_30m_intraday_paths_separate": true,
+      "gap_boundary_inclusive": true
+    },
+    "D3": {
+      "adverse_reversal_points": 0.5,
+      "consecutive_confirmation_ticks": 2,
+      "advance_points": 1.0,
+      "hedge_only_before_advance": true,
+      "hedge_quantity": 1
+    },
+    "D4": {
+      "option_entry_premium_points": 10.0,
+      "option_exit_premium_scenarios": [
+        7.5,
+        10.0,
+        12.0,
+        15.0
+      ],
+      "multiplier_krw_per_point": 250000,
+      "profit_lock_retrace_points": 1.0
+    },
+    "D5": {
+      "whipsaw_event_daily_stop_count": 2,
+      "event_id_deduplication": true,
+      "same_gap_episode_reentry": false
+    },
+    "D6": {
+      "opening_window_minutes": 30,
+      "intraday_window_minutes": 30,
+      "session_end_action": "CLOSE_ALL",
+      "overnight_carry": false
+    },
+    "D7": {
+      "quote_max_age_seconds": 2,
+      "max_spread_points": 4.7,
+      "fee_per_fill_krw_tiers": [
+        0,
+        125,
+        1000
+      ],
+      "slippage_per_fill_krw_tiers": [
+        0,
+        125,
+        1000
+      ],
+      "spread_cost_per_fill_krw_tiers": [
+        0,
+        125,
+        500
+      ]
+    },
+    "D8": {
+      "close_quantity_source": "actual_filled_minus_already_closed",
+      "blind_retry_after_restart": false,
+      "new_entry_before_reconciliation": false,
+      "require_authoritative_flat_before_reset": true
+    }
+  },
+  "d2_gap_direction_matrix": [
+    {
+      "gap_points": "-5",
+      "primary_option_buy": "PUT",
+      "eligible_at_min_gap": true
+    },
+    {
+      "gap_points": "-3",
+      "primary_option_buy": "PUT",
+      "eligible_at_min_gap": true
+    },
+    {
+      "gap_points": "-2",
+      "primary_option_buy": "PUT",
+      "eligible_at_min_gap": true
+    },
+    {
+      "gap_points": "-1",
+      "primary_option_buy": "PUT",
+      "eligible_at_min_gap": true
+    },
+    {
+      "gap_points": "0",
+      "primary_option_buy": null,
+      "eligible_at_min_gap": false
+    },
+    {
+      "gap_points": "1",
+      "primary_option_buy": "CALL",
+      "eligible_at_min_gap": true
+    },
+    {
+      "gap_points": "2",
+      "primary_option_buy": "CALL",
+      "eligible_at_min_gap": true
+    },
+    {
+      "gap_points": "3",
+      "primary_option_buy": "CALL",
+      "eligible_at_min_gap": true
+    },
+    {
+      "gap_points": "5",
+      "primary_option_buy": "CALL",
+      "eligible_at_min_gap": true
+    }
+  ],
+  "d3_hedge_boundary_cases": [
+    {
+      "hedge": true,
+      "reason": "PRE_ADVANCE_ADVERSE_CONFIRMED",
+      "index": 2
+    },
+    {
+      "hedge": true,
+      "reason": "PRE_ADVANCE_ADVERSE_CONFIRMED",
+      "index": 1
+    },
+    {
+      "hedge": false,
+      "reason": "ADVANCE_REACHED_FIRST",
+      "index": 0
+    },
+    {
+      "hedge": true,
+      "reason": "PRE_ADVANCE_ADVERSE_CONFIRMED",
+      "index": 1
+    }
+  ],
+  "d4_d7_option_pnl_cost_sensitivity": [
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-625000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-625250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-626000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-625250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-625500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-626250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-627000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-627250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-628000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-625250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-625500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-626250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-625500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-625750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-626500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-627250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-627500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-628250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-627000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-627250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-628000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-627250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-627500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-628250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-629000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-629250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "7.5",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-630000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "0.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-1000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-1250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-2000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-2250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-3000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-1250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-1500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-2250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-2500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-3250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-2000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-2250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-3000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-2250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-2500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-3250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "-4000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "-4250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "10.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "-5000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "500000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "499750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "499000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "499750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "499500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "498750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "498000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "497750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "497000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "499750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "499500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "498750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "499500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "499250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "498500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "497750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "497500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "496750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "498000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "497750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "497000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "497750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "497500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "496750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "496000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "495750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "12.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "495000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "1250000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "1249750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "1249000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "1249750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "1249500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "1248750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "1248000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "1247750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "0",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "1247000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "1249750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "1249500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "1248750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "1249500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "1249250.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "1248500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "1247750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "1247500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "125",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "1246750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "1248000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "1247750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "0",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "1247000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "1247750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "1247500.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "125",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "1246750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "0",
+      "net_pnl_krw": "1246000.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "125",
+      "net_pnl_krw": "1245750.0"
+    },
+    {
+      "entry_premium_points": "10.0",
+      "exit_premium_points": "15.0",
+      "qty": 1,
+      "fills": 2,
+      "fee_per_fill_krw": "1000",
+      "slippage_per_fill_krw": "1000",
+      "spread_cost_per_fill_krw": "500",
+      "net_pnl_krw": "1245000.0"
+    }
+  ],
+  "d5_whipsaw_idempotency": [
+    {
+      "event_id": "S5-WHIP-001",
+      "unique_count": 1,
+      "new_entry_allowed": true
+    },
+    {
+      "event_id": "S5-WHIP-001",
+      "unique_count": 1,
+      "new_entry_allowed": true
+    },
+    {
+      "event_id": "S5-WHIP-002",
+      "unique_count": 2,
+      "new_entry_allowed": false
+    }
+  ],
+  "d6_session_boundaries": [
+    {
+      "elapsed_minutes": 0,
+      "entry_window_open": true,
+      "session_end_close_all": false
+    },
+    {
+      "elapsed_minutes": 1,
+      "entry_window_open": true,
+      "session_end_close_all": false
+    },
+    {
+      "elapsed_minutes": 29,
+      "entry_window_open": true,
+      "session_end_close_all": false
+    },
+    {
+      "elapsed_minutes": 30,
+      "entry_window_open": true,
+      "session_end_close_all": false
+    },
+    {
+      "elapsed_minutes": 31,
+      "entry_window_open": false,
+      "session_end_close_all": false
+    },
+    {
+      "elapsed_minutes": 389,
+      "entry_window_open": false,
+      "session_end_close_all": false
+    },
+    {
+      "elapsed_minutes": 390,
+      "entry_window_open": false,
+      "session_end_close_all": true
+    }
+  ],
+  "d7_quote_boundaries": [
+    {
+      "bid": 10,
+      "ask": 10.5,
+      "age_seconds": 1,
+      "eligible": true
+    },
+    {
+      "bid": 10,
+      "ask": 14.7,
+      "age_seconds": 2,
+      "eligible": true
+    },
+    {
+      "bid": 10,
+      "ask": 14.71,
+      "age_seconds": 2,
+      "eligible": false
+    },
+    {
+      "bid": 10,
+      "ask": 10.5,
+      "age_seconds": 3,
+      "eligible": false
+    },
+    {
+      "bid": 0,
+      "ask": 1,
+      "age_seconds": 1,
+      "eligible": false
+    }
+  ],
+  "d8_restart_reconciliation": {
+    "filled_quantity": 3,
+    "already_closed_quantity": 1,
+    "remaining_close_quantity": 2,
+    "restart_allows_blind_retry": false,
+    "restart_allows_new_entry_before_reconciliation": false,
+    "flat_required_before_reset": true
+  },
+  "production_s5_entry_policy_approved": false,
+  "kis_api_calls": 0,
+  "real_vts_enabled": false,
+  "live_enabled": false,
+  "order_submission_enabled": false,
+  "summary": {
+    "d2_cases": 9,
+    "d3_cases": 4,
+    "d4_cost_cases": 108,
+    "d5_events": 3,
+    "d6_cases": 7,
+    "d7_cases": 5,
+    "d8_cases": 1,
+    "net_pnl_positive_cases": 54,
+    "net_pnl_negative_cases": 53
+  },
+  "limitations": [
+    "D2-D8 assumptions are experimental knobs, not user decisions or production policy.",
+    "D1 gap-up CALL BUY 1 / gap-down PUT BUY 1 and opposite-option BUY 1 are reused only as recorded structural decisions; no automatic simultaneous hedge.",
+    "Premium, multiplier, fees, slippage, spread, quote age, threshold and session rules are synthetic only.",
+    "The 155-row source fixture is itself SYNTHETIC and only anchors deterministic validation; no actual market or KIS identity claim.",
+    "Production S5 entry gate remains closed; no Production Runtime or order route invoked."
+  ],
+  "verdict": "VALIDATION_ONLY_PASS(scope=S5-D2-D8-assumed-synthetic-boundary-and-cost-harness)"
+}

@@ -79,3 +79,49 @@ S2/S5 공용 callback test와 S6/S9 공용 test가 묶음 간 중복되므로 un
 - KIS/REAL_VTS/Live, 인증/토큰/.env, 실계좌 조회/주문, provider/order API, collector restart/new collection, scheduler 및 운영 설정 변경 없음.
 - account capital/risk null/fail-closed, 0 new pairs, operational_config_mutated=false.
 - Overall readiness: NOT_READY_FOR_LIVE.
+
+## A14 2026-12-07 추가 합성 Stage 2~4 검증 결과
+
+### 실행 기준
+- 최신 Notion No.2007/A14 및 Current Baseline과 격리 checkout을 먼저 대조했다. 누락/불일치는 즉시 BLOCKED 처리하지 않고 원본 SHA·manifest·Root read-only 경로를 확인한 뒤 대체 검증 경로를 적용했다.
+- 실제 시장/브로커 증거와 합성 가정은 별도 provenance로 유지한다. `ASSUMED_SYNTHETIC` 수치는 검증용 임시값이며 사용자 운영 결정이나 실계좌 기준이 아니다.
+- S4는 운영 `DISABLED`, S5 D2-D8은 미결정, S2 U17은 공식 IV 기준 미해결, 실계좌 자본/위험값은 null/fail-closed, 0 new pairs, `operational_config_mutated=false`를 유지한다.
+
+### 완료된 순서별 결과
+| 작업 | 실행 결과 | 판정 범위 |
+|---|---|---|
+| S3 합성 손익·비용 민감도 | 486 조합(양/음 basis, 수수료·슬리피지·스프레드·차입·추적오차). 순손익 양수 324 / 음수 162. 기존 57 + 신규 4 테스트 통과 | `VALIDATION_ONLY_PASS(scope=S3-synthetic-basis-PnL-cost-borrow-spread-sensitivity-harness)` |
+| S5 D2-D8 임시 가정 경계 | D2 9, D3 4, D4/D7 비용 108, D5 3, D6 7, D7 5, D8 1 케이스. 순손익 양수 54 / 음수 53 / 0 1. 기존 32 + 신규 5 테스트 통과 | `VALIDATION_ONLY_PASS(scope=S5-D2-D8-assumed-synthetic-boundary-and-cost-harness)`; 운영 진입 gate False 유지 |
+| S4 DISABLED 격리 Greeks·헤지 손익 | up/down/flat, delta/gamma/theta/vega attribution, Mini hedge MTM, 27 비용 조합. 기존 193 + 신규 3 테스트 통과 | `VALIDATION_ONLY_PASS(scope=S4-disabled-isolated-Greeks-hedge-PnL-sensitivity)`; 운영 비활성 유지 |
+| S1/S2/S7/S8 비용·슬리피지 | 전략별 27 조합. S1 6 fills 최대 15,000원, S2 8 fills 최대 20,000원, S7/S8 각 4 fills 최대 10,000원. 기존 회귀 S1 81, S2 437, S7 99, S8 93 통과; 신규 3 테스트 통과 | `VALIDATION_ONLY_PASS(scope=S1-S2-S7-S8-synthetic-execution-cost-envelope)`; gross PnL 성과로 간주하지 않음 |
+| S1-S9 순차 합성 포트폴리오 | S4 제외 8개 전략 공유 ledger 진입·청산. peak reserve 3,997,766/5,000,000원, gross 330,000원, 비용 15,750원, net 314,250원, 최대 DD 303,000원, 종료 잔고 100,314,250원, 잔여 포지션 0, execution ID 42개 | `VALIDATION_ONLY_PASS(scope=S1-S9-sequential-synthetic-shared-portfolio-ledger; S4-disabled-skipped)`; full Production Virtual Runtime 자연 신호 통합 증거는 아님 |
+
+### 테스트·불일치 처리
+- S3/S4/S5 기존 집중 회귀: 57 / 193 / 32 passed. 신규 S3/S4/S5 테스트: 4 / 3 / 5 passed.
+- S1/S2/S7/S8 기존 집중 회귀: 81 / 437 / 99 / 93 passed. 신규 비용 민감도: 3 passed.
+- S2 배치 중 X2 8-process anchor 동시성 테스트가 1회 일시 실패했으나, 해당 테스트 단독 3회 재실행, 8-process 진단 3회, 해당 배치 전체 재실행 57건이 모두 통과했다. 재현 가능한 소스 결함은 확인되지 않아 소스 코드를 변경하지 않았다.
+- S3의 2026-10-08 보존 원본은 격리 checkout에 없었지만 Root checkout의 read-only 원본 2개 SHA-256이 프로필 anchor와 일치했다. 원본 복사/수정 없이 대체 anchor 경로로 검증했다.
+- S2 U17 공식 IV basis/identity는 계속 미해결. S5 D2-D8 임시 가정은 승인된 운영 결정으로 승격하지 않는다. S4는 운영 DISABLED 그대로다.
+
+### 산출물
+- `verification/run_a14_s3_synthetic_pnl_sensitivity_20261207.py`
+- `reports/synth/A14_S3_SYNTHETIC_PNL_COST_SENSITIVITY_20261207.json/.md`
+- `verification/run_a14_s5_d2_d8_assumed_boundary_20261207.py`
+- `reports/synth/A14_S5_D2_D8_ASSUMED_SYNTHETIC_BOUNDARIES_20261207.json/.md`
+- `tests/validation_only/test_a14_s3_synthetic_pnl_cost_sensitivity.py`
+- `tests/validation_only/test_a14_s5_d2_d8_assumed_boundaries.py`
+- `tests/validation_only/test_a14_s4_greeks_hedge_pnl_sensitivity.py`
+- `verification/run_a14_s1_s2_s7_s8_cost_slippage_sensitivity_20261207.py` 및 해당 JSON/MD
+- `verification/run_a14_s1_s9_sequential_synthetic_portfolio_20261207.py` 및 해당 JSON/MD
+- `tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py`
+- `tests/validation_only/test_a14_s1_s9_sequential_synthetic_portfolio.py`
+
+### 최종 경계
+- 위 손익/자본/비용/위험 수치는 모두 합성 가정이며 실계좌 성과·브로커 체결·실제 margin/fee/tax 증거가 아니다.
+- S1-S9 포트폴리오는 validation-only shared-ledger 통합이며, Production Virtual Runtime의 전체 자연 신호 통합/실계좌 포트폴리오 인증은 아니다.
+- KIS/REAL_VTS/Live, 인증/토큰/.env, real account/order/provider API, collector restart/new collection, scheduler 및 운영 설정 변경은 전부 미실행.
+- Overall: `NOT_READY_FOR_LIVE`.
+
+- A14 full pytest after adding 19 new regression tests: **2,126 passed / 0 failed / 0 skipped** (251.22s).
+- py -3.14 -m compileall -q core application verification: PASS.
+- git diff --check: PASS.

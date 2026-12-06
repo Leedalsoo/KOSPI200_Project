@@ -3807,3 +3807,9 @@ S9 is approved only as an isolated manifest-bound synthetic validation candidate
 
 
 - A13 final repository verification: full pytest 2,107 passed / 0 failed / 0 skipped (244.90s); compileall core/application PASS; git diff --check PASS.
+
+## A14 synthetic Stage 2-4 execution update (2026-12-07)
+
+Follow the latest A14/Notion decision: do not mark missing actual-market inputs as a blanket blocker before live account/API connection. First compare current Notion decisions/results with this isolated checkout and preserved originals; use clearly labeled `SYNTHETIC` / `ASSUMED_SYNTHETIC` validation inputs and keep their provenance and metrics separate from `REAL_PRESERVED`. Temporary assumptions never become user/production decisions. If a repeatable source defect is reproduced, add a failing regression, fix the source, rerun focused and full regression, explicitly stage changed files, commit, push non-force to `origin/Project200`, and verify remote HEAD. Test-only/doc-only evidence must not be described as a source fix.
+
+A14 2026-12-07 validation-only results: S3 basis PnL/cost/borrow/spread sensitivity 486 cases; S5 D2-D8 temporary assumption boundaries and cost sensitivity 108 cases plus lifecycle guards; S4 isolated Greeks/hedge PnL sensitivity while operationally DISABLED; S1/S2/S7/S8 execution-cost envelopes; S1-S9 sequential shared synthetic ledger with S4 skipped. See `reports/synth/A14_SYNTHETIC_STAGE2_4_PROGRESS_20261207.md` and linked A14 per-stage evidence. S2 U17 remains unresolved, S5 D2-D8 remain unset as user decisions, operational capital/risk remain null/fail-closed, 0 new pairs, and `operational_config_mutated=false`. No KIS/REAL_VTS/Live, credentials, real-account/order/provider API, collector, scheduler, or operational-setting changes. Overall `NOT_READY_FOR_LIVE`.

@@ -1,0 +1,318 @@
+{
+  "schema_version": "a14-s1-s9-sequential-synthetic-portfolio-v1",
+  "source_type": "SYNTHETIC + ASSUMED_SYNTHETIC",
+  "validation_only": true,
+  "runtime_eligible": false,
+  "production_runtime_eligible": false,
+  "starting_capital_assumed_krw": 100000000,
+  "risk_budget_assumed_krw": 5000000,
+  "fee_per_fill_assumed_krw": 125,
+  "slippage_per_fill_assumed_krw": 125,
+  "spread_cost_per_fill_assumed_krw": 125,
+  "cost_per_fill_assumed_krw": 375,
+  "source_anchors": [
+    {
+      "strategy_id": "S1",
+      "path": "reports\\synth\\A13_S1_STRATEGY_MANIFEST_20261206.json",
+      "sha256": "afce21eec04e25307971387e1a65a3aa11cd58991dabe4d15796a7c07704d41f"
+    },
+    {
+      "strategy_id": "S2",
+      "path": "reports\\synth\\A13_S2_STRATEGY_MANIFEST_20261206.json",
+      "sha256": "43826549f4f13a898642cd327fb143d3cc89a9cc19f35bf65755049011450042"
+    },
+    {
+      "strategy_id": "S3",
+      "path": "config\\validation_only\\q25_s3_s4\\profile.v1.json",
+      "sha256": "95aad13a19d7e961b0cd0bcbc06f65cc52c4035c6cf231b69918c193ee57d939"
+    },
+    {
+      "strategy_id": "S4",
+      "path": "reports\\synth\\A13_S4_STRATEGY_MANIFEST_20261206.json",
+      "sha256": "4625e62b19f0f552e096b7f40f4e2c446fb2d78c473922169dc3fa33e10d8f8c"
+    },
+    {
+      "strategy_id": "S5",
+      "path": "reports\\synth\\A14_S5_D2_D8_ASSUMED_SYNTHETIC_BOUNDARIES_20261207.json",
+      "sha256": "8dfb87adddd041dbbba12bcece8522d83ef5872fd7e10e87742b22c086ae6c2a"
+    },
+    {
+      "strategy_id": "S6",
+      "path": "reports\\synth\\A13_S6_STRATEGY_MANIFEST_20261206.json",
+      "sha256": "435350fad92c0951981364470fc83df0f1a7b5bd0f3ade55b682acfb730c3054"
+    },
+    {
+      "strategy_id": "S7",
+      "path": "reports\\synth\\A13_S7_STRATEGY_MANIFEST_20261206.json",
+      "sha256": "e004d49ed1403bb8beb52482f802dfea7b3c11cfd3562dd17e644f550378fcbb"
+    },
+    {
+      "strategy_id": "S8",
+      "path": "reports\\synth\\A13_S8_STRATEGY_MANIFEST_20261206.json",
+      "sha256": "71b07f1c2080f9612d42f3e26750de9ef021f7bbb3d886be56bceb7b8a83c1a0"
+    },
+    {
+      "strategy_id": "S9",
+      "path": "reports\\synth\\A13_S9_STRATEGY_MANIFEST_20261206.json",
+      "sha256": "ddcfd6673a650c1af8804fd254065a6439c69614507dfb105f6ead19b6208aab"
+    }
+  ],
+  "strategy_order": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8",
+    "S9"
+  ],
+  "entry_events": [
+    {
+      "strategy_id": "S1",
+      "status": "SYNTHETIC_FILLED",
+      "leg_count": 3,
+      "entry_fill_count": 3,
+      "reserve_krw": 400000
+    },
+    {
+      "strategy_id": "S2",
+      "status": "SYNTHETIC_FILLED",
+      "leg_count": 4,
+      "entry_fill_count": 4,
+      "reserve_krw": 800000
+    },
+    {
+      "strategy_id": "S3",
+      "status": "SYNTHETIC_FILLED",
+      "leg_count": 2,
+      "entry_fill_count": 2,
+      "reserve_krw": 250000
+    },
+    {
+      "strategy_id": "S4",
+      "status": "SKIPPED_DISABLED",
+      "order_count": 0,
+      "fill_count": 0
+    },
+    {
+      "strategy_id": "S5",
+      "status": "SYNTHETIC_FILLED",
+      "leg_count": 2,
+      "entry_fill_count": 2,
+      "reserve_krw": 400000
+    },
+    {
+      "strategy_id": "S6",
+      "status": "SYNTHETIC_FILLED",
+      "leg_count": 2,
+      "entry_fill_count": 2,
+      "reserve_krw": 607266
+    },
+    {
+      "strategy_id": "S7",
+      "status": "SYNTHETIC_FILLED",
+      "leg_count": 2,
+      "entry_fill_count": 2,
+      "reserve_krw": 250000
+    },
+    {
+      "strategy_id": "S8",
+      "status": "SYNTHETIC_FILLED",
+      "leg_count": 2,
+      "entry_fill_count": 2,
+      "reserve_krw": 250000
+    },
+    {
+      "strategy_id": "S9",
+      "status": "SYNTHETIC_FILLED",
+      "leg_count": 4,
+      "entry_fill_count": 4,
+      "reserve_krw": 1040500
+    }
+  ],
+  "close_events": [
+    {
+      "strategy_id": "S9",
+      "status": "SYNTHETIC_FILLED_FLAT",
+      "close_fill_count": 4
+    },
+    {
+      "strategy_id": "S8",
+      "status": "SYNTHETIC_FILLED_FLAT",
+      "close_fill_count": 2
+    },
+    {
+      "strategy_id": "S7",
+      "status": "SYNTHETIC_FILLED_FLAT",
+      "close_fill_count": 2
+    },
+    {
+      "strategy_id": "S6",
+      "status": "SYNTHETIC_FILLED_FLAT",
+      "close_fill_count": 2
+    },
+    {
+      "strategy_id": "S5",
+      "status": "SYNTHETIC_FILLED_FLAT",
+      "close_fill_count": 2
+    },
+    {
+      "strategy_id": "S3",
+      "status": "SYNTHETIC_FILLED_FLAT",
+      "close_fill_count": 2
+    },
+    {
+      "strategy_id": "S2",
+      "status": "SYNTHETIC_FILLED_FLAT",
+      "close_fill_count": 4
+    },
+    {
+      "strategy_id": "S1",
+      "status": "SYNTHETIC_FILLED_FLAT",
+      "close_fill_count": 3
+    }
+  ],
+  "per_strategy_results": [
+    {
+      "strategy_id": "S9",
+      "gross_pnl_krw": 80000,
+      "round_trip_fills": 8,
+      "fee_cost_krw": 1000,
+      "slippage_cost_krw": 1000,
+      "spread_cost_krw": 1000,
+      "total_cost_krw": 3000,
+      "net_pnl_krw": 77000,
+      "reserve_krw": 1040500,
+      "exit_status": "SYNTHETIC_FILLED_FLAT"
+    },
+    {
+      "strategy_id": "S8",
+      "gross_pnl_krw": 125000,
+      "round_trip_fills": 4,
+      "fee_cost_krw": 500,
+      "slippage_cost_krw": 500,
+      "spread_cost_krw": 500,
+      "total_cost_krw": 1500,
+      "net_pnl_krw": 123500,
+      "reserve_krw": 250000,
+      "exit_status": "SYNTHETIC_FILLED_FLAT"
+    },
+    {
+      "strategy_id": "S7",
+      "gross_pnl_krw": -75000,
+      "round_trip_fills": 4,
+      "fee_cost_krw": 500,
+      "slippage_cost_krw": 500,
+      "spread_cost_krw": 500,
+      "total_cost_krw": 1500,
+      "net_pnl_krw": -76500,
+      "reserve_krw": 250000,
+      "exit_status": "SYNTHETIC_FILLED_FLAT"
+    },
+    {
+      "strategy_id": "S6",
+      "gross_pnl_krw": 150000,
+      "round_trip_fills": 4,
+      "fee_cost_krw": 500,
+      "slippage_cost_krw": 500,
+      "spread_cost_krw": 500,
+      "total_cost_krw": 1500,
+      "net_pnl_krw": 148500,
+      "reserve_krw": 607266,
+      "exit_status": "SYNTHETIC_FILLED_FLAT"
+    },
+    {
+      "strategy_id": "S5",
+      "gross_pnl_krw": 50000,
+      "round_trip_fills": 4,
+      "fee_cost_krw": 500,
+      "slippage_cost_krw": 500,
+      "spread_cost_krw": 500,
+      "total_cost_krw": 1500,
+      "net_pnl_krw": 48500,
+      "reserve_krw": 400000,
+      "exit_status": "SYNTHETIC_FILLED_FLAT"
+    },
+    {
+      "strategy_id": "S3",
+      "gross_pnl_krw": 100000,
+      "round_trip_fills": 4,
+      "fee_cost_krw": 500,
+      "slippage_cost_krw": 500,
+      "spread_cost_krw": 500,
+      "total_cost_krw": 1500,
+      "net_pnl_krw": 98500,
+      "reserve_krw": 250000,
+      "exit_status": "SYNTHETIC_FILLED_FLAT"
+    },
+    {
+      "strategy_id": "S2",
+      "gross_pnl_krw": -300000,
+      "round_trip_fills": 8,
+      "fee_cost_krw": 1000,
+      "slippage_cost_krw": 1000,
+      "spread_cost_krw": 1000,
+      "total_cost_krw": 3000,
+      "net_pnl_krw": -303000,
+      "reserve_krw": 800000,
+      "exit_status": "SYNTHETIC_FILLED_FLAT"
+    },
+    {
+      "strategy_id": "S1",
+      "gross_pnl_krw": 200000,
+      "round_trip_fills": 6,
+      "fee_cost_krw": 750,
+      "slippage_cost_krw": 750,
+      "spread_cost_krw": 750,
+      "total_cost_krw": 2250,
+      "net_pnl_krw": 197750,
+      "reserve_krw": 400000,
+      "exit_status": "SYNTHETIC_FILLED_FLAT"
+    }
+  ],
+  "s4_operational_status": "DISABLED_SKIPPED_FROM_SHARED_PORTFOLIO; separately validated in isolated harness",
+  "s2_u17_status": "UNRESOLVED; synthetic scenario only",
+  "s5_d2_d8_status": "TEMPORARY_ASSUMED_SYNTHETIC_ONLY",
+  "s9_status": "VALIDATION_ONLY; no operational opt-in changed",
+  "portfolio": {
+    "active_strategies": 8,
+    "disabled_strategies": 1,
+    "peak_reserved_risk_krw": 3997766,
+    "risk_budget_krw": 5000000,
+    "risk_budget_headroom_krw": 1002234,
+    "shared_instrument_exposure": {
+      "SYNTHETIC_CONTRACT:PORTFOLIO:SHARED_CALL": 2,
+      "SYNTHETIC_CONTRACT:PORTFOLIO:S2_FOUR_LEG": 1,
+      "SYNTHETIC_CONTRACT:PORTFOLIO:S3_BASIS": 1,
+      "SYNTHETIC_CONTRACT:PORTFOLIO:S5_OPTION_PAIR": 1,
+      "SYNTHETIC_CONTRACT:PORTFOLIO:S6_INSURANCE": 1,
+      "SYNTHETIC_CONTRACT:PORTFOLIO:S7_WEEKLY": 1,
+      "SYNTHETIC_CONTRACT:PORTFOLIO:S8_MONTHLY": 1
+    },
+    "total_gross_pnl_krw": 330000,
+    "total_execution_cost_krw": 15750,
+    "total_net_pnl_krw": 314250,
+    "ending_equity_assumed_krw": 100314250,
+    "max_drawdown_krw": 303000,
+    "open_positions_after_close": 0,
+    "unique_execution_ids": 42
+  },
+  "kis_api_calls": 0,
+  "real_vts_enabled": false,
+  "live_enabled": false,
+  "real_account_enabled": false,
+  "order_submission_enabled": false,
+  "operational_config_mutated": false,
+  "account_capital_operational": null,
+  "account_risk_operational": null,
+  "limitations": [
+    "Portfolio capital, risk budget, strategy reserves, gross PnL and execution costs are synthetic assumptions, not user/account settings.",
+    "This is deterministic shared-ledger orchestration, not full production Virtual Runtime natural-signal integration.",
+    "S4 remains operational DISABLED and is omitted from shared portfolio entry.",
+    "S2 U17 remains unresolved; no synthetic assumption resolves official IV/contract authority.",
+    "S5 D2-D8 are temporary test assumptions only; S9 validation opt-in remains isolated."
+  ],
+  "verdict": "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-synthetic-shared-portfolio-ledger; S4-disabled-skipped)"
+}
