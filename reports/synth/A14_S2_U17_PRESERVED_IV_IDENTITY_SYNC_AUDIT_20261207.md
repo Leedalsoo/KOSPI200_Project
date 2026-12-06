@@ -1,4 +1,4 @@
-﻿# A14 S2 U17 — 보존 IV·Option Master·CALL/PUT 동기화 감사 (2026-12-07)
+# A14 S2 U17 — 보존 IV·Option Master·CALL/PUT 동기화 감사 (2026-12-07)
 
 ## 결론
 
@@ -80,3 +80,10 @@ No new API, token, credential, collector, or data collection was used. S2 focuse
 Evidence JSON: `reports/synth/A14_S2_U17_PRESERVED_IV_IDENTITY_SYNC_AUDIT_20261207.json`.
 
 > 실제 체결 품질, 계좌별 한도, 모의투자 동작은 실계좌·인증 없이는 입증되지 않았다. 과거 데이터 재생 결과는 미래 성과를 보장하지 않는다. 실투자 준비 판정: NOT_READY_FOR_LIVE.
+
+
+## Governing correction ? latest No.2015/2016 (2026-12-07)
+
+- The historical matrix above predates the user's No.2015 decision. S4 is now enabled only in `ISOLATED_SYNTHETIC_VALIDATION`; account/capital gates remain null/closed and shared/default runtime remains excluded. S5 D2-D8 are now user-approved for SYNTHETIC validation only under `config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json`.
+- These decisions supersede earlier S4 `DISABLED` and S5 `BLOCKED_USER_DECISION` text in this report. They do not resolve REAL_PRESERVED data sufficiency, actual fills, queue depth, account costs/margin, or Stage 5/7 approvals.
+- See `reports/synth/A14_FINAL_REMAINING_LIMITATIONS_AND_STAGE5_DRAFT_20261207.md` for the authoritative current S1-S9 matrix and Stage 5 DRAFT.

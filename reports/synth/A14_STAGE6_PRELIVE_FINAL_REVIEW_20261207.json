@@ -71,15 +71,15 @@
       "data_sufficiency": "REAL_INSUFFICIENT_ISOLATED_SYNTHETIC_ENABLED",
       "stage2": {
         "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
-        "SYNTHETIC": "PARTIAL_ISOLATED_GREEKS_AND_HEDGE_CALCULATION; no full natural-signal replay"
+        "SYNTHETIC": "PARTIAL_ISOLATED_GREEKS_HEDGE_HARNESS; natural-signal replay remains partial"
       },
       "stage3": {
         "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
-        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=isolated-Greeks-hedge-PnL-and-128-focused-tests)"
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=isolated-Greeks-hedge-PnL-and-cost-sensitivity)"
       },
       "stage4": {
         "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
-        "SYNTHETIC": "EXCLUDED_FROM_SHARED_RUNTIME_BY_USER_SCOPE; isolated S4 remains validation-enabled"
+        "SYNTHETIC": "ISOLATED_ONLY; excluded from shared/default runtime by user scope"
       },
       "recommendation": "CONTINUE_ISOLATED_SYNTHETIC; HOLD_REAL; EXCLUDE_SHARED_RUNTIME"
     },
@@ -88,15 +88,15 @@
       "data_sufficiency": "REAL_INSUFFICIENT_SYNTHETIC_POLICY_APPROVED",
       "stage2": {
         "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
-        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=user-approved-D2-D8-policy-boundary-harness; D2=10,D3=4,D5=3,D6=7,D7=5,D8=1)"
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=user-approved-D2-D8-policy-boundary-harness; D2=10,D3=4,D4=108,D5=3,D6=7,D7=5,D8=1)"
       },
       "stage3": {
         "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
-        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=108-option-premium-and-cost-sensitivity-cases)"
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=108-premium-and-cost-sensitivity-cases)"
       },
       "stage4": {
         "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
-        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-synthetic-shared-ledger; S5-user-policy-scenario)"
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=shared-ledger-user-policy-scenario)"
       },
       "recommendation": "CONTINUE_SYNTHETIC; HOLD_REAL"
     },
@@ -225,14 +225,14 @@
     {
       "id": "M-04",
       "severity": "MEDIUM",
-      "finding": "S4 Greeks, hedge identity/multiplier and marks are fixture assumptions.",
-      "impact": "S4 remains DISABLED."
+      "finding": "Actual S4 Greeks/option lots/hedge identity and fills remain unavailable; user authorized isolated synthetic validation.",
+      "impact": "S4 isolated synthetic validation enabled; shared/default/Production Runtime and real entry remain disabled."
     },
     {
       "id": "M-05",
       "severity": "MEDIUM",
-      "finding": "S5 D2-D8 production/real-market calibration remains unverified; synthetic policy values now adopted by user decision.",
-      "impact": "Synthetic policy-boundary/cost harness and shared-ledger scenario completed; no REAL_PRESERVED performance or production authorization."
+      "finding": "S5 D2-D8 synthetic policy values are user-approved; real-market calibration remains unverified.",
+      "impact": "Synthetic policy-boundary/cost validation complete; no REAL_PRESERVED performance or production authorization."
     },
     {
       "id": "M-06",
@@ -255,27 +255,21 @@
   ],
   "decision_cards": {
     "S4": {
-      "recommendation": "KEEP_ISOLATED_SYNTHETIC_ONLY",
-      "user_decision": "S4 enabled only in ISOLATED_SYNTHETIC_VALIDATION; no shared/default/Production Runtime",
-      "activation_conditions_for_non_synthetic_use": [
-        "same-session authoritative Option Master",
-        "official Greek units and event-time semantics",
-        "verified hedge contract identity/multiplier",
-        "synchronized executable bid/ask/depth and broker fills/cost",
-        "independent review",
-        "separate written approval for any later scope"
-      ]
+      "recommendation": "ISOLATED_SYNTHETIC_VALIDATION_ONLY",
+      "user_decision": "No.2015 enables S4 only in isolated synthetic validation; shared/default/Production Runtime remains excluded",
+      "capital_gate_min": null,
+      "risk_limits_available": false
     },
     "S5": {
-      "recommendation": "APPROVED_FOR_SYNTHETIC_VALIDATION_ONLY",
-      "d2_d8_policy_file": "config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json",
-      "stage2_replay_permitted": true,
+      "recommendation": "USER_APPROVED_SYNTHETIC_VALIDATION_ONLY",
+      "policy_file": "config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json",
       "production_entry_approved": false
     }
   },
   "sample_gate": {
     "minimum_completed_round_trips_per_strategy": 30,
-    "S2_completed_synthetic_stop_close_scenarios": 1,
+    "synthetic_round_trips_do_not_satisfy_real_sample_gate": true,
+    "S2_synthetic_completed_stop_close_scenarios": 1,
     "S2_full_replay_completed_round_trips": 0,
     "profitability_conclusion_allowed": false
   },
@@ -293,7 +287,8 @@
     "remaining_positions": 0,
     "S4_scope": "ISOLATED_SYNTHETIC_VALIDATION_ONLY_NOT_SHARED_RUNTIME",
     "S5_policy": "USER_APPROVED_SYNTHETIC_VALIDATION_ONLY",
-    "unique_execution_ids": 42
+    "unique_execution_ids": 42,
+    "verdict": "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-synthetic-shared-portfolio-ledger; S4-isolated-only; S5-user-policy-synthetic)"
   },
   "safety": {
     "live_api_enabled": false,
@@ -311,7 +306,8 @@
     "s5_d2_d8": "USER_APPROVED_SYNTHETIC_VALIDATION_ONLY",
     "standard_multiplier_krw": 250000,
     "mini_multiplier_krw": 50000,
-    "s9_fixture_multiplier_krw": 100000
+    "s9_fixture_multiplier_krw": 100000,
+    "stage5": "DRAFT_NOT_AUTHORIZED_TO_EXECUTE"
   },
   "independent_review": {
     "performed": false,
@@ -333,7 +329,16 @@
     "compileall": "PASS",
     "git_diff_check": "PASS",
     "active_pytest_processes": 0,
-    "output_file": "reports/synth/A14_S4_S5_STAGE4_FINAL_FULL_PYTEST_20261207.out"
+    "output_file": "reports/synth/A14_S2_S5_S4_FOCUSED_REVALIDATION_20261207.out",
+    "focused_s4_s5_followup_passed": 46,
+    "focused_s4_s5_followup_failed": 0,
+    "focused_s4_s5_followup_skipped": 0,
+    "focused_s2_s4_s5_passed": 656,
+    "focused_s2_s4_s5_failed": 0,
+    "focused_s2_s4_s5_skipped": 0,
+    "focused_s2_s4_s5_duration_seconds": 40.54,
+    "focused_s4_isolated_profile_passed": 46,
+    "focused_s4_isolated_profile_failed": 0
   },
   "follow_up_validation": {
     "notion_decision": "No.2015",
@@ -362,6 +367,18 @@
       "remaining_positions": 0,
       "verdict": "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-synthetic-shared-portfolio-ledger; S4-isolated-only; S5-user-policy-synthetic)"
     },
-    "commit": "7d84953299e11b98b631ae430124d0c4a0c2c5fb"
-  }
+    "commit": "7d84953299e11b98b631ae430124d0c4a0c2c5fb",
+    "s4_additional_isolated_profile_tests": 46,
+    "notion_authority": "No.2015 and No.2016 supersede older S4-disabled/S5-pending entries"
+  },
+  "stage5": {
+    "status": "DRAFT_NOT_AUTHORIZED_TO_EXECUTE",
+    "document": "docs/A14_STAGE5_REAL_VTS_PREPARATION_DRAFT_20261206.md",
+    "public_demo_order_tr": "VTTO1101U",
+    "ws_option_trade_and_orderbook_mock_support": "PUBLIC_SAMPLE_MARKS_LIVE_ONLY_MOCK_UNSUPPORTED",
+    "api_calls_made": false,
+    "credentials_accessed": false,
+    "orders_submitted": false
+  },
+  "current_report": "reports/synth/A14_FINAL_REMAINING_LIMITATIONS_AND_STAGE5_DRAFT_20261207.md"
 }

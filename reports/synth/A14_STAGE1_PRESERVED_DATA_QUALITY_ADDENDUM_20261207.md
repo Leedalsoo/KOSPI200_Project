@@ -1,4 +1,4 @@
-﻿# A14 Stage 1 — 보존 데이터 품질 보강 및 S6/S9 호가 진단 (2026-12-07)
+# A14 Stage 1 — 보존 데이터 품질 보강 및 S6/S9 호가 진단 (2026-12-07)
 
 ## 범위 및 안전
 
@@ -145,3 +145,10 @@ These criteria are fixed before the next formal Stage 2–4 run; exploratory sna
 - Earlier blanket Stage 2–4 BLOCKED statements in the 2026-12-06 audit are superseded for synthetic validation by the 2026-12-07 strategy-specific reports; real-data blockers remain in force.
 
 - Final A14 validation: pytest 2,130 passed / 0 failed / 0 errors / 0 skipped (249.28s); compileall PASS; git diff --check PASS. Stage 6 review package: reports/synth/A14_STAGE6_PRELIVE_FINAL_REVIEW_20261207.md.
+
+
+## Governing correction ? latest No.2015/2016 (2026-12-07)
+
+- The historical matrix above predates the user's No.2015 decision. S4 is now enabled only in `ISOLATED_SYNTHETIC_VALIDATION`; account/capital gates remain null/closed and shared/default runtime remains excluded. S5 D2-D8 are now user-approved for SYNTHETIC validation only under `config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json`.
+- These decisions supersede earlier S4 `DISABLED` and S5 `BLOCKED_USER_DECISION` text in this report. They do not resolve REAL_PRESERVED data sufficiency, actual fills, queue depth, account costs/margin, or Stage 5/7 approvals.
+- See `reports/synth/A14_FINAL_REMAINING_LIMITATIONS_AND_STAGE5_DRAFT_20261207.md` for the authoritative current S1-S9 matrix and Stage 5 DRAFT.

@@ -1,4 +1,4 @@
-﻿# A14 S6/S9 Stage 2–4 actual-data adjudication and synthetic validation (2026-12-07)
+# A14 S6/S9 Stage 2–4 actual-data adjudication and synthetic validation (2026-12-07)
 
 ## Scope
 
@@ -76,3 +76,10 @@ Continue Stage 2–4 synthetic validation and reuse verified evidence in this fi
 - `py -3.14 -m compileall -q core application verification`: PASS.
 - `git diff --check`: PASS.
 - No production strategy/runtime source changed. Root checkout remains at `d21f6ab3450b58f03627feee05455cef1afd1cf6`, status count 211; preserved without modification.
+
+
+## Governing correction ? latest No.2015/2016 (2026-12-07)
+
+- The historical matrix above predates the user's No.2015 decision. S4 is now enabled only in `ISOLATED_SYNTHETIC_VALIDATION`; account/capital gates remain null/closed and shared/default runtime remains excluded. S5 D2-D8 are now user-approved for SYNTHETIC validation only under `config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json`.
+- These decisions supersede earlier S4 `DISABLED` and S5 `BLOCKED_USER_DECISION` text in this report. They do not resolve REAL_PRESERVED data sufficiency, actual fills, queue depth, account costs/margin, or Stage 5/7 approvals.
+- See `reports/synth/A14_FINAL_REMAINING_LIMITATIONS_AND_STAGE5_DRAFT_20261207.md` for the authoritative current S1-S9 matrix and Stage 5 DRAFT.

@@ -1,3 +1,16 @@
+# A14 CURRENT GOVERNING STATUS ? 2026-12-07
+
+- Authority: latest user decisions No.2015/2016. S4 is enabled only in `ISOLATED_SYNTHETIC_VALIDATION`; shared/default/Production Runtime, REAL_VTS, Live and order submission remain disabled. Account/capital gates remain null/closed.
+- S5 D2-D8 are user-approved for SYNTHETIC validation only. Policy source: `config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json`; no production authorization.
+- Stage 2-4 synthetic evidence is strategy-scoped and separate from REAL_PRESERVED. Stage 4 shared ledger: 8 strategies, S4 excluded; peak reserve 3,997,766/5,000,000 KRW, net 314,250 KRW, max DD 303,000 KRW, 42 IDs, flat (SYNTHETIC_ACCOUNT only).
+- Focused S4/S5/isolated profiles: 128 + 46 passed; combined S2/S4/S5 regression: 656 passed. Full pytest at current code baseline: 2,134 passed / 0 failed / 0 errors / 0 skipped (240.66s). Compileall and diff-check PASS.
+- Stage 5: `docs/A14_STAGE5_REAL_VTS_PREPARATION_DRAFT_20261206.md` ? DRAFT / NOT AUTHORIZED TO EXECUTE. Public KIS sample documents demo REST order TR VTTO1101U, but WS H0IOCNT0/H0IOASP0 is marked live-only/mock-unsupported. No API/auth/account/order actions performed.
+- Remaining: S2 U17 contract/source/time/IV discrepancy; actual broker fills=0; continuous real depth/queue; account-specific fees/margin; official S9 close/open lineage; independent external review. 30 completed round trips per strategy not met; no PnL/profitability conclusion.
+- `operational_config_mutated=false`; account capital/risk null; `new_pairs_allowed=0`; `NOT_READY_FOR_LIVE`. Stage 5 and 7 await separate written approval.
+- Full strategy matrix and remaining limitations: `reports/synth/A14_FINAL_REMAINING_LIMITATIONS_AND_STAGE5_DRAFT_20261207.md`.
+
+---
+
 # A14 latest user decision ? 2026-12-07 (supersedes earlier pending/disabled notes)
 
 - Notion No.2015 is the latest user decision: S4 enabled only in `ISOLATED_SYNTHETIC_VALIDATION`; S5 D2-D8 policy values approved for SYNTHETIC validation only.
