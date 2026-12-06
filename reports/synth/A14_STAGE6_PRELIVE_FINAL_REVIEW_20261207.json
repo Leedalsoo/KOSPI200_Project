@@ -1,341 +1,367 @@
-﻿{
-    "report_id":  "A14_STAGE6_PRELIVE_FINAL_REVIEW_20261207",
-    "date":  "2026-12-07",
-    "verdict":  "NOT_READY_FOR_LIVE",
-    "stages":  {
-                   "1":  "COMPLETED_WITH_PARTIAL_QUALITY_VERDICTS",
-                   "2":  "COMPLETED_BY_REAL_BLOCKED_AND_SYNTHETIC_SCOPE_ADJUDICATION",
-                   "3":  "COMPLETED_BY_REAL_BLOCKED_AND_SYNTHETIC_SCOPE_ADJUDICATION",
-                   "4":  "COMPLETED_BY_REAL_BLOCKED_AND_SYNTHETIC_SCOPE_ADJUDICATION",
-                   "5":  "DRAFT_NOT_AUTHORIZED_TO_EXECUTE",
-                   "6":  "COMPLETED_REVIEW_PACKAGE_READY_FOR_INDEPENDENT_REVIEW",
-                   "7":  "SEPARATE_WRITTEN_APPROVAL_GATE_NOT_EXECUTED"
-               },
-    "strategy_matrix":  [
-                            {
-                                "strategy":  "S1",
-                                "data_sufficiency":  "INSUFFICIENT",
-                                "stage2":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=A8-R2-bounded-1-entry-3-entry-3-close-fills)",
-                                               "PnL":  "PSB_UNVERIFIED"
-                                           },
-                                "stage3":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=27-cost-cases; max-round-trip-15000-KRW)"
-                                           },
-                                "stage4":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-shared-ledger)"
-                                           },
-                                "recommendation":  "CONTINUE_SYNTHETIC; HOLD_REAL"
-                            },
-                            {
-                                "strategy":  "S2",
-                                "data_sufficiency":  "INSUFFICIENT_U17",
-                                "stage2":  {
-                                               "REAL_PRESERVED":  "BLOCKED_U17",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=2072-events-entry-path-and-U18-stop-close-stress)",
-                                               "PnL":  "PSB_UNVERIFIED(1/30-round-trips)"
-                                           },
-                                "stage3":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=27-cost-cases; max-round-trip-20000-KRW)"
-                                           },
-                                "stage4":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-shared-ledger)"
-                                           },
-                                "recommendation":  "HOLD_UNTIL_U17_RESOLVED"
-                            },
-                            {
-                                "strategy":  "S3",
-                                "data_sufficiency":  "INSUFFICIENT",
-                                "stage2":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=486-basis-cash-proxy-cases; no-natural-signal-historical-replay)",
-                                               "PnL":  "PSB_UNVERIFIED"
-                                           },
-                                "stage3":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=486-cases; 324-positive-162-negative)"
-                                           },
-                                "stage4":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-shared-ledger)"
-                                           },
-                                "recommendation":  "CONTINUE_SYNTHETIC; HOLD_REAL"
-                            },
-                            {
-                                "strategy":  "S4",
-                                "data_sufficiency":  "INSUFFICIENT_DISABLED",
-                                "stage2":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DISABLED",
-                                               "SYNTHETIC":  "NOT_RUN_ISOLATED_ONLY"
-                                           },
-                                "stage3":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DISABLED",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=isolated-Greeks-hedge-PnL-sensitivity)"
-                                           },
-                                "stage4":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DISABLED",
-                                               "SYNTHETIC":  "EXCLUDED_DISABLED"
-                                           },
-                                "recommendation":  "EXCLUDE_KEEP_DISABLED"
-                            },
-                            {
-                                "strategy":  "S5",
-                                "data_sufficiency":  "INSUFFICIENT_USER_DECISION",
-                                "stage2":  {
-                                               "REAL_PRESERVED":  "BLOCKED_USER_DECISION",
-                                               "SYNTHETIC":  "NOT_RUN_D2_D8_DECISION_REQUIRED"
-                                           },
-                                "stage3":  {
-                                               "REAL_PRESERVED":  "BLOCKED_USER_DECISION",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=108-assumed-synthetic-boundary-cost-cases)"
-                                           },
-                                "stage4":  {
-                                               "REAL_PRESERVED":  "BLOCKED_USER_DECISION",
-                                               "SYNTHETIC":  "HELD"
-                                           },
-                                "recommendation":  "HOLD_FOR_USER_D2_D8_DECISION"
-                            },
-                            {
-                                "strategy":  "S6",
-                                "data_sufficiency":  "INSUFFICIENT",
-                                "stage2":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=59475-events-4-signals-4-fills-flat)",
-                                               "PnL":  "PSB_UNVERIFIED"
-                                           },
-                                "stage3":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=12-regime-stress-cost-boundaries; reserve-607266-KRW)"
-                                           },
-                                "stage4":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-shared-ledger)"
-                                           },
-                                "recommendation":  "CONTINUE_SYNTHETIC; HOLD_REAL"
-                            },
-                            {
-                                "strategy":  "S7",
-                                "data_sufficiency":  "INSUFFICIENT",
-                                "stage2":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=6-signals-8-fills-0-rejects)",
-                                               "PnL":  "PSB_UNVERIFIED"
-                                           },
-                                "stage3":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=27-cost-cases; max-round-trip-10000-KRW)"
-                                           },
-                                "stage4":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-shared-ledger)"
-                                           },
-                                "recommendation":  "CONTINUE_SYNTHETIC; HOLD_REAL"
-                            },
-                            {
-                                "strategy":  "S8",
-                                "data_sufficiency":  "INSUFFICIENT",
-                                "stage2":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=NORMAL-HIGH_VOL-216-events-2-fills-each)",
-                                               "PnL":  "PSB_UNVERIFIED"
-                                           },
-                                "stage3":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=27-cost-cases; max-round-trip-10000-KRW)"
-                                           },
-                                "stage4":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-shared-ledger)"
-                                           },
-                                "recommendation":  "CONTINUE_SYNTHETIC; HOLD_REAL"
-                            },
-                            {
-                                "strategy":  "S9",
-                                "data_sufficiency":  "INSUFFICIENT",
-                                "stage2":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=23332-index-observations-two-46668-event-overlay-branches-4-fills-each-flat)",
-                                               "PnL":  "PSB_UNVERIFIED"
-                                           },
-                                "stage3":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=12-regime-stress-cost-boundaries; reserve-1040500-KRW)"
-                                           },
-                                "stage4":  {
-                                               "REAL_PRESERVED":  "BLOCKED_DATA_INSUFFICIENT",
-                                               "SYNTHETIC":  "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-shared-ledger)"
-                                           },
-                                "recommendation":  "CONTINUE_SYNTHETIC; HOLD_REAL"
-                            }
-                        ],
-    "defect_register":  [
-                            {
-                                "id":  "H-01",
-                                "severity":  "HIGH",
-                                "finding":  "Actual broker order/fill/execution identity count is zero.",
-                                "impact":  "No actual execution quality or realized PnL proof."
-                            },
-                            {
-                                "id":  "H-02",
-                                "severity":  "HIGH",
-                                "finding":  "Canonical real orderbook depth quantities are null in 2,072 rows; accepted quantities are synthetic.",
-                                "impact":  "No actual queue/depth/fillability proof."
-                            },
-                            {
-                                "id":  "H-03",
-                                "severity":  "HIGH",
-                                "finding":  "VTS-labelled H0IOCNT0/H0IOASP0 preserved path conflicts with official KIS sample marked live-only/mock-unsupported.",
-                                "impact":  "Market environment not certified."
-                            },
-                            {
-                                "id":  "H-04",
-                                "severity":  "HIGH",
-                                "finding":  "S2 REST/WS contract chain disjoint; no same-session Master; underlying anchor mismatch 101.82 points.",
-                                "impact":  "BLOCKED_U17."
-                            },
-                            {
-                                "id":  "H-05",
-                                "severity":  "HIGH",
-                                "finding":  "S9 official previous-close/next-open lineage unresolved.",
-                                "impact":  "S9 real signal/PnL validation blocked."
-                            },
-                            {
-                                "id":  "M-01",
-                                "severity":  "MEDIUM",
-                                "finding":  "IV numeric unit/annualization and BSOP_HOUR event-time/timezone/CALL-PUT skew unresolved.",
-                                "impact":  "No IV scaling or pair-gate changes."
-                            },
-                            {
-                                "id":  "M-02",
-                                "severity":  "MEDIUM",
-                                "finding":  "Actual fees/tax/margin/slippage-to-fill/queue/ACK latency unavailable.",
-                                "impact":  "Synthetic costs are not operational values."
-                            },
-                            {
-                                "id":  "M-03",
-                                "severity":  "MEDIUM",
-                                "finding":  "Same-session expiry/strike/calendar/master mapping incomplete; 2026-10-01 sidecar absent.",
-                                "impact":  "Affected windows remain PARTIAL."
-                            },
-                            {
-                                "id":  "M-04",
-                                "severity":  "MEDIUM",
-                                "finding":  "S4 Greeks, hedge identity/multiplier and marks are fixture assumptions.",
-                                "impact":  "S4 remains DISABLED."
-                            },
-                            {
-                                "id":  "M-05",
-                                "severity":  "MEDIUM",
-                                "finding":  "S5 D2-D8 user decisions unset.",
-                                "impact":  "No Stage 2 replay or production policy."
-                            },
-                            {
-                                "id":  "M-06",
-                                "severity":  "MEDIUM",
-                                "finding":  "2026-10-12/13 REST manifest collector state disagrees with raw row counts.",
-                                "impact":  "Collector/raw lineage reconciliation required."
-                            },
-                            {
-                                "id":  "M-07",
-                                "severity":  "MEDIUM",
-                                "finding":  "S2 synthetic stop stress realized loss overshot test-only -0.40 trigger under discrete adverse quote shock.",
-                                "impact":  "Gap-risk observation; not a hard stop-loss cap or production defect."
-                            },
-                            {
-                                "id":  "L-01",
-                                "severity":  "LOW",
-                                "finding":  "Historical inventory delta 54 files / 144,971,797 bytes without path-level baseline.",
-                                "impact":  "No deletion conclusion; reconcile only with baseline evidence."
-                            }
-                        ],
-    "decision_cards":  {
-                           "S4":  {
-                                      "recommendation":  "KEEP_DISABLED",
-                                      "activation_conditions":  [
-                                                                    "same-session authoritative Option Master",
-                                                                    "official Greek units and event-time semantics",
-                                                                    "verified hedge identity/multiplier",
-                                                                    "synchronized executable bid/ask/depth and broker fills/cost",
-                                                                    "independent review",
-                                                                    "separate written user approval"
-                                                                ]
-                                  },
-                           "S5":  {
-                                      "recommendation":  "HOLD_FOR_USER_DECISION",
-                                      "d2_d8":  [
-                                                    "D2 gap direction",
-                                                    "D3 pre-advance hedge",
-                                                    "D4 premium PnL/cost",
-                                                    "D5 whipsaw/idempotency",
-                                                    "D6 session boundary",
-                                                    "D7 quote freshness/spread",
-                                                    "D8 restart reconciliation"
-                                                ],
-                                      "stage2_replay_permitted":  false
-                                  }
-                       },
-    "sample_gate":  {
-                        "minimum_completed_round_trips_per_strategy":  30,
-                        "S2_completed_synthetic_stop_close_scenarios":  1,
-                        "S2_full_replay_completed_round_trips":  0,
-                        "profitability_conclusion_allowed":  false
-                    },
-    "stage4_shared_ledger":  {
-                                 "provenance":  "SYNTHETIC_ACCOUNT",
-                                 "active_strategies":  8,
-                                 "S4_skipped":  true,
-                                 "peak_reserve_krw":  3997766,
-                                 "synthetic_budget_krw":  5000000,
-                                 "gross_pnl_krw":  330000,
-                                 "costs_krw":  15750,
-                                 "net_pnl_krw":  314250,
-                                 "max_drawdown_krw":  303000,
-                                 "execution_ids":  42,
-                                 "remaining_positions":  0
-                             },
-    "safety":  {
-                   "live_api_enabled":  false,
-                   "real_vts_api_enabled":  false,
-                   "order_submission_enabled":  false,
-                   "new_api_calls":  false,
-                   "new_collection":  false,
-                   "credentials_or_env_accessed":  false,
-                   "scheduler_executed":  false,
-                   "operational_config_mutated":  false,
-                   "account_capital":  null,
-                   "account_risk_limits":  null,
-                   "new_pairs":  0,
-                   "s4":  "DISABLED",
-                   "s5_d2_d8":  "USER_DECISION_PENDING",
-                   "standard_multiplier_krw":  250000,
-                   "mini_multiplier_krw":  50000,
-                   "s9_fixture_multiplier_krw":  100000
-               },
-    "independent_review":  {
-                               "performed":  false,
-                               "chatgpt_self_review_is_independent":  false,
-                               "package_includes":  [
-                                                        "scope",
-                                                        "assumptions",
-                                                        "reproduction commands",
-                                                        "defect register",
-                                                        "evidence references"
-                                                    ]
-                           },
-    "final_regression":  {
-                             "full_pytest_passed":  2130,
-                             "full_pytest_failed":  0,
-                             "full_pytest_errors":  0,
-                             "full_pytest_skipped":  0,
-                             "full_pytest_duration_seconds":  249.28,
-                             "compileall":  "PASS",
-                             "git_diff_check":  "PASS",
-                             "active_pytest_processes":  0,
-                             "output_file":  "reports/synth/A14_FINAL_FULL_PYTEST_20261207.out"
-                         }
+{
+  "report_id": "A14_STAGE6_PRELIVE_FINAL_REVIEW_20261207",
+  "date": "2026-12-07",
+  "verdict": "NOT_READY_FOR_LIVE",
+  "stages": {
+    "1": "COMPLETED_WITH_PARTIAL_QUALITY_VERDICTS",
+    "2": "COMPLETED_BY_REAL_BLOCKED_AND_SYNTHETIC_SCOPE_ADJUDICATION",
+    "3": "COMPLETED_BY_REAL_BLOCKED_AND_SYNTHETIC_SCOPE_ADJUDICATION",
+    "4": "COMPLETED_BY_REAL_BLOCKED_AND_SYNTHETIC_SCOPE_ADJUDICATION",
+    "5": "DRAFT_NOT_AUTHORIZED_TO_EXECUTE",
+    "6": "COMPLETED_REVIEW_PACKAGE_READY_FOR_INDEPENDENT_REVIEW",
+    "7": "SEPARATE_WRITTEN_APPROVAL_GATE_NOT_EXECUTED"
+  },
+  "strategy_matrix": [
+    {
+      "strategy": "S1",
+      "data_sufficiency": "INSUFFICIENT",
+      "stage2": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=A8-R2-bounded-1-entry-3-entry-3-close-fills)",
+        "PnL": "PSB_UNVERIFIED"
+      },
+      "stage3": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=27-cost-cases; max-round-trip-15000-KRW)"
+      },
+      "stage4": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-shared-ledger)"
+      },
+      "recommendation": "CONTINUE_SYNTHETIC; HOLD_REAL"
+    },
+    {
+      "strategy": "S2",
+      "data_sufficiency": "INSUFFICIENT_U17",
+      "stage2": {
+        "REAL_PRESERVED": "BLOCKED_U17",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=2072-events-entry-path-and-U18-stop-close-stress)",
+        "PnL": "PSB_UNVERIFIED(1/30-round-trips)"
+      },
+      "stage3": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=27-cost-cases; max-round-trip-20000-KRW)"
+      },
+      "stage4": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-shared-ledger)"
+      },
+      "recommendation": "HOLD_UNTIL_U17_RESOLVED"
+    },
+    {
+      "strategy": "S3",
+      "data_sufficiency": "INSUFFICIENT",
+      "stage2": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=486-basis-cash-proxy-cases; no-natural-signal-historical-replay)",
+        "PnL": "PSB_UNVERIFIED"
+      },
+      "stage3": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=486-cases; 324-positive-162-negative)"
+      },
+      "stage4": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-shared-ledger)"
+      },
+      "recommendation": "CONTINUE_SYNTHETIC; HOLD_REAL"
+    },
+    {
+      "strategy": "S4",
+      "data_sufficiency": "REAL_INSUFFICIENT_ISOLATED_SYNTHETIC_ENABLED",
+      "stage2": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "PARTIAL_ISOLATED_GREEKS_AND_HEDGE_CALCULATION; no full natural-signal replay"
+      },
+      "stage3": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=isolated-Greeks-hedge-PnL-and-128-focused-tests)"
+      },
+      "stage4": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "EXCLUDED_FROM_SHARED_RUNTIME_BY_USER_SCOPE; isolated S4 remains validation-enabled"
+      },
+      "recommendation": "CONTINUE_ISOLATED_SYNTHETIC; HOLD_REAL; EXCLUDE_SHARED_RUNTIME"
+    },
+    {
+      "strategy": "S5",
+      "data_sufficiency": "REAL_INSUFFICIENT_SYNTHETIC_POLICY_APPROVED",
+      "stage2": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=user-approved-D2-D8-policy-boundary-harness; D2=10,D3=4,D5=3,D6=7,D7=5,D8=1)"
+      },
+      "stage3": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=108-option-premium-and-cost-sensitivity-cases)"
+      },
+      "stage4": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-synthetic-shared-ledger; S5-user-policy-scenario)"
+      },
+      "recommendation": "CONTINUE_SYNTHETIC; HOLD_REAL"
+    },
+    {
+      "strategy": "S6",
+      "data_sufficiency": "INSUFFICIENT",
+      "stage2": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=59475-events-4-signals-4-fills-flat)",
+        "PnL": "PSB_UNVERIFIED"
+      },
+      "stage3": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=12-regime-stress-cost-boundaries; reserve-607266-KRW)"
+      },
+      "stage4": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-shared-ledger)"
+      },
+      "recommendation": "CONTINUE_SYNTHETIC; HOLD_REAL"
+    },
+    {
+      "strategy": "S7",
+      "data_sufficiency": "INSUFFICIENT",
+      "stage2": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=6-signals-8-fills-0-rejects)",
+        "PnL": "PSB_UNVERIFIED"
+      },
+      "stage3": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=27-cost-cases; max-round-trip-10000-KRW)"
+      },
+      "stage4": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-shared-ledger)"
+      },
+      "recommendation": "CONTINUE_SYNTHETIC; HOLD_REAL"
+    },
+    {
+      "strategy": "S8",
+      "data_sufficiency": "INSUFFICIENT",
+      "stage2": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=NORMAL-HIGH_VOL-216-events-2-fills-each)",
+        "PnL": "PSB_UNVERIFIED"
+      },
+      "stage3": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=27-cost-cases; max-round-trip-10000-KRW)"
+      },
+      "stage4": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-shared-ledger)"
+      },
+      "recommendation": "CONTINUE_SYNTHETIC; HOLD_REAL"
+    },
+    {
+      "strategy": "S9",
+      "data_sufficiency": "INSUFFICIENT",
+      "stage2": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=23332-index-observations-two-46668-event-overlay-branches-4-fills-each-flat)",
+        "PnL": "PSB_UNVERIFIED"
+      },
+      "stage3": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=12-regime-stress-cost-boundaries; reserve-1040500-KRW)"
+      },
+      "stage4": {
+        "REAL_PRESERVED": "BLOCKED_DATA_INSUFFICIENT",
+        "SYNTHETIC": "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-shared-ledger)"
+      },
+      "recommendation": "CONTINUE_SYNTHETIC; HOLD_REAL"
+    }
+  ],
+  "defect_register": [
+    {
+      "id": "H-01",
+      "severity": "HIGH",
+      "finding": "Actual broker order/fill/execution identity count is zero.",
+      "impact": "No actual execution quality or realized PnL proof."
+    },
+    {
+      "id": "H-02",
+      "severity": "HIGH",
+      "finding": "Canonical real orderbook depth quantities are null in 2,072 rows; accepted quantities are synthetic.",
+      "impact": "No actual queue/depth/fillability proof."
+    },
+    {
+      "id": "H-03",
+      "severity": "HIGH",
+      "finding": "VTS-labelled H0IOCNT0/H0IOASP0 preserved path conflicts with official KIS sample marked live-only/mock-unsupported.",
+      "impact": "Market environment not certified."
+    },
+    {
+      "id": "H-04",
+      "severity": "HIGH",
+      "finding": "S2 REST/WS contract chain disjoint; no same-session Master; underlying anchor mismatch 101.82 points.",
+      "impact": "BLOCKED_U17."
+    },
+    {
+      "id": "H-05",
+      "severity": "HIGH",
+      "finding": "S9 official previous-close/next-open lineage unresolved.",
+      "impact": "S9 real signal/PnL validation blocked."
+    },
+    {
+      "id": "M-01",
+      "severity": "MEDIUM",
+      "finding": "IV numeric unit/annualization and BSOP_HOUR event-time/timezone/CALL-PUT skew unresolved.",
+      "impact": "No IV scaling or pair-gate changes."
+    },
+    {
+      "id": "M-02",
+      "severity": "MEDIUM",
+      "finding": "Actual fees/tax/margin/slippage-to-fill/queue/ACK latency unavailable.",
+      "impact": "Synthetic costs are not operational values."
+    },
+    {
+      "id": "M-03",
+      "severity": "MEDIUM",
+      "finding": "Same-session expiry/strike/calendar/master mapping incomplete; 2026-10-01 sidecar absent.",
+      "impact": "Affected windows remain PARTIAL."
+    },
+    {
+      "id": "M-04",
+      "severity": "MEDIUM",
+      "finding": "S4 Greeks, hedge identity/multiplier and marks are fixture assumptions.",
+      "impact": "S4 remains DISABLED."
+    },
+    {
+      "id": "M-05",
+      "severity": "MEDIUM",
+      "finding": "S5 D2-D8 production/real-market calibration remains unverified; synthetic policy values now adopted by user decision.",
+      "impact": "Synthetic policy-boundary/cost harness and shared-ledger scenario completed; no REAL_PRESERVED performance or production authorization."
+    },
+    {
+      "id": "M-06",
+      "severity": "MEDIUM",
+      "finding": "2026-10-12/13 REST manifest collector state disagrees with raw row counts.",
+      "impact": "Collector/raw lineage reconciliation required."
+    },
+    {
+      "id": "M-07",
+      "severity": "MEDIUM",
+      "finding": "S2 synthetic stop stress realized loss overshot test-only -0.40 trigger under discrete adverse quote shock.",
+      "impact": "Gap-risk observation; not a hard stop-loss cap or production defect."
+    },
+    {
+      "id": "L-01",
+      "severity": "LOW",
+      "finding": "Historical inventory delta 54 files / 144,971,797 bytes without path-level baseline.",
+      "impact": "No deletion conclusion; reconcile only with baseline evidence."
+    }
+  ],
+  "decision_cards": {
+    "S4": {
+      "recommendation": "KEEP_ISOLATED_SYNTHETIC_ONLY",
+      "user_decision": "S4 enabled only in ISOLATED_SYNTHETIC_VALIDATION; no shared/default/Production Runtime",
+      "activation_conditions_for_non_synthetic_use": [
+        "same-session authoritative Option Master",
+        "official Greek units and event-time semantics",
+        "verified hedge contract identity/multiplier",
+        "synchronized executable bid/ask/depth and broker fills/cost",
+        "independent review",
+        "separate written approval for any later scope"
+      ]
+    },
+    "S5": {
+      "recommendation": "APPROVED_FOR_SYNTHETIC_VALIDATION_ONLY",
+      "d2_d8_policy_file": "config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json",
+      "stage2_replay_permitted": true,
+      "production_entry_approved": false
+    }
+  },
+  "sample_gate": {
+    "minimum_completed_round_trips_per_strategy": 30,
+    "S2_completed_synthetic_stop_close_scenarios": 1,
+    "S2_full_replay_completed_round_trips": 0,
+    "profitability_conclusion_allowed": false
+  },
+  "stage4_shared_ledger": {
+    "provenance": "SYNTHETIC_ACCOUNT",
+    "active_strategies": 8,
+    "S4_skipped": true,
+    "peak_reserve_krw": 3997766,
+    "synthetic_budget_krw": 5000000,
+    "gross_pnl_krw": 330000,
+    "costs_krw": 15750,
+    "net_pnl_krw": 314250,
+    "max_drawdown_krw": 303000,
+    "execution_ids": 42,
+    "remaining_positions": 0,
+    "S4_scope": "ISOLATED_SYNTHETIC_VALIDATION_ONLY_NOT_SHARED_RUNTIME",
+    "S5_policy": "USER_APPROVED_SYNTHETIC_VALIDATION_ONLY",
+    "unique_execution_ids": 42
+  },
+  "safety": {
+    "live_api_enabled": false,
+    "real_vts_api_enabled": false,
+    "order_submission_enabled": false,
+    "new_api_calls": false,
+    "new_collection": false,
+    "credentials_or_env_accessed": false,
+    "scheduler_executed": false,
+    "operational_config_mutated": false,
+    "account_capital": null,
+    "account_risk_limits": null,
+    "new_pairs": 0,
+    "s4": "ISOLATED_SYNTHETIC_VALIDATION_ONLY",
+    "s5_d2_d8": "USER_APPROVED_SYNTHETIC_VALIDATION_ONLY",
+    "standard_multiplier_krw": 250000,
+    "mini_multiplier_krw": 50000,
+    "s9_fixture_multiplier_krw": 100000
+  },
+  "independent_review": {
+    "performed": false,
+    "chatgpt_self_review_is_independent": false,
+    "package_includes": [
+      "scope",
+      "assumptions",
+      "reproduction commands",
+      "defect register",
+      "evidence references"
+    ]
+  },
+  "final_regression": {
+    "full_pytest_passed": 2134,
+    "full_pytest_failed": 0,
+    "full_pytest_errors": 0,
+    "full_pytest_skipped": 0,
+    "full_pytest_duration_seconds": 240.66,
+    "compileall": "PASS",
+    "git_diff_check": "PASS",
+    "active_pytest_processes": 0,
+    "output_file": "reports/synth/A14_S4_S5_STAGE4_FINAL_FULL_PYTEST_20261207.out"
+  },
+  "follow_up_validation": {
+    "notion_decision": "No.2015",
+    "s4_focused_tests": 128,
+    "s5_cases": {
+      "D2": 10,
+      "D3": 4,
+      "D4_cost": 108,
+      "D5": 3,
+      "D6": 7,
+      "D7": 5,
+      "D8": 1
+    },
+    "s5_positive_cost_cases": 54,
+    "s5_negative_cost_cases": 53,
+    "stage4_portfolio": {
+      "active_strategies": 8,
+      "S4_shared_runtime": "EXCLUDED_BY_USER_SCOPE",
+      "peak_reserve_krw": 3997766,
+      "synthetic_budget_krw": 5000000,
+      "gross_pnl_krw": 330000,
+      "costs_krw": 15750,
+      "net_pnl_krw": 314250,
+      "max_drawdown_krw": 303000,
+      "execution_ids": 42,
+      "remaining_positions": 0,
+      "verdict": "VALIDATION_ONLY_PASS(scope=S1-S9-sequential-synthetic-shared-portfolio-ledger; S4-isolated-only; S5-user-policy-synthetic)"
+    },
+    "commit": "7d84953299e11b98b631ae430124d0c4a0c2c5fb"
+  }
 }

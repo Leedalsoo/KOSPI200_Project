@@ -6,8 +6,11 @@
 - This supersedes prior A14 statements that S4 remained DISABLED and S5 D2-D8 awaited user decision. It does not resolve S2 U17 or actual broker fill/depth/account fee/margin evidence. `NOT_READY_FOR_LIVE` remains.
 - No Zone C actions; no API/auth/token/.env/REAL_VTS/live/account/order/new collection/scheduler/operational setting changes. Account capital and KRW risk remain null/fail-closed; `operational_config_mutated=false`.
 
-- Follow-up verification (2026-12-07): S4/S5 focused set 128 passed / 0 failed / 0 skipped; S5 D2-D8 boundary/cost cases 10+4+108+3+7+5+1; final full pytest 2,134 passed / 0 failed / 0 errors / 0 skipped (239.43s). `compileall` and `git diff --check` PASS.
+- Follow-up verification (2026-12-07): S4/S5 focused set 128 passed / 0 failed / 0 skipped; S5 D2-D8 boundary/cost cases 10+4+108+3+7+5+1; final full pytest 2,134 passed / 0 failed / 0 errors / 0 skipped (240.66s). `compileall` and `git diff --check` PASS.
 - S5 runner reads the approved policy JSON directly and writes a separate `A14_S5_D2_D8_POLICY_BASELINE_20261207.json`; previous S5/portfolio evidence is preserved. S4 enabled object remains isolated with null/closed capital-risk gates. Detailed report: `reports/synth/A14_S4_S5_STAGE2_4_USER_POLICY_VALIDATION_20261207.md`.
+
+- Stage 4 follow-up: sequential S1-S9 synthetic shared-ledger rerun now anchors S5 to the user-approved policy output; S4 remains isolated and excluded from shared/default runtime. 8 active shared strategies, peak reserve 3,997,766/5,000,000 KRW, gross 330,000, costs 15,750, net 314,250, max DD 303,000, 42 execution IDs, flat. SYNTHETIC_ACCOUNT only.
+- Stage 4 verdict: `VALIDATION_ONLY_PASS(scope=S1-S9-sequential-synthetic-shared-portfolio-ledger; S4-isolated-only; S5-user-policy-synthetic)`. This is not actual strategy PnL or broker-fill proof.
 
 ---
 

@@ -1,6 +1,6 @@
 # A14 S1-S9 Sequential Synthetic Portfolio (2026-12-07)
 
-- Verdict: `VALIDATION_ONLY_PASS(scope=S1-S9-sequential-synthetic-shared-portfolio-ledger; S4-disabled-skipped)`
+- Verdict: `VALIDATION_ONLY_PASS(scope=S1-S9-sequential-synthetic-shared-portfolio-ledger; S4-isolated-only; S5-user-policy-synthetic)`
 - Active / disabled: 8 / 1 (S4 disabled)
 - Synthetic peak reserve: 3,997,766 / 5,000,000 KRW
 - Gross / costs / net: 330,000 / 15,750 / 314,250 KRW

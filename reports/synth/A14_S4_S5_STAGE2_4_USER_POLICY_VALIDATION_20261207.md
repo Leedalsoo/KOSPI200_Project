@@ -26,7 +26,7 @@
 - S5 outcome: `VALIDATION_ONLY_PASS(scope=S5-D2-D8-user-approved-synthetic-policy-boundary-and-cost-harness)`. Cost matrix contained 54 positive and 53 negative net-PnL cases; this is sensitivity evidence only, not a profitability conclusion.
 - S4 isolated focused tests: 128 passed / 0 failed / 0 skipped. Existing S4 manifest regression: 193 passed (prior run); existing isolated Greeks/hedge PnL sensitivity and decomposition are synthetic fixture calculations.
 - Full repository regression first exposed one stale assertion expecting the superseded `TEMPORARY_EXPERIMENTAL_ONLY_NOT_USER_DECISIONS` label. The evidence label was correctly updated to `USER_APPROVED_SYNTHETIC_VALIDATION_ONLY`; the targeted test then passed 9/9.
-- Final full pytest: **2,134 passed / 0 failed / 0 errors / 0 skipped** (239.07s).
+- Final full pytest: **2,134 passed / 0 failed / 0 errors / 0 skipped** (240.66s).
 - `py -3.14 -m compileall -q core application verification`: PASS. `git diff --check`: PASS.
 
 ## Code changes
@@ -45,3 +45,11 @@
 - No KIS/KRX API calls, new collection, credentials/tokens/.env, REAL_VTS, live account, order, scheduler or operational setting was used.
 
 Final status: `VALIDATION_ONLY_PASS(scope=S4-isolated-calculation-and-S5-policy-boundary-harness)`; overall `NOT_READY_FOR_LIVE`.
+
+
+## Stage 4 shared synthetic portfolio follow-up
+
+- Sequential S1-S9 synthetic ledger rerun using the new S5 policy-bound output as its provenance anchor. S4 is intentionally excluded from shared/default runtime while remaining enabled in its isolated synthetic harness.
+- Result: `VALIDATION_ONLY_PASS(scope=S1-S9-sequential-synthetic-shared-portfolio-ledger; S4-isolated-only; S5-user-policy-synthetic)`.
+- 8 active shared strategies; peak reserve 3,997,766 / 5,000,000 KRW; gross 330,000; costs 15,750; net 314,250; max drawdown 303,000; 42 unique execution IDs; 0 open positions.
+- This is a deterministic `SYNTHETIC_ACCOUNT` shared-ledger scenario, not actual strategy PnL or real fill proof.

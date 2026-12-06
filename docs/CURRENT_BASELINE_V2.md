@@ -4083,6 +4083,14 @@ See `reports/synth/A14_REMAINING_BLOCKERS_RESOLUTION_20261207.md`.
 
 - Controlling decision: Notion No.2015 supersedes prior S4 DISABLED / S5 D2-D8 pending statements. S4 enabled only in isolated synthetic validation; S5 D2-D8 approved for synthetic policy-boundary validation only.
 - S5 validation runner now loads the authoritative policy JSON and applies D4 premium percentages and D7 spread-to-mid/ask-bid/no-midpoint rules. S4 isolated object can be enabled with capital and risk gates still null/closed. Shared/default runtime, Production Runtime, REAL_VTS, Live, orders and operational settings remain disabled/unchanged.
-- S4/S5 focused follow-up: 128 passed / 0 failed / 0 skipped. S5 cases: D2 10, D3 4, D4/cost 108, D5 3, D6 7, D7 5, D8 1. Final full pytest 2,134 passed / 0 failed / 0 errors / 0 skipped (239.43s); compileall and diff-check PASS.
+- S4/S5 focused follow-up: 128 passed / 0 failed / 0 skipped. S5 cases: D2 10, D3 4, D4/cost 108, D5 3, D6 7, D7 5, D8 1. Final full pytest 2,134 passed / 0 failed / 0 errors / 0 skipped (240.66s); compileall and diff-check PASS.
 - S4 remains isolated calculation/harness evidence only; no natural-signal production replay or actual owned-lot/Greeks/hedge fill certification. S5 is not REAL_PRESERVED profitability evidence. S2 U17 remains BLOCKED_U17; actual broker fills/depth/account fees/margin remain unverified. Overall NOT_READY_FOR_LIVE.
 - Detailed report: `reports/synth/A14_S4_S5_STAGE2_4_USER_POLICY_VALIDATION_20261207.md`.
+
+
+## A14 Stage 4 sequential synthetic portfolio follow-up ? 2026-12-07
+
+- Stage 4 follow-up: sequential S1-S9 synthetic shared-ledger rerun now anchors S5 to the user-approved policy output; S4 remains isolated and excluded from shared/default runtime. 8 active shared strategies, peak reserve 3,997,766/5,000,000 KRW, gross 330,000, costs 15,750, net 314,250, max DD 303,000, 42 execution IDs, flat. SYNTHETIC_ACCOUNT only.
+- Stage 4 verdict: `VALIDATION_ONLY_PASS(scope=S1-S9-sequential-synthetic-shared-portfolio-ledger; S4-isolated-only; S5-user-policy-synthetic)`. This is not actual strategy PnL or broker-fill proof.
+
+- S4 user scope: isolated synthetic validation only; not in shared/default runtime. S5 D2-D8 user-approved synthetic policy only. Actual fills/depth/account fees/margin remain unverified; NOT_READY_FOR_LIVE.

@@ -1,4 +1,18 @@
-﻿# A14 Stage 6 — 실계좌 개설 전 최종 심사 및 독립 검토 패키지
+# A14 Stage 6 follow-up ? latest No.2015 decision and Stage 4 revalidation (2026-12-07)
+
+- This dated addendum supersedes the original review's S4 DISABLED and S5 D2-D8 user-decision-pending statements. Original review body below is retained as historical context.
+- S4 is enabled only in `ISOLATED_SYNTHETIC_VALIDATION`; the isolated instance uses `capital_gate_min=None` and `risk_limits_available=False`. It is intentionally excluded from shared/default/Production Runtime. Actual owned lots, official Greeks units, hedge contract identity, continuous depth and broker fills remain unverified.
+- S5 D2-D8 are user-approved for SYNTHETIC validation only. Policy source: `config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json`. S5 runner uses the policy JSON directly; D2 anchor missing => block; D4 premium percentages; D7 spread/mid <=10%, ask/bid, no midpoint.
+- S5 cases: D2 10, D3 4, D4/cost 108, D5 3, D6 7, D7 5, D8 1. Focused S4/S5: 128 passed / 0 failed / 0 skipped.
+- Stage 4 sequential synthetic portfolio rerun: 8 shared strategies; S4 excluded from shared runtime by user scope; peak reserve 3,997,766 / 5,000,000 KRW; gross 330,000; costs 15,750; net 314,250; max DD 303,000; 42 execution IDs; zero open positions. All are SYNTHETIC_ACCOUNT assumptions, not account values or actual performance.
+- Final full pytest: **2,134 passed / 0 failed / 0 errors / 0 skipped** (240.66s). `py -3.14 -m compileall -q core application verification`: PASS; `git diff --check`: PASS.
+- Commit `7d84953299e11b98b631ae430124d0c4a0c2c5fb` pushed non-force to `origin/Project200`; remote HEAD verified equal.
+- S2 U17 remains `BLOCKED_U17`; actual broker fill identity, continuous depth, account-specific fees/margin and live capability remain unverified. Account capital/risk remain null/fail-closed, zero new pairs, `operational_config_mutated=false`. Overall `NOT_READY_FOR_LIVE`.
+- Detailed S4/S5 follow-up: `reports/synth/A14_S4_S5_STAGE2_4_USER_POLICY_VALIDATION_20261207.md`; sequential ledger: `reports/synth/A14_S1_S9_SEQUENTIAL_SYNTHETIC_PORTFOLIO_20261207.md`.
+
+---
+
+# A14 Stage 6 — 실계좌 개설 전 최종 심사 및 독립 검토 패키지
 
 - 작성일: 2026-12-07 KST
 - 기준: `origin/Project200` 최신 반영 상태; S2 evidence commit `c435dc483212dfc3762fbce13dfb9511d93fbf90`

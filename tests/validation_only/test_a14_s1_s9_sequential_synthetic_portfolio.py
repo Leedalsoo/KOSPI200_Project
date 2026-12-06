@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 from verification.run_a14_s1_s9_sequential_synthetic_portfolio_20261207 import run
 
 
@@ -7,7 +7,9 @@ def test_s1_s9_shared_portfolio_sequentially_opens_and_closes_with_s4_disabled()
     p=report['portfolio']
     assert p['active_strategies']==8
     assert p['disabled_strategies']==1
-    assert report['s4_operational_status'].startswith('DISABLED_SKIPPED')
+    assert report['s4_operational_status'] == 'ISOLATED_SYNTHETIC_VALIDATION_ONLY_NOT_SHARED_RUNTIME'
+    assert report['s5_d2_d8_status'] == 'USER_APPROVED_SYNTHETIC_VALIDATION_ONLY'
+    assert any(a['path'].endswith('A14_S5_D2_D8_POLICY_BASELINE_20261207.json') for a in report['source_anchors'])
     assert p['open_positions_after_close']==0
     assert p['unique_execution_ids']==42
 
