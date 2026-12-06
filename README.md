@@ -3869,3 +3869,15 @@ A14 2026-12-07 validation-only results: S3 basis PnL/cost/borrow/spread sensitiv
 - Focused S2 tests: 51 + 36 = 87 passed, 0 failed, 0 skipped. No production source defect reproduced; no production source change.
 - U17 blockers and required data specification remain in `A14_S2_U17_PRESERVED_IV_IDENTITY_SYNC_AUDIT_20261207.md`.
 - Safety unchanged: no API/auth/collection/REAL_VTS/live orders; `operational_config_mutated=false`; actual account capital/risk null; 0 new pairs; S4 `DISABLED`; S5 D2-D8 user decision pending; overall `NOT_READY_FOR_LIVE`.
+
+## A14 Stage 6 pre-live final review — 2026-12-07
+
+- Final review: `reports/synth/A14_STAGE6_PRELIVE_FINAL_REVIEW_20261207.md` and JSON/SHA-256.
+- Strategy matrix adjudicates REAL_PRESERVED and SYNTHETIC separately for S1-S9. REAL actual-data paths remain BLOCKED/PSB_UNVERIFIED where evidence is insufficient; bounded synthetic Stage 2–4 scopes are VALIDATION_ONLY_PASS only within each report.
+- S2 U17 remains BLOCKED_U17; S4 stays DISABLED; S5 D2-D8 remains user-decision pending. S4/S5 decision cards are in the Stage 6 report.
+- High/Medium/Low defect register, unresolved assumptions, independent-review package and reproduction commands are recorded. ChatGPT self-review is not independent; no external review has been performed.
+- Stage 5 remains `DRAFT / NOT AUTHORIZED TO EXECUTE`; Stage 7 remains a separate written-approval gate and was not executed.
+- Safety unchanged: no API/auth/new collection/REAL_VTS/live orders/scheduler; `operational_config_mutated=false`; account capital/risk null; 0 new pairs; overall `NOT_READY_FOR_LIVE`.
+- Earlier blanket Stage 2–4 BLOCKED statements in the 2026-12-06 audit are superseded for synthetic validation by the 2026-12-07 strategy-specific reports; real-data blockers remain in force.
+
+- A14 final regression 2026-12-07: full pytest 2,130 passed / 0 failed / 0 errors / 0 skipped (249.28s); compileall PASS; git diff --check PASS. See reports/synth/A14_STAGE6_PRELIVE_FINAL_REVIEW_20261207.md.

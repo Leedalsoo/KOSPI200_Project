@@ -117,3 +117,13 @@ Stage 1 audit completed with PARTIAL data-quality verdicts. Stages 2-4 are adjud
 ## 9. 2026-12-07 사용자 기준 보정
 
 A14의 기존 BLOCKED 판정은 실제 데이터 기반 결과에만 적용한다. 2~4단계 자체를 중단한다는 의미로 사용하지 않는다. 실계좌 전에는 합성 데이터·합성 수치로 Stage 2 신호/재생, Stage 3 비용/위험, Stage 4 가상 통합 검증을 진행한다. 현재 합성 Stage 2~4는 SYNTHETIC_VALIDATION_PENDING이며, A13 T1-T8 배관 검증을 Stage 2~4 성과 검증 완료로 간주하지 않는다. 세부 실행 기준은 reports/synth/A14_SYNTHETIC_STAGE2_4_CORRECTION_20261207.md 참조. 실제 성과와 합성 결과는 분리하며 NOT_READY_FOR_LIVE 유지.
+## 10. 2026-12-07 superseding A14 adjudication
+
+The earlier blanket Stage 2–4 `BLOCKED` table in this 2026-12-06 pre-live audit is superseded by the user's 2026-12-07 correction and the strategy-specific A14 reports. `BLOCKED_*` now applies to the REAL_PRESERVED evidence path or explicit S4/S5 decision gates only. Synthetic Stage 2–4 validation continues and is accepted only within the exact `VALIDATION_ONLY_PASS(scope=...)` stated in each report; it is never merged with REAL_PRESERVED PnL or used to claim profitability.
+
+- S6/S9: `reports/synth/A14_S6_S9_STAGE2_4_REAL_SYNTHETIC_ADJUDICATION_20261207.md`.
+- S1/S3/S7/S8: `reports/synth/A14_S1_S3_S7_S8_STAGE2_4_REAL_SYNTHETIC_ADJUDICATION_20261207.md`.
+- S2 U17 and synthetic Stage 2–4: `reports/synth/A14_S2_U17_PRESERVED_IV_IDENTITY_SYNC_AUDIT_20261207.md` and `reports/synth/A14_S2_STAGE2_4_SYNTHETIC_AND_U17_ADJUDICATION_20261207.md`.
+- Stage 6 final review and independent-review package: `reports/synth/A14_STAGE6_PRELIVE_FINAL_REVIEW_20261207.md`.
+
+S4 remains `DISABLED`; S5 D2-D8 remains user-decision pending. Stage 5 remains `DRAFT / NOT AUTHORIZED TO EXECUTE`; Stage 7 remains a separate written-approval gate. Overall `NOT_READY_FOR_LIVE`.
