@@ -3730,3 +3730,8 @@ S1 validation-input/spec and shared single-order/multi-leg Virtual Runtime plumb
 - A12 work branch only. Project200 remains c11e27b895cb4968b40bf5e5189d8abcffe5f65c; full zero-skip repository suite not run. Existing lock artifacts and Root dirty items preserved.
 - Account risk null/fail-closed (0 pairs); S9 unapproved/disabled. No real account, Live/API/order/credentials/collector/new collection/operations touched. `NOT_READY_FOR_LIVE`; stop pending confirmation before checkpoint 10.
 - Detail: `docs/A12_S6_PAIR_BRIDGE_LIFECYCLE_CHECKPOINT9_20261205.md`.
+
+---
+## 2026-12-06 A12 CP48 — S9 strategy regression
+
+S9 is approved only as an isolated manifest-bound synthetic validation candidate. CP48 S9-focused strategy/runtime suite: **163 passed / 0 failed / 0 skipped**; compileall, scoped Ruff F63/F7/F82, and diff-check PASS. No source defect reproduced and no code change. Latest authoritative full pytest remains CP47: 2,107 passed / 0 failed / 0 skipped; CP48 did not rerun the full suite. Sequential factory default `s9_validation_enabled=False`; S6-only default unchanged. KIS/REAL_VTS/Live/real-account/order APIs remain disabled; account risk null/fail-closed (0 pairs); Phase B not entered; `NOT_READY_FOR_LIVE`. See `docs/A12_S9_STRATEGY_POLICY_REGRESSION_CHECKPOINT48_20261206.md`.

@@ -3891,3 +3891,12 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - A-3-4/A-3-5/A-3-6 validation-only code commit 4dc8f7336590743ae930ee39e34bdcdb911756ef was non-force pushed to origin/Project200; remote HEAD was verified at the same SHA.
 
 - Historical multiplier reconciliation: KRX used KRW 100,000 as the old standard option multiplier before 2012; it phased to KRW 500,000 from 2012-03-09 and fully applied 500,000 by 2012-06-15. On 2017-03-27 KRX reduced standard KOSPI200 options 500,000 → 250,000 and Mini options 100,000 → 50,000. The current KRX rule is 250,000 / 50,000. The KIS English page still showing 100,000 is stale; the S9 100,000 fixture remains synthetic-only. Direct fixture origin is unproven.
+
+## 2026-12-06 A12 CP48 — S9 validation-only strategy regression
+
+- Current S9 decision: user-approved validation-only candidate (`track9_event_overnight_insurance`), as recorded in No.2005 and Current Baseline. This supersedes historical entries below that describe S9 as unapproved/disabled; those entries remain historical at their original checkpoint dates.
+- S9 remains enabled only through an explicit isolated manifest-bound synthetic replay adapter. Sequential factory default remains `s9_validation_enabled=False`; S6-only default runtime unchanged. No Phase B, production runtime, KIS API, REAL_VTS, real account, Live order, or operational-setting approval.
+- S9 v0.3 policy regression covers same-strike ATM PUT+CALL BUY/BUY, 15:00 KST entry, ±1.00% opening move boundary, next-session exit/stop-loss, partial one-leg overnight recovery, synthetic fee/risk and durable reservation behavior.
+- CP48 S9-focused suite: **163 passed / 0 failed / 0 skipped**. `compileall`, Ruff F63/F7/F82 on 17 related test files, and diff-check PASS. No source defect reproduced; no code change. Full suite not rerun; latest authoritative full pytest remains CP47 at 2,107 passed / 0 failed / 0 skipped.
+- Official KIS identity/tradability/quote timestamp/IV/calendar/open-close, account fee/margin/slippage, broker ACK/reconciliation and 1-C risk remain unverified/null. Synthetic KRW 100,000 multiplier remains synthetic-only. Actual account admission 0 pairs; Phase B not entered; `NOT_READY_FOR_LIVE`.
+- Detail: `docs/A12_S9_STRATEGY_POLICY_REGRESSION_CHECKPOINT48_20261206.md`.
