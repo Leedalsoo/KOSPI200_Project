@@ -1,3 +1,6 @@
+> **SUPERSEDED — 2026-12-06 KST.** This A11 Phase A closeout is retained as a historical checkpoint only. Current governing status is `docs/A12_G0_G9_AUTONOMOUS_PRELIVE_CLOSEOUT_20261206.md`. Current account capital/risk is null/fail-closed; S9 is validation-only; overall `NOT_READY_FOR_LIVE`. Historical values below must not override the A12 baseline.
+
+---
 # A11 Phase A ?? ?? ??? ? 2026-12-06 KST
 
 ## ?? ??

@@ -1,4 +1,17 @@
-## 2026-12-06 S9 VALIDATION-ONLY CANDIDATE APPROVAL
+# A12 G0-G9 CURRENT GOVERNING STATUS — 2026-12-06 KST
+
+- Overall: `VALIDATION_ONLY_PASS(scope=A12 Zone G)` / `NOT_READY_FOR_LIVE`. Zone G is complete; do not create further hardening checkpoints under this instruction.
+- G-0 authoritative single-process full pytest: **2,107 passed / 0 failed / 0 skipped** (250.02s). `compileall core application` and `git diff --check`: PASS.
+- G-1 fixed matrix (X2 latch, risk-state store, S6 freshness/source atomicity, restart, force-close, sequential S6 -> S9, admission lock/lease): `VALIDATION_ONLY_PASS(scope=fixed-matrix)`; existing tests only, no new edge-case class.
+- S6 remains first validation candidate (`first_rank=5`, `timeout_split=per_order`). S9 (`track9_event_overnight_insurance`) is approved only as a manifest-bound synthetic validation candidate. Sequential default remains `s9_validation_enabled=False`; S6-only default runtime unchanged. S9 spec v0.3 remains historical DRAFT / not approved for operational runtime.
+- Capital and account risk remain `null` / fail-closed / 0 new pairs. S1/S2/S5/S7/S8/S3/S4 remain outside current candidate scope; S5 D1=A only, D2-D8 unset.
+- Standard KOSPI200 option multiplier KRW 250,000; Mini KRW 50,000. S9 KRW 100,000 multiplier is synthetic fixture only.
+- D: and E: A11 backups: actual SHA recomputation 16/16 each; manifest SHA-256 `193E7C3916CF5BFDE24DAAE1DEE05A35312048DA6C4BA8A7DCDA00BE63BF502F`. Both are same-PC internal disks, not offsite.
+- Actual Option Master, KIS REST/WS field scale and IV units, exact calendar, provider ACK/late-fill, account costs/margin/tax and independent external review remain `PSB_UNVERIFIED`.
+- G-7 independent review package prepared, not reviewed. G-8 Zone R package is `DRAFT / NOT AUTHORIZED TO EXECUTE`. No Phase B, credentials, account/API, Live/REAL_VTS, collection, collector/scheduler or order action.
+- Current closeout: `docs/A12_G0_G9_AUTONOMOUS_PRELIVE_CLOSEOUT_20261206.md`; G-4: `docs/A12_G4_KRX_KIS_PUBLIC_SPEC_CROSSWALK_20261206.md`; G-5: `docs/A12_G5_SYNTHETIC_ASSUMPTION_AUDIT_20261206.md`; G-7: `docs/A12_G7_INDEPENDENT_REVIEW_PACKAGE_20261206.md`; G-8: `docs/A12_G8_ZONE_R_PREPARATION_PACKAGE_DRAFT_NOT_AUTHORIZED_20261206.md`.
+
+---## 2026-12-06 S9 VALIDATION-ONLY CANDIDATE APPROVAL
 
 User approval: S9 (`track9_event_overnight_insurance`) is approved as a validation-only candidate. The isolated manifest-bound synthetic S9 replay runtime is enabled only for this validation scope. Existing S9 risk profile explicitly denies KIS API, REAL_VTS, Live orders, real accounts, and operational config mutation; virtual-broker orders are permitted only inside the synthetic replay. The S6-only default runtime remains unchanged, and the sequential factory retains `s9_validation_enabled=False` by default with explicit adapter required for S9 scenarios. Targeted S9/runtime regression: **34 passed / 0 failed / 0 skipped**. No production or real-account activation. Account risk null/fail-closed (0 pairs); Phase B not entered; `NOT_READY_FOR_LIVE`. Details: `docs/A12_S9_VALIDATION_ONLY_APPROVAL_20261206.md`.
 
@@ -307,7 +320,7 @@ Decision: `VALIDATION_ONLY_PASS(scope=sequential allocator fails closed when X2 
 Historical checkpoints follow.
 ## A12 current state (2026-12-05 KST) — X2 latch sequential handoff checkpoint 10
 
-Decision: `VALIDATION_ONLY_PASS(scope=X2-latched S6→S9 sequential allocator handoff guard)` / `NOT_READY_FOR_LIVE`.
+Decision: `VALIDATION_ONLY_PASS(scope=X2-latched S6 -> S9 sequential allocator handoff guard)` / `NOT_READY_FOR_LIVE`.
 
 - Test-first reproduced a defect: with X2 already `LATCHED`, valid S6 flat evidence still advanced the sequential allocator to S9. `_advance_sequential_allocator_if_flat()` now checks the stop-switch snapshot first; non-`ARMED` state prevents handoff, and snapshot-read failure latches X2 and fails closed.
 - Added `test_a12_x2_latched_runtime_does_not_advance_s6_allocator_to_s9`. Existing stop-switch test double now models `snapshot()`; Fresh11 RiskGate test double now includes `last_dynamic_risk_result=None` (interface compatibility only).
@@ -3868,7 +3881,7 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 
 ## A11 Phase A update — A-3-4 / A-3-5 / A-3-6 (2026-12-04)
 
-- A-3-4: Added a validation-only S6→S9 sequential allocator/runtime adapter and wired it into the actual AutomatedVirtualTradingLoop/StrategyHub/Risk/OMS path. It owns the common cross-process admission lease and checksummed SQLite allocator state. S6 is first; S9 is held by default and can only be enabled as a synthetic test scenario, not by user approval.
+- A-3-4: Added a validation-only S6 -> S9 sequential allocator/runtime adapter and wired it into the actual AutomatedVirtualTradingLoop/StrategyHub/Risk/OMS path. It owns the common cross-process admission lease and checksummed SQLite allocator state. S6 is first; S9 is held by default and can only be enabled as a synthetic test scenario, not by user approval.
 - Handoff requires complete synthetic flatness evidence: zero account positions/open lots/pending orders/unresolved multi-leg work/reservations/retries, complete snapshot and reconciled orders. S9 can complete only after `OVERNIGHT_INSURANCE_CLOSED` and zero durable debt. Evidence read failure trips X2 and fails closed.
 - Null account policy E2E: one S6 natural signal reached the Runtime/Risk/OMS bridge; dynamic risk returned `VALIDATION_ONLY_POLICY_UNSET`, computed quantity 0, RiskGate DENY, routed orders 0, and S9 did not run.
 - A-3-5: Reused and regression-tested S9 partial one-leg overnight retention, durable restart recovery, retry/cancel/late-fill reconciliation and next-day close paths. This is synthetic Virtual evidence only; broker-side ACK/late-fill/terminal-close/provider reconciliation remains unverified.
@@ -3877,7 +3890,7 @@ S9 pending -> cancel/retry -> fill/close lifecycle: correlate same run/group/cli
 - `tests/data_registry.json`: 99/99 SHA-256 entries matched. No.1534 registry: 99/99 entries SHA-matched across this worktree and preserved Q25_A8_R10 / Q25_A10_D024 / Root / D:/E: sources; 18 are source-only in this worktree. Ten required inputs were copied temporarily after exact SHA verification for the final full regression, then removed. Preserved sources were unchanged.
 - A-4-1: Created a new clean detached baseline checkout at `Q25_A11_OPERATING_BASELINE_20261204`, initially matching `origin/Project200` HEAD `6915ddf40f2a50bb7d284f40d83213e7696b5806`. It will be advanced to the final pushed HEAD. Root remains at `d21f6ab3450b58f03627feee05455cef1afd1cf6` with its dirty/untracked files preserved.
 - A-4-3: Updated `A10_DAILY_OPERATIONS_CHECKLIST.md` and `A10_ROLLBACK_RECOVERY_PROCEDURE.md` with A11 sequential-lock, flatness, X2 and no-auto-close boundaries. A-4-2 D:/E: additive backup remains pending.
-- M-001: common cross-process lease is now wired into the S6→S9 validation-only runtime path. This does not certify generic production runtime/provider operation.
+- M-001: common cross-process lease is now wired into the S6 -> S9 validation-only runtime path. This does not certify generic production runtime/provider operation.
 - Account capital/risk values remain null/fail-closed; S9 spec remains unapproved; `NOT_READY_FOR_LIVE`.
 
 ## A11 A-2-1 / A-2-2 official product-spec comparison (2026-12-05)
