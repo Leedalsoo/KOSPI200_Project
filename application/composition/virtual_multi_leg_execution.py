@@ -1775,20 +1775,21 @@ class VirtualMultiLegExecutionBridge:
             except Exception as exc:
                 verdict = None
                 freshness_rejection = freshness_rejection or f"MARKET_DATA_FRESHNESS_PROVIDER_ERROR:{type(exc).__name__}"
-            if verdict is not None and (
-                not isinstance(verdict, FreshnessVerdict)
-                or not isinstance(verdict.status, FreshnessStatus)
-                or not isinstance(verdict.policy_version, str)
-            ):
-                invalid_shape = (
-                    type(verdict).__name__
-                    if not isinstance(verdict, FreshnessVerdict)
-                    else (
-                        "FreshnessVerdict.status"
-                        if not isinstance(verdict.status, FreshnessStatus)
-                        else "FreshnessVerdict.policy_version"
-                    )
-                )
+            invalid_shape = None
+            if verdict is not None:
+                if not isinstance(verdict, FreshnessVerdict):
+                    invalid_shape = type(verdict).__name__
+                elif not isinstance(verdict.status, FreshnessStatus):
+                    invalid_shape = "FreshnessVerdict.status"
+                elif not isinstance(verdict.policy_version, str):
+                    invalid_shape = "FreshnessVerdict.policy_version"
+                elif verdict.source_instant is not None and not isinstance(verdict.source_instant, datetime):
+                    invalid_shape = "FreshnessVerdict.source_instant"
+                elif verdict.received_at is not None and not isinstance(verdict.received_at, datetime):
+                    invalid_shape = "FreshnessVerdict.received_at"
+                elif verdict.evidence_sha256 is not None and not isinstance(verdict.evidence_sha256, str):
+                    invalid_shape = "FreshnessVerdict.evidence_sha256"
+            if invalid_shape is not None:
                 freshness_rejection = freshness_rejection or (
                     f"MARKET_DATA_FRESHNESS_VERDICT_INVALID:{invalid_shape}"
                 )
