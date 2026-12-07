@@ -1,0 +1,542 @@
+schema_version: A17_QUANT_CONVENTION_CANDIDATES_v1
+task: A17
+status: PENDING_USER_CONFIRMATION
+scope: VALIDATION_ONLY_CANDIDATES_NOT_APPLIED
+source_label: USER_DELEGATED_QUANT_CONVENTION
+decider: CHATGPT_DELEGATED
+operational_config_mutated: false
+actual_account_capital_krw: null
+risk_policy:
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  decider: CHATGPT_DELEGATED
+  scope: DOCUMENTATION_ONLY_NOT_OPERATIONAL
+  operational_config_mutated: false
+  pair_max_loss_ratio: 0.005
+  concurrent_total_risk_ratio: 0.01
+  daily_loss_limit_ratio: 0.015
+  weekly_loss_limit_ratio: 0.03
+  max_drawdown_stop_ratio: 0.1
+  margin_utilization_cap_ratio: 0.3
+  option_premium_budget_per_strategy_ratio: 0.005
+  aggregate_option_premium_budget_ratio: 0.01
+  max_entries_per_strategy_per_day: 2
+  reentry_cooldown_minutes: 15
+  consecutive_loss_stop_count: 3
+  quote_max_age_seconds: 1
+  max_spread_to_mid_ratio: 0.1
+  best_quote_depth_minimum_multiple_of_order_quantity: 2
+  restart_reconciliation_required_before_new_entry: true
+  synthetic_account_reference_capital_krw: 5000000
+  synthetic_account_reference_only: true
+  actual_account_capital_krw: null
+  monotonicity_check: 0.5% <= 1.0% <= 1.5% <= 3.0% <= 10.0% PASS
+  capital_derivation: amount_krw = actual_account_capital_krw * applicable_ratio;
+    actual_account_capital_krw remains null; runtime implementation requires separate
+    user approval
+  rationale_ko: 제시된 통상 범위 안에서 위험 예산을 보수적인 하단으로 선택하고 pair부터 최대 낙폭까지 단조 증가하도록 정했다.
+  limitation_ko: 경험칙이며 수익성·안전 보증이 아니다. 실제 수수료·증거금·체결 품질과 계좌 자본은 확인되지 않았다.
+changed_candidate_count: 41
+candidates:
+- &id001
+  parameter_id: S1-MAX-OPEN-SHORT-CONTRACTS
+  strategy: S1
+  source_path: config/strategies/strategy-manifest.v1.json
+  current_value: '10'
+  proposed_value: 1
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 초기 검증은 최소 주문 단위인 1계약으로 고정해 수량 증가에 따른 위험 확대를 제한한다.
+  limitation: 1계약도 손실·증거금 부담이 작다는 뜻은 아니며 실제 자본 확인 전 운영 적용하지 않는다.
+  revalidation_scope: S1 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- &id002
+  parameter_id: S5-MINI-FUTURES-QUANTITY
+  strategy: S5
+  source_path: config/strategies/strategy-manifest.v1.json
+  current_value: '5'
+  proposed_value: 1
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 초기 검증은 최소 주문 단위인 1계약으로 고정해 수량 증가에 따른 위험 확대를 제한한다.
+  limitation: 1계약도 손실·증거금 부담이 작다는 뜻은 아니며 실제 자본 확인 전 운영 적용하지 않는다.
+  revalidation_scope: S5 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- &id003
+  parameter_id: S7-TRAILING-DRAWDOWN
+  strategy: S7
+  source_path: config/strategies/strategy-manifest.v1.json
+  current_value: '0.20'
+  proposed_value: 0.1
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 이익 활성화 후 되돌림 허용폭은 manifest 주입값 20%보다 작은 10%를 권고해 이익 반환을 줄인다.
+  limitation: 10%는 조기 청산·노이즈 청산을 늘릴 수 있으며 manifest 20%와 불일치는 그대로 남긴다.
+  revalidation_scope: S7 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- &id004
+  parameter_id: S8-MACRO-HEDGE-MARGIN-LIMIT
+  strategy: S8
+  source_path: config/strategies/strategy-manifest.v1.json
+  current_value: '0.85'
+  proposed_value: 0.3
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: S8 증거금 상한 85%는 보수 범위를 벗어나므로 30% 후보로 낮춘다.
+  limitation: 실제 담보 확인 전 운영 적용하지 않는다.
+  revalidation_scope: S8 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- &id005
+  parameter_id: S9-ENTRY-TIME
+  strategy: S9
+  source_path: config/strategies/strategy-manifest.v1.json
+  current_value: '15:10'
+  proposed_value: 15:00 KST
+  decision_class: NO_CONVENTION_KEEP_SPEC
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: S9 독립 정책, 실행 코드 및 기존 결정 No.1661이 15:00을 사용하므로 유효 실행 기준을 유지한다.
+  limitation: manifest legacy 15:10은 OPEN_MISMATCH로 남기며 이번 작업에서 manifest를 수정하지 않는다.
+  revalidation_scope: S9 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-MAX-GROSS-PREMIUM-OUTLAY-KRW
+  strategy: GLOBAL
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '2500000'
+  proposed_value: 1.0% × 실제 계좌 자본 C
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 전체 옵션 프리미엄 예산은 동시 위험 한도와 같은 1.0% C로 제한한다.
+  limitation: 실제 C 입력 전 KRW 금액은 산출하거나 운영값으로 쓰지 않는다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-MAX-TOTAL-LOSS-KRW
+  strategy: GLOBAL
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '2500000'
+  proposed_value: 10.0% × 실제 계좌 자본 C
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 최대 낙폭 중단은 제시된 약 10% 기준을 채택한다.
+  limitation: 실제 C 입력 전 KRW 운영값은 null/fail-closed다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-MAX-MARGIN-UTILIZATION-RATIO
+  strategy: GLOBAL
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '0.50'
+  proposed_value: 0.3
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 증거금 사용률은 30~50% 범위의 보수 하단 30% C로 정한다.
+  limitation: 실제 계약별 증거금 산식은 확인되지 않았다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-MAX-CONCURRENT-RISK-BUDGET-KRW
+  strategy: GLOBAL
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '2500000'
+  proposed_value: 1.0% × 실제 계좌 자본 C
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 동시 위험 예산은 1.0% C로 제한한다.
+  limitation: 실제 C 입력 전 KRW 운영값은 null/fail-closed다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-MAX-GROSS-PREMIUM-OUTLAY-KRW-OPTION-HEDGE-RISK-V1-69
+  strategy: GLOBAL
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '500000'
+  proposed_value: 0.5% × 실제 계좌 자본 C / pair
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 전략별 프리미엄 예산은 pair 위험 한도와 같은 0.5% C로 둔다.
+  limitation: 숏옵션 꼬리위험은 프리미엄 예산만으로 제한되지 않는다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-MAX-LOSS-KRW
+  strategy: GLOBAL
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '500000'
+  proposed_value: 0.5% × 실제 계좌 자본 C / pair
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: pair당 최대 손실 예산은 보수적인 0.5% C로 둔다.
+  limitation: 실제 손실 분포·갭·체결 비용은 검증되지 않았다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S1-MAX-GROSS-PREMIUM-OUTLAY-KRW
+  strategy: S1
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '500000'
+  proposed_value: 0.5% × 실제 계좌 자본 C / pair
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: S1 전략별 프리미엄 예산은 공통 pair 한도 0.5% C에 맞춘다.
+  limitation: 현재 KRW 값은 기존 validation-only 가정이며 실제 자본 입력 전 운영 금액으로 사용하지 않는다.
+  revalidation_scope: S1 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S1-MAX-LOSS-KRW
+  strategy: S1
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '500000'
+  proposed_value: 0.5% × 실제 계좌 자본 C / pair
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: S1 pair 최대 손실은 공통 pair 한도 0.5% C에 맞춘다.
+  limitation: 현재 KRW 값은 기존 validation-only 가정이며 실제 자본 입력 전 운영 금액으로 사용하지 않는다.
+  revalidation_scope: S1 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S2-MAX-GROSS-PREMIUM-OUTLAY-KRW
+  strategy: S2
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '500000'
+  proposed_value: 0.5% × 실제 계좌 자본 C / pair
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: S2 전략별 프리미엄 예산은 공통 pair 한도 0.5% C에 맞춘다.
+  limitation: 현재 KRW 값은 기존 validation-only 가정이며 실제 자본 입력 전 운영 금액으로 사용하지 않는다.
+  revalidation_scope: S2 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S2-MAX-LOSS-KRW
+  strategy: S2
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '500000'
+  proposed_value: 0.5% × 실제 계좌 자본 C / pair
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: S2 pair 최대 손실은 공통 pair 한도 0.5% C에 맞춘다.
+  limitation: 현재 KRW 값은 기존 validation-only 가정이며 실제 자본 입력 전 운영 금액으로 사용하지 않는다.
+  revalidation_scope: S2 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S6-MAX-GROSS-PREMIUM-OUTLAY-KRW
+  strategy: S6
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '250000'
+  proposed_value: 0.5% × 실제 계좌 자본 C / pair
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: S6 전략별 프리미엄 예산은 공통 pair 한도 0.5% C에 맞춘다.
+  limitation: 현재 KRW 값은 기존 validation-only 가정이며 실제 자본 입력 전 운영 금액으로 사용하지 않는다.
+  revalidation_scope: S6 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S6-MAX-LOSS-KRW
+  strategy: S6
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '250000'
+  proposed_value: 0.5% × 실제 계좌 자본 C / pair
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: S6 pair 최대 손실은 공통 pair 한도 0.5% C에 맞춘다.
+  limitation: 현재 KRW 값은 기존 validation-only 가정이며 실제 자본 입력 전 운영 금액으로 사용하지 않는다.
+  revalidation_scope: S6 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S7-MAX-GROSS-PREMIUM-OUTLAY-KRW
+  strategy: S7
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '250000'
+  proposed_value: 0.5% × 실제 계좌 자본 C / pair
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: S7 전략별 프리미엄 예산은 공통 pair 한도 0.5% C에 맞춘다.
+  limitation: 현재 KRW 값은 기존 validation-only 가정이며 실제 자본 입력 전 운영 금액으로 사용하지 않는다.
+  revalidation_scope: S7 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S7-MAX-LOSS-KRW
+  strategy: S7
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '250000'
+  proposed_value: 0.5% × 실제 계좌 자본 C / pair
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: S7 pair 최대 손실은 공통 pair 한도 0.5% C에 맞춘다.
+  limitation: 현재 KRW 값은 기존 validation-only 가정이며 실제 자본 입력 전 운영 금액으로 사용하지 않는다.
+  revalidation_scope: S7 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S8-MAX-GROSS-PREMIUM-OUTLAY-KRW
+  strategy: S8
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '250000'
+  proposed_value: 0.5% × 실제 계좌 자본 C / pair
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: S8 전략별 프리미엄 예산은 공통 pair 한도 0.5% C에 맞춘다.
+  limitation: 현재 KRW 값은 기존 validation-only 가정이며 실제 자본 입력 전 운영 금액으로 사용하지 않는다.
+  revalidation_scope: S8 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S8-MAX-LOSS-KRW
+  strategy: S8
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '250000'
+  proposed_value: 0.5% × 실제 계좌 자본 C / pair
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: S8 pair 최대 손실은 공통 pair 한도 0.5% C에 맞춘다.
+  limitation: 현재 KRW 값은 기존 validation-only 가정이며 실제 자본 입력 전 운영 금액으로 사용하지 않는다.
+  revalidation_scope: S8 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S9-MAX-GROSS-PREMIUM-OUTLAY-KRW
+  strategy: S9
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '250000'
+  proposed_value: 0.5% × 실제 계좌 자본 C / pair
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: S9 전략별 프리미엄 예산은 공통 pair 한도 0.5% C에 맞춘다.
+  limitation: 현재 KRW 값은 기존 validation-only 가정이며 실제 자본 입력 전 운영 금액으로 사용하지 않는다.
+  revalidation_scope: S9 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S9-MAX-LOSS-KRW
+  strategy: S9
+  source_path: config/risk/option-hedge-risk.v1.json
+  current_value: '250000'
+  proposed_value: 0.5% × 실제 계좌 자본 C / pair
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: S9 pair 최대 손실은 공통 pair 한도 0.5% C에 맞춘다.
+  limitation: 현재 KRW 값은 기존 validation-only 가정이며 실제 자본 입력 전 운영 금액으로 사용하지 않는다.
+  revalidation_scope: S9 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-MAX-LOSS-KRW-A13-ASSUMPTIONS-20261206-118
+  strategy: GLOBAL
+  source_path: config/validation_only/a13_assumptions_20261206.yaml
+  current_value: null
+  proposed_value: 10.0% × 실제 계좌 자본 C
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: A13 최대 손실 가정은 최대 낙폭 중단 10% C로 표현한다.
+  limitation: 운영 설정의 KRW 값은 null/fail-closed로 유지한다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-DAILY-RISK-KRW
+  strategy: GLOBAL
+  source_path: config/validation_only/a13_assumptions_20261206.yaml
+  current_value: null
+  proposed_value: 1.5% × 실제 계좌 자본 C
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 일 위험 한도는 1.5% C로 통일한다.
+  limitation: 실제 C 입력 전 KRW 운영값은 null/fail-closed다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-WEEKLY-RISK-KRW
+  strategy: GLOBAL
+  source_path: config/validation_only/a13_assumptions_20261206.yaml
+  current_value: null
+  proposed_value: 3.0% × 실제 계좌 자본 C
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 주 위험 한도는 3.0% C로 통일한다.
+  limitation: 실제 C 입력 전 KRW 운영값은 null/fail-closed다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-CONCURRENT-RISK-KRW
+  strategy: GLOBAL
+  source_path: config/validation_only/a13_assumptions_20261206.yaml
+  current_value: null
+  proposed_value: 1.0% × 실제 계좌 자본 C
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 동시 위험 한도는 1.0% C로 통일한다.
+  limitation: 실제 C 입력 전 KRW 운영값은 null/fail-closed다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S1-PROVISIONAL-TOTAL-SHORT-CAP
+  strategy: S1
+  source_path: config/validation_only/a13_assumptions_20261206.yaml
+  current_value: '10'
+  proposed_value: 1
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 초기 검증은 최소 주문 단위인 1계약으로 고정해 수량 증가에 따른 위험 확대를 제한한다.
+  limitation: 1계약도 손실·증거금 부담이 작다는 뜻은 아니며 실제 자본 확인 전 운영 적용하지 않는다.
+  revalidation_scope: S1 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S8-HIGH-VOL-PUT-QTY
+  strategy: S8
+  source_path: config/validation_only/a13_assumptions_20261206.yaml
+  current_value: '2'
+  proposed_value: 1
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 초기 검증은 최소 주문 단위인 1계약으로 고정해 수량 증가에 따른 위험 확대를 제한한다.
+  limitation: 1계약도 손실·증거금 부담이 작다는 뜻은 아니며 실제 자본 확인 전 운영 적용하지 않는다.
+  revalidation_scope: S8 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-MAX-ORDER-QTY
+  strategy: GLOBAL
+  source_path: core/risk/risk_config.py
+  current_value: '50'
+  proposed_value: 1
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 초기 검증은 최소 주문 단위인 1계약으로 고정해 수량 증가에 따른 위험 확대를 제한한다.
+  limitation: 1계약도 손실·증거금 부담이 작다는 뜻은 아니며 실제 자본 확인 전 운영 적용하지 않는다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-MAX-MARGIN-UTILIZATION-RATIO-RISK-CONFIG-966
+  strategy: GLOBAL
+  source_path: core/risk/risk_config.py
+  current_value: Decimal('0.85')
+  proposed_value: 0.3
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 현재 85%는 제시 범위를 벗어나므로 30% 후보를 둔다.
+  limitation: 코드 기본값은 변경하지 않고 후보로만 기록한다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S1-MAX-OPEN-SHORT-CONTRACTS-TRACK1-TAIL-DEFENSE-976
+  strategy: S1
+  source_path: core/strategy/track1_tail_defense.py
+  current_value: '10'
+  proposed_value: 1
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 초기 검증은 최소 주문 단위인 1계약으로 고정해 수량 증가에 따른 위험 확대를 제한한다.
+  limitation: 1계약도 손실·증거금 부담이 작다는 뜻은 아니며 실제 자본 확인 전 운영 적용하지 않는다.
+  revalidation_scope: S1 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S1-MAX-HEDGE-ALLOWED
+  strategy: S1
+  source_path: core/strategy/track1_tail_defense.py
+  current_value: '20'
+  proposed_value: 1
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 초기 검증은 최소 주문 단위인 1계약으로 고정해 수량 증가에 따른 위험 확대를 제한한다.
+  limitation: 1계약도 손실·증거금 부담이 작다는 뜻은 아니며 실제 자본 확인 전 운영 적용하지 않는다.
+  revalidation_scope: S1 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S5-ENTRY-QUANTITY-TRACK5-GAP-DIVERGENCE-995
+  strategy: S5
+  source_path: core/strategy/track5_gap_divergence.py
+  current_value: '2'
+  proposed_value: 1
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 초기 검증은 최소 주문 단위인 1계약으로 고정해 수량 증가에 따른 위험 확대를 제한한다.
+  limitation: 1계약도 손실·증거금 부담이 작다는 뜻은 아니며 실제 자본 확인 전 운영 적용하지 않는다.
+  revalidation_scope: S5 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S5-MINI-FUTURES-QUANTITY-TRACK5-GAP-DIVERGENCE-996
+  strategy: S5
+  source_path: core/strategy/track5_gap_divergence.py
+  current_value: '5'
+  proposed_value: 1
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 초기 검증은 최소 주문 단위인 1계약으로 고정해 수량 증가에 따른 위험 확대를 제한한다.
+  limitation: 1계약도 손실·증거금 부담이 작다는 뜻은 아니며 실제 자본 확인 전 운영 적용하지 않는다.
+  revalidation_scope: S5 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S8-MACRO-HEDGE-MARGIN-LIMIT-TRACK8-MACRO-REGIME-MONTHLY-STRANGLE-1009
+  strategy: S8
+  source_path: core/strategy/track8_macro_regime_monthly_strangle.py
+  current_value: Decimal('0.85')
+  proposed_value: 0.3
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: S8 코드 기본값도 30% 후보로 정렬한다.
+  limitation: manifest·코드 기본값은 이번 작업에서 수정하지 않는다.
+  revalidation_scope: S8 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-PER-TRADE-RISK-RATIO
+  strategy: GLOBAL
+  source_path: environments/high_speed/validation_only_dynamic_risk_engine.py
+  current_value: None
+  proposed_value: 0.005
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: pair당 손실 한도는 통상 범위의 보수 하단 0.5% C로 정한다.
+  limitation: 수익성·실제 손실분포를 보증하지 않는다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-DAILY-LOSS-LIMIT-RATIO
+  strategy: GLOBAL
+  source_path: environments/high_speed/validation_only_dynamic_risk_engine.py
+  current_value: None
+  proposed_value: 0.015
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 일 손실 한도는 1~2% 범위의 보수값 1.5% C로 정한다.
+  limitation: 갭·체결 미끄러짐으로 중단선을 넘을 수 있다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-WEEKLY-LOSS-LIMIT-RATIO
+  strategy: GLOBAL
+  source_path: environments/high_speed/validation_only_dynamic_risk_engine.py
+  current_value: None
+  proposed_value: 0.03
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 주 손실 한도는 3~5% 범위의 보수값 3.0% C로 정한다.
+  limitation: 주간 손실 회복을 보장하지 않는다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: GLOBAL-MAX-CONCURRENT-RISK-RATIO
+  strategy: GLOBAL
+  source_path: environments/high_speed/validation_only_dynamic_risk_engine.py
+  current_value: None
+  proposed_value: 0.01
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 동시 위험은 pair 한도의 두 배인 1.0% C로 제한한다.
+  limitation: 포지션 간 손실 상관은 실측되지 않았다.
+  revalidation_scope: T1-T8 shared-risk regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+- parameter_id: S3-SIZE-UP-QUANTITY
+  strategy: S3
+  source_path: core/strategy/track3_statistical_arbitrage.py
+  current_value: '2'
+  proposed_value: 1
+  decision_class: DECIDE_NOW
+  source_label: USER_DELEGATED_QUANT_CONVENTION
+  reason: 초기 검증은 최소 주문 단위인 1계약으로 고정해 수량 증가에 따른 위험 확대를 제한한다.
+  limitation: 1계약도 손실·증거금 부담이 작다는 뜻은 아니며 실제 자본 확인 전 운영 적용하지 않는다.
+  revalidation_scope: S3 focused regression
+  revalidation_status: NOT_RUN_CANDIDATE_ONLY
+  apply_to_runtime: false
+manifest_change_candidates:
+- *id001
+- *id002
+- *id003
+- *id004
+- *id005

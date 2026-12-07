@@ -60,17 +60,31 @@ def test_every_manifest_parameter_is_registered_and_matches_source():
 
     loaded = {}
     config_mismatches = []
+    missing_untracked_validation_sources = []
     for item in items:
         source_path = item.get("source_path", "")
         if source_path != "config/risk/option-hedge-risk.v1.json" and not source_path.startswith("config/validation_only/"):
             continue
         if source_path not in loaded:
             path = ROOT / source_path
+            if not path.exists():
+                # These generated A5 scenario profiles are intentionally local/untracked.
+                # Do not copy or commit user data merely to make a clean checkout pass.
+                if source_path.startswith("config/validation_only/"):
+                    missing_untracked_validation_sources.append(source_path)
+                    continue
+                raise AssertionError(f"REGISTER_SOURCE_FILE_MISSING: {source_path}")
             loaded[source_path] = json.loads(path.read_text(encoding="utf-8-sig")) if path.suffix == ".json" else yaml.safe_load(path.read_text(encoding="utf-8-sig"))
         actual = _normalized_source_value(_resolve_config_key(loaded[source_path], item["source_key"]))
         expected = item["current_value"]
         if actual != expected:
             config_mismatches.append(f"{source_path}:{item['source_key']}: register={expected} source={actual}")
+    expected_untracked_sources = {
+        "config/validation_only/q25_a5_s13_s1_scenarios/risk_profile.json",
+        "config/validation_only/q25_a5_s17_s9_scenarios/risk_profile.json",
+    }
+    unexpected_missing_sources = set(missing_untracked_validation_sources) - expected_untracked_sources
+    assert not unexpected_missing_sources, "UNEXPECTED_MISSING_VALIDATION_SOURCES: " + ", ".join(sorted(unexpected_missing_sources))
     assert not config_mismatches, "REGISTER_CONFIG_VALUE_MISMATCH: " + "; ".join(config_mismatches)
     pending = [item for item in items if item["classification"] in ("A", "B") and item["user_decision_required"]]
     assert pending and all(item.get("user_input") == "" for item in pending), "USER_DECISION_INPUT_MUST_REMAIN_BLANK"
@@ -209,3 +223,74 @@ def test_null_account_risk_and_fail_closed_are_preserved_read_only():
     assert policy["global_risk_overlay"]["new_pairs_allowed"] == 0
     assert policy["global_risk_overlay"]["operational_config_mutated"] is False
     assert _register()["operational_config_mutated"] is False
+
+
+def test_a17_delegated_decisions_cover_all_262_items():
+    data = _register()
+    pending = [item for item in data["items"] if item.get("user_decision_required")]
+    allowed = {"DECIDE_NOW", "KEEP_CURRENT", "MEASURE_LATER", "NO_CONVENTION_KEEP_SPEC", "NEEDS_USER_FACT"}
+    assert len(pending) == 262
+    assert all(item.get("delegated_decision") in allowed for item in pending)
+    assert all(item.get("user_input") == "" for item in pending)
+    assert all(item.get("decision_rationale_ko") and item.get("decision_limitation_ko") for item in pending)
+    assert all("adopted_value_delegated" in item for item in pending)
+    counts = {name: sum(item["delegated_decision"] == name for item in pending) for name in allowed}
+    assert counts == {"DECIDE_NOW": 40, "KEEP_CURRENT": 131, "MEASURE_LATER": 0, "NO_CONVENTION_KEEP_SPEC": 85, "NEEDS_USER_FACT": 6}
+    assert sum(item.get("classification") == "C" for item in data["items"]) == 200
+    for item in pending:
+        category = item["delegated_decision"]
+        if category == "NEEDS_USER_FACT":
+            assert item["decision_source_label"] == "NEEDS_USER_FACT"
+            assert item["current_vs_adopted"] == "UNRESOLVED_USER_FACT"
+        elif item.get("adopted_value_delegated") == "UNDECIDED":
+            assert category == "NO_CONVENTION_KEEP_SPEC"
+            assert item["decision_source_label"] == "UNDECIDED_NO_CONVENTION"
+        elif item["id"] == "S6-TIMEOUT-SPLIT":
+            assert item["decision_source_label"] == "USER_DIRECT_DECISION"
+            assert item["adopted_value_delegated"] == "per_order"
+        else:
+            assert item["decision_source_label"] == "USER_DELEGATED_QUANT_CONVENTION"
+
+
+def test_a17_delegated_risk_policy_is_monotonic_and_documentation_only():
+    data = _register()
+    policy = data["delegated_risk_policy"]
+    ratios = [
+        policy["pair_max_loss_ratio"],
+        policy["concurrent_total_risk_ratio"],
+        policy["daily_loss_limit_ratio"],
+        policy["weekly_loss_limit_ratio"],
+        policy["max_drawdown_stop_ratio"],
+    ]
+    assert ratios == [0.005, 0.01, 0.015, 0.03, 0.10]
+    assert ratios == sorted(ratios)
+    assert policy["margin_utilization_cap_ratio"] == 0.30
+    assert policy["option_premium_budget_per_strategy_ratio"] == 0.005
+    assert policy["aggregate_option_premium_budget_ratio"] == 0.01
+    assert policy["synthetic_account_reference_capital_krw"] == 5_000_000
+    assert policy["synthetic_account_reference_only"] is True
+    assert policy["actual_account_capital_krw"] is None
+    assert policy["operational_config_mutated"] is False
+    assert data["operational_config_mutated"] is False
+    checks = {x["name"]: x for x in data["reserve_concurrency_checks"]}
+    assert checks["S6+S9 hypothetical concurrent"]["simultaneous_approval"] is False
+    assert checks["A14 synthetic portfolio peak"]["exceeds"] is True
+    capital = {x["name"]: x["capital_required_by_ratio_krw"] for x in data["risk_budget_conversion_table"]}
+    assert capital["S6 pair reserve"]["0.5%"] == 121_453_200
+    assert capital["S9 pair reserve"]["0.5%"] == 208_100_000
+    assert capital["S6+S9 hypothetical concurrent reserve"]["1.0%"] == 164_776_600
+    assert capital["A14 synthetic portfolio peak reserve"]["1.0%"] == 399_776_600
+
+
+def test_a17_validation_only_candidate_registry_is_not_applied():
+    path = ROOT / "config" / "validation_only" / "A17_QUANT_CONVENTION_CANDIDATES_20261207.yaml"
+    candidate = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert candidate["status"] == "PENDING_USER_CONFIRMATION"
+    assert candidate["scope"] == "VALIDATION_ONLY_CANDIDATES_NOT_APPLIED"
+    assert candidate.get("apply_to_runtime", False) is False
+    assert candidate["operational_config_mutated"] is False
+    assert candidate["actual_account_capital_krw"] is None
+    assert candidate["changed_candidate_count"] == 41
+    assert len(candidate["manifest_change_candidates"]) == 5
+    assert all(row["apply_to_runtime"] is False for row in candidate["candidates"])
+    assert all(row["revalidation_status"] == "NOT_RUN_CANDIDATE_ONLY" for row in candidate["candidates"])

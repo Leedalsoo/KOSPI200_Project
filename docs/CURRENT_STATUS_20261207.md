@@ -98,3 +98,34 @@
 - 판정: `BLOCKED_EXISTING_DATASET_ABSENT` / A16 변경 신규 실패 0건. A17 §2 기준에 따라 A16 반영 가능. 전체 pytest는 PASS가 아니며 기존 50건 실패를 결함으로 보존한다.
 - A16 consistency test: **6 passed**. `py -m compileall -q core application verification`: PASS. `git diff --check`: PASS.
 - 원본 A14 보고서는 변경되지 않았다. 운영 설정·manifest·Raw/Canonical/Master 변경 0건. account capital/risk null/fail-closed 유지.
+
+## A16 반영 완료 / A17 위임 결정 현황 (2026-12-07)
+
+- A16 단일 커밋: `78d4aa3021a9ad0ea87913e171f7653a19572ebd` (`docs: add parameter decision register and consistency checks`); non-force fast-forward push 완료. local HEAD = origin/Project200 HEAD.
+- A17 위임 결정 분류: A/B 결정 필요 262개 중 `DECIDE_NOW=9`, `KEEP_CURRENT=129`, `NO_CONVENTION_KEEP_SPEC=80`, `NEEDS_USER_FACT=44`. C 측정 항목 200개는 별도 `MEASURE_LATER`로 표시.
+- A17 현재값과 다른 권고 후보 9개를 별도 문서에 기록. validation-only/운영 설정 실제 변경 0건; 영향 전략 T1~T8 재검증은 후보 반영 전 수행하지 않음.
+- 위험 비율 제안(문서 전용): pair 0.5%, 동시 1.0%, 일 2.0%, 주 5.0%, 최대 낙폭 10.0%, 증거금 사용률 30.0%. 옵션 프리미엄 예산은 전략별 0.5%, 전체 1.0% 이하. 일일 신규 진입 2회, 재진입 대기 15분, 3연속 손실 시 당일 중단. 호가 목표 1초/중간가 대비 스프레드 10%/최우선 잔량 2배. 실제 비용·호가·지연은 측정 전까지 `MEASURE_LATER`.
+- 자본 환산: S6 607,266원 → pair 0.5% 기준 121,453,200원; S9 1,040,500원 → 208,100,000원; S6+S9 합계 1,647,766원 → 동시 1% 기준 164,776,600원; peak reserve 3,997,766원 → 399,776,600원. 실제 자본·위험 운영값 null/fail-closed.
+- A17 OPEN_MISMATCH 권고: S9 진입 15:00 KST (manifest 15:10 유지), S7 trailing drawdown 0.10 (manifest 주입 0.20 유지). S3 runtime exit Z=0.2와 isolated Virtual exit Z=0.5/60분은 scope 분리 유지.
+- A17 consistency test: 6 passed; compileall PASS; `git diff --check` PASS. A17 위임 결정은 사용자 직접 결정이 아니며, 실제 운영 설정·manifest 변경은 0건.
+- 실투자 준비 판정은 계속 `NOT_READY_FOR_LIVE`.
+
+- A17 최종 decision-register clean worktree 전체 pytest 재실행은 43% 진행 후 프로세스가 종료되어 summary/exit code를 남기지 못함: `BLOCKED_TEST_RUNNER_INTERRUPTED`. A17 변경은 register/docs only이며, A17 적용 전 A16 clean full suite는 2,061 passed / 50 failed / 29 skipped. A17 변경본의 focused consistency 6 passed, compileall/diff-check PASS. A17 full-suite PASS로 간주하지 않음.
+
+## A17 최종 감사 결과 (2026-12-07)
+
+- A16 반영: commit 78d4aa3021a9ad0ea87913e171f7653a19572ebd가 Project200에 non-force fast-forward push 완료. A17 작업 시작/종료 시 local HEAD = origin/Project200 HEAD.
+- A17 결정 대상 262개 분류: DECIDE_NOW 40, KEEP_CURRENT 131, MEASURE_LATER 0, NO_CONVENTION_KEEP_SPEC 85, NEEDS_USER_FACT 6. C 분류 200개는 262개 바깥의 측정 집합으로 MEASURE_LATER 유지.
+- 출처: USER_DELEGATED_QUANT_CONVENTION 251개, 기존 사용자 결정(S6 timeout_split=per_order) 1개, NEEDS_USER_FACT 6개, 근거가 부족한 UNDECIDED 4개. 사용자 입력 칸 262개는 모두 공란.
+- 위험 기준: pair 0.5%, 동시 1.0%, 일 1.5%, 주 3.0%, 최대 낙폭 중단 10.0%, 증거금 사용률 30.0%; pair ≤ concurrent ≤ daily ≤ weekly ≤ drawdown 단조성 테스트 PASS. 전략별 옵션 프리미엄 예산 0.5%, 합산 1.0%.
+- 필요 자본 환산: S6 reserve 607,266원은 pair 0.5% 기준 121,453,200원, S9 reserve 1,040,500원은 208,100,000원. S6+S9 reserve 1,647,766원은 동시 1% 기준 164,776,600원, A14 peak reserve 3,997,766원은 399,776,600원. 5,000,000원은 SYNTHETIC_ACCOUNT 참고 자본일 뿐 실제 자본이 아니다.
+- 동시 운용: S6+S9와 A14 portfolio peak는 합성 참고 자본의 1% 동시 예산을 초과하므로 동시 승인 불가. 실제 자본/계좌 위험값은 null/fail-closed 유지.
+- A17 변경 후보 41개, manifest 변경 후보 5개. 후보 전부 미적용이며 T1-T8 재검증은 미실행. S9 15:10 vs runtime 15:00, S7 trailing drawdown 0.20 vs 0.10은 OPEN_MISMATCH 권고안만 기록. S3 runtime와 Virtual 모델은 SCOPE_DIFFERENT 유지.
+- A17 최종 격리 checkout 전체 pytest: **2,142 passed / 0 failed / 1 skipped** (260.09초, exit 0). 남은 1 skip은 clean checkout에 실제 KIS 외부 증거가 없다는 명시적 조건이다. A17 일치성 테스트 9 passed.
+- py -m compileall -q core application verification: PASS. git diff --check: PASS. YAML/Markdown SHA256 sidecar: PASS.
+- 전체 테스트는 보존된 검증 fixture가 복구된 _A17_FINAL_20261207 격리 checkout에서 실행했다. Raw/Canonical/Master 원본은 수정·복사하지 않았으며, 테스트가 변경한 A14 보고서는 별도 보존본을 남기고 HEAD 원본으로 복원했다.
+- 운영 설정·strategy-manifest·risk config·기존 validation-only 설정 변경 0건. .env, 인증/토큰, KIS/KRX API, REST/WS 신규 수집, REAL_VTS, 계좌/주문, 스케줄러 작업 0건. work/* 변경 0건.
+- A17 변경 파일은 로컬 미커밋 상태이며 A17 commit/push는 수행하지 않았다. root local HEAD = origin/Project200 HEAD = 78d4aa3021a9ad0ea87913e171f7653a19572ebd.
+- 실투자 준비 판정: NOT_READY_FOR_LIVE.
+
+> 위임 결정값은 통상 퀀트 경험칙에 따른 제안이며 사용자 직접 결정이 아니다. 전략의 수익성과 값의 적절성은 입증되지 않았다. 계좌 자본·위험 값은 null/fail-closed로 유지된다. 실투자 준비 판정: NOT_READY_FOR_LIVE.
