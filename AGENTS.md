@@ -1,5 +1,8 @@
 > 현행 상태는 [CURRENT_STATUS_20261207.md](docs/CURRENT_STATUS_20261207.md)를 참조한다.
 
+- A16 (2026-12-07): 사용자 결정 레지스터 `docs/PARAMETER_REGISTER_20261207.md`, 결정 시트 `docs/USER_DECISION_SHEET_20261207.md`, 변경 절차 `docs/PARAMETER_CHANGE_PROCEDURE_20261207.md` 참조.
+- OPEN_MISMATCH: S9 ENTRY_TIME(15:10 vs 15:00), S7 TRAILING_DRAWDOWN(0.20 vs bare default 0.10). S3 runtime/synthetic·enabled gate는 scope 분리. root 전체 pytest 2,093 passed / 19 failed / 28 skipped; 필수 데이터 누락 및 S2 hash mismatch로 BLOCKED, commit/push 금지.
+
 # A14 CURRENT GOVERNING STATUS ? 2026-12-07
 
 - Authority: latest user decisions No.2015/2016. S4 is enabled only in `ISOLATED_SYNTHETIC_VALIDATION`; shared/default/Production Runtime, REAL_VTS, Live and order submission remain disabled. Account/capital gates remain null/closed.
@@ -4015,3 +4018,5 @@ See `reports/synth/A14_REMAINING_BLOCKERS_RESOLUTION_20261207.md`.
 - Broker execution identities: 0. H0IOCNT0 market prints are not broker fills. H0IOASP0 has 323 five-level snapshots / 18 contracts, but queue/fillability is unverified; FRESH57 three-source consensus is bid 7/323, ask 1/323.
 - Official public basis: KIS Branch/BanKIS fee scenarios, KRX option BUY full-premium cash rule and risk-based option SELL margin, KIS futures/options transaction tax table, NTS annual derivative transfer-income tax. User account fee tier/basic deposit/account-specific margin remain null.
 - No Zone C activity. `operational_config_mutated=false`; account capital/risk null; overall `NOT_READY_FOR_LIVE`.
+
+- A16 isolation recheck (A17 work 0): clean baseline 2,055 passed / 50 failed / 29 skipped; A16-applied 2,061 passed / 50 failed / 29 skipped; identical 50 failures, new failures 0, new skips 0. The same missing derived-scenario manifests and S2 hash mismatch reproduce before and after A16. A16 may be committed/pushed under A17 §2; overall readiness remains NOT_READY_FOR_LIVE.

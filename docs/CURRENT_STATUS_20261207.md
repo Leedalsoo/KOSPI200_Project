@@ -1,6 +1,13 @@
 # Project200 현행 상태 — 2026-12-07
 
-> **유일한 현행 기준 문서.** 이전 A12/A13/A14 보고서의 현재 상태·테스트 숫자·S4/S5 설명과 다를 경우 이 문서를 우선한다.
+
+## A16 사용자 결정 레지스터 (2026-12-07)
+
+- A16 산출물: 1,147 items (A/B/C 298/649/200); A/B user decisions 262; numeric literal screen 1,062 expressions / 141 files, 93 policy-bearing literal items added.
+- 위치 중복: 163 groups (CONSISTENT=51, PROFILE_VARIANT=87, SCOPE_DIFFERENT=21, RETIRED_SCOPE=3, OPEN_MISMATCH=1); known OPEN_MISMATCH=2 (S9 ENTRY_TIME, S7 TRAILING_DRAWDOWN). S3 exit profile and enabled gates are SCOPE_DIFFERENT.
+- A16 검증: consistency 6 passed, S2~S9 + registry focused regressions 704 passed; `py -m compileall -q core application verification` PASS; `git diff --check` PASS.
+- 전체 pytest 단일 실행: 2,093 passed / 19 failed / 28 skipped / 0 errors (263.31s). root 작업폴더에 `data/accepted_market_data/runtime_v2/manifest.json` 및 FRESH61 JSONL 2개가 없어 관련 replay 실패, `S2_PRICE_PATH_HASH_MISMATCH`도 발생. 판정: `BLOCKED_ROOT_DATASET_ABSENT` / `BLOCKED_PRICE_PATH_HASH_MISMATCH`. A15 2,134 passed는 isolated worktree 기준선이며 root와 데이터 조건이 다름.
+- 전체 pytest 미통과로 commit/push 보류. local HEAD = origin/Project200 HEAD = `a8e9831aca572dac469a97469270cdcbc5e3a9cf`. manifest·Raw/Canonical/Master 변경 없음; 계좌 자본·위험 null/fail-closed; `operational_config_mutated=false`.
 
 ## 기준선과 Git 동기화
 
@@ -11,11 +18,12 @@
 
 ## 최신 검증 결과
 
-- Full pytest: **2,134 passed / 0 failed / 0 errors / 0 skipped** (2026-12-07, 251.23s; UI Virtual-only 변경 후 재실행).
+- A15 baseline (isolated worktree): **2,134 passed / 0 failed / 0 errors / 0 skipped** (2026-12-07, 251.23s).
+- A16 root working folder: **2,093 passed / 19 failed / 28 skipped / 0 errors** (263.31s); blocked by missing accepted-market-data/FRESH61 files and `S2_PRICE_PATH_HASH_MISMATCH`.
+- A16 focused strategy regressions: **704 passed**; new parameter consistency tests: **6 passed**.
 - `py -m compileall -q core application verification`: PASS.
 - `git diff --check`: PASS.
-- `node --check interfaces/control_tower/web/app.js`: PASS.
-- 전체 pytest 결과는 최신 실행 1건만 현행 기준으로 사용한다. 과거 2,107 / 2,130 / 2,134 기록은 역사 자료다.
+- `node --check interfaces/control_tower/web/app.js`: PASS (A15 baseline).
 
 ## 전략별 현행 판정
 
@@ -79,3 +87,14 @@
 이후 상태 변경은 이 문서만 갱신한다. 체크포인트 문서는 현행 상태를 별도로 선언하지 않는다. 과거 보고서 본문은 보존하며, 일부 서술이 현행과 다른 경우 상단 `SUPERSEDED BY` 표기를 따른다.
 
 **실투자 준비 판정: `NOT_READY_FOR_LIVE`.** 합성·가상 결과는 배관 검증일 뿐이며 실제 체결 품질, 수익성, 계좌 한도는 입증되지 않았다.
+
+## A16 격리 전체 pytest 재비교 (A17 작업 0, 2026-12-07)
+
+- 기준 HEAD: `a8e9831aca572dac469a97469270cdcbc5e3a9cf`; baseline / A16-applied clean worktree는 동일한 데이터 fixture와 validation-only fixture를 사용했다.
+- 적용 전 HEAD: **2,055 passed / 50 failed / 29 skipped / 0 errors**.
+- A16 적용본: **2,061 passed / 50 failed / 29 skipped / 0 errors**.
+- 실패 테스트 이름 비교: **동일 50건 / 신규 0건 / 해소 0건**. skipped 증가 0건. A16 일치성 테스트 6건은 적용본에서 통과했다.
+- 기존 실패 원인 집계: `SYNTHETIC_REPLAY_MANIFEST_REQUIRED` 23건, S8 monthly manifest 누락 12건, S7 concurrent manifest 누락 8건, `S2_PRICE_PATH_HASH_MISMATCH` 3건, S7 weekly v2 manifest 누락 2건, S7 weekly manifest 누락 1건, S8 monthly manifest 누락 1건.
+- 판정: `BLOCKED_EXISTING_DATASET_ABSENT` / A16 변경 신규 실패 0건. A17 §2 기준에 따라 A16 반영 가능. 전체 pytest는 PASS가 아니며 기존 50건 실패를 결함으로 보존한다.
+- A16 consistency test: **6 passed**. `py -m compileall -q core application verification`: PASS. `git diff --check`: PASS.
+- 원본 A14 보고서는 변경되지 않았다. 운영 설정·manifest·Raw/Canonical/Master 변경 0건. account capital/risk null/fail-closed 유지.
