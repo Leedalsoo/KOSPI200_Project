@@ -1,3 +1,5 @@
+SUPERSEDED BY: CURRENT_STATUS_20261207 (일부 서술이 현행과 다름)
+
 # A12 G-7 — Independent Review Package (2026-12-06 KST)
 
 ## Review status

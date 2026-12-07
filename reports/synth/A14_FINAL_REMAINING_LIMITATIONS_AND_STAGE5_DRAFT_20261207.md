@@ -1,3 +1,5 @@
+SUPERSEDED BY: CURRENT_STATUS_20261207 (일부 서술이 현행과 다름)
+
 # A14 current governing status ? No.2015/2016 and final strategy matrix (2026-12-07)
 
 - Governing decisions: No.2015 (S4 isolated synthetic activation; S5 D2-D8 user policy) and No.2016 (policy runner, regression and Stage 4 portfolio re-run). These supersede historical S4 DISABLED and S5 user-decision-pending statements. Historical checkpoint text is retained, not current policy.

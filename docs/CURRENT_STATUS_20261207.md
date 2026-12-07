@@ -1,0 +1,81 @@
+# Project200 현행 상태 — 2026-12-07
+
+> **유일한 현행 기준 문서.** 이전 A12/A13/A14 보고서의 현재 상태·테스트 숫자·S4/S5 설명과 다를 경우 이 문서를 우선한다.
+
+## 기준선과 Git 동기화
+
+- A15 시작 시 `origin/Project200` tracking HEAD: `efb633c82f7f9fe34ef1578e57a2c1854bc84ab3`.
+- A15 작업 폴더: `C:\Users\white\Desktop\MovingProject\Q25_A12_STRATEGY_VALIDATION_20261205`; local worktree branch `work/q25-a12-strategy-validation-20261205` tracks `origin/Project200`. A15 시작 시 HEAD와 origin tracking ref가 일치했고 tracked tree는 clean, 기존 untracked 221개는 보존했다.
+- 기존 루트 `KOSPI200_Project`의 local `Project200`은 origin보다 184 commits 뒤이며 tracked 변경 8개 중 5개가 incoming 변경과 겹친다. 덮어쓰기/충돌 위험 때문에 루트 checkout은 Fast-forward하지 않았고 수정·미추적 파일을 건드리지 않았다. **현재 A15 작업은 origin HEAD와 일치하는 격리 worktree에서만 진행한다.**
+- 격리 worktree의 보존 데이터 폴더는 113 files만 포함한다. 전체 보존 데이터 이력 조사는 루트 `KOSPI200_Project\data`를 읽기 전용으로 수행했다.
+
+## 최신 검증 결과
+
+- Full pytest: **2,134 passed / 0 failed / 0 errors / 0 skipped** (2026-12-07, 251.23s; UI Virtual-only 변경 후 재실행).
+- `py -m compileall -q core application verification`: PASS.
+- `git diff --check`: PASS.
+- `node --check interfaces/control_tower/web/app.js`: PASS.
+- 전체 pytest 결과는 최신 실행 1건만 현행 기준으로 사용한다. 과거 2,107 / 2,130 / 2,134 기록은 역사 자료다.
+
+## 전략별 현행 판정
+
+| 전략 | SYNTHETIC Stage 2–4 | REAL_PRESERVED 경로 | 사용자 결정 상태 / 제한 |
+|---|---|---|---|
+| S1 | `VALIDATION_ONLY_PASS(scope=bounded lifecycle + cost + shared synthetic ledger)` | `BLOCKED_DATA_INSUFFICIENT` | synthetic only; 30 actual RT 미달, `PSB_UNVERIFIED` |
+| S2 | `VALIDATION_ONLY_PASS(scope=2,072 events + U18 stop-close scenario + cost + shared ledger)` | `BLOCKED_U17` | REST/WS chain 불일치, same-session Master·underlying anchor·IV unit/time 미입증; `PSB_UNVERIFIED` |
+| S3 | `VALIDATION_ONLY_PASS(scope=486 basis/cash-proxy + cost + shared ledger)` | `BLOCKED_DATA_INSUFFICIENT` | natural historical signal replay 없음; `PSB_UNVERIFIED` |
+| S4 | `VALIDATION_ONLY_PASS(scope=isolated Greeks/hedge validation)` | `BLOCKED_DATA_INSUFFICIENT` | 사용자 결정: `ISOLATED_SYNTHETIC_VALIDATION`만 허용; shared/default/Production Runtime 제외; `PSB_UNVERIFIED` |
+| S5 | `VALIDATION_ONLY_PASS(scope=user-approved D2-D8 synthetic boundaries + 108 cost cases + shared ledger)` | `BLOCKED_DATA_INSUFFICIENT` | D2-D8는 synthetic validation 전용 사용자 승인; production calibration/authorization 아님; `PSB_UNVERIFIED` |
+| S6 | `VALIDATION_ONLY_PASS(scope=59,475 events + 4 signals/4 fills + 12 stress cases + shared ledger)` | `BLOCKED_DATA_INSUFFICIENT` | actual depth/fill/margin 미입증; `PSB_UNVERIFIED` |
+| S7 | `VALIDATION_ONLY_PASS(scope=6 signals/8 fills + cost + shared ledger)` | `BLOCKED_DATA_INSUFFICIENT` | actual weekly chain/depth/fill 미입증; `PSB_UNVERIFIED` |
+| S8 | `VALIDATION_ONLY_PASS(scope=NORMAL/HIGH_VOL 216 events each + cost + shared ledger)` | `BLOCKED_DATA_INSUFFICIENT` | actual monthly chain/regime/depth/fill 미입증; `PSB_UNVERIFIED` |
+| S9 | `VALIDATION_ONLY_PASS(scope=23,332 index observations + synthetic overlays + 12 stress cases + shared ledger)` | `BLOCKED_DATA_INSUFFICIENT` | validation-only; default `s9_validation_enabled=false`; official close/open lineage·multiplier 미입증; `PSB_UNVERIFIED` |
+
+전략별 30 completed actual round trips는 어느 전략도 충족하지 않았다. Synthetic scenario/fill 수는 실제 시장 표본이나 수익성 근거로 합산하지 않는다.
+
+## 결함 요약
+
+### High — 실제 데이터 경로 차단
+
+- **H-01:** 실제 broker order/fill/execution identity 0.
+- **H-02:** 실제 연속 OrderBook depth/queue position 미입증; preserved depth 수량 2,072 rows null.
+- **H-03:** `H0IOCNT0` / `H0IOASP0` 공개 KIS sample은 live-account-only / mock unsupported로 표기. 현재 VTS 지원 여부는 KIS 확인 전 미확인.
+- **H-04:** S2 REST/WS option chain disjoint (exact overlap 0/26); same-session Master 미입증; underlying anchor 943.18 vs target center 1045.00 — `BLOCKED_U17`.
+- **H-05:** S9 공식 전일 종가·익일 시가 lineage 미확인.
+
+### Medium — 제한 및 부분 증거
+
+- **M-01:** IV 단위/연환산, `BSOP_HOUR` timezone/event-time, CALL/PUT skew 미확인.
+- **M-02:** 계좌별 fee/tax/margin, slippage-to-fill, queue, broker ACK/fill latency 미확인.
+- **M-03:** same-session expiry/strike/calendar/Master identity incomplete; 2026-10-01 WS raw sidecar 누락 (`PARTIAL`).
+- **M-04:** S4 실제 Greeks·hedge identity/multiplier/lot은 fixture assumption. S4 isolated synthetic만 허용.
+- **M-05:** D2-D8 사용자 결정은 No.2015에서 synthetic validation 전용으로 확정됨. **synthetic 범위에서는 해소**, production/live 정책으로 승격되지 않음.
+- **M-06:** 2026-10-12 REST manifest `NOT_STARTED` vs 4,661 raw rows; 2026-10-13 `RUNNING at SESSION_END` vs 5,894 raw rows. 원인 미확정.
+- **M-07:** S2 U18 synthetic stress close 손실 -3,575,000 KRW가 test-only -0.40 trigger를 초과한 gap-risk 관측. Synthetic scenario 관측이며 production defect 판정 아님.
+
+### Low
+
+- **L-01:** No.1534 대비 54 files / 144,971,797 bytes 차이. 과거 path-level baseline 부재로 삭제·손실 여부 단정 불가 (`OPEN`).
+
+## A15 W2–W5 상태
+
+- W2 데이터 이력: `reports/synth/A15_DATA_LINEAGE_RECONCILIATION_20261207.md`; L-01/M-03/M-06 및 manifest SHA 차이는 `OPEN/PARTIAL`로 보존.
+- W3 가상 운영/UI: `reports/synth/A15_VIRTUAL_OPERATIONS_COMPLETION_20261207.md`; 자연 신호 8전략 통합과 하루 soak는 `PLUMBING_ONLY / BLOCKED_DATA_INSUFFICIENT`.
+- W4 실데이터 수집 사양: `docs/A15_REAL_DATA_COLLECTION_SPEC_DRAFT_20261207.md`; `DRAFT / NOT AUTHORIZED TO EXECUTE`.
+- W5 독립 검토·브랜치 처분: `reports/synth/A15_W5_INDEPENDENT_REVIEW_AND_BRANCH_DISPOSITION_20261207.md`; 외부 검토자 및 브랜치 처분 사용자 결정 대기.
+
+## 게이트와 안전 플래그
+
+- Stage 5 REAL_VTS: `DRAFT / NOT AUTHORIZED TO EXECUTE`.
+- Stage 7 실거래: 별도 서면 승인 게이트.
+- `live_api_enabled=false`; `real_vts_api_enabled=false`; `order_submission_enabled=false`; `new_api_calls=false`; `new_collection=false`; `credentials_or_env_accessed=false`; `scheduler_executed=false`; `operational_config_mutated=false`.
+- Account capital/risk `null` / fail-closed; `new_pairs_allowed=0`.
+- S4 isolated synthetic only; shared/default/Production Runtime·REAL_VTS·Live 비활성.
+- S9 default validation flag `false`; 기본 Runtime에서 S4/S9 활성화 금지.
+- Raw/Canonical/Option Master/manifest 원본 불변. 실계좌·API·주문·투자금 작업 없음.
+
+## 현행 기준 유지 규칙
+
+이후 상태 변경은 이 문서만 갱신한다. 체크포인트 문서는 현행 상태를 별도로 선언하지 않는다. 과거 보고서 본문은 보존하며, 일부 서술이 현행과 다른 경우 상단 `SUPERSEDED BY` 표기를 따른다.
+
+**실투자 준비 판정: `NOT_READY_FOR_LIVE`.** 합성·가상 결과는 배관 검증일 뿐이며 실제 체결 품질, 수익성, 계좌 한도는 입증되지 않았다.

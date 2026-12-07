@@ -1,3 +1,5 @@
+> 이 문서는 이력 문서이며 현행 기준이 아니다. 현행 상태는 [CURRENT_STATUS_20261207.md](CURRENT_STATUS_20261207.md)를 참조한다.
+
 # A14 CURRENT GOVERNING STATUS ? 2026-12-07
 
 - Authority: latest user decisions No.2015/2016. S4 is enabled only in `ISOLATED_SYNTHETIC_VALIDATION`; shared/default/Production Runtime, REAL_VTS, Live and order submission remain disabled. Account/capital gates remain null/closed.

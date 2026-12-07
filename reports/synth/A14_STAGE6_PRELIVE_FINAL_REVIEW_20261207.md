@@ -1,3 +1,5 @@
+SUPERSEDED BY: CURRENT_STATUS_20261207 (일부 서술이 현행과 다름)
+
 ## Current S1-S9 final matrix ? No.2015/2016 (2026-12-07)
 
 - Supplemental regression: combined S2/S4/S5 focused set **656 passed / 0 failed / 0 skipped** (40.54s); isolated S4 profile subset **46 passed**. Full pytest remains 2,134 passed / 0 failed / 0 errors / 0 skipped (240.66s).

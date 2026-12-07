@@ -1,3 +1,5 @@
+SUPERSEDED BY: CURRENT_STATUS_20261207 (일부 서술이 현행과 다름)
+
 # A13 ? S1~S9 Synthetic Validation Matrix (2026-12-06)
 
 ## ?? ??

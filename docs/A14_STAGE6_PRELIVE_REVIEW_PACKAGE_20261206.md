@@ -1,3 +1,14 @@
+SUPERSEDED BY: CURRENT_STATUS_20261207 (일부 서술이 현행과 다름)
+
+## A15 Independent Review Handoff (2026-12-07)
+
+- Current status: [`CURRENT_STATUS_20261207.md`](CURRENT_STATUS_20261207.md)
+- Preserved data reconciliation: [`A15_DATA_LINEAGE_RECONCILIATION_20261207.md`](../reports/synth/A15_DATA_LINEAGE_RECONCILIATION_20261207.md)
+- Virtual operations/UI: [`A15_VIRTUAL_OPERATIONS_COMPLETION_20261207.md`](../reports/synth/A15_VIRTUAL_OPERATIONS_COMPLETION_20261207.md)
+- Real data collection specification (draft only): [`A15_REAL_DATA_COLLECTION_SPEC_DRAFT_20261207.md`](A15_REAL_DATA_COLLECTION_SPEC_DRAFT_20261207.md)
+- Branch disposition plan: [`A15_W5_INDEPENDENT_REVIEW_AND_BRANCH_DISPOSITION_20261207.md`](../reports/synth/A15_W5_INDEPENDENT_REVIEW_AND_BRANCH_DISPOSITION_20261207.md)
+
+**ChatGPT self-review is not independent.** External reviewer assignment and review remain pending user decision.
 # A14 Stage 6 — 실계좌 개설 전 심사 패키지
 
 상태: REVIEW_PACKAGE_READY / INDEPENDENT_REVIEW_PENDING

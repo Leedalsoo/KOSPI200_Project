@@ -1,4 +1,6 @@
-﻿# A14 S4 Isolated Greeks / Hedge PnL Validation (2026-12-07)
+SUPERSEDED BY: CURRENT_STATUS_20261207 (일부 서술이 현행과 다름)
+
+# A14 S4 Isolated Greeks / Hedge PnL Validation (2026-12-07)
 
 - Verdict: `VALIDATION_ONLY_PASS(scope=S4-disabled-isolated-Greeks-hedge-PnL-sensitivity)`
 - Existing S4 manifest regression: **193 passed**; new synthetic Greeks/hedge sensitivity tests: **3 passed**.

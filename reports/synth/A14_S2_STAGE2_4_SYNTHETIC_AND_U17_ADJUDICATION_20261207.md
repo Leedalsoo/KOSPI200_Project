@@ -1,4 +1,6 @@
-﻿# A14 S2 Stage 2–4 synthetic validation and U17 decision — 2026-12-07
+SUPERSEDED BY: CURRENT_STATUS_20261207 (일부 서술이 현행과 다름)
+
+# A14 S2 Stage 2–4 synthetic validation and U17 decision — 2026-12-07
 
 ## Final status
 

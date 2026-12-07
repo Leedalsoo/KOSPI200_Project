@@ -1,3 +1,5 @@
+SUPERSEDED BY: CURRENT_STATUS_20261207 (일부 서술이 현행과 다름)
+
 # A14 S4 / S5 Quant Policy Decision (2026-12-07)
 
 ## Decision

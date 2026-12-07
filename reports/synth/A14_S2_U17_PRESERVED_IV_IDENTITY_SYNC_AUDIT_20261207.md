@@ -1,3 +1,5 @@
+SUPERSEDED BY: CURRENT_STATUS_20261207 (일부 서술이 현행과 다름)
+
 # A14 S2 U17 — 보존 IV·Option Master·CALL/PUT 동기화 감사 (2026-12-07)
 
 ## 결론

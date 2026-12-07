@@ -30,6 +30,7 @@
       </div>
 
       <div class="header-right">
+        <span id="validation-only-banner" class="status-badge badge-blocked" role="status" title="Synthetic validation only. Live and Paper environments are disabled.">SYNTHETIC / NOT_READY_FOR_LIVE</span>
         <div class="safety-indicator">
           <span class="indicator-dot dot-danger"></span>
           <span id="safety-text" class="safety-label">SAFETY STATUS UNKNOWN</span>
@@ -67,12 +68,12 @@
         <span class="tab-title">옵션프로그램</span>
         <span class="tab-status-pill status-stopped">UNKNOWN</span>
       </button>
-      <button class="tab-btn" role="tab" aria-selected="false" draggable="true" data-tab="paper" id="tab-paper">
+      <button class="tab-btn" role="tab" aria-selected="false" draggable="true" data-tab="paper" id="tab-paper" disabled aria-disabled="true" title="Disabled: synthetic validation only">
         <span class="tab-index">05</span>
         <span class="tab-title">모의투자</span>
         <span class="tab-status-pill status-blocked">BLOCKED</span>
       </button>
-      <button class="tab-btn" role="tab" aria-selected="false" draggable="true" data-tab="live" id="tab-live">
+      <button class="tab-btn" role="tab" aria-selected="false" draggable="true" data-tab="live" id="tab-live" disabled aria-disabled="true" title="Disabled: synthetic validation only">
         <span class="tab-index">06</span>
         <span class="tab-title">실투자</span>
         <span class="tab-status-pill status-blocked">BLOCKED</span>

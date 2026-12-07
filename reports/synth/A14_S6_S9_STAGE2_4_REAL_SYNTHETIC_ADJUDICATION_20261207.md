@@ -1,3 +1,5 @@
+SUPERSEDED BY: CURRENT_STATUS_20261207 (일부 서술이 현행과 다름)
+
 # A14 S6/S9 Stage 2–4 actual-data adjudication and synthetic validation (2026-12-07)
 
 ## Scope

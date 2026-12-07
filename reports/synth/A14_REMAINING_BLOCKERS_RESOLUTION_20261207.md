@@ -1,4 +1,6 @@
-﻿# A14 Remaining Blockers Resolution — 2026-12-07
+SUPERSEDED BY: CURRENT_STATUS_20261207 (일부 서술이 현행과 다름)
+
+# A14 Remaining Blockers Resolution — 2026-12-07
 
 ## Executive decision
 

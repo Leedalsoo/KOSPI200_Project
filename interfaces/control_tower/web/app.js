@@ -4,7 +4,8 @@
  */
 document.addEventListener("DOMContentLoaded", () => {
   const storedTab = localStorage.getItem("p200:lastTab");
-  let currentTab = storedTab && document.querySelector(`.tab-btn[data-tab="${storedTab}"]`) ? storedTab : "virtual_exchange";
+  const blockedTabs = new Set(["paper", "live"]);
+  let currentTab = storedTab && !blockedTabs.has(storedTab) && document.querySelector(`.tab-btn[data-tab="${storedTab}"]:not(:disabled)`) ? storedTab : "virtual_exchange";
   let pollInFlight = false;
   const pollIntervalMs = 2000;
 
@@ -153,7 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   function switchTab(tabId) {
-    if (!tabNames[tabId]) return;
+    if (!tabNames[tabId] || blockedTabs.has(tabId)) return;
     currentTab = tabId;
     localStorage.setItem("p200:lastTab", tabId);
     tabButtons.forEach((btn) => btn.setAttribute("aria-selected", String(btn.dataset.tab === tabId)));
