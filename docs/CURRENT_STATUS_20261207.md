@@ -125,7 +125,7 @@
 - py -m compileall -q core application verification: PASS. git diff --check: PASS. YAML/Markdown SHA256 sidecar: PASS.
 - 전체 테스트는 보존된 검증 fixture가 복구된 _A17_FINAL_20261207 격리 checkout에서 실행했다. Raw/Canonical/Master 원본은 수정·복사하지 않았으며, 테스트가 변경한 A14 보고서는 별도 보존본을 남기고 HEAD 원본으로 복원했다.
 - 운영 설정·strategy-manifest·risk config·기존 validation-only 설정 변경 0건. .env, 인증/토큰, KIS/KRX API, REST/WS 신규 수집, REAL_VTS, 계좌/주문, 스케줄러 작업 0건. work/* 변경 0건.
-- A17 변경 파일은 로컬 미커밋 상태이며 A17 commit/push는 수행하지 않았다. root local HEAD = origin/Project200 HEAD = 78d4aa3021a9ad0ea87913e171f7653a19572ebd.
+- A17 산출물 10개 파일은 commit a1724eb0850dad94bbc6fd9a0841165a68c117e6로 Project200에 non-force fast-forward push 완료. push 후 root local HEAD = origin/Project200 HEAD = a1724eb0850dad94bbc6fd9a0841165a68c117e6.
 - 실투자 준비 판정: NOT_READY_FOR_LIVE.
 
 > 위임 결정값은 통상 퀀트 경험칙에 따른 제안이며 사용자 직접 결정이 아니다. 전략의 수익성과 값의 적절성은 입증되지 않았다. 계좌 자본·위험 값은 null/fail-closed로 유지된다. 실투자 준비 판정: NOT_READY_FOR_LIVE.
