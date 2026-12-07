@@ -52,3 +52,12 @@
 | GLOBAL-WEEKLY-LOSS-LIMIT-RATIO | None | 0.03 | 주 손실 한도는 3~5% 범위의 보수값 3.0% C로 정한다. | CHATGPT_DELEGATED | NOT_RUN_CANDIDATE_ONLY |
 | GLOBAL-MAX-CONCURRENT-RISK-RATIO | None | 0.01 | 동시 위험은 pair 한도의 두 배인 1.0% C로 제한한다. | CHATGPT_DELEGATED | NOT_RUN_CANDIDATE_ONLY |
 | S3-SIZE-UP-QUANTITY | 2 | 1 | 초기 검증은 최소 주문 단위인 1계약으로 고정해 수량 증가에 따른 위험 확대를 제한한다. | CHATGPT_DELEGATED | NOT_RUN_CANDIDATE_ONLY |
+
+## A18 초기 기준선 — 2026-12-07
+
+- USER_PARAMETERS.yaml: A/B 236개 사용자 조율 항목, C 164개 읽기 전용 참고, schema parameter 220개.
+- 최초값은 A17 미적용 후보가 아닌 현재 소스값. A17 위험 비율은 USER_DELEGATED_QUANT_CONVENTION 문서 기준값이며 local-only; 계좌자본 null 유지.
+- sync 정책: mapped 58그룹/69개 대상 값, local-only 9그룹, blocked 153그룹. config/risk 운영 설정 35개 차단.
+- validate PASS; sync dry-run diff=0; sync --apply diff=0; 기존 manifest/validation_only 69개 대상 원본값 불변.
+- 하드코딩 131개 그룹 중 기존 manifest injection 17개, 114개 BLOCKED_BEHAVIOR_CHANGE 개별 기록(133 위치). 코드/운영 risk config 변경 없음.
+- 신규 테스트 14 passed; 깨끗한 Project200 체크아웃 전체 pytest 2,156 passed / 0 failed / 1 skipped (259.91s). A17 기준선 2,142/0/1 대비 신규 14개 통과.

@@ -4020,3 +4020,5 @@ See `reports/synth/A14_REMAINING_BLOCKERS_RESOLUTION_20261207.md`.
 - No Zone C activity. `operational_config_mutated=false`; account capital/risk null; overall `NOT_READY_FOR_LIVE`.
 
 - A16 isolation recheck (A17 work 0): clean baseline 2,055 passed / 50 failed / 29 skipped; A16-applied 2,061 passed / 50 failed / 29 skipped; identical 50 failures, new failures 0, new skips 0. The same missing derived-scenario manifests and S2 hash mismatch reproduce before and after A16. A16 may be committed/pushed under A17 §2; overall readiness remains NOT_READY_FOR_LIVE.
+
+A18: 사용자 수치 변경은 config/USER_PARAMETERS.yaml 한 곳에서만 수행한다. manifest·운영 risk config·코드 값을 직접 편집하지 말고 validate → sync 절차를 따른다.

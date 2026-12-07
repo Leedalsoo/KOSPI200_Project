@@ -1,0 +1,2249 @@
+# KOSPI200 사용자 조율 파일 — A18
+# 사용법: 수치·시간·선택형 값만 수정 → 저장 → ChatGPT에 "수정했다"고 전달 → validate·영향 보고·sync 순서로 검증합니다.
+# 규칙: 키·따옴표·들여쓰기·자료형을 바꾸지 마세요. 모르면 현재값을 유지하세요.
+# 이 파일은 안전 스위치를 포함하지 않으며, 계좌자본이 null이면 신규 진입은 0 pair(fail-closed)입니다.
+# 값은 프로세스 시작 시 읽는 설정만 대상으로 합니다. 실행 중 수정은 반영되지 않으며 재시작 후 적용됩니다.
+# 최초 기준값은 A17 후보값이 아니라 실제 소스의 현재값입니다. A17 미적용 후보는 주석에만 표시합니다.
+
+공통_계좌_위험:
+  # 아래 비율은 A17 위임 결정 기록값이며 운영 risk config에 적용된 값이 아닙니다.
+  # 계좌 자본은 사용자만 입력합니다. null을 숫자로 자동 대체하지 않습니다.
+  # [의미] 사용자가 직접 입력하는 실제 계좌자본 금액입니다.
+  # [올리면] 비율로 계산되는 손실·프리미엄 예산의 원화 금액이 비례 증가합니다.
+  # [내리면] 비율로 계산되는 손실·프리미엄 예산의 원화 금액이 비례 감소합니다.
+  # [단위/범위] KRW / null 또는 1~1,000,000,000,000
+  # [출처] USER
+  # [연결] 사용자 입력값; 계좌자본 null이면 신규 진입 0 pair
+  계좌자본_원: null
+  # [의미] pair 최대 손실률.
+  # [올리면] 허용 손실·자금 사용 한도가 커져 손실 노출이 증가합니다.
+  # [내리면] 허용 손실·자금 사용 한도가 작아져 진입 가능성이 감소합니다.
+  # [단위/범위] ratio / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION (A17 문서 결정, 운영 미적용)
+  # [연결] A17 delegated_risk_policy; 실제 운영 risk config에는 미반영
+  pair_max_loss_ratio: 0.005
+  # [의미] 동시 총 위험률.
+  # [올리면] 허용 손실·자금 사용 한도가 커져 손실 노출이 증가합니다.
+  # [내리면] 허용 손실·자금 사용 한도가 작아져 진입 가능성이 감소합니다.
+  # [단위/범위] ratio / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION (A17 문서 결정, 운영 미적용)
+  # [연결] A17 delegated_risk_policy; 실제 운영 risk config에는 미반영
+  concurrent_total_risk_ratio: 0.01
+  # [의미] 일 손실 한도.
+  # [올리면] 허용 손실·자금 사용 한도가 커져 손실 노출이 증가합니다.
+  # [내리면] 허용 손실·자금 사용 한도가 작아져 진입 가능성이 감소합니다.
+  # [단위/범위] ratio / null 또는 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION (A17 문서 결정, 운영 미적용)
+  # [연결] A17 delegated_risk_policy; 실제 운영 risk config에는 미반영
+  daily_loss_limit_ratio: 0.015
+  # [의미] 주 손실 한도.
+  # [올리면] 허용 손실·자금 사용 한도가 커져 손실 노출이 증가합니다.
+  # [내리면] 허용 손실·자금 사용 한도가 작아져 진입 가능성이 감소합니다.
+  # [단위/범위] ratio / null 또는 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION (A17 문서 결정, 운영 미적용)
+  # [연결] A17 delegated_risk_policy; 실제 운영 risk config에는 미반영
+  weekly_loss_limit_ratio: 0.03
+  # [의미] 최대 낙폭 중단률.
+  # [올리면] 허용 손실·자금 사용 한도가 커져 손실 노출이 증가합니다.
+  # [내리면] 허용 손실·자금 사용 한도가 작아져 진입 가능성이 감소합니다.
+  # [단위/범위] ratio / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION (A17 문서 결정, 운영 미적용)
+  # [연결] A17 delegated_risk_policy; 실제 운영 risk config에는 미반영
+  max_drawdown_stop_ratio: 0.1
+  # [의미] 증거금 사용률 상한.
+  # [올리면] 허용 손실·자금 사용 한도가 커져 손실 노출이 증가합니다.
+  # [내리면] 허용 손실·자금 사용 한도가 작아져 진입 가능성이 감소합니다.
+  # [단위/범위] ratio / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION (A17 문서 결정, 운영 미적용)
+  # [연결] A17 delegated_risk_policy; 실제 운영 risk config에는 미반영
+  margin_utilization_cap_ratio: 0.3
+  # [의미] 전략별 옵션 프리미엄 예산.
+  # [올리면] 허용 손실·자금 사용 한도가 커져 손실 노출이 증가합니다.
+  # [내리면] 허용 손실·자금 사용 한도가 작아져 진입 가능성이 감소합니다.
+  # [단위/범위] ratio / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION (A17 문서 결정, 운영 미적용)
+  # [연결] A17 delegated_risk_policy; 실제 운영 risk config에는 미반영
+  option_premium_budget_per_strategy_ratio: 0.005
+  # [의미] 전체 옵션 프리미엄 예산.
+  # [올리면] 허용 손실·자금 사용 한도가 커져 손실 노출이 증가합니다.
+  # [내리면] 허용 손실·자금 사용 한도가 작아져 진입 가능성이 감소합니다.
+  # [단위/범위] ratio / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION (A17 문서 결정, 운영 미적용)
+  # [연결] A17 delegated_risk_policy; 실제 운영 risk config에는 미반영
+  aggregate_option_premium_budget_ratio: 0.01
+
+공통_실행:
+  GLOBAL:
+    # [의미] 최대 옵션 매수금액.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KRW / 최소 0, 최대 1000000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] config/risk/option-hedge-risk.v1.json:account.max_gross_premium_outlay_krw
+    # [불일치] A16 위치 간 현재값 불일치 또는 scope 차이. 임의 통합하지 않고 각 원본값을 별도 보존.
+    max_gross_premium_outlay_krw__riskcfg: 2500000
+    # [의미] 최대 손실 한도.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KRW / 최소 0, 최대 1000000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] config/risk/option-hedge-risk.v1.json:account.max_total_loss_krw
+    max_total_loss_krw: 2500000
+    # [의미] 증거금 사용 한도.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 비율 / 최소 0, 최대 1
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] config/risk/option-hedge-risk.v1.json:account.max_margin_utilization_ratio
+    # [불일치] A16 위치 간 현재값 불일치 또는 scope 차이. 임의 통합하지 않고 각 원본값을 별도 보존.
+    max_margin_utilization_ratio__riskcfg: 0.5
+    # [의미] max_concurrent_risk_budget_krw 설정값.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KRW / 최소 0, 최대 1000000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] config/risk/option-hedge-risk.v1.json:account.max_concurrent_risk_budget_krw
+    max_concurrent_risk_budget_krw: 2500000
+    # [의미] 최대 옵션 매수금액.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KRW / 최소 0, 최대 1000000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] config/risk/option-hedge-risk.v1.json:strategy_defaults.max_gross_premium_outlay_krw
+    # [불일치] A16 위치 간 현재값 불일치 또는 scope 차이. 임의 통합하지 않고 각 원본값을 별도 보존.
+    max_gross_premium_outlay_krw__riskcfg__global_max_gross_premium_outlay_krw_option_hedge_risk_v1_69: 500000
+    # [의미] 최대 손실.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KRW / 최소 0, 최대 1000000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] config/risk/option-hedge-risk.v1.json:strategy_defaults.max_loss_krw
+    # [불일치] A16 위치 간 현재값 불일치 또는 scope 차이. 임의 통합하지 않고 각 원본값을 별도 보존.
+    max_loss_krw__riskcfg: 500000
+    # [의미] 동시 보유 수.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] config/risk/option-hedge-risk.v1.json:strategy_defaults.max_concurrent_positions
+    max_concurrent_positions: 2
+    # [의미] 계좌 자본.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KRW / null 또는 최소 0, 최대 1000000000000
+    # [출처] NEEDS_USER_FACT
+    # [연결] config/validation_only/a13_assumptions_20261206.yaml:account_risk.capital_krw
+    capital_krw: null
+    # [의미] 최대 손실.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KRW / null 또는 최소 0, 최대 1000000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] config/validation_only/a13_assumptions_20261206.yaml:account_risk.max_loss_krw
+    # [불일치] A16 위치 간 현재값 불일치 또는 scope 차이. 임의 통합하지 않고 각 원본값을 별도 보존.
+    max_loss_krw__a13: null
+    # [의미] 일일 위험 한도.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KRW / null 또는 최소 0, 최대 1000000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] config/validation_only/a13_assumptions_20261206.yaml:account_risk.daily_risk_krw
+    daily_risk_krw: null
+    # [의미] 주간 위험 한도.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KRW / null 또는 최소 0, 최대 1000000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] config/validation_only/a13_assumptions_20261206.yaml:account_risk.weekly_risk_krw
+    weekly_risk_krw: null
+    # [의미] 동시 위험 한도.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KRW / null 또는 최소 0, 최대 1000000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] config/validation_only/a13_assumptions_20261206.yaml:account_risk.concurrent_risk_krw
+    concurrent_risk_krw: null
+    # [의미] max_order_qty 설정값.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 계약 / 최소 0, 최대 1000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/risk/risk_config.py:max_order_qty
+    max_order_qty: 50
+    # [의미] 증거금 사용 한도.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 비율 / 최소 0, 최대 1
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/risk/risk_config.py:max_margin_utilization_ratio
+    # [불일치] A16 위치 간 현재값 불일치 또는 scope 차이. 임의 통합하지 않고 각 원본값을 별도 보존.
+    max_margin_utilization_ratio__code: 0.85
+    # [의미] per_trade_risk_ratio 설정값.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 비율 / null 또는 최소 0, 최대 1
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] environments/high_speed/validation_only_dynamic_risk_engine.py:per_trade_risk_ratio
+    per_trade_risk_ratio: null
+    # [의미] daily_loss_limit_ratio 설정값.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 비율 / null 또는 최소 0, 최대 1
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] environments/high_speed/validation_only_dynamic_risk_engine.py:daily_loss_limit_ratio
+    daily_loss_limit_ratio: null
+    # [의미] weekly_loss_limit_ratio 설정값.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 비율 / null 또는 최소 0, 최대 1
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] environments/high_speed/validation_only_dynamic_risk_engine.py:weekly_loss_limit_ratio
+    weekly_loss_limit_ratio: null
+    # [의미] max_concurrent_risk_ratio 설정값.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 비율 / null 또는 최소 0, 최대 1
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] environments/high_speed/validation_only_dynamic_risk_engine.py:max_concurrent_risk_ratio
+    max_concurrent_risk_ratio: null
+    # [의미] 시장 변동 측정 단기 관측 창.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 관측값 / 최소 -1000000000, 최대 1000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/sensor/market_condition_sensor.py:global_market_return_window
+    global_market_return_window: 60
+    # [의미] 시장 변동 기준 장기 관측 창.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 관측값 / 최소 -1000000000, 최대 1000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/sensor/market_condition_sensor.py:global_market_baseline_window
+    global_market_baseline_window: 240
+    # [의미] 시장 변동 계산 최소 관측 창.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 관측값 / 최소 -1000000000, 최대 1000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/sensor/market_condition_sensor.py:global_market_minimum_return_window
+    global_market_minimum_return_window: 10
+    # [의미] 시장 급변 차단 가격 변동 비율.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 비율 / 최소 0, 최대 1
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/sensor/market_condition_sensor.py:global_market_circuit_breaker_move
+    global_market_circuit_breaker_move: 0.08
+    # [의미] 급락 국면 가격 변동 비율.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 비율 / 최소 0, 최대 1
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/sensor/market_condition_sensor.py:global_market_crash_move
+    global_market_crash_move: 0.02
+    # [의미] 급락 국면 변동率 배수.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/sensor/market_condition_sensor.py:global_market_crash_vol_ratio
+    global_market_crash_vol_ratio: 2.5
+    # [의미] 고변동 국면 변동성 배수.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/sensor/market_condition_sensor.py:global_market_high_vol_ratio
+    global_market_high_vol_ratio: 1.4
+    # [의미] 급격한 단기 움직임 감지 비율.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 비율 / 최소 0, 최대 1
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/sensor/market_condition_sensor.py:global_market_flash_move_ratio
+    global_market_flash_move_ratio: 0.005
+    # [의미] 시장 스트레스 변동성 정규화 배수.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/sensor/market_condition_sensor.py:global_market_stress_vol_scale
+    global_market_stress_vol_scale: 2
+    # [의미] 시장 스트레스 변동성 가중치.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 비율 / 최소 0, 최대 1
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/sensor/market_condition_sensor.py:global_market_stress_vol_weight
+    global_market_stress_vol_weight: 0.65
+    # [의미] 시장 스트레스 낙폭 정규화 기준.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 비율 / 최소 0, 최대 1
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/sensor/market_condition_sensor.py:global_market_stress_dd_scale
+    global_market_stress_dd_scale: 0.1
+    # [의미] 시장 스트레스 낙폭 가중치.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 비율 / 최소 0, 최대 1
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/sensor/market_condition_sensor.py:global_market_stress_dd_weight
+    global_market_stress_dd_weight: 0.25
+    # [의미] 시장 스트레스 급변 가중치.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] 비율 / 최소 0, 최대 1
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/sensor/market_condition_sensor.py:global_market_stress_flash_weight
+    global_market_stress_flash_weight: 0.1
+    # [의미] 정규장 시작 시각.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KST / 최소 09:00:00, 최대 15:30:00
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/market/session_policy.py:OPEN
+    OPEN: "09:00:00"
+    # [의미] 장 초반 안정화 종료 시각.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KST / 최소 09:00:00, 최대 15:30:00
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/market/session_policy.py:STABILIZATION_END
+    STABILIZATION_END: "09:05:00"
+    # [의미] 초기 진입 허용 구간 종료 시각.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KST / 최소 09:00:00, 최대 15:30:00
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/market/session_policy.py:ENTRY_WINDOW_END
+    ENTRY_WINDOW_END: "09:30:00"
+    # [의미] 신규 진입 제한 시각.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KST / 최소 09:00:00, 최대 15:30:00
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/market/session_policy.py:LIMIT_CUTOFF
+    LIMIT_CUTOFF: "15:00:00"
+    # [의미] 시장 마감 청산 기준 시각.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KST / 최소 09:00:00, 최대 15:30:00
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/market/session_policy.py:MARKET_CUTOFF
+    MARKET_CUTOFF: "15:15:00"
+    # [의미] 미체결 취소 마감 시각.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KST / 최소 09:00:00, 최대 15:30:00
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/market/session_policy.py:PENDING_CANCEL_END
+    PENDING_CANCEL_END: "15:20:00"
+    # [의미] 정규장 종료 시각.
+    # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+    # [단위/범위] KST / 최소 09:00:00, 최대 15:30:00
+    # [출처] USER_DELEGATED_QUANT_CONVENTION
+    # [연결] core/market/session_policy.py:CLOSE
+    CLOSE: "15:30:00"
+
+S1:
+  # [의미] DTE_CUTOFF 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 거래일 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.TRACK1_TAIL_DEFENSE.parameters.DTE_CUTOFF
+  DTE_CUTOFF: 4
+  # [의미] MAX_OPEN_SHORT_CONTRACTS 설정값.
+  # [올리면] 허용되는 미결제 매도 계약 상한과 잠재 노출이 커집니다.
+  # [내리면] 미결제 매도 계약 상한과 잠재 노출이 작아집니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.TRACK1_TAIL_DEFENSE.parameters.MAX_OPEN_SHORT_CONTRACTS; core/strategy/track1_tail_defense.py:MAX_OPEN_SHORT_CONTRACTS
+  MAX_OPEN_SHORT_CONTRACTS: 10
+  # [의미] SHORT_OFFSET_POINTS 설정값.
+  # [올리면] 기준가격에서 더 먼 행사가를 선택합니다. 프리미엄·델타 변화는 실제 옵션 체인에 따라 달라집니다.
+  # [내리면] 기준가격에 더 가까운 행사가를 선택합니다. 프리미엄·델타 변화는 실제 옵션 체인에 따라 달라집니다.
+  # [단위/범위] 포인트 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.TRACK1_TAIL_DEFENSE.parameters.SHORT_OFFSET_POINTS; core/strategy/track1_tail_defense.py:SHORT_OFFSET_POINTS
+  SHORT_OFFSET_POINTS: 7.5
+  # [의미] SHORT_QUANTITY_PER_CROSSING 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.TRACK1_TAIL_DEFENSE.parameters.SHORT_QUANTITY_PER_CROSSING
+  SHORT_QUANTITY_PER_CROSSING: 1
+  # [의미] SHORT_STEP_POINTS 설정값.
+  # [올리면] 교차 판정 간격이 커져 신호·매도 발생 빈도가 낮아집니다.
+  # [내리면] 교차 판정 간격이 줄어 신호·매도 발생 빈도가 높아집니다.
+  # [단위/범위] 포인트 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.TRACK1_TAIL_DEFENSE.parameters.SHORT_STEP_POINTS; core/strategy/track1_tail_defense.py:SHORT_STEP_POINTS
+  SHORT_STEP_POINTS: 2.5
+  # [의미] hedge_trigger_distance_pt 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / null 또는 최소 0, 최대 1000000
+  # [출처] UNDECIDED_NO_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S1.hedge_trigger_distance_pt
+  hedge_trigger_distance_pt: null
+  # [의미] 동시 보유 수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track1_tail_defense.max_concurrent_positions
+  max_concurrent_positions: 2
+  # [의미] 최대 옵션 매수금액.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track1_tail_defense.max_gross_premium_outlay_krw
+  max_gross_premium_outlay_krw: 500000
+  # [의미] max_hedge_allowed 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track1_tail_defense.py:max_hedge_allowed
+  max_hedge_allowed: 20
+  # [의미] 최대 손실.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / null 또는 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track1_tail_defense.max_loss_krw
+  max_loss_krw: 500000
+  # [의미] provisional_base_qty_per_leg 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S1.provisional_base_qty_per_leg
+  provisional_base_qty_per_leg: 1
+  # [의미] provisional_short_offset_pt 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S1.provisional_short_offset_pt
+  provisional_short_offset_pt: 7.5
+  # [의미] provisional_short_step_pt 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S1.provisional_short_step_pt
+  provisional_short_step_pt: 2.5
+  # [의미] provisional_total_short_cap 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S1.provisional_total_short_cap
+  provisional_total_short_cap: 10
+
+S2:
+  # [의미] BASIS_MIN_THRESHOLD 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.BASIS_MIN_THRESHOLD; core/strategy/track2_asymmetric_trap.py:BASIS_MIN_THRESHOLD
+  BASIS_MIN_THRESHOLD: 0.3
+  # [의미] COOLDOWN 설정값.
+  # [올리면] 재진입 대기 시간이 길어져 같은 날 반복 진입이 줄어듭니다.
+  # [내리면] 재진입 대기 시간이 짧아져 반복 진입이 늘 수 있습니다.
+  # [단위/범위] 값 / 허용 범위 미확인
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.COOLDOWN
+  COOLDOWN: "PT15M"
+  # [의미] ENTRY_QUANTITY 설정값.
+  # [올리면] 진입 계약 수와 프리미엄·손실 노출이 커집니다.
+  # [내리면] 진입 계약 수와 프리미엄·손실 노출이 작아집니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.ENTRY_QUANTITY; core/strategy/track2_asymmetric_trap.py:ENTRY_QUANTITY
+  ENTRY_QUANTITY: 1
+  # [의미] LOW_VOL_THRESHOLD_RATIO 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.LOW_VOL_THRESHOLD_RATIO; core/strategy/track2_asymmetric_trap.py:LOW_VOL_THRESHOLD_RATIO
+  LOW_VOL_THRESHOLD_RATIO: 0.85
+  # [의미] MAX_DAILY_ENTRIES 설정값.
+  # [올리면] 하루 진입 횟수 상한이 커져 거래 빈도와 누적 노출이 늘 수 있습니다.
+  # [내리면] 하루 진입 횟수 상한이 작아져 거래 빈도와 누적 노출이 줄 수 있습니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.MAX_DAILY_ENTRIES; core/strategy/track2_asymmetric_trap.py:MAX_DAILY_ENTRIES
+  MAX_DAILY_ENTRIES: 2
+  # [의미] NARROW_LONG_OFFSET 설정값.
+  # [올리면] 내로우 스프레드의 롱 행사가 간격이 커집니다.
+  # [내리면] 내로우 스프레드의 롱 행사가 간격이 작아집니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.NARROW_LONG_OFFSET; core/strategy/track2_asymmetric_trap.py:NARROW_LONG_OFFSET
+  NARROW_LONG_OFFSET: 2.5
+  # [의미] NARROW_SHORT_OFFSET 설정값.
+  # [올리면] 내로우 스프레드의 숏 행사가 간격이 커집니다.
+  # [내리면] 내로우 스프레드의 숏 행사가 간격이 작아집니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.NARROW_SHORT_OFFSET; core/strategy/track2_asymmetric_trap.py:NARROW_SHORT_OFFSET
+  NARROW_SHORT_OFFSET: 7.5
+  # [의미] OBI_NEUTRAL_THRESHOLD 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.OBI_NEUTRAL_THRESHOLD; core/strategy/track2_asymmetric_trap.py:OBI_NEUTRAL_THRESHOLD
+  OBI_NEUTRAL_THRESHOLD: 0.5
+  # [의미] POC_DISTANCE_THRESHOLD 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.POC_DISTANCE_THRESHOLD; core/strategy/track2_asymmetric_trap.py:POC_DISTANCE_THRESHOLD
+  POC_DISTANCE_THRESHOLD: 1
+  # [의미] STOP_LOSS_RATIO 설정값.
+  # [올리면] 손절 기준이 0에 가까워져 손절이 더 일찍 발생합니다.
+  # [내리면] 손절 기준이 더 음수가 되어 더 큰 손실 구간까지 보유할 수 있습니다.
+  # [단위/범위] 비율 / 최소 -1, 최대 0
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.STOP_LOSS_RATIO
+  # [불일치] A16 위치 간 현재값 불일치 또는 scope 차이. 임의 통합하지 않고 각 원본값을 별도 보존.
+  STOP_LOSS_RATIO__manifest: -0.3
+  # [의미] STOP_LOSS_RATIO 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / null 또는 최소 -1, 최대 0
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track2_asymmetric_trap.py:STOP_LOSS_RATIO
+  # [불일치] A16 위치 간 현재값 불일치 또는 scope 차이. 임의 통합하지 않고 각 원본값을 별도 보존.
+  STOP_LOSS_RATIO__code: null
+  # [의미] TRAILING_PULLBACK_RATIO 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / null 또는 최소 0, 최대 1
+  # [출처] UNDECIDED_NO_CONVENTION
+  # [연결] core/strategy/track2_asymmetric_trap.py:TRAILING_PULLBACK_RATIO
+  TRAILING_PULLBACK_RATIO: null
+  # [의미] TRAILING_RETAIN_HIGH_PNL 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.TRAILING_RETAIN_HIGH_PNL
+  TRAILING_RETAIN_HIGH_PNL: 0.9
+  # [의미] TRAILING_RETAIN_LOW_PNL 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.TRAILING_RETAIN_LOW_PNL
+  TRAILING_RETAIN_LOW_PNL: 0.85
+  # [의미] TRAILING_RETAIN_MID_PNL 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.TRAILING_RETAIN_MID_PNL
+  TRAILING_RETAIN_MID_PNL: 0.88
+  # [의미] TRAILING_TIER_HIGH 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.TRAILING_TIER_HIGH
+  TRAILING_TIER_HIGH: 1
+  # [의미] TRAILING_TIER_MID 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.TRAILING_TIER_MID
+  TRAILING_TIER_MID: 0.5
+  # [의미] WIDE_LONG_OFFSET 설정값.
+  # [올리면] 와이드 스프레드의 롱 행사가 간격이 커집니다.
+  # [내리면] 와이드 스프레드의 롱 행사가 간격이 작아집니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.WIDE_LONG_OFFSET; core/strategy/track2_asymmetric_trap.py:WIDE_LONG_OFFSET
+  WIDE_LONG_OFFSET: 5
+  # [의미] WIDE_SHORT_OFFSET 설정값.
+  # [올리면] 와이드 스프레드의 숏 행사가 간격이 커집니다.
+  # [내리면] 와이드 스프레드의 숏 행사가 간격이 작아집니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.WIDE_SHORT_OFFSET; core/strategy/track2_asymmetric_trap.py:WIDE_SHORT_OFFSET
+  WIDE_SHORT_OFFSET: 10
+  # [의미] 동시 보유 수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track2_asymmetric_trap.max_concurrent_positions
+  max_concurrent_positions: 1
+  # [의미] 최대 옵션 매수금액.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track2_asymmetric_trap.max_gross_premium_outlay_krw
+  max_gross_premium_outlay_krw: 500000
+  # [의미] 최대 손실.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / null 또는 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track2_asymmetric_trap.max_loss_krw
+  max_loss_krw: 500000
+  # [의미] retry_interval_seconds 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 초 / null 또는 최소 0, 최대 86400
+  # [출처] UNDECIDED_NO_CONVENTION
+  # [연결] core/strategy/track2_u16_repair_lifecycle.py:retry_interval_seconds
+  retry_interval_seconds: null
+  # [의미] U16 추가 재시도 최대 횟수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 회 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track2_u16_repair_lifecycle.py:s2_u16_additional_retry_limit
+  s2_u16_additional_retry_limit: 3
+  # [의미] U16 주문 복구 제한 시간.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 초 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track2_u16_repair_lifecycle.py:s2_u16_repair_deadline
+  s2_u16_repair_deadline: 120
+  # [의미] 거래량 Z 점수 상한.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] Z-score / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track2_asymmetric_trap.py:s2_volume_zscore_max
+  s2_volume_zscore_max: 3
+  # [의미] 손절 비율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / null 또는 최소 -1, 최대 0
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/risk/track2_u18_exit_policy.py:stop_loss_ratio
+  stop_loss_ratio: null
+  # [의미] trailing_pullback_ratio 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / null 또는 최소 0, 최대 1
+  # [출처] UNDECIDED_NO_CONVENTION
+  # [연결] core/risk/track2_u18_exit_policy.py:trailing_pullback_ratio
+  trailing_pullback_ratio: null
+
+S3:
+  # [의미] base_round_trip_cost 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] NEEDS_USER_FACT
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.base_round_trip_cost
+  base_round_trip_cost: 10000
+  # [의미] 합성 모델의 평균 회귀 청산 기준.
+  # [올리면] 격리 Virtual 검증 모델에서 수렴 청산이 더 일찍 발생합니다.
+  # [내리면] 격리 Virtual 검증 모델에서 더 강한 수렴을 기다립니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S3.convergence_exit_abs_z
+  # [불일치] A16 SCOPE_DIFFERENT: runtime Z=0.2/300 ticks와 isolated Virtual Z=0.5/60분은 별도 모델; 통합 금지.
+  convergence_exit_abs_z: 0.5
+  # [의미] 진입 Z 기준.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S3.entry_abs_z
+  entry_abs_z: 2
+  # [의미] 동시 보유 수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.Strategy_3_StatArb.max_concurrent_positions
+  max_concurrent_positions: 0
+  # [의미] 최대 옵션 매수금액.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.Strategy_3_StatArb.max_gross_premium_outlay_krw
+  max_gross_premium_outlay_krw: 0
+  # [의미] 최대 보유 시간.
+  # [올리면] 격리 Virtual 검증 모델의 최대 보유 시간이 늘어납니다.
+  # [내리면] 격리 Virtual 검증 모델의 최대 보유 시간이 줄어듭니다.
+  # [단위/범위] 분 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S3.max_hold_minutes
+  # [불일치] A16 SCOPE_DIFFERENT: runtime Z=0.2/300 ticks와 isolated Virtual Z=0.5/60분은 별도 모델; 통합 금지.
+  max_hold_minutes: 60
+  # [의미] S3 코드 최대 보유 평가 횟수.
+  # [올리면] 최대 보유 평가 횟수가 늘어 시간 청산이 늦어집니다.
+  # [내리면] 최대 보유 평가 횟수가 줄어 시간 청산이 빨라집니다.
+  # [단위/범위] 평가 횟수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:max_holding_ticks
+  max_holding_ticks: 300
+  # [의미] 최대 손실.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / null 또는 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.Strategy_3_StatArb.max_loss_krw
+  max_loss_krw: 0
+  # [의미] min_required_profit 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.min_required_profit; core/strategy/track3_statistical_arbitrage.py:min_required_profit
+  min_required_profit: 15000
+  # [의미] 일반 청산 후 재진입 대기 평가 횟수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 틱 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_cooldown_normal_exit
+  s3_cooldown_normal_exit: 20
+  # [의미] 손절 후 재진입 대기 평가 횟수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 틱 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_cooldown_stop_exit
+  s3_cooldown_stop_exit: 40
+  # [의미] 극단 변동 구간 진입 차단 센티널.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] Z-score 센티널 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_extreme_move_block_sentinel
+  s3_extreme_move_block_sentinel: 999
+  # [의미] 극단 변동 구간 최소 이익 배수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_extreme_move_min_profit_multiplier
+  s3_extreme_move_min_profit_multiplier: 3
+  # [의미] 갭 구간 진입 Z 하한.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] Z-score / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_gap_entry_z_floor
+  s3_gap_entry_z_floor: 2
+  # [의미] 갭 구간 진입 Z 배수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_gap_entry_z_multiplier
+  s3_gap_entry_z_multiplier: 1.1
+  # [의미] 갭 구간 최소 이익 배수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_gap_min_profit_multiplier
+  s3_gap_min_profit_multiplier: 1.3
+  # [의미] 갭 구간 조기 청산 이익 기준.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_gap_profit_bypass_krw
+  s3_gap_profit_bypass_krw: 5000
+  # [의미] 예상 총이익 계산 반영 비율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_gross_profit_capture_ratio
+  s3_gross_profit_capture_ratio: 0.8
+  # [의미] 고변동 구간 진입 Z 하한.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] Z-score / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_high_vol_entry_z_floor
+  s3_high_vol_entry_z_floor: 2.2
+  # [의미] 고변동 구간 진입 Z 배수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_high_vol_entry_z_multiplier
+  s3_high_vol_entry_z_multiplier: 1.2
+  # [의미] 고변동 구간 최소 이익 배수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_high_vol_min_profit_multiplier
+  s3_high_vol_min_profit_multiplier: 1.5
+  # [의미] 고변동 구간 조기 청산 이익 기준.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_high_vol_profit_bypass_krw
+  s3_high_vol_profit_bypass_krw: 10000
+  # [의미] 청산 허용 최소 순손익.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 -1000000000000, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_minimum_net_exit_krw
+  s3_minimum_net_exit_krw: -5000
+  # [의미] 스프레드 통계 계산 최소 관측 수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 건 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/analytics/track3.py:s3_minimum_spread_history_observations
+  s3_minimum_spread_history_observations: 10
+  # [의미] 일반 구간 진입 Z 하한.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] Z-score / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_normal_entry_z_floor
+  s3_normal_entry_z_floor: 1.5
+  # [의미] 직전 청산 신호와의 최소 Z 거리.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] Z-score / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_reentry_z_distance_block
+  s3_reentry_z_distance_block: 0.8
+  # [의미] 강한 신호 추가 진입 계약 수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_size_up_quantity
+  s3_size_up_quantity: 2
+  # [의미] 계약 수 확대 Z 기준.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] Z-score / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_size_up_z_threshold
+  s3_size_up_z_threshold: 2.5
+  # [의미] 이익 보호 시작 고점 금액.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_trailing_profit_activation_krw
+  s3_trailing_profit_activation_krw: 30000
+  # [의미] 1.3배 이익 구간 구분 기준.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_trailing_ratio_1_3x_threshold
+  s3_trailing_ratio_1_3x_threshold: 1.3
+  # [의미] 2배 이익 구간 구분 기준.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_trailing_ratio_2x_threshold
+  s3_trailing_ratio_2x_threshold: 2
+  # [의미] 1.3배 이익 구간 보존 비율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_trailing_retain_1_3x
+  s3_trailing_retain_1_3x: 0.88
+  # [의미] 2배 이익 구간 보존 비율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_trailing_retain_2x
+  s3_trailing_retain_2x: 0.9
+  # [의미] 기본 이익 보존 비율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_trailing_retain_base
+  s3_trailing_retain_base: 0.85
+  # [의미] 손절 Z 기준.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S3.stop_abs_z
+  stop_abs_z: 3.5
+  # [의미] 진입 Z 기준.
+  # [올리면] 진입 Z 기준이 높아져 진입 신호가 더 엄격해지고 빈도가 줄어듭니다.
+  # [내리면] 진입 Z 기준이 낮아져 진입 신호가 완화되고 빈도가 늘어납니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.z_entry_threshold; core/strategy/track3_statistical_arbitrage.py:z_entry_threshold
+  z_entry_threshold: 2
+  # [의미] 평균 회귀 청산 Z 기준.
+  # [올리면] 청산 Z 기준에 더 빨리 도달해 수렴 청산이 앞당겨질 수 있습니다.
+  # [내리면] 더 강한 수렴을 기다려 보유 시간이 길어질 수 있습니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.z_exit_threshold; core/strategy/track3_statistical_arbitrage.py:z_exit_threshold
+  z_exit_threshold: 0.2
+  # [의미] 손절 Z 기준.
+  # [올리면] 손절 Z 경계가 멀어져 손절 빈도는 줄 수 있지만 허용하는 역행 폭이 커집니다.
+  # [내리면] 손절 Z 경계가 가까워져 더 이른 손절이 발생합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.z_stop_loss_threshold; core/strategy/track3_statistical_arbitrage.py:z_stop_loss_threshold
+  z_stop_loss_threshold: 3.5
+
+S4:
+  # [의미] equity_threshold 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track4_gamma_scalping.parameters.equity_threshold; core/strategy/track4_gamma_scalping.py:equity_threshold
+  equity_threshold: 0
+  # [의미] 동시 보유 수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track4_gamma_scalping.max_concurrent_positions
+  max_concurrent_positions: 0
+  # [의미] 최대 옵션 매수금액.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track4_gamma_scalping.max_gross_premium_outlay_krw
+  max_gross_premium_outlay_krw: 0
+  # [의미] 최대 손실.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / null 또는 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track4_gamma_scalping.max_loss_krw
+  max_loss_krw: 0
+  # [의미] 고변동 베이스캠프 진입 비율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track4_gamma_scalping.py:s4_basecamp_high_vol_ratio
+  s4_basecamp_high_vol_ratio: 1.3
+  # [의미] 저변동 베이스캠프 진입 비율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track4_gamma_scalping.py:s4_basecamp_low_vol_ratio
+  s4_basecamp_low_vol_ratio: 0.85
+  # [의미] 베이스캠프 행사가 간격.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 포인트 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track4_gamma_scalping.py:s4_basecamp_strike_offset
+  s4_basecamp_strike_offset: 2.5
+  # [의미] 이익 보호 시작 고점 금액.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track4_gamma_scalping.py:s4_trailing_profit_activation_krw
+  s4_trailing_profit_activation_krw: 30000
+  # [의미] 1.3배 이익 구간 구분 기준.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track4_gamma_scalping.py:s4_trailing_ratio_1_3x_threshold
+  s4_trailing_ratio_1_3x_threshold: 1.3
+  # [의미] 2배 이익 구간 구분 기준.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track4_gamma_scalping.py:s4_trailing_ratio_2x_threshold
+  s4_trailing_ratio_2x_threshold: 2
+  # [의미] 1.3배 이익 구간 보존 비율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track4_gamma_scalping.py:s4_trailing_retain_1_3x
+  s4_trailing_retain_1_3x: 0.88
+  # [의미] 2배 이익 구간 보존 비율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track4_gamma_scalping.py:s4_trailing_retain_2x
+  s4_trailing_retain_2x: 0.9
+  # [의미] 기본 이익 보존 비율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track4_gamma_scalping.py:s4_trailing_retain_base
+  s4_trailing_retain_base: 0.85
+
+S5:
+  # [의미] ENTRY_QUANTITY 설정값.
+  # [올리면] manifest 진입 수량이 늘어 포지션·손실 노출이 커집니다.
+  # [내리면] manifest 진입 수량이 줄어 포지션·손실 노출이 작아집니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.ENTRY_QUANTITY
+  # [불일치] A16 위치 간 현재값 불일치 또는 scope 차이. 임의 통합하지 않고 각 원본값을 별도 보존.
+  ENTRY_QUANTITY__manifest: 1
+  # [의미] ENTRY_QUANTITY 설정값.
+  # [올리면] 코드 기본 진입 수량이 늘어 포지션·손실 노출이 커집니다.
+  # [내리면] 코드 기본 진입 수량이 줄어 포지션·손실 노출이 작아집니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track5_gap_divergence.py:ENTRY_QUANTITY
+  # [불일치] A16 위치 간 현재값 불일치 또는 scope 차이. 임의 통합하지 않고 각 원본값을 별도 보존.
+  ENTRY_QUANTITY__code: 2
+  # [의미] EXIT_PROPOSAL_QUANTITY 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track5_gap_divergence.py:EXIT_PROPOSAL_QUANTITY
+  EXIT_PROPOSAL_QUANTITY: 1
+  # [의미] MAX_OPEN_EVALUATIONS 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.MAX_OPEN_EVALUATIONS
+  MAX_OPEN_EVALUATIONS: 30
+  # [의미] MINI_FUTURES_QUANTITY 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.MINI_FUTURES_QUANTITY; core/strategy/track5_gap_divergence.py:MINI_FUTURES_QUANTITY
+  MINI_FUTURES_QUANTITY: 5
+  # [의미] 동시 보유 수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track5_gap_divergence.max_concurrent_positions
+  max_concurrent_positions: 0
+  # [의미] 최대 옵션 매수금액.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track5_gap_divergence.max_gross_premium_outlay_krw
+  max_gross_premium_outlay_krw: 0
+  # [의미] 최대 손실.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / null 또는 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track5_gap_divergence.max_loss_krw
+  max_loss_krw: 0
+  # [의미] 예상 변동폭 적용 배수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track5_gap_divergence.py:s5_expected_move_multiplier
+  s5_expected_move_multiplier: 1.1
+  # [의미] 장중 갭 진입 허용 시간.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 분 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track5_gap_divergence.py:s5_intraday_gap_window
+  s5_intraday_gap_window: 30
+  # [의미] 진입 차단 최대 절대 Z 점수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] Z-score / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track5_gap_divergence.py:s5_maximum_abs_z_score
+  s5_maximum_abs_z_score: 4
+  # [의미] 갭 진입 최소 가격 차이.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 포인트 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track5_gap_divergence.py:s5_minimum_gap_points
+  s5_minimum_gap_points: 1
+  # [의미] 옵션 청산 전 최소 보유 평가 횟수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 틱 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track5_gap_divergence.py:s5_option_close_min_open_ticks
+  s5_option_close_min_open_ticks: 1
+  # [의미] 전체 추적 배율 적용 이익 비율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track5_gap_divergence.py:s5_profit_ratio_full_scale
+  s5_profit_ratio_full_scale: 1
+  # [의미] 축소 추적 배율 적용 이익 비율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track5_gap_divergence.py:s5_profit_ratio_reduced_scale
+  s5_profit_ratio_reduced_scale: 0.3
+  # [의미] 추적 반전 최소 폭.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 포인트 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track5_gap_divergence.py:s5_trailing_reversal_floor
+  s5_trailing_reversal_floor: 0.1
+  # [의미] 이익 구간 전체 추적 배율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track5_gap_divergence.py:s5_trailing_scale_full
+  s5_trailing_scale_full: 0.67
+  # [의미] 이익 구간 축소 추적 배율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track5_gap_divergence.py:s5_trailing_scale_reduced
+  s5_trailing_scale_reduced: 0.8
+  # [의미] 추적 목표 최소 폭.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 포인트 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track5_gap_divergence.py:s5_trailing_target_floor
+  s5_trailing_target_floor: 0.3
+  # [의미] z_threshold 설정값.
+  # [올리면] 진입 Z 기준이 높아져 신호가 엄격해지고 빈도가 줄어듭니다.
+  # [내리면] 진입 Z 기준이 낮아져 신호가 완화되고 빈도가 늘어납니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.z_threshold; core/strategy/track5_gap_divergence.py:z_threshold
+  z_threshold: 1.5
+
+S6:
+  # [의미] INSURANCE_QTY 설정값.
+  # [올리면] 보험 포지션 계약 수가 늘어 프리미엄·손실 노출이 커집니다.
+  # [내리면] 보험 포지션 계약 수가 줄어 프리미엄·손실 노출이 작아집니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track6_daily_tail_insurance.py:INSURANCE_QTY; core/strategy/engine/s6_engine.py:INSURANCE_QTY
+  INSURANCE_QTY: 1
+  # [의미] S6 사전점검 불가 시 대체 처리 여부.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] bool / true 또는 false
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track6_order_lifecycle.py:fallback_on_preflight_unavailable
+  fallback_on_preflight_unavailable: true
+  # [의미] fallback_on_submitted_order_timeout 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KST / true 또는 false
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track6_order_lifecycle.py:fallback_on_submitted_order_timeout
+  fallback_on_submitted_order_timeout: false
+  # [의미] 보험 계약 수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track6_daily_tail_insurance.parameters.insurance_qty
+  insurance_qty: 1
+  # [의미] margin_included 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / true 또는 false
+  # [출처] NEEDS_USER_FACT
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S6.margin_included
+  margin_included: false
+  # [의미] 동시 보유 수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track6_daily_tail_insurance.max_concurrent_positions
+  max_concurrent_positions: 1
+  # [의미] 최대 옵션 매수금액.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track6_daily_tail_insurance.max_gross_premium_outlay_krw
+  max_gross_premium_outlay_krw: 250000
+  # [의미] 최대 손실.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / null 또는 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track6_daily_tail_insurance.max_loss_krw
+  max_loss_krw: 250000
+  # [의미] order_timeout_seconds 설정값.
+  # [올리면] 미체결 주문을 더 오래 대기시켜 timeout 처리 시점이 늦어집니다.
+  # [내리면] 미체결 주문을 더 빨리 timeout 처리합니다.
+  # [단위/범위] 초 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track6_order_lifecycle.py:order_timeout_seconds
+  order_timeout_seconds: 600
+  # [의미] 보험 옵션 이익 보호 시작 배수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track6_daily_tail_insurance.py:s6_take_profit_activation_multiple
+  s6_take_profit_activation_multiple: 2
+  # [의미] 고점 대비 보유 가격 비율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track6_daily_tail_insurance.py:s6_trailing_retain_ratio
+  s6_trailing_retain_ratio: 0.9
+  # [의미] S6 익절 억제 시각.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KST / 최소 09:00:00, 최대 15:30:00
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/engine/s6_rules.py:take_profit_suppression_time
+  take_profit_suppression_time: "15:12:00"
+  # [의미] S6 주문 제한시간 계산 방식.
+  # [올리면] 선택형 정책이므로 숫자 상·하향 영향은 없습니다. 변경하면 주문별 timeout 분할 방식이 달라집니다.
+  # [내리면] 선택형 정책이므로 숫자 상·하향 영향은 없습니다. 변경하면 주문별 timeout 분할 방식이 달라집니다.
+  # [단위/범위] 선택 문자열 / null 또는 허용 선택값
+  # [출처] USER
+  # [연결] core/strategy/track6_order_lifecycle.py:timeout_split; A17 per_order는 validation-only 채택값이며 runtime 현재값은 null, sync 차단
+  timeout_split: null
+
+S7:
+  # [의미] INSURANCE_QTY 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track7_volatility_skew_weekly_insurance.py:INSURANCE_QTY
+  INSURANCE_QTY: 1
+  # [의미] S7 개별 옵션 손절 가격 배수.
+  # [올리면] 레그별 손절 배수가 커져 손절 가격 범위가 넓어집니다.
+  # [내리면] 레그별 손절 배수가 작아져 손절이 더 가까워집니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track7_volatility_skew_weekly_insurance.py:PER_LEG_STOP_MULTIPLE
+  PER_LEG_STOP_MULTIPLE: 0.5
+  # [의미] S7 개별 옵션 이익보호 시작 배수.
+  # [올리면] 트레일링 활성화에 더 큰 이익 배수가 필요합니다.
+  # [내리면] 트레일링이 더 이른 이익 구간에서 활성화됩니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track7_volatility_skew_weekly_insurance.py:PER_LEG_TRAILING_ACTIVATION_MULTIPLE
+  PER_LEG_TRAILING_ACTIVATION_MULTIPLE: 2
+  # [의미] STRIKE_OFFSET 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.STRIKE_OFFSET; core/strategy/track7_volatility_skew_weekly_insurance.py:STRIKE_OFFSET; application/composition/track7_option_contract_source.py:STRIKE_OFFSET
+  STRIKE_OFFSET: 12.5
+  # [의미] S7 고점 대비 이익 되돌림 비율.
+  # [올리면] 코드 기본값에서 고점 이익의 더 큰 되돌림을 허용합니다.
+  # [내리면] 코드 기본값에서 허용 되돌림이 작아져 이익을 더 일찍 확정할 수 있습니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track7_volatility_skew_weekly_insurance.py:TRAILING_DRAWDOWN
+  # [불일치] A16 OPEN_MISMATCH: manifest 0.20 vs bare class default 0.10. A17 권고 0.10은 미적용; 현재값 보존.
+  TRAILING_DRAWDOWN__code: 0.1
+  # [의미] TRAILING_DRAWDOWN 설정값.
+  # [올리면] 고점 이익에서 더 큰 되돌림을 허용해 청산이 늦어질 수 있습니다.
+  # [내리면] 허용 되돌림이 작아져 이익을 더 일찍 확정할 수 있습니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.TRAILING_DRAWDOWN
+  # [불일치] A16 OPEN_MISMATCH: manifest 0.20 vs bare class default 0.10. A17 권고 0.10은 미적용; 현재값 보존.
+  TRAILING_DRAWDOWN__manifest: 0.2
+  # [의미] 보험 계약 수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.insurance_qty
+  insurance_qty: 1
+  # [의미] 동시 보유 수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track7_weekly_insurance.max_concurrent_positions
+  max_concurrent_positions: 1
+  # [의미] 최대 옵션 매수금액.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track7_weekly_insurance.max_gross_premium_outlay_krw
+  max_gross_premium_outlay_krw: 250000
+  # [의미] 최대 손실.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / null 또는 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track7_weekly_insurance.max_loss_krw
+  max_loss_krw: 250000
+  # [의미] quantity_per_leg 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S7.quantity_per_leg
+  quantity_per_leg: 1
+  # [의미] 풋 체결 후 콜 후속 진입 제한 시간.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 분 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track7_volatility_skew_weekly_insurance.py:s7_call_followup_timeout_minutes
+  s7_call_followup_timeout_minutes: 10
+  # [의미] 신규 진입 마감 시각.
+  # [올리면] 진입 마감 시각이 늦어져 진입 가능 시간이 길어집니다.
+  # [내리면] 진입 마감 시각이 빨라져 진입 가능 시간이 짧아집니다.
+  # [단위/범위] KST / 최소 09:00:00, 최대 15:30:00
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track7_volatility_skew_weekly_insurance.py:s7_entry_cutoff_time
+  s7_entry_cutoff_time: "15:00:00"
+  # [의미] 후속 진입 마감 시각.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KST / 최소 09:00:00, 최대 15:30:00
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track7_volatility_skew_weekly_insurance.py:s7_entry_cutoff_time_second
+  s7_entry_cutoff_time_second: "15:00:00"
+  # [의미] 만기일 그룹 청산 시각.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] HHMM / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track7_volatility_skew_weekly_insurance.py:s7_expiry_close_time
+  s7_expiry_close_time: 1510
+  # [의미] 주간 보험 진입 변동성 배수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track7_volatility_skew_weekly_insurance.py:s7_volatility_entry_multiplier
+  s7_volatility_entry_multiplier: 1.3
+  # [의미] synthetic_budget_krw 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S7.synthetic_budget_krw
+  synthetic_budget_krw: 3300000
+  # [의미] track7_order_timeout_seconds 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 초 / null 또는 최소 0, 최대 86400
+  # [출처] NEEDS_USER_FACT
+  # [연결] application/environment_hub/contracts.py:track7_order_timeout_seconds
+  track7_order_timeout_seconds: null
+  # [의미] trailing_retain_ratio 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S7.trailing_retain_ratio
+  trailing_retain_ratio: 0.8
+
+S8:
+  # [의미] BASE_CALL_QTY 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track8_macro_regime_monthly_strangle.parameters.BASE_CALL_QTY
+  BASE_CALL_QTY: 1
+  # [의미] DTE_ENTRY 설정값.
+  # [올리면] 진입 최소 잔존만기가 늘어 적격 계약이 줄어들 수 있습니다.
+  # [내리면] 진입 최소 잔존만기가 줄어 적격 계약이 늘어날 수 있습니다.
+  # [단위/범위] 거래일 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track8_macro_regime_monthly_strangle.parameters.DTE_ENTRY
+  DTE_ENTRY: 15
+  # [의미] EXPIRY_HOLD_DTE_CUTOFF 설정값.
+  # [올리면] 만기 청산 기준이 높아져 더 이른 시점에 보유 종료 조건에 도달합니다.
+  # [내리면] 만기 청산 기준이 낮아져 더 늦은 시점까지 보유할 수 있습니다.
+  # [단위/범위] 거래일 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track8_macro_regime_monthly_strangle.parameters.EXPIRY_HOLD_DTE_CUTOFF
+  EXPIRY_HOLD_DTE_CUTOFF: 4
+  # [의미] MACRO_HEDGE_MARGIN_LIMIT 설정값.
+  # [올리면] 허용 증거금 비율이 커져 더 높은 마진 비율까지 헤지 판단이 통과할 수 있습니다.
+  # [내리면] 허용 증거금 비율이 작아져 헤지 판단이 더 일찍 차단됩니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track8_macro_regime_monthly_strangle.parameters.MACRO_HEDGE_MARGIN_LIMIT; core/strategy/track8_macro_regime_monthly_strangle.py:MACRO_HEDGE_MARGIN_LIMIT
+  MACRO_HEDGE_MARGIN_LIMIT: 0.85
+  # [의미] MIN_BUDGET 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track8_macro_regime_monthly_strangle.parameters.MIN_BUDGET
+  # [불일치] A16 위치 간 현재값 불일치 또는 scope 차이. 임의 통합하지 않고 각 원본값을 별도 보존.
+  MIN_BUDGET__manifest: 200000
+  # [의미] MIN_BUDGET 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / null 또는 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track8_macro_regime_monthly_strangle.py:MIN_BUDGET
+  # [불일치] A16 위치 간 현재값 불일치 또는 scope 차이. 임의 통합하지 않고 각 원본값을 별도 보존.
+  MIN_BUDGET__code: null
+  # [의미] TAKE_PROFIT_RETAIN_RATIO 설정값.
+  # [올리면] 고점 이익 대비 더 많은 이익을 보유하려는 기준이 높아집니다.
+  # [내리면] 고점 이익에서 더 큰 되돌림을 허용하는 방향으로 작동합니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track8_macro_regime_monthly_strangle.parameters.TAKE_PROFIT_RETAIN_RATIO; core/strategy/track8_macro_regime_monthly_strangle.py:TAKE_PROFIT_RETAIN_RATIO
+  TAKE_PROFIT_RETAIN_RATIO: 0.85
+  # [의미] dte_entry_minimum 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 거래일 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S8.dte_entry_minimum
+  dte_entry_minimum: 10
+  # [의미] high_vol_call_qty 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S8.high_vol_call_qty
+  high_vol_call_qty: 1
+  # [의미] high_vol_put_qty 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S8.high_vol_put_qty
+  high_vol_put_qty: 2
+  # [의미] 동시 보유 수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track8_macro_hedge.max_concurrent_positions
+  max_concurrent_positions: 1
+  # [의미] 최대 옵션 매수금액.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track8_macro_hedge.max_gross_premium_outlay_krw
+  max_gross_premium_outlay_krw: 250000
+  # [의미] 최대 손실.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / null 또는 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track8_macro_hedge.max_loss_krw
+  max_loss_krw: 250000
+  # [의미] normal_call_qty 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S8.normal_call_qty
+  normal_call_qty: 1
+  # [의미] normal_put_qty 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 계약 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S8.normal_put_qty
+  normal_put_qty: 1
+  # [의미] profit_target 설정값.
+  # [올리면] 이익 목표가 높아져 목표 도달까지 더 큰 이익이 필요합니다.
+  # [내리면] 이익 목표가 낮아져 목표 도달이 빨라질 수 있습니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track8_macro_regime_monthly_strangle.parameters.profit_target
+  profit_target: 300000
+  # [의미] 개별 옵션 손절 비율.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track8_macro_regime_monthly_strangle.py:s8_per_leg_stop_ratio
+  s8_per_leg_stop_ratio: 0.5
+  # [의미] 재시도 전 체결 확인 대기 시간.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 초 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track8_macro_regime_monthly_strangle.py:s8_retry_confirmation_timeout
+  s8_retry_confirmation_timeout: 600
+  # [의미] 옵션 레그별 재시도 최대 횟수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 회 / 최소 0, 최대 1000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track8_macro_regime_monthly_strangle.py:s8_retry_limit
+  s8_retry_limit: 3
+  # [의미] 개별 옵션 이익 보호 시작 배수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track8_macro_regime_monthly_strangle.py:s8_trailing_activation_multiple
+  s8_trailing_activation_multiple: 2
+  # [의미] synthetic_budget_krw 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S8.synthetic_budget_krw
+  synthetic_budget_krw: 2300000
+  # [의미] trailing_retain_ratio 설정값.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 비율 / 최소 0, 최대 1
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S8.trailing_retain_ratio
+  trailing_retain_ratio: 0.85
+
+S9:
+  # [의미] ENTRY_EVALUATION_TIME 설정값.
+  # [올리면] 시간 비교는 정확히 일치하는 시각만 평가하므로 시각을 뒤로 옮기면 평가 시점도 뒤로 이동합니다.
+  # [내리면] 시간 비교는 정확히 일치하는 시각만 평가하므로 시각을 앞으로 옮기면 평가 시점도 앞당겨집니다.
+  # [단위/범위] KST / 최소 09:00:00, 최대 15:30:00
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track9_independent_policy.py:ENTRY_EVALUATION_TIME
+  ENTRY_EVALUATION_TIME: "15:00:00"
+  # [의미] 진입을 평가하는 시각.
+  # [올리면] manifest 레거시 값으로 런타임 정책은 이 값을 사용하지 않습니다. 바꿔도 현재 런타임 평가 시각은 바뀌지 않습니다.
+  # [내리면] manifest 레거시 값으로 런타임 정책은 이 값을 사용하지 않습니다. 바꿔도 현재 런타임 평가 시각은 바뀌지 않습니다.
+  # [단위/범위] KST / 최소 09:00, 최대 15:30
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track9_event_overnight_insurance.parameters.ENTRY_TIME
+  # [불일치] A16 OPEN_MISMATCH: manifest 15:10 vs runtime 15:00. A17 권고 15:00은 미적용; 현재값 보존.
+  ENTRY_TIME: "15:10"
+  # [의미] OPENING_MOVE_THRESHOLD 설정값.
+  # [올리면] 보험 청산 신호에 필요한 시초 변동폭이 커져 해당 청산 판정이 줄어듭니다.
+  # [내리면] 보험 청산 신호에 필요한 시초 변동폭이 작아져 해당 청산 판정이 늘어납니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] core/strategy/track9_independent_policy.py:OPENING_MOVE_THRESHOLD
+  OPENING_MOVE_THRESHOLD: 0.01
+  # [의미] 동시 보유 수.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] 값 / 최소 -1000000000, 최대 1000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track9_overnight_insurance.max_concurrent_positions
+  max_concurrent_positions: 1
+  # [의미] 최대 옵션 매수금액.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track9_overnight_insurance.max_gross_premium_outlay_krw
+  max_gross_premium_outlay_krw: 250000
+  # [의미] 최대 손실.
+  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [단위/범위] KRW / null 또는 최소 0, 최대 1000000000000
+  # [출처] USER_DELEGATED_QUANT_CONVENTION
+  # [연결] config/risk/option-hedge-risk.v1.json:strategies.track9_overnight_insurance.max_loss_krw
+  max_loss_krw: 250000
+
+수정_불필요_참고:
+  # 아래 값은 분류 C 측정 대상이며 읽기 전용입니다. 수정·동기화 대상이 아닙니다.
+  # 테스트 fixture 값과 안전 스위치는 제외했습니다.
+  항목:
+    - id: "S3-RUNTIME-MAX-HOLDING-TICKS"
+      value: 300
+      unit: "틱"
+      source: "config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.max_holding_ticks"
+    - id: "S3-COOLDOWN-TICKS"
+      value: 0
+      unit: "틱"
+      source: "config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.cooldown_ticks"
+    - id: "S9-TRAILING-PROFIT-GIVEBACK"
+      value: 0.3
+      unit: "값"
+      source: "config/strategies/strategy-manifest.v1.json:strategies.track9_event_overnight_insurance.parameters.TRAILING_PROFIT_GIVEBACK"
+    - id: "GLOBAL-REQUIRE-AUTHORITATIVE-OPTION-MASTER"
+      value: true
+      unit: "값"
+      source: "config/risk/option-hedge-risk.v1.json:execution_constraints.require_authoritative_option_master"
+    - id: "GLOBAL-REQUIRE-FRESH-AUTHORITATIVE-QUOTE"
+      value: true
+      unit: "값"
+      source: "config/risk/option-hedge-risk.v1.json:execution_constraints.require_fresh_authoritative_quote"
+    - id: "GLOBAL-REQUIRE-CONTRACT-MULTIPLIER-MATCH"
+      value: true
+      unit: "승수"
+      source: "config/risk/option-hedge-risk.v1.json:execution_constraints.require_contract_multiplier_match"
+    - id: "GLOBAL-MAX-BID-ASK-SPREAD-RATIO"
+      value: 0.2
+      unit: "비율"
+      source: "config/risk/option-hedge-risk.v1.json:execution_constraints.max_bid_ask_spread_ratio"
+    - id: "GLOBAL-MAX-QUOTE-AGE-SECONDS"
+      value: 5
+      unit: "초"
+      source: "config/risk/option-hedge-risk.v1.json:execution_constraints.max_quote_age_seconds"
+    - id: "GLOBAL-ESTIMATED-SLIPPAGE-TICKS-PER-LEG"
+      value: 1
+      unit: "틱"
+      source: "config/risk/option-hedge-risk.v1.json:execution_constraints.estimated_slippage_ticks_per_leg"
+    - id: "S1-FEE-KRW"
+      value: null
+      unit: "KRW"
+      source: "config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S1.fee_krw"
+    - id: "S2-FEE-KRW-PER-LEG"
+      value: 1000
+      unit: "KRW"
+      source: "config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S2.fee_krw_per_leg"
+    - id: "S2-TICK-SIZE"
+      value: 0.05
+      unit: "틱"
+      source: "config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S2.tick_size"
+    - id: "S2-SLIPPAGE-TICKS"
+      value: 1
+      unit: "틱"
+      source: "config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S2.slippage_ticks"
+    - id: "S3-FEE-KRW"
+      value: null
+      unit: "KRW"
+      source: "config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S3.fee_krw"
+    - id: "S4-FEE-KRW"
+      value: null
+      unit: "KRW"
+      source: "config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S4.fee_krw"
+    - id: "S5-FEE-KRW"
+      value: null
+      unit: "KRW"
+      source: "config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S5.fee_krw"
+    - id: "S6-SLIPPAGE-INCLUDED"
+      value: false
+      unit: "값"
+      source: "config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S6.slippage_included"
+    - id: "S7-FEE-KRW"
+      value: null
+      unit: "KRW"
+      source: "config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S7.fee_krw"
+    - id: "S8-FEE-KRW"
+      value: null
+      unit: "KRW"
+      source: "config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S8.fee_krw"
+    - id: "S9-FEE-KRW-PER-CONTRACT"
+      value: 0
+      unit: "KRW"
+      source: "config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S9.fee_krw_per_contract"
+    - id: "S4-ACTIVE-VOL"
+      value: 20
+      unit: "값"
+      source: "config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S4.active_vol"
+    - id: "S4-REQUIRES-AUTHORITATIVE-GREEKS-AND-CONTRACT-IDENTITY-FOR-NON-SYNTHETIC-US"
+      value: true
+      unit: "값"
+      source: "config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:s4.requires_authoritative_greeks_and_contract_identity_for_non_synthetic_use"
+    - id: "S5-GAP-BOUNDARY-INCLUSIVE"
+      value: true
+      unit: "값"
+      source: "config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:s5.D2.gap_boundary_inclusive"
+    - id: "S5-CONSECUTIVE-CONFIRMATIONS"
+      value: 2
+      unit: "값"
+      source: "config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:s5.D3.consecutive_confirmations"
+    - id: "S5-TRAILING-ACTIVATION-PROFIT-PCT"
+      value: 30
+      unit: "%"
+      source: "config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:s5.D4.trailing_activation_profit_pct"
+    - id: "S5-MAX-SPREAD-TO-MID-PCT"
+      value: 10
+      unit: "%"
+      source: "config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:s5.D7.max_spread_to_mid_pct"
+    - id: "S5-RESUME-ONLY-AFTER-AUTHORITATIVE-FLAT-OR-RECONCILED-POSITIONS"
+      value: true
+      unit: "값"
+      source: "config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:s5.D8.resume_only_after_authoritative_flat_or_reconciled_positions"
+    - id: "S4-LIVE-ACCOUNT"
+      value: false
+      unit: "값"
+      source: "config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:authorization_boundary.live_account"
+    - id: "S4-LIVE-ORDERS"
+      value: false
+      unit: "값"
+      source: "config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:authorization_boundary.live_orders"
+    - id: "S8-FEE-MODEL-STATUS"
+      value: "NOT_DEFINED_BY_S09_DATASET_GENERATION"
+      unit: "값"
+      source: "config/validation_only/q25_a5_s09_s8_exit_scenarios/expiry/risk_profile.json:fee_model_status"
+    - id: "S8-FEE-MODEL-STATUS-RISK-PROFILE-219"
+      value: "NOT_DEFINED_BY_S09_DATASET_GENERATION"
+      unit: "값"
+      source: "config/validation_only/q25_a5_s09_s8_exit_scenarios/stop/risk_profile.json:fee_model_status"
+    - id: "S8-FEE-MODEL-STATUS-RISK-PROFILE-229"
+      value: "NOT_DEFINED_BY_S09_DATASET_GENERATION"
+      unit: "값"
+      source: "config/validation_only/q25_a5_s09_s8_exit_scenarios/trailing/risk_profile.json:fee_model_status"
+    - id: "S8-FEE-MODEL-STATUS-RISK-PROFILE-239"
+      value: "NOT_DEFINED_BY_S09_DATASET_GENERATION"
+      unit: "값"
+      source: "config/validation_only/q25_a5_s11b_s8_retry/retry_exhausted/risk_profile.json:fee_model_status"
+    - id: "S8-FEE-MODEL-STATUS-RISK-PROFILE-249"
+      value: "NOT_DEFINED_BY_S09_DATASET_GENERATION"
+      unit: "값"
+      source: "config/validation_only/q25_a5_s11b_s8_retry/retry_success/risk_profile.json:fee_model_status"
+    - id: "S8-FEE-MODEL-STATUS-RISK-PROFILE-259"
+      value: "NOT_DEFINED_BY_S09_DATASET_GENERATION"
+      unit: "값"
+      source: "config/validation_only/q25_a5_s11b_s8_retry/third_day_cutoff/risk_profile.json:fee_model_status"
+    - id: "GLOBAL-LIVE-OR-REAL-ACCOUNT-ALLOWED"
+      value: false
+      unit: "값"
+      source: "config/validation_only/q25_a5_s13_s1_scenarios/risk_profile.json:live_or_real_account_allowed"
+    - id: "GLOBAL-EXPIRY-IS-AUTHORITATIVE"
+      value: false
+      unit: "값"
+      source: "config/validation_only/q25_a5_s15a_s1_runtime_input/manifest.json:expiry_is_authoritative"
+    - id: "GLOBAL-EXPIRY-IS-AUTHORITATIVE-RISK-PROFILE-284"
+      value: false
+      unit: "값"
+      source: "config/validation_only/q25_a5_s15a_s1_runtime_input/risk_profile.json:expiry_is_authoritative"
+    - id: "GLOBAL-OBSERVED-OPEN-RECEIVED-AT"
+      value: "2026-10-21T00:00:30.582860+00:00"
+      unit: "값"
+      source: "config/validation_only/q25_a5_s15b_observed_s1_call_alignment/manifest.json:underlying_reference.observed_open_received_at"
+    - id: "GLOBAL-RECEIVED-AT"
+      value: "2026-10-21T00:01:14.429652+00:00"
+      unit: "값"
+      source: "config/validation_only/q25_a5_s15b_observed_s1_call_alignment/manifest.json:signal_observation.received_at"
+    - id: "GLOBAL-SIGNAL-TO-ORDERBOOK-RECEIVED-LAG-MS"
+      value: 1676
+      unit: "값"
+      source: "config/validation_only/q25_a5_s15b_observed_s1_call_alignment/manifest.json:signal_observation.signal_to_orderbook_received_lag_ms"
+    - id: "GLOBAL-MAX-AGE-SECONDS"
+      value: 600
+      unit: "초"
+      source: "config/validation_only/q25_a5_s15b_observed_s1_call_alignment/manifest.json:freshness_policy.max_age_seconds"
+    - id: "GLOBAL-PRODUCTION-FRESHNESS-ELIGIBLE"
+      value: false
+      unit: "값"
+      source: "config/validation_only/q25_a5_s15b_observed_s1_call_alignment/manifest.json:freshness_policy.production_freshness_eligible"
+    - id: "GLOBAL-VALIDATION-ONLY-NON-AUTHORITATIVE-RUNTIME-PROFILE"
+      value: true
+      unit: "KST"
+      source: "config/validation_only/q25_a5_s15b_observed_s1_call_alignment/manifest.json:multiplier_profile.validation_only_non_authoritative_runtime_profile"
+    - id: "GLOBAL-FRESHNESS-MAX-AGE-SECONDS"
+      value: 600
+      unit: "초"
+      source: "config/validation_only/q25_a5_s15b_option_quote_supplement/manifest.json:freshness_max_age_seconds"
+    - id: "GLOBAL-SYNTHETIC-SPREAD-HALF-BPS"
+      value: 50
+      unit: "값"
+      source: "config/validation_only/q25_a5_s15b_option_quote_supplement/manifest.json:synthetic_spread_half_bps"
+    - id: "S9-LIVE-OR-REAL-ACCOUNT-ALLOWED"
+      value: false
+      unit: "값"
+      source: "config/validation_only/q25_a5_s17_s9_scenarios/risk_profile.json:live_or_real_account_allowed"
+    - id: "S9-CUMULATIVE-TOP5-DEPTH-MIN-EACH-SIDE"
+      value: 4
+      unit: "값"
+      source: "config/validation_only/q25_a5_s17_s9_scenarios/risk_profile.json:research_only_candidates.cumulative_top5_depth_min_each_side"
+    - id: "S9-RANK3-RELATIVE-SPREAD-MAX-PCT"
+      value: 15
+      unit: "%"
+      source: "config/validation_only/q25_a5_s17_s9_scenarios/risk_profile.json:research_only_candidates.rank3_relative_spread_max_pct"
+    - id: "S9-RANK4-RELATIVE-SPREAD-MAX-PCT"
+      value: 10
+      unit: "%"
+      source: "config/validation_only/q25_a5_s17_s9_scenarios/risk_profile.json:research_only_candidates.rank4_relative_spread_max_pct"
+    - id: "S9-DTE7-ROLLOVER-AS-ACTIVE-EXIT"
+      value: false
+      unit: "거래일"
+      source: "config/validation_only/q25_a5_s17_s9_scenarios/risk_profile.json:superseded_policy.dte7_rollover_as_active_exit"
+    - id: "S7-EXPIRY-IS-AUTHORITATIVE"
+      value: false
+      unit: "값"
+      source: "config/validation_only/q25_s05_1_s7_v2/risk_profile.json:expiry_is_authoritative"
+    - id: "S7-EXPIRY-IS-AUTHORITATIVE-RISK-PROFILE-388"
+      value: false
+      unit: "값"
+      source: "config/validation_only/q25_s05_3_s7_concurrent/risk_profile.json:expiry_is_authoritative"
+    - id: "GLOBAL-EXPIRY-IS-AUTHORITATIVE-RISK-PROFILE-406"
+      value: false
+      unit: "값"
+      source: "config/validation_only/q25_s06_3_u17_natural_signal/cancel_at_1500/risk_profile.json:expiry_is_authoritative"
+    - id: "GLOBAL-EXPIRY-IS-AUTHORITATIVE-RISK-PROFILE-425"
+      value: false
+      unit: "값"
+      source: "config/validation_only/q25_s06_3_u17_natural_signal/fill_before_1500_cancel/risk_profile.json:expiry_is_authoritative"
+    - id: "S7-EXPIRY-IS-AUTHORITATIVE-RISK-PROFILE-444"
+      value: false
+      unit: "값"
+      source: "config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:expiry_is_authoritative"
+    - id: "S7-DERIVATIVES-TRANSACTION-TAX-RATE"
+      value: 0
+      unit: "값"
+      source: "config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:fee_model.derivatives_transaction_tax_rate"
+    - id: "S7-HIGH-PRICE-EXCHANGE-FEE-KRW-PER-CONTRACT"
+      value: 78
+      unit: "KRW"
+      source: "config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:fee_model.high_price_exchange_fee_krw_per_contract"
+    - id: "S7-LOW-PRICE-EXCHANGE-FEE-KRW-PER-CONTRACT"
+      value: 13
+      unit: "KRW"
+      source: "config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:fee_model.low_price_exchange_fee_krw_per_contract"
+    - id: "S7-DERIVATIVES-TRANSACTION-TAX-RATE-RISK-PROFILE-454"
+      value: 0
+      unit: "값"
+      source: "config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:fees.derivatives_transaction_tax_rate"
+    - id: "S7-HIGH-PRICE-EXCHANGE-FEE-KRW-PER-CONTRACT-RISK-PROFILE-456"
+      value: 78
+      unit: "KRW"
+      source: "config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:fees.high_price_exchange_fee_krw_per_contract"
+    - id: "S7-LOW-PRICE-EXCHANGE-FEE-KRW-PER-CONTRACT-RISK-PROFILE-459"
+      value: 13
+      unit: "KRW"
+      source: "config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:fees.low_price_exchange_fee_krw_per_contract"
+    - id: "S7-AUTHORITATIVE-WITHIN-SCENARIO"
+      value: true
+      unit: "값"
+      source: "config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:scenario_expiry_authority.authoritative_within_scenario"
+    - id: "S7-PRODUCTION-EXCHANGE-EXPIRY-AUTHORITATIVE"
+      value: false
+      unit: "값"
+      source: "config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:scenario_expiry_authority.production_exchange_expiry_authoritative"
+    - id: "S4-LIVE-ELIGIBLE"
+      value: false
+      unit: "값"
+      source: "config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:authority.live_eligible"
+    - id: "S4-CONTRACT-MULTIPLIER"
+      value: 50000
+      unit: "승수"
+      source: "config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:contract_evidence.contract_multiplier"
+    - id: "S4-MULTIPLIER-SOURCE"
+      value: "KRX official Mini KOSPI200 Futures contract specification, recorded in No.638"
+      unit: "승수"
+      source: "config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:contract_evidence.multiplier_source"
+    - id: "S4-CONTRACT-MULTIPLIER-MINI-FUTURES-PROFILE-V2-483"
+      value: 50000
+      unit: "승수"
+      source: "config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:futures_market.contract_multiplier"
+    - id: "S4-SPREAD-WIDTH-POINTS"
+      value: 0.1
+      unit: "포인트"
+      source: "config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:futures_market.quote_proxy.spread_width_points"
+    - id: "S4-OFFICIAL-TICK-SIZE-CLAIMED"
+      value: false
+      unit: "틱"
+      source: "config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:futures_market.quote_proxy.official_tick_size_claimed"
+    - id: "S3-CONTRACT-MULTIPLIER"
+      value: 50000
+      unit: "승수"
+      source: "config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:s3.contract_multiplier"
+    - id: "S3-SPREAD-STD"
+      value: 0.5162003002711254
+      unit: "값"
+      source: "config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:s3.spread_std"
+    - id: "S4-ACTIVE-VOL-MINI-FUTURES-PROFILE-V2-558"
+      value: 20
+      unit: "값"
+      source: "config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:s4.active_vol"
+    - id: "S4-LIVE-ELIGIBLE-PROFILE-V1-586"
+      value: false
+      unit: "값"
+      source: "config/validation_only/q25_s3_s4/profile.v1.json:authority.live_eligible"
+    - id: "S3-CONTRACT-MULTIPLIER-PROFILE-V1-587"
+      value: 250000
+      unit: "승수"
+      source: "config/validation_only/q25_s3_s4/profile.v1.json:s3.contract_multiplier"
+    - id: "S3-SPREAD-STD-PROFILE-V1-588"
+      value: 0.5286631725399453
+      unit: "값"
+      source: "config/validation_only/q25_s3_s4/profile.v1.json:s3.spread_std"
+    - id: "S4-ACTIVE-VOL-PROFILE-V1-651"
+      value: 20
+      unit: "값"
+      source: "config/validation_only/q25_s3_s4/profile.v1.json:s4.active_vol"
+    - id: "S8-CONTRACT-MULTIPLIER"
+      value: 250000
+      unit: "승수"
+      source: "config/validation_only/q25_s8_v3/expiry_settlement_profile_v1.json:contract_multiplier"
+    - id: "S8-CONTRACT-MULTIPLIER-BASIS"
+      value: "Project standard KOSPI200 option benchmark; core/option/option_master.py and SyntheticOptionContractMaster. Not a KIS master field assertion."
+      unit: "승수"
+      source: "config/validation_only/q25_s8_v3/expiry_settlement_profile_v1.json:contract_multiplier_basis"
+    - id: "S8-FEE-PER-FILL-KRW"
+      value: 0
+      unit: "KRW"
+      source: "config/validation_only/q25_s8_v3/normal/partial_fill_profile.json:fee_per_fill_krw"
+    - id: "S9-FEE-PER-CONTRACT-KRW"
+      value: 0
+      unit: "KRW"
+      source: "config/validation_only/q25_s9_independent_overnight_20261108/risk_profile.json:fee_assumption.fee_per_contract_krw"
+    - id: "S9-MAX-QUOTE-AGE-SECONDS"
+      value: 5
+      unit: "초"
+      source: "config/validation_only/q25_s9_independent_overnight_20261108/risk_profile.json:limits.max_quote_age_seconds"
+    - id: "S2-FEE-MODEL-VERSION"
+      value: null
+      unit: "값"
+      source: "config/validation_only/track2/risk_profile.v1.json:risk_limits.fee_model_version"
+    - id: "S2-SLIPPAGE-MODEL-VERSION"
+      value: null
+      unit: "값"
+      source: "config/validation_only/track2/risk_profile.v1.json:risk_limits.slippage_model_version"
+    - id: "S2-FEE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-EXIT-PATH-TEST-V3-813"
+      value: "SYNTHETIC_FLAT_FEE_1000KRW_PER_LEG_v1"
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:risk_limits.fee_model_version"
+    - id: "S2-SLIPPAGE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-EXIT-PATH-TEST-V3-814"
+      value: "SYNTHETIC_ONE_TICK_0.05_v1"
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:risk_limits.slippage_model_version"
+    - id: "S2-MAX-QUOTE-AGE-SECONDS"
+      value: 5
+      unit: "초"
+      source: "config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:U16_quote_policy.max_quote_age_seconds"
+    - id: "S2-MAX-SPREAD"
+      value: 4.7
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:U16_quote_policy.max_spread"
+    - id: "S2-MAX-AGE-SECONDS"
+      value: 5
+      unit: "초"
+      source: "config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:U21_quote_policy.max_age_seconds"
+    - id: "S2-MAX-SPREAD-SYNTHETIC-SCENARIO-PROFILE-EXIT-PATH-TEST-V3-828"
+      value: 4.7
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:U21_quote_policy.max_spread"
+    - id: "S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-EXIT-PATH-TEST-V3-829"
+      value: 0.05
+      unit: "틱"
+      source: "config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:U21_quote_policy.tick_size"
+    - id: "S2-FEE-KRW-PER-LEG-SYNTHETIC-SCENARIO-PROFILE-EXIT-PATH-TEST-V3-830"
+      value: 1000
+      unit: "KRW"
+      source: "config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:synthetic_cost_models.fee_krw_per_leg"
+    - id: "S2-SLIPPAGE-TICKS-PER-LEG"
+      value: 1
+      unit: "틱"
+      source: "config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:synthetic_cost_models.slippage_ticks_per_leg"
+    - id: "S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-EXIT-PATH-TEST-V3-832"
+      value: 0.05
+      unit: "틱"
+      source: "config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:synthetic_cost_models.tick_size"
+    - id: "S2-OBSERVED-SPREAD-QUANTILE"
+      value: 0.95
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:market_calibration.observed_spread_quantile"
+    - id: "S2-VALIDATION-MAX-SPREAD-RULE"
+      value: "SAME_DATASET_SPREAD_P95_PLUS_ONE_TICK"
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:market_calibration.validation_max_spread_rule"
+    - id: "S2-FEE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-854"
+      value: "SYNTHETIC_FLAT_FEE_1000KRW_PER_LEG_v1"
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:risk_limits.fee_model_version"
+    - id: "S2-SLIPPAGE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-855"
+      value: "SYNTHETIC_ONE_TICK_0.05_v1"
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:risk_limits.slippage_model_version"
+    - id: "S2-MAX-QUOTE-AGE-SECONDS-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-857"
+      value: 5
+      unit: "초"
+      source: "config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:U16_quote_policy.max_quote_age_seconds"
+    - id: "S2-MAX-SPREAD-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-858"
+      value: 4.7
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:U16_quote_policy.max_spread"
+    - id: "S2-MAX-AGE-SECONDS-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-868"
+      value: 5
+      unit: "초"
+      source: "config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:U21_quote_policy.max_age_seconds"
+    - id: "S2-MAX-SPREAD-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-869"
+      value: 4.7
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:U21_quote_policy.max_spread"
+    - id: "S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-870"
+      value: 0.05
+      unit: "틱"
+      source: "config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:U21_quote_policy.tick_size"
+    - id: "S2-FEE-KRW-PER-LEG-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-871"
+      value: 1000
+      unit: "KRW"
+      source: "config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:synthetic_cost_models.fee_krw_per_leg"
+    - id: "S2-SLIPPAGE-TICKS-PER-LEG-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-872"
+      value: 1
+      unit: "틱"
+      source: "config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:synthetic_cost_models.slippage_ticks_per_leg"
+    - id: "S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-873"
+      value: 0.05
+      unit: "틱"
+      source: "config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:synthetic_cost_models.tick_size"
+    - id: "S2-OBSERVED-SPREAD-QUANTILE-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-877"
+      value: 0.95
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:market_calibration.observed_spread_quantile"
+    - id: "S2-VALIDATION-MAX-SPREAD-RULE-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-878"
+      value: "SAME_DATASET_SPREAD_P95_PLUS_ONE_TICK"
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:market_calibration.validation_max_spread_rule"
+    - id: "S2-FEE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-893"
+      value: "SYNTHETIC_FLAT_FEE_1000KRW_PER_LEG_v1"
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:risk_limits.fee_model_version"
+    - id: "S2-SLIPPAGE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-894"
+      value: "SYNTHETIC_ONE_TICK_0.05_v1"
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:risk_limits.slippage_model_version"
+    - id: "S2-MAX-QUOTE-AGE-SECONDS-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-896"
+      value: 5
+      unit: "초"
+      source: "config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:U16_quote_policy.max_quote_age_seconds"
+    - id: "S2-MAX-SPREAD-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-897"
+      value: 4.7
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:U16_quote_policy.max_spread"
+    - id: "S2-MAX-AGE-SECONDS-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-907"
+      value: 5
+      unit: "초"
+      source: "config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:U21_quote_policy.max_age_seconds"
+    - id: "S2-MAX-SPREAD-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-908"
+      value: 4.7
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:U21_quote_policy.max_spread"
+    - id: "S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-909"
+      value: 0.05
+      unit: "틱"
+      source: "config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:U21_quote_policy.tick_size"
+    - id: "S2-FEE-KRW-PER-LEG-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-910"
+      value: 1000
+      unit: "KRW"
+      source: "config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:synthetic_cost_models.fee_krw_per_leg"
+    - id: "S2-SLIPPAGE-TICKS-PER-LEG-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-911"
+      value: 1
+      unit: "틱"
+      source: "config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:synthetic_cost_models.slippage_ticks_per_leg"
+    - id: "S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-912"
+      value: 0.05
+      unit: "틱"
+      source: "config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:synthetic_cost_models.tick_size"
+    - id: "S2-OBSERVED-SPREAD-QUANTILE-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-917"
+      value: 0.95
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:market_calibration.observed_spread_quantile"
+    - id: "S2-VALIDATION-MAX-SPREAD-RULE-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-918"
+      value: "SAME_DATASET_SPREAD_P95_PLUS_ONE_TICK"
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:market_calibration.validation_max_spread_rule"
+    - id: "S2-ACTIVATION-RATIO"
+      value: 0.4
+      unit: "비율"
+      source: "config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:trailing_path_test.activation_ratio"
+    - id: "S2-FEE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-V1-935"
+      value: "SYNTHETIC_FLAT_FEE_1000KRW_PER_LEG_v1"
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.v1.json:risk_limits.fee_model_version"
+    - id: "S2-SLIPPAGE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-V1-936"
+      value: "SYNTHETIC_ONE_TICK_0.05_v1"
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.v1.json:risk_limits.slippage_model_version"
+    - id: "S2-MAX-QUOTE-AGE-SECONDS-SYNTHETIC-SCENARIO-PROFILE-V1-938"
+      value: 5
+      unit: "초"
+      source: "config/validation_only/track2/synthetic_scenario_profile.v1.json:U16_quote_policy.max_quote_age_seconds"
+    - id: "S2-MAX-SPREAD-SYNTHETIC-SCENARIO-PROFILE-V1-939"
+      value: 0.2
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.v1.json:U16_quote_policy.max_spread"
+    - id: "S2-MAX-AGE-SECONDS-SYNTHETIC-SCENARIO-PROFILE-V1-949"
+      value: 5
+      unit: "초"
+      source: "config/validation_only/track2/synthetic_scenario_profile.v1.json:U21_quote_policy.max_age_seconds"
+    - id: "S2-MAX-SPREAD-SYNTHETIC-SCENARIO-PROFILE-V1-950"
+      value: 0.2
+      unit: "값"
+      source: "config/validation_only/track2/synthetic_scenario_profile.v1.json:U21_quote_policy.max_spread"
+    - id: "S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-V1-951"
+      value: 0.05
+      unit: "틱"
+      source: "config/validation_only/track2/synthetic_scenario_profile.v1.json:U21_quote_policy.tick_size"
+    - id: "S2-FEE-KRW-PER-LEG-SYNTHETIC-SCENARIO-PROFILE-V1-952"
+      value: 1000
+      unit: "KRW"
+      source: "config/validation_only/track2/synthetic_scenario_profile.v1.json:synthetic_cost_models.fee_krw_per_leg"
+    - id: "S2-SLIPPAGE-TICKS-PER-LEG-SYNTHETIC-SCENARIO-PROFILE-V1-953"
+      value: 1
+      unit: "틱"
+      source: "config/validation_only/track2/synthetic_scenario_profile.v1.json:synthetic_cost_models.slippage_ticks_per_leg"
+    - id: "S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-V1-954"
+      value: 0.05
+      unit: "틱"
+      source: "config/validation_only/track2/synthetic_scenario_profile.v1.json:synthetic_cost_models.tick_size"
+    - id: "S9-LIVE-API-ALLOWED"
+      value: false
+      unit: "값"
+      source: "config/validation_only/track9_independent_synthetic_contract_profile.json:live_api_allowed"
+    - id: "S9-CONTRACT-MULTIPLIER"
+      value: 100000
+      unit: "승수"
+      source: "config/validation_only/track9_independent_synthetic_contract_profile.json:contract_multiplier"
+    - id: "GLOBAL-ACCOUNT-MARGIN-RATIO"
+      value: 0
+      unit: "비율"
+      source: "core/risk/risk_sensor.py:account_margin_ratio"
+    - id: "S2-MAX-AGE-SECONDS-TRACK2-U21-QUOTE-POLICY-972"
+      value: null
+      unit: "초"
+      source: "core/risk/track2_u21_quote_policy.py:max_age_seconds"
+    - id: "S2-MAX-SPREAD-TRACK2-U21-QUOTE-POLICY-973"
+      value: null
+      unit: "값"
+      source: "core/risk/track2_u21_quote_policy.py:max_spread"
+    - id: "S2-MAX-QUOTE-AGE-SECONDS-TRACK2-U16-REPAIR-LIFECYCLE-991"
+      value: null
+      unit: "초"
+      source: "core/strategy/track2_u16_repair_lifecycle.py:max_quote_age_seconds"
+    - id: "S2-MAX-SPREAD-TRACK2-U16-REPAIR-LIFECYCLE-992"
+      value: null
+      unit: "값"
+      source: "core/strategy/track2_u16_repair_lifecycle.py:max_spread"
+    - id: "GLOBAL-EXCHANGE-RATE"
+      value: 0.00012654
+      unit: "값"
+      source: "environments/high_speed/validation_only_option_fee_model.py:EXCHANGE_RATE"
+    - id: "GLOBAL-LOW-PRICE-THRESHOLD"
+      value: 0.42
+      unit: "값"
+      source: "environments/high_speed/validation_only_option_fee_model.py:LOW_PRICE_THRESHOLD"
+    - id: "GLOBAL-HIGH-PRICE-THRESHOLD"
+      value: 2.47
+      unit: "값"
+      source: "environments/high_speed/validation_only_option_fee_model.py:HIGH_PRICE_THRESHOLD"
+    - id: "GLOBAL-MAX-ACCOUNT-STALENESS-SECONDS"
+      value: 5
+      unit: "초"
+      source: "environments/live/contracts.py:max_account_staleness_seconds"
+    - id: "GLOBAL-ACCOUNT-AGE-SECONDS"
+      value: null
+      unit: "초"
+      source: "environments/live/safety_gate.py:account_age_seconds"
+    - id: "GLOBAL-SLIPPAGE-MULTIPLIER"
+      value: 1
+      unit: "승수"
+      source: "environments/virtual/market/config.py:slippage_multiplier"
+    - id: "GLOBAL-FEE-RATE-MULTIPLIER"
+      value: 1
+      unit: "승수"
+      source: "environments/virtual/market/config.py:fee_rate_multiplier"
+    - id: "GLOBAL-LATENCY-MS"
+      value: 50
+      unit: "값"
+      source: "environments/virtual/market/config.py:latency_ms"
+    - id: "GLOBAL-FUTURES-BASIS-POINTS"
+      value: 0
+      unit: "포인트"
+      source: "environments/virtual/market/config.py:futures_basis_points"
+    - id: "GLOBAL-OPTION-QUOTE-QTY"
+      value: 100
+      unit: "계약"
+      source: "environments/virtual/market/config.py:option_quote_qty"
+    - id: "GLOBAL-SLIPPAGE-MULTIPLIER-CONFIG-1045"
+      value: 1
+      unit: "승수"
+      source: "environments/virtual/market/reference_vms_market/config.py:slippage_multiplier"
+    - id: "GLOBAL-FEE-RATE-MULTIPLIER-CONFIG-1046"
+      value: 1
+      unit: "승수"
+      source: "environments/virtual/market/reference_vms_market/config.py:fee_rate_multiplier"
+    - id: "GLOBAL-LATENCY-MS-CONFIG-1047"
+      value: 50
+      unit: "값"
+      source: "environments/virtual/market/reference_vms_market/config.py:latency_ms"
+    - id: "S3-BASE-ROUND-TRIP-COST-CODE"
+      value: 10000
+      unit: "KRW"
+      source: "core/strategy/track3_statistical_arbitrage.py:base_round_trip_cost"
+    - id: "GLOBAL-VIRTUAL-VOLATILITY-SCALE"
+      value: 1
+      unit: "배수"
+      source: "environments/virtual/market/config.py:volatility_scale"
+    - id: "GLOBAL-VIRTUAL-GAP-PCT"
+      value: 0
+      unit: "비율"
+      source: "environments/virtual/market/config.py:gap_pct"
+    - id: "GLOBAL-VIRTUAL-BASE-SPREAD"
+      value: 0.05
+      unit: "포인트"
+      source: "environments/virtual/market/config.py:base_spread"
+    - id: "GLOBAL-VIRTUAL-INITIAL-SPOT-PRICE"
+      value: 350
+      unit: "포인트"
+      source: "environments/virtual/market/simulator_runtime.py:initial_spot_price"
+    - id: "GLOBAL-VIRTUAL-OPTION-PRICE-FLOOR"
+      value: 0.01
+      unit: "포인트"
+      source: "environments/virtual/market/simulator_runtime.py:option_price_floor"
+    - id: "GLOBAL-VIRTUAL-EXPIRY-YEAR-FRACTION-FLOOR"
+      value: "1.0 / 365.0"
+      unit: "연 비율"
+      source: "environments/virtual/market/simulator_runtime.py:expiry_year_fraction_floor"
+    - id: "GLOBAL-VIRTUAL-SECONDS-PER-YEAR"
+      value: 31536000
+      unit: "초"
+      source: "environments/virtual/market/simulator_runtime.py:seconds_per_year"
+    - id: "GLOBAL-VIRTUAL-IV-FLOOR"
+      value: 0.05
+      unit: "IV 비율"
+      source: "environments/virtual/market/simulator_runtime.py:iv_floor"
+    - id: "GLOBAL-VIRTUAL-IV-BASE"
+      value: 0.2
+      unit: "IV 비율"
+      source: "environments/virtual/market/simulator_runtime.py:iv_base"
+    - id: "GLOBAL-VIRTUAL-STRIKE-GRID"
+      value: 2.5
+      unit: "포인트"
+      source: "environments/virtual/market/simulator_runtime.py:strike_grid_points"
+    - id: "GLOBAL-VIRTUAL-STRIKE-OFFSETS"
+      value: "(-15.0, 0.0, 15.0)"
+      unit: "포인트"
+      source: "environments/virtual/market/simulator_runtime.py:strike_offsets_points"
+    - id: "GLOBAL-VIRTUAL-QUOTE-HALF-SPREAD"
+      value: 0.05
+      unit: "포인트"
+      source: "environments/virtual/market/simulator_runtime.py:quote_half_spread_points"

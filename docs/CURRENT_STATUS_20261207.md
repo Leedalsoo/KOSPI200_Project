@@ -129,3 +129,17 @@
 - 실투자 준비 판정: NOT_READY_FOR_LIVE.
 
 > 위임 결정값은 통상 퀀트 경험칙에 따른 제안이며 사용자 직접 결정이 아니다. 전략의 수익성과 값의 적절성은 입증되지 않았다. 계좌 자본·위험 값은 null/fail-closed로 유지된다. 실투자 준비 판정: NOT_READY_FOR_LIVE.
+
+## A18 — 사용자 수치 단일 파일 (2026-12-07)
+
+- 기준 HEAD: 95a82a9825738bc3a2ae1a8455d45d9e9e89e609; branch Project200; T0 로컬/원격 일치 확인.
+- config/USER_PARAMETERS.yaml: A/B 236개, C 읽기 전용 참고 164개. 안전·활성화 스위치·계좌 운영 자본 등 A/B 26개와 C fixture·안전 스위치 36개 제외.
+- schema 사용자 파라미터 220개. 의미·상향·하향·단위/범위·출처·연결 주석 완료. 코드 영향 미확인 175개, 코드 사용 확인 기반 영향 방향 45개.
+- sync 정책: mapped 58그룹/69개 대상 값, local-only 9그룹, blocked 153그룹. config/risk 운영 설정 35개 차단.
+- 계좌자본 null 유지. A17 위험 비율은 USER_DELEGATED_QUANT_CONVENTION 문서 기준값이며 local-only; 운영 risk config에 미적용.
+- validate PASS; sync dry-run diff=0; sync --apply diff=0; 기존 manifest/validation_only 69개 대상 원본 변경 없음.
+- A18 신규 테스트 14 passed; compileall PASS; git diff --check PASS.
+- 하드코딩 A/B 131개 그룹 중 기존 manifest 주입 경로 17개 확인, 114개 BLOCKED_BEHAVIOR_CHANGE로 개별 기록(133 위치). 차단 항목은 코드 변경 없이 현행 값 유지.
+- 깨끗한 Project200 체크아웃(A17 검증 fixture 및 No.1534 anchor 보존) 전체 pytest: 2,156 passed / 0 failed / 1 skipped (259.91s). A17 기준선 2,142/0/1 대비 A18 신규 14개 통과; 기존 KIS 외부 증거 부재 skip 1건.
+- 실거래·REAL_VTS·API·주문·운영 자본/위험 설정 변경 0. 실투자 준비 판정: NOT_READY_FOR_LIVE.
+- 최종 commit/push 후 local HEAD = origin/Project200 HEAD 검증 예정.
