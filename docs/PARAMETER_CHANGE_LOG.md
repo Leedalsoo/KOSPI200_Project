@@ -61,3 +61,4 @@
 - validate PASS; sync dry-run diff=0; sync --apply diff=0; 기존 manifest/validation_only 69개 대상 원본값 불변.
 - 하드코딩 131개 그룹 중 기존 manifest injection 17개, 114개 BLOCKED_BEHAVIOR_CHANGE 개별 기록(133 위치). 코드/운영 risk config 변경 없음.
 - 신규 테스트 14 passed; 깨끗한 Project200 체크아웃 전체 pytest 2,156 passed / 0 failed / 1 skipped (259.91s). A17 기준선 2,142/0/1 대비 신규 14개 통과.
+- A18 데이터 커밋 daa534c6d0e6ff1519ba9c53f38d3df7843ef133 (feat: add A18 user parameter control file) non-force push 완료; origin/Project200 반영 확인.

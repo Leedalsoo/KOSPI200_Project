@@ -142,4 +142,4 @@
 - 하드코딩 A/B 131개 그룹 중 기존 manifest 주입 경로 17개 확인, 114개 BLOCKED_BEHAVIOR_CHANGE로 개별 기록(133 위치). 차단 항목은 코드 변경 없이 현행 값 유지.
 - 깨끗한 Project200 체크아웃(A17 검증 fixture 및 No.1534 anchor 보존) 전체 pytest: 2,156 passed / 0 failed / 1 skipped (259.91s). A17 기준선 2,142/0/1 대비 A18 신규 14개 통과; 기존 KIS 외부 증거 부재 skip 1건.
 - 실거래·REAL_VTS·API·주문·운영 자본/위험 설정 변경 0. 실투자 준비 판정: NOT_READY_FOR_LIVE.
-- 최종 commit/push 후 local HEAD = origin/Project200 HEAD 검증 예정.
+- A18 데이터 커밋 daa534c6d0e6ff1519ba9c53f38d3df7843ef133 non-force push 완료. 최종 status 문서 반영 후 local HEAD = origin/Project200 HEAD 일치 확인.
