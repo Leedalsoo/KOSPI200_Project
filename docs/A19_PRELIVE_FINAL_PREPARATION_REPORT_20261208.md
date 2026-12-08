@@ -146,6 +146,7 @@ Stage 4의 손익·reserve 수치는 합성 계좌의 내부 일관성 확인 �
 - USER_PARAMETERS validate: PASS (220 schema parameters, C 164 read-only, capital null/fail-closed).
 - sync --dry-run: diff 0; 70 mapped target values unchanged.
 - app.js and user_parameters.js node --check: PASS.
+- Git commit d5fab905f783250c9febc90b909add30137cb914 pushed to origin/Project200 by non-force fast-forward; local HEAD = origin/Project200.
 - Baseline comparison against unchanged HEAD 4c88345e49bf31dd616e946296ba5619ca51a5c4 with the same fixture set: **2,152 passed / 0 failed / 5 skipped** (267.65s). A19 adds 31 passing tests; skips remain 5; new failures 0 and new skips 0.
 
 ## 10. 최종 결과 표
