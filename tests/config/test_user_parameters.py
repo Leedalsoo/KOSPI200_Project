@@ -156,10 +156,66 @@ def test_schema_marks_hardcoded_and_operational_risk_paths_as_blocked():
     entries = list(schema["parameters"].values())
     hardcoded = [entry for entry in entries if entry.get("hardcoded_locations")]
     assert len(hardcoded) == schema["t4_hardcoded_total_parameters"] == 131
-    assert schema["t4_hardcoded_complete_count"] == 17
-    assert schema["t4_hardcoded_blocked_count"] == 114
+    assert schema["t4_hardcoded_complete_count"] == 25
+    assert schema["t4_hardcoded_blocked_count"] == 106
+    assert sum(entry.get("t4_status") == "COMPLETED_EXISTING_MANIFEST_INJECTION" for entry in hardcoded) == 25
+    assert sum(entry.get("t4_status") == "BLOCKED_BEHAVIOR_CHANGE" for entry in hardcoded) == 106
     assert all(entry.get("t4_status") in {"COMPLETED_EXISTING_MANIFEST_INJECTION", "BLOCKED_BEHAVIOR_CHANGE"} for entry in hardcoded)
     assert any(entry.get("blocked_targets") for entry in entries)
     for entry in entries:
         for target in entry.get("targets", []):
             assert target["path"] == "config/strategies/strategy-manifest.v1.json" or target["path"].startswith("config/validation_only/")
+
+
+def test_a19_safe_manifest_injection_candidates_match_user_baselines():
+    user = yaml.safe_load(USER.read_text(encoding="utf-8"))
+    schema = yaml.safe_load(SCHEMA.read_text(encoding="utf-8"))
+    candidates = (
+        "S3.max_holding_ticks",
+        "S3.min_required_profit",
+        "S3.z_entry_threshold",
+        "S3.z_exit_threshold",
+        "S3.z_stop_loss_threshold",
+        "S4.equity_threshold",
+        "S5.z_threshold",
+    )
+    for path in candidates:
+        spec = schema["parameters"][path]
+        assert spec["runtime_configurable"] is True
+        assert spec["sync_mode"] == "mapped"
+        assert spec["targets"]
+        value = user[path.split(".")[0]][path.split(".")[1]]
+        assert value == spec["baseline_value"]
+
+    from core.strategy.standard_registry import (
+        STANDARD_STRATEGY_TYPE_BY_ID,
+        build_standard_strategy_registry,
+    )
+
+    registry = build_standard_strategy_registry()
+
+    def strategy(strategy_id: str):
+        strategy_type = STANDARD_STRATEGY_TYPE_BY_ID[strategy_id]
+        return registry.get(strategy_id, strategy_type.version)
+
+    s3 = strategy("Strategy_3_StatArb")
+    assert s3.max_holding_ticks == 300
+    assert s3.min_required_profit == 15000
+    assert s3.z_entry_threshold == 2.0
+    assert s3.z_exit_threshold == 0.2
+    assert s3.z_stop_loss_threshold == 3.5
+    assert s3.enabled is False
+
+    s4 = strategy("track4_gamma_scalping")
+    assert str(s4.equity_threshold) == "0"
+    assert s4.enabled is False
+
+    s5 = strategy("track5_gap_divergence")
+    assert str(s5.z_threshold) == "1.5"
+    assert s5.CURRENT_EXECUTION_POLICY_APPROVED is False
+
+    s7 = strategy("track7_volatility_skew_weekly_insurance")
+    assert s7.insurance_qty == 1
+    assert s7.runtime_config_verified is False
+    assert schema["parameters"]["S7.INSURANCE_QTY"]["runtime_configurable"] is False
+    assert schema["parameters"]["S7.INSURANCE_QTY"]["sync_mode"] == "blocked"

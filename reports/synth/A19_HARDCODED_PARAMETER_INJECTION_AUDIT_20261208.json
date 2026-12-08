@@ -1,0 +1,39 @@
+{
+  "schema_version": "a19-hardcoded-injection-audit-v1",
+  "total_blockers": 114,
+  "classification": {
+    "safe_injection_possible": 8,
+    "structure_change_required": 83,
+    "behavior_change_required_hold": 23
+  },
+  "safe_injection_items": [
+    "S3.max_holding_ticks",
+    "S3.min_required_profit",
+    "S3.z_entry_threshold",
+    "S3.z_exit_threshold",
+    "S3.z_stop_loss_threshold",
+    "S4.equity_threshold",
+    "S5.z_threshold",
+    "S7.insurance_qty"
+  ],
+  "completed_count": 25,
+  "blocked_count": 106,
+  "total_hardcoded_groups": 131,
+  "validation": {
+    "baseline_strategy_regression": {
+      "passed": 46,
+      "failed": 0
+    },
+    "post_change_strategy_and_config_regression": {
+      "passed": 70,
+      "failed": 0
+    },
+    "user_parameter_validation": "PASS",
+    "sync_dry_run_diff": 0,
+    "sync_target_values": 70
+  },
+  "strategy_source_changed": false,
+  "manifest_values_changed": false,
+  "operational_risk_values_changed": false,
+  "live_readiness": "NOT_READY_FOR_LIVE"
+}

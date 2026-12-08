@@ -1,7 +1,13 @@
-> 현행 상태는 [CURRENT_STATUS_20261207.md](docs/CURRENT_STATUS_20261207.md)를 참조한다.
+# Project200 — A19 current governing status (2026-12-08)
 
-- A16 (2026-12-07): 사용자 결정 레지스터 `docs/PARAMETER_REGISTER_20261207.md`, 결정 시트 `docs/USER_DECISION_SHEET_20261207.md`, 변경 절차 `docs/PARAMETER_CHANGE_PROCEDURE_20261207.md` 참조.
-- OPEN_MISMATCH: S9 ENTRY_TIME(15:10 vs 15:00), S7 TRAILING_DRAWDOWN(0.20 vs bare default 0.10). S3 runtime/synthetic·enabled gate는 scope 분리. root 전체 pytest 2,093 passed / 19 failed / 28 skipped; 필수 데이터 누락 및 S2 hash mismatch로 BLOCKED, commit/push 금지.
+- Current authority: A19 pre-live residual-work directive. All work is validation-only; overall readiness remains NOT_READY_FOR_LIVE.
+- A19 status: G0 ledger completed; P1 data history PARTIAL/OPEN; P2 synthetic Stage 2–4 PARTIAL/OPEN; P3 SYNTHETIC_BROKER_MODEL PASS; P4 hardcoded injection audit PASS (8 safe paths, 83 structure changes, 23 behavior-change holds); P5 Control Tower synthetic parameters UI PASS; P6 final pre-live preparation report completed.
+- Full isolated-checkout pytest with A19 overlay: 2,183 passed / 0 failed / 5 skipped. Unchanged HEAD baseline with the same fixtures: 2,152 passed / 0 failed / 5 skipped; A19 adds 31 passing tests, with 0 new failures or skips. Focused A19 suite 54 passed; compileall, git diff --check, Node syntax, USER_PARAMETERS validation and sync dry-run diff=0 passed.
+- Account capital remains null; operational risk remains fail-closed; new entries remain 0. S4 remains isolated synthetic only; S5 D2-D8 synthetic only; S9 is not runtime-approved.
+- Independent review remains DEFERRED_BY_USER and is mandatory before Zone R. No KIS/KRX API, auth/token/.env, REAL_VTS, live account/orders, scheduler/collector, new data collection, Raw/Canonical/Master/manifest edits, destructive Git operations, or safety-switch UI controls.
+- A19 report: docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md. Current status: docs/CURRENT_STATUS_20261207.md. A19 ledger: docs/A19_G0_REMAINING_WORK_LEDGER_20261208.md.
+- A17/A18 parameter register, decision sheet and change procedure remain authoritative for values and change workflow; A19 updates are appended to those records.
+- The A14/A16 sections below are retained as historical records and are superseded by this A19 current status.
 
 # A14 CURRENT GOVERNING STATUS ? 2026-12-07
 

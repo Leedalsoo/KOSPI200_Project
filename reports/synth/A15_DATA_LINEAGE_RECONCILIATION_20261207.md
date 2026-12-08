@@ -48,6 +48,16 @@
 ## 보존 원칙 확인
 
 - Raw, Canonical, Option Master, manifest 원본은 읽기만 했다.
-- 2026-10-01 sidecar는 새로 만들지 않았다.
+- 2026-10-01 원본 디렉터리에는 sidecar를 생성하지 않았다. A19에서는 원본 폴더 밖에 EXTERNAL_REFERENCE_ONLY 참조 sidecar를 별도 보관했다.
 - 과거 파일 경로 목록이 없는 54-file delta는 삭제·손실로 단정하지 않는다.
 - 파생·메타 SHA 불일치를 Raw 원본 변조로 확대 해석하지 않는다.
+
+## A19 P1 재대조 추가 — 2026-12-08
+
+- 현재 Root data tree를 다시 계수: **10,712 files / 20,830,286,826 bytes**. No.1534의 **10,766 / 20,975,258,623 bytes**와 차이는 기존 보고와 동일하게 **-54 files / -144,971,797 bytes**.
+- No.1534 Notion 본문은 전체 합계, 하위 폴더 수, 날짜별 데이터 범위 및 유형별 표본을 기록하지만 과거 10,766개 파일의 전체 경로별 목록/manifest를 제공하지 않는다. 현재 저장소에서 발견한 `Q25_A8_R10_FRESH51_CONTRACT_INVENTORY_CROSSWALK_20261118` 및 `kis_dependency_inventory_20261014`는 각각 계약 crosswalk/의존성 목록으로 전체 data-tree inventory가 아니다. 따라서 L-01은 **단정불가 / OPEN** 유지.
+- 2026-10-01 WS Raw를 재확인: 1,550,825 bytes, SHA-256 `b9b7681518b0502c5e37c13351cdb15af88c4a388e52bc42a39435ffd1adcc49`. 원본 디렉터리에는 해당 Raw의 manifest/.sha256 sidecar가 없다. 별도 참조 sidecar를 원본 폴더 밖 `reports/synth/A19_20261001_WS_RAW_EXTERNAL_SIDECAR_20261208.json`에 저장하고 SHA-256 `b2df9eb26fe11315208a1225200429a47b0cf78e34f4bf8b205fef1cb9dbe4e5`를 기록했다. 이는 `EXTERNAL_REFERENCE_ONLY`이며 원본 manifest를 대체하거나 수정하지 않는다. M-03의 provenance/원본-sidecar 결손은 **PARTIAL / OPEN** 유지.
+- 2026-10-12 재확인: REST manifest `NOT_STARTED`, `SESSION_END`, SUCCESS/DUPLICATE/BLOCKED 모두 0; REST raw는 4,661 rows. M-06 OPEN.
+- 2026-10-13 재확인: REST manifest `RUNNING`, `last_result_count=26`, `SESSION_END`; counts SUCCESS 6,164 / DUPLICATE 868 / BLOCKED 258; REST raw는 5,894 rows. M-06 OPEN. 수치 차이의 원인은 확정하지 않는다.
+- 기존 200 manifests 조사 결과의 41 discrepancy(메타/sidecar 37, 파생 1, missing refs 3)는 A15 W2에 명시된 경로별 목록을 재사용한다. Raw JSONL SHA mismatch가 발견되지 않았던 범위를 확대 해석하지 않으며, 41건은 전부 OPEN으로 유지한다.
+- Raw/Canonical/Option Master/manifest 원본은 수정·이동·삭제하지 않았다. sidecar 외부 참조 파일만 추가했다.

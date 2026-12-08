@@ -19,7 +19,7 @@ A16 레지스터의 A/B 결정 항목 중 안전 스위치·실거래 수량 차
 
 A17 위임 위험 비율은 USER_DELEGATED_QUANT_CONVENTION에 따른 문서 기준값이며, 운영 risk config에 적용된 값이 아닙니다. A17의 변경 후보는 아직 실제 설정에 반영하지 않았으므로 이 파일의 최초 전략 값은 실제 소스의 현재값을 유지합니다.
 
-**현재 제한:** 하드코딩 파라미터 131개 중 17개는 기존 manifest 주입 경로가 확인되어 연동되며, 나머지 114개는 동작 보존을 입증할 설정 주입 경로가 없어 BLOCKED_BEHAVIOR_CHANGE로 개별 기록했습니다. 전체 sync 정책은 mapped 58개 그룹(69개 대상 값), local-only 9개 그룹, blocked 153개 그룹입니다. config/risk/ 운영 설정 35개도 sync 대상에서 제외됩니다. 차단된 항목을 바꿔도 프로그램에 반영되지 않습니다. 상세 목록은 docs/A18_T4_HARDCODED_BLOCKERS_20261207.md에 있습니다.
+**현재 제한(A19):** 하드코딩 파라미터 131개 중 기존 manifest 주입 경로 17개와 A19에서 확인한 안전 경로 8개(신규 mapping 7개 + S7 canonical mapping 1개)는 연동 가능합니다. 나머지 83개는 구조 변경 필요, 23개는 동작 변경 위험으로 보류합니다. T4 count는 complete 25 / blocked 106입니다. 전체 sync 정책은 mapped 58개 그룹(69개 대상 값), local-only 9개 그룹, blocked 153개 그룹입니다. config/risk/ 운영 설정 35개도 sync 대상에서 제외됩니다. 상세 목록은 docs/A18_T4_HARDCODED_BLOCKERS_20261207.md 및 reports/synth/A19_HARDCODED_PARAMETER_INJECTION_AUDIT_20261208.md를 참조합니다.
 
 설정은 프로세스 시작 시 읽는 구조를 목표로 합니다. 실행 중 파일을 수정해도 실행 중인 프로세스에는 반영되지 않으며, 설정 이관이 완료된 항목은 재시작 후 적용됩니다.
 
@@ -48,3 +48,19 @@ sync는 기본적으로 dry-run이며, --apply를 명시해야 파일을 씁니�
 - 저장소 전체 reset, clean, force push는 사용하지 않습니다.
 
 이 파일은 수치 조율 도구이며 값의 적절성이나 전략의 수익성을 보증하지 않습니다. 수치를 바꿔도 안전 스위치는 열리지 않으며 계좌 자본이 비어 있으면 신규 진입은 0건입니다. 실투자 준비 판정: NOT_READY_FOR_LIVE.
+
+## 5. Control Tower 설정 화면
+
+1. 프로젝트 루트에서 PowerShell을 열고 다음 명령을 실행합니다.
+
+   ```powershell
+   py -m interfaces.control_tower.server
+   ```
+
+2. 브라우저에서 http://127.0.0.1:8080/ 을 엽니다.
+3. 상단의 USER PARAMETERS를 선택합니다.
+4. 기본 화면은 읽기 전용입니다. Edit를 선택하면 허용된 A/B 항목만 편집할 수 있습니다. C 측정 항목과 안전·운영 설정은 읽기 전용입니다.
+5. 값 입력 후 Validate / Impact / Sync Dry-run Preview를 확인합니다. 확인 대화상자에 동의하면 config/USER_PARAMETERS.yaml 한 파일에만 저장됩니다.
+6. 저장 후 sync --apply, 영향 전략 회귀, 전체 pytest, 변경 이력, commit/push는 별도 A16/A18 절차에 따라 ChatGPT가 수행합니다. UI 자체는 sync apply 또는 git push를 실행하지 않습니다.
+
+화면 상단에는 SYNTHETIC / NOT_READY_FOR_LIVE가 항상 표시됩니다. 전략 USE/ENTRY/EXIT, PANIC HALT, Live/REAL_VTS, 주문, 인증, scheduler는 UI에서 조작할 수 없습니다. 계좌자본 null이면 신규 진입 0건을 유지합니다.

@@ -1,0 +1,36 @@
+{
+  "schema_version": "a19-stage2-4-synthetic-gap-closure-v1",
+  "overall_status": "PARTIAL_OPEN",
+  "stage2": {
+    "S1": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+    "S2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
+    "S3": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
+    "S4": "PARTIAL_ISOLATED_GREEKS_ONLY",
+    "S5": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
+    "S6": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+    "S7": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+    "S8": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+    "S9": "EXISTING_PASS_REUSED_30RT_NOT_MET"
+  },
+  "stage3": {
+    "existing_sensitivities_reused": true,
+    "capital_krw": null,
+    "operational_risk_fail_closed": true,
+    "parameter_step_schema_defined": false,
+    "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+  },
+  "stage4": {
+    "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+    "shared_strategies": 8,
+    "s4_isolated": true,
+    "execution_ids": 42,
+    "peak_reserve_krw": 3997766,
+    "assumed_risk_budget_krw": 5000000,
+    "net_pnl_krw": 314250,
+    "max_drawdown_krw": 303000,
+    "final_flat": true,
+    "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+    "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+  },
+  "live_readiness": "NOT_READY_FOR_LIVE"
+}

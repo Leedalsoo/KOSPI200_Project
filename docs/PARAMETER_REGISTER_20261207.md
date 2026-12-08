@@ -273,7 +273,7 @@
 
 먼저 '한 번에 최대 얼마까지 잃어도 되는가(원)'를 정하면 손절 폭과 수량은 그 값에서 역산할 수 있다.
 
-역산 예시(값 제안 아님): `계약 수 = 허용 최대 손실액 ÷ (계약당 손절폭 × 계약승수 + 계약당 비용)`; 실제 계산에는 체결 비용·슬리피지·증거금과 상품별 승수를 확인한다.
+역산 예시(값 제안 아님): `계약 수 = 허용 최대 ��실액 ÷ (계약당 손절폭 × 계약승수 + 계약당 비용)`; 실제 계산에는 체결 비용·슬리피지·증거금과 상품별 승수를 확인한다.
 
 ## A 위험·자금 항목별 안내
 
@@ -1167,7 +1167,7 @@
 | `S7-MAX-CONCURRENT-POSITIONS` | 동시 보유 수 | `1` 값 | CHATGPT_DEFAULT | `config/risk/option-hedge-risk.v1.json:strategies.track7_weekly_insurance.max_concurrent_positions` | A | 운영 설정 파일(activation_mode 확인 필요) | S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest | Y |
 | `S8-ENABLED-OPTION-HEDGE-RISK-V1-100` | enabled 설정값 | `true` 값 | CHATGPT_DEFAULT | `config/risk/option-hedge-risk.v1.json:strategies.track8_macro_hedge.enabled` | B | 운영 설정 파일(activation_mode 확인 필요) | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | Y |
 | `S8-MAX-GROSS-PREMIUM-OUTLAY-KRW` | 최대 옵션 매수금액 | `250000` KRW | CHATGPT_DEFAULT | `config/risk/option-hedge-risk.v1.json:strategies.track8_macro_hedge.max_gross_premium_outlay_krw` | A | 운영 설정 파일(activation_mode 확인 필요) | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | Y |
-| `S8-MAX-LOSS-KRW` | 최대 손실 | `250000` KRW | CHATGPT_DEFAULT | `config/risk/option-hedge-risk.v1.json:strategies.track8_macro_hedge.max_loss_krw` | A | 운영 설정 파일(activation_mode 확인 필요) | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | Y |
+| `S8-MAX-LOSS-KRW` | 최대 손실 | `250000` KRW | CHATGPT_DEFAULT | `config/risk/option-hedge-risk.v1.json:strategies.track8_macro_hedge.max_loss_krw` | A | 운영 설정 파일(activation_mode 확인 필요) | S8 고정 매트릭스 및 S8 관련 회�� + 전체 pytest | Y |
 | `S8-MAX-CONCURRENT-POSITIONS` | 동시 보유 수 | `1` 값 | CHATGPT_DEFAULT | `config/risk/option-hedge-risk.v1.json:strategies.track8_macro_hedge.max_concurrent_positions` | A | 운영 설정 파일(activation_mode 확인 필요) | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | Y |
 | `S9-ENABLED-OPTION-HEDGE-RISK-V1-104` | enabled 설정값 | `true` 값 | CHATGPT_DEFAULT | `config/risk/option-hedge-risk.v1.json:strategies.track9_overnight_insurance.enabled` | B | 운영 설정 파일(activation_mode 확인 필요) | S9 고정 매트릭스 및 S9 관련 회귀 + 전체 pytest | Y |
 | `S9-MAX-GROSS-PREMIUM-OUTLAY-KRW` | 최대 옵션 매수금액 | `250000` KRW | CHATGPT_DEFAULT | `config/risk/option-hedge-risk.v1.json:strategies.track9_overnight_insurance.max_gross_premium_outlay_krw` | A | 운영 설정 파일(activation_mode 확인 필요) | S9 고정 매트릭스 및 S9 관련 회귀 + 전체 pytest | Y |
@@ -1330,7 +1330,7 @@
 | `S8-MAX-CONCURRENT-GROUPS-RISK-PROFILE-262` | max_concurrent_groups 설정값 | `1` 값 | CHATGPT_DEFAULT | `config/validation_only/q25_a5_s11b_s8_retry/third_day_cutoff/risk_profile.json:profiles.track8_monthly_strangle.max_concurrent_groups` | A | 검증 전용 | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | N |
 | `S8-MAX-GROSS-PREMIUM-OUTLAY-KRW-RISK-PROFILE-263` | 최대 옵션 매수금액 | `2300000` KRW | CHATGPT_DEFAULT | `config/validation_only/q25_a5_s11b_s8_retry/third_day_cutoff/risk_profile.json:profiles.track8_monthly_strangle.max_gross_premium_outlay_krw` | A | 검증 전용 | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | N |
 | `S8-MAX-LOSS-KRW-RISK-PROFILE-264` | 최대 손실 | `2300000` KRW | CHATGPT_DEFAULT | `config/validation_only/q25_a5_s11b_s8_retry/third_day_cutoff/risk_profile.json:profiles.track8_monthly_strangle.max_loss_krw` | A | 검증 전용 | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | N |
-| `S8-OPERATIONAL-REFERENCE-LIMIT-KRW-RISK-PROFILE-265` | operational_reference_limit_krw 설정값 | `250000` KRW | CHATGPT_DEFAULT | `config/validation_only/q25_a5_s11b_s8_retry/third_day_cutoff/risk_profile.json:profiles.track8_monthly_strangle.operational_reference_limit_krw` | B | 검증 전용 | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | N |
+| `S8-OPERATIONAL-REFERENCE-LIMIT-KRW-RISK-PROFILE-265` | operational_reference_limit_krw 설정값 | `250000` KRW | CHATGPT_DEFAULT | `config/validation_only/q25_a5_s11b_s8_retry/third_day_cutoff/risk_profile.json:profiles.track8_monthly_strangle.operational_reference_limit_krw` | B | ��증 전용 | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | N |
 | `S8-RISK-CHECKS-ENABLED-RISK-PROFILE-266` | risk_checks_enabled 설정값 | `true` 값 | CHATGPT_DEFAULT | `config/validation_only/q25_a5_s11b_s8_retry/third_day_cutoff/risk_profile.json:risk_checks_enabled` | A | 검증 전용 | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | N |
 | `S8-RUNTIME-ELIGIBLE-RISK-PROFILE-267` | runtime_eligible 설정값 | `false` KST | CHATGPT_DEFAULT | `config/validation_only/q25_a5_s11b_s8_retry/third_day_cutoff/risk_profile.json:runtime_eligible` | B | 검증 전용 | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | N |
 | `GLOBAL-KIS-API-ALLOWED` | kis_api_allowed 설정값 | `false` 값 | CHATGPT_DEFAULT | `config/validation_only/q25_a5_s13_s1_scenarios/risk_profile.json:kis_api_allowed` | B | 검증 전용 | 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest | N |
@@ -1719,7 +1719,7 @@
 | `S4-ACTIVE-VOL-PROFILE-V1-651` | active_vol 설정값 | `20` 값 | MEASURED_LATER | `config/validation_only/q25_s3_s4/profile.v1.json:s4.active_vol` | C | 검증 전용 | S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest | N |
 | `S4-BASE-VOL-PROFILE-V1-652` | base_vol 설정값 | `15` 값 | CHATGPT_DEFAULT | `config/validation_only/q25_s3_s4/profile.v1.json:s4.base_vol` | B | 검증 전용 | S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest | N |
 | `S4-CURRENT-DELTA-PROFILE-V1-653` | current_delta 설정값 | `1000000` 값 | CHATGPT_DEFAULT | `config/validation_only/q25_s3_s4/profile.v1.json:s4.current_delta` | B | 검증 전용 | S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest | N |
-| `S4-CURRENT-GAMMA-PROFILE-V1-654` | current_gamma 설정값 | `1` 값 | CHATGPT_DEFAULT | `config/validation_only/q25_s3_s4/profile.v1.json:s4.current_gamma` | B | 검증 전용 | S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest | N |
+| `S4-CURRENT-GAMMA-PROFILE-V1-654` | current_gamma 설정값 | `1` 값 | CHATGPT_DEFAULT | `config/validation_only/q25_s3_s4/profile.v1.json:s4.current_gamma` | B | 검증 전용 | S4 고정 매트릭스 및 S4 관련 회귀 + 전�� pytest | N |
 | `S4-CURRENT-THETA-PROFILE-V1-655` | current_theta 설정값 | `-0.5` 값 | CHATGPT_DEFAULT | `config/validation_only/q25_s3_s4/profile.v1.json:s4.current_theta` | B | 검증 전용 | S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest | N |
 | `S4-PREMIUM-SPENT-PROFILE-V1-656` | premium_spent 설정값 | `15000` 값 | CHATGPT_DEFAULT | `config/validation_only/q25_s3_s4/profile.v1.json:s4.premium_spent` | A | 검증 전용 | S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest | N |
 | `S4-MAX-HEDGE-QTY-PROFILE-V1-657` | max_hedge_qty 설정값 | `2` 계약 | CHATGPT_DEFAULT | `config/validation_only/q25_s3_s4/profile.v1.json:s4.max_hedge_qty` | A | 검증 전용 | S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest | N |
@@ -1831,7 +1831,7 @@
 | `S9-MAX-LOSS-KRW-RISK-PROFILE-763` | 최대 손실 | `5000000` KRW | CHATGPT_DEFAULT | `config/validation_only/q25_s9_independent_overnight_20261108/risk_profile.json:limits.max_loss_krw` | A | 검증 전용 | S9 고정 매트릭스 및 S9 관련 회귀 + 전체 pytest | N |
 | `S9-MAX-QUANTITY-PER-LEG` | max_quantity_per_leg 설정값 | `1` 계약 | CHATGPT_DEFAULT | `config/validation_only/q25_s9_independent_overnight_20261108/risk_profile.json:limits.max_quantity_per_leg` | A | 검증 전용 | S9 고정 매트릭스 및 S9 관련 회귀 + 전체 pytest | N |
 | `S9-MAX-QUOTE-AGE-SECONDS` | 허용 호가 지연 | `5` 초 | MEASURED_LATER | `config/validation_only/q25_s9_independent_overnight_20261108/risk_profile.json:limits.max_quote_age_seconds` | C | 검증 전용 | S9 고정 매트릭스 및 S9 관련 회귀 + 전체 pytest | N |
-| `S9-OPERATIONAL-CONFIG-MUTATED` | operational_config_mutated 설정값 | `false` 비율 | CHATGPT_DEFAULT | `config/validation_only/q25_s9_independent_overnight_20261108/risk_profile.json:operational_config_mutated` | B | 검증 전용 | S9 고정 매트릭스 및 S9 관련 회귀 + 전체 pytest | N |
+| `S9-OPERATIONAL-CONFIG-MUTATED` | operational_config_mutated 설정�� | `false` 비율 | CHATGPT_DEFAULT | `config/validation_only/q25_s9_independent_overnight_20261108/risk_profile.json:operational_config_mutated` | B | 검증 전용 | S9 고정 매트릭스 및 S9 관련 회귀 + 전체 pytest | N |
 | `S9-PRODUCTION-RUNTIME-ELIGIBLE-RISK-PROFILE-767` | production_runtime_eligible 설정값 | `false` KST | CHATGPT_DEFAULT | `config/validation_only/q25_s9_independent_overnight_20261108/risk_profile.json:production_runtime_eligible` | B | 검증 전용 | S9 고정 매트릭스 및 S9 관련 회귀 + 전체 pytest | N |
 | `S9-RISK-CHECKS-ENABLED` | risk_checks_enabled 설정값 | `true` 값 | CHATGPT_DEFAULT | `config/validation_only/q25_s9_independent_overnight_20261108/risk_profile.json:risk_checks_enabled` | A | 검증 전용 | S9 고정 매트릭스 및 S9 관련 회귀 + 전체 pytest | N |
 | `S9-RUNTIME-ELIGIBLE-RISK-PROFILE-769` | runtime_eligible 설정값 | `false` KST | CHATGPT_DEFAULT | `config/validation_only/q25_s9_independent_overnight_20261108/risk_profile.json:runtime_eligible` | B | 검증 전용 | S9 고정 매트릭스 및 S9 관련 회귀 + 전체 pytest | N |
@@ -2071,7 +2071,7 @@
 | `S7-INSURANCE-QTY-TRACK7-VOLATILITY-SKEW-WEEKLY-INSURANCE-1003` | INSURANCE_QTY 설정값 | `1` 계약 | CHATGPT_DEFAULT | `core/strategy/track7_volatility_skew_weekly_insurance.py:64 HARDCODED` | A | 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate | S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest | Y |
 | `S7-STRIKE-OFFSET-TRACK7-VOLATILITY-SKEW-WEEKLY-INSURANCE-1004` | STRIKE_OFFSET 설정값 | `Decimal('12.5')` 값 | CHATGPT_DEFAULT | `core/strategy/track7_volatility_skew_weekly_insurance.py:65 HARDCODED` | B | 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate | S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest | Y |
 | `S8-MIN-BUDGET-TRACK8-MACRO-REGIME-MONTHLY-STRANGLE-1005` | MIN_BUDGET 설정값 | `None` KRW | CHATGPT_DEFAULT | `core/strategy/track8_macro_regime_monthly_strangle.py:50 HARDCODED` | A | 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | Y |
-| `S8-HIGH-VOL-PUT-QTY-MULTIPLIER-TRACK8-MACRO-REGIME-MONTHLY-STRANGLE-1006` | HIGH_VOL_PUT_QTY_MULTIPLIER 설정값 | `2` 계약 | MEASURED_LATER | `core/strategy/track8_macro_regime_monthly_strangle.py:53 HARDCODED` | A | 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | N |
+| `S8-HIGH-VOL-PUT-QTY-MULTIPLIER-TRACK8-MACRO-REGIME-MONTHLY-STRANGLE-1006` | HIGH_VOL_PUT_QTY_MULTIPLIER 설정값 | `2` 계약 | MEASURED_LATER | `core/strategy/track8_macro_regime_monthly_strangle.py:53 HARDCODED` | A | 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate | S8 고정 ���트릭스 및 S8 관련 회귀 + 전체 pytest | N |
 | `S8-NORMAL-PUT-QTY-MULTIPLIER-TRACK8-MACRO-REGIME-MONTHLY-STRANGLE-1007` | NORMAL_PUT_QTY_MULTIPLIER 설정값 | `1.5` 계약 | MEASURED_LATER | `core/strategy/track8_macro_regime_monthly_strangle.py:54 HARDCODED` | A | 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | N |
 | `S8-TAKE-PROFIT-RETAIN-RATIO-TRACK8-MACRO-REGIME-MONTHLY-STRANGLE-1008` | TAKE_PROFIT_RETAIN_RATIO 설정값 | `Decimal('0.85')` 비율 | CHATGPT_DEFAULT | `core/strategy/track8_macro_regime_monthly_strangle.py:55 HARDCODED` | B | 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | Y |
 | `S8-MACRO-HEDGE-MARGIN-LIMIT-TRACK8-MACRO-REGIME-MONTHLY-STRANGLE-1009` | MACRO_HEDGE_MARGIN_LIMIT 설정값 | `Decimal('0.85')` 값 | CHATGPT_DEFAULT | `core/strategy/track8_macro_regime_monthly_strangle.py:56 HARDCODED` | A | 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate | S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest | Y |
@@ -2183,7 +2183,7 @@
 | `GLOBAL-MARKET-RETURN-WINDOW` | 시장 변동 측정 단기 관측 창 | `60` 관측값 | CHATGPT_DEFAULT | `core/sensor/market_condition_sensor.py:33 HARDCODED_LITERAL` | B | 전략 런타임 기본값/게이트 | 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest | Y |
 | `GLOBAL-MARKET-BASELINE-WINDOW` | 시장 변동 기준 장기 관측 창 | `240` 관측값 | CHATGPT_DEFAULT | `core/sensor/market_condition_sensor.py:33 HARDCODED_LITERAL` | B | 전략 런타임 기본값/게이트 | 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest | Y |
 | `GLOBAL-MARKET-MINIMUM-RETURN-WINDOW` | 시장 변동 계산 최소 관측 창 | `10` 관측값 | CHATGPT_DEFAULT | `core/sensor/market_condition_sensor.py:34 HARDCODED_LITERAL` | B | 전략 런타임 기본값/게이트 | 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest | Y |
-| `GLOBAL-MARKET-CIRCUIT-BREAKER-MOVE` | 시장 급변 차단 가격 변동 비율 | `0.08` 비율 | CHATGPT_DEFAULT | `core/sensor/market_condition_sensor.py:54 HARDCODED_LITERAL` | B | 전략 런타임 기본값/게이트 | 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest | Y |
+| `GLOBAL-MARKET-CIRCUIT-BREAKER-MOVE` | 시장 급변 차단 가격 변동 비율 | `0.08` 비율 | CHATGPT_DEFAULT | `core/sensor/market_condition_sensor.py:54 HARDCODED_LITERAL` | B | 전략 런타임 기본값/게이트 | 공통 설�� 영향 분석 후 관련 T1~T8 + 전체 pytest | Y |
 | `GLOBAL-MARKET-CRASH-MOVE` | 급락 국면 가격 변동 비율 | `0.02` 비율 | CHATGPT_DEFAULT | `core/sensor/market_condition_sensor.py:56 HARDCODED_LITERAL` | B | 전략 런타임 기본값/게이트 | 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest | Y |
 | `GLOBAL-MARKET-CRASH-VOL-RATIO` | 급락 국면 변동率 배수 | `2.5` 배수 | CHATGPT_DEFAULT | `core/sensor/market_condition_sensor.py:56 HARDCODED_LITERAL` | B | 전략 런타임 기본값/게이트 | 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest | Y |
 | `GLOBAL-MARKET-HIGH-VOL-RATIO` | 고변동 국면 변동성 배수 | `1.4` 배수 | CHATGPT_DEFAULT | `core/sensor/market_condition_sensor.py:58 HARDCODED_LITERAL` | B | 전략 런타임 기본값/게이트 | 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest | Y |
@@ -2292,7 +2292,7 @@ S6→S9는 기존 사용자 결정에 따라 전략별 순차 격리 검증이�
 | S1-SHORT-QUANTITY-PER-CROSSING | S1 | A | 1 | KEEP_CURRENT | 1 | USER_DELEGATED_QUANT_CONVENTION | 기존 1계약 설정은 최소 정수 단위 원칙과 일치해 유지한다. | 1계약도 손실·증거금 부담이 작다는 뜻은 아니다. |
 | S1-DTE-CUTOFF | S1 | B | 4.0 | KEEP_CURRENT | 4.0 | USER_DELEGATED_QUANT_CONVENTION | 기존 세션·보유·재시도 제한을 유지해 변경에 따른 동작 변화를 피한다. | 전략별 장 운영·체결 특성에 대한 실측 근거는 제한적이다. |
 | S2-ENABLED | S2 | B | true | KEEP_CURRENT | true | USER_DELEGATED_QUANT_CONVENTION | enabled 메타데이터와 런타임 fail-closed gate를 구분하고 현재 상태를 보존한다. | manifest의 true는 기본 런타임 활성화 허가가 아니며 S4/S9 활성화 금지 유지. |
-| S2-ENTRY-QUANTITY | S2 | A | 1 | KEEP_CURRENT | 1 | USER_DELEGATED_QUANT_CONVENTION | 기존 1계약 설정은 최소 정수 단위 원칙과 일치해 유지한다. | 1계약도 손실·증거금 부담이 작다는 뜻은 아니다. |
+| S2-ENTRY-QUANTITY | S2 | A | 1 | KEEP_CURRENT | 1 | USER_DELEGATED_QUANT_CONVENTION | 기존 1계약 설정은 최�� 정수 단위 원칙과 일치해 유지한다. | 1계약도 손실·증거금 부담이 작다는 뜻은 아니다. |
 | S2-MAX-DAILY-ENTRIES | S2 | B | 2 | KEEP_CURRENT | 2 | USER_DELEGATED_QUANT_CONVENTION | 현재 값은 별도 통상 기준으로 더 보수적인 대안을 입증할 근거가 없어 유지한다. | 유지 결정은 수익성·안전성 검증을 의미하지 않는다. |
 | S2-COOLDOWN | S2 | B | PT15M | KEEP_CURRENT | PT15M | USER_DELEGATED_QUANT_CONVENTION | 기존 세션·보유·재시도 제한을 유지해 변경에 따른 동작 변화를 피한다. | 전략별 장 운영·체결 특성에 대한 실측 근거는 제한적이다. |
 | S2-STOP-LOSS-RATIO | S2 | A | -0.30 | KEEP_CURRENT | -0.30 | USER_DELEGATED_QUANT_CONVENTION | 기존 검증/설정의 현재 경계를 바꾸지 않고 보존한다. | 운영 적용 적합성이나 계좌별 적절성이 입증된 것은 아니다. |
@@ -2461,7 +2461,7 @@ S6→S9는 기존 사용자 결정에 따라 전략별 순차 격리 검증이�
 | S3-Z-EXIT-CODE | S3 | B | 0.2 | KEEP_CURRENT | 0.2 | USER_DELEGATED_QUANT_CONVENTION | 실행 코드의 청산 Z=0.2는 기존 런타임 기준으로 유지한다. | 별도 합성 Virtual 모델의 0.5는 단위·범위가 달라 자동 통합하지 않는다. |
 | S3-Z-STOP-CODE | S3 | A | 3.5 | KEEP_CURRENT | 3.5 | USER_DELEGATED_QUANT_CONVENTION | 기존 검증/설정의 현재 경계를 바꾸지 않고 보존한다. | 운영 적용 적합성이나 계좌별 적절성이 입증된 것은 아니다. |
 | S3-MAX-HOLDING-TICKS-CODE | S3 | B | 300 | KEEP_CURRENT | 300 | USER_DELEGATED_QUANT_CONVENTION | 기존 세션·보유·재시도 제한을 유지해 변경에 따른 동작 변화를 피한다. | 전략별 장 운영·체결 특성에 대한 실측 근거는 제한적이다. |
-| S3-MIN-REQUIRED-PROFIT-CODE | S3 | B | 15000.0 | NO_CONVENTION_KEEP_SPEC | 15000.0 | USER_DELEGATED_QUANT_CONVENTION | 전략 고유 신호·필터·청산 구조는 현재 사양값을 보존한다. | 통상 범위만으로 최적값을 정할 수 없어 성과·체결 데이터가 필요하다. |
+| S3-MIN-REQUIRED-PROFIT-CODE | S3 | B | 15000.0 | NO_CONVENTION_KEEP_SPEC | 15000.0 | USER_DELEGATED_QUANT_CONVENTION | 전�� 고유 신호·필터·청산 구조는 현재 사양값을 보존한다. | 통상 범위만으로 최적값을 정할 수 없어 성과·체결 데이터가 필요하다. |
 | S6-TIMEOUT-SPLIT | S6 | B | None | KEEP_CURRENT | per_order | USER_DIRECT_DECISION | 사용자가 No.1953에서 S6 validation-only 후보로 timeout_split=per_order를 직접 채택했다. | 이전 사용자 결정은 S6 validation-only/synthetic 범위에만 적용되며 Live 운영 승인이 아니다. |
 | S6-FALLBACK-ON-PREFLIGHT-UNAVAILABLE | S6 | B | True | KEEP_CURRENT | True | USER_DELEGATED_QUANT_CONVENTION | 현재 값은 별도 통상 기준으로 더 보수적인 대안을 입증할 근거가 없어 유지한다. | 유지 결정은 수익성·안전성 검증을 의미하지 않는다. |
 | S7-TRAILING-DRAWDOWN-CODE | S7 | B | Decimal('0.10') | KEEP_CURRENT | 0.10 | USER_DELEGATED_QUANT_CONVENTION | 코드 기본 0.10은 보수적 되돌림 제한으로 유지한다. | manifest 주입값 0.20과의 불일치는 해결된 것이 아니다. |
@@ -2513,7 +2513,7 @@ S6→S9는 기존 사용자 결정에 따라 전략별 순차 격리 검증이�
 | S5-PROFIT-RATIO-REDUCED-SCALE | S5 | B | 0.3 | NO_CONVENTION_KEEP_SPEC | 0.3 | USER_DELEGATED_QUANT_CONVENTION | 전략 고유 신호·필터·청산 구조는 현재 사양값을 보존한다. | 통상 범위만으로 최적값을 정할 수 없어 성과·체결 데이터가 필요하다. |
 | S5-TRAILING-SCALE-FULL | S5 | B | 0.67 | NO_CONVENTION_KEEP_SPEC | 0.67 | USER_DELEGATED_QUANT_CONVENTION | 전략 고유 신호·필터·청산 구조는 현재 사양값을 보존한다. | 통상 범위만으로 최적값을 정할 수 없어 성과·체결 데이터가 필요하다. |
 | S5-TRAILING-SCALE-REDUCED | S5 | B | 0.80 | NO_CONVENTION_KEEP_SPEC | 0.80 | USER_DELEGATED_QUANT_CONVENTION | 전략 고유 신호·필터·청산 구조는 현재 사양값을 보존한다. | 통상 범위만으로 최적값을 정할 수 없어 성과·체결 데이터가 필요하다. |
-| S5-OPTION-CLOSE-MIN-OPEN-TICKS | S5 | B | 1 | KEEP_CURRENT | 1 | USER_DELEGATED_QUANT_CONVENTION | 현재 값은 별도 통상 기준으로 더 보수적인 대안을 입증할 근거가 없어 유지한다. | 유지 결정은 수익성·안전성 검증을 의미하지 않는다. |
+| S5-OPTION-CLOSE-MIN-OPEN-TICKS | S5 | B | 1 | KEEP_CURRENT | 1 | USER_DELEGATED_QUANT_CONVENTION | 현재 값은 별도 통상 기준으로 더 보수적인 대안을 입증할 ���거가 없어 유지한다. | 유지 결정은 수익성·안전성 검증을 의미하지 않는다. |
 | S6-TAKE-PROFIT-ACTIVATION-MULTIPLE | S6 | B | Decimal('2.0') | NO_CONVENTION_KEEP_SPEC | Decimal('2.0') | USER_DELEGATED_QUANT_CONVENTION | 전략 고유 신호·필터·청산 구조는 현재 사양값을 보존한다. | 통상 범위만으로 최적값을 정할 수 없어 성과·체결 데이터가 필요하다. |
 | S6-TRAILING-RETAIN-RATIO | S6 | B | Decimal('0.90') | NO_CONVENTION_KEEP_SPEC | Decimal('0.90') | USER_DELEGATED_QUANT_CONVENTION | 전략 고유 신호·필터·청산 구조는 현재 사양값을 보존한다. | 통상 범위만으로 최적값을 정할 수 없어 성과·체결 데이터가 필요하다. |
 | S7-CALL-FOLLOWUP-TIMEOUT-MINUTES | S7 | B | 10 | KEEP_CURRENT | 10 | USER_DELEGATED_QUANT_CONVENTION | 기존 세션·보유·재시도 제한을 유지해 변경에 따른 동작 변화를 피한다. | 전략별 장 운영·체결 특성에 대한 실측 근거는 제한적이다. |
@@ -2547,3 +2547,10 @@ S6→S9는 기존 사용자 결정에 따라 전략별 순차 격리 검증이�
 | GLOBAL-SESSION-PENDING-CANCEL-END | GLOBAL | B | time(15, 20) | KEEP_CURRENT | time(15, 20) | USER_DELEGATED_QUANT_CONVENTION | 현재 값은 별도 통상 기준으로 더 보수적인 대안을 입증할 근거가 없어 유지한다. | 유지 결정은 수익성·안전성 검증을 의미하지 않는다. |
 | GLOBAL-SESSION-CLOSE | GLOBAL | B | time(15, 30) | KEEP_CURRENT | time(15, 30) | USER_DELEGATED_QUANT_CONVENTION | 현재 값은 별도 통상 기준으로 더 보수적인 대안을 입증할 근거가 없어 유지한다. | 유지 결정은 수익성·안전성 검증을 의미하지 않는다. |
 | S6-TAKE-PROFIT-SUPPRESSION-TIME | S6 | B | 15:12:00 | KEEP_CURRENT | 15:12:00 | USER_DELEGATED_QUANT_CONVENTION | 기존 세션·보유·재시도 제한을 유지해 변경에 따른 동작 변화를 피한다. | 전략별 장 운영·체결 특성에 대한 실측 근거는 제한적이다. |
+
+## A19 mapping status update — 2026-12-08
+
+- A18 hardcoded blocker 114개를 A19에서 재분류: 안전 주입 경로 8개(기존 S7 canonical mapping 포함), 구조 변경 필요 83개, 동작 변경 보류 23개.
+- T4 counters: complete 25 / blocked 106 / total 131. 값·전략 source·manifest parameter values 변경 없음.
+- S4는 isolated synthetic only, S5 D2-D8은 synthetic only, S7 legacy uppercase alias는 read-only. 운영 위험·자본·안전 스위치 값은 변경 금지.
+- 상세: reports/synth/A19_HARDCODED_PARAMETER_INJECTION_AUDIT_20261208.md 및 docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md.

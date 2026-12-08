@@ -1,0 +1,13 @@
+{
+  "schema": "project200-external-raw-sidecar-reference-v1",
+  "sidecar_scope": "EXTERNAL_REFERENCE_ONLY",
+  "source_relative_path": "data/kis_market_data_restart/20261001/kis_vts_websocket_raw.jsonl",
+  "trading_date": "20261001",
+  "file_size_bytes": 1550825,
+  "sha256": "b9b7681518b0502c5e37c13351cdb15af88c4a388e52bc42a39435ffd1adcc49",
+  "source_file_modified": false,
+  "original_directory_sidecars_present": false,
+  "created_at_utc": "2026-12-08",
+  "authority": "REFERENCE_ONLY_NOT_SOURCE_MANIFEST",
+  "notes": "Stored outside the original data directory. Does not amend or replace the original manifest, and does not establish event-time or provider capability."
+}

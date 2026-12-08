@@ -697,7 +697,7 @@ S3:
   # [내리면] 최대 보유 평가 횟수가 줄어 시간 청산이 빨라집니다.
   # [단위/범위] 평가 횟수 / 최소 -1000000000, 최대 1000000000
   # [출처] USER_DELEGATED_QUANT_CONVENTION
-  # [연결] core/strategy/track3_statistical_arbitrage.py:max_holding_ticks
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.max_holding_ticks; core/strategy/track3_statistical_arbitrage.py:max_holding_ticks
   max_holding_ticks: 300
   # [의미] 최대 손실.
   # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.

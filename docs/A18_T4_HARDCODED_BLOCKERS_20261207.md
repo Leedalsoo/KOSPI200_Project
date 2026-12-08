@@ -151,3 +151,41 @@
 - S4/S9 활성화 플래그, live/REAL_VTS/API/주문 안전 스위치는 설정화 대상에서 제외했습니다.
 - config/risk/의 운영 위험·자본 값은 sync 허용 대상이 아닙니다.
 - 모든 차단 항목의 기존 코드값·운영 설정은 수정하지 않았습니다.
+
+## A19 P4 재평가 — 2026-12-08
+
+A18의 114개 항목을 실제 `standard_registry` 생성 경로, constructor 인자, manifest baseline 및 `USER_PARAMETERS.yaml` 매핑과 다시 대조했다.
+
+| 판정 | 수량 | 처리 |
+|---|---:|---|
+| 안전 주입 가능 | 8 | 신규 schema 연결 7개 + 기존 S7 canonical lowercase mapping 1개 재사용 |
+| 구조 변경 필요 | 83 | 메서드 내부 literal, 중복 엔진 상수, runtime context 등 별도 wiring/refactor 필요 |
+| 동작 변경 필요(보류) | 23 | null/MEASURE_LATER, 운영 위험값, retired compatibility, 주문 lifecycle 의미, 미승인 S9 정책 등 |
+| **합계** | **114** | |
+
+### 안전 주입 8개
+
+- S3: `max_holding_ticks=300`, `min_required_profit=15000`, `z_entry_threshold=2`, `z_exit_threshold=0.2`, `z_stop_loss_threshold=3.5`
+- S4: `equity_threshold=0` (격리 합성 전용)
+- S5: `z_threshold=1.5` (D2-D8 synthetic-only, runtime activation 아님)
+- S7: `insurance_qty=1`
+
+위 8개는 기존 manifest 값과 USER_PARAMETERS 기준값이 일치하며 registry 인스턴스 값도 일치함을 확인했다. S3 5개, S4 1개, S5 1개는 schema에 신규 mapping을 연결했고, S7 `insurance_qty`는 기존 canonical lowercase mapping을 재사용했다. S7의 legacy uppercase `INSURANCE_QTY` 별칭은 중복 편집 방지를 위해 계속 읽기 전용이다. USER_PARAMETERS 값은 바꾸지 않았고 S3 `max_holding_ticks` 연결 주석만 보강했다. manifest 값 변경 없음.
+
+### 보류 및 구조 변경 판단
+
+- S6 `INSURANCE_QTY`는 Track6 strategy 외에 `core/strategy/engine/s6_engine.py`에도 별도 기본값이 있어 한쪽만 연결하면 불일치한다. 계속 구조 변경 필요/OPEN.
+- S1 `max_hedge_allowed`는 legacy constructor compatibility 인자로 실제 hedge 동작에 연결되지 않아 안전한 사용자 조정값으로 노출하지 않는다.
+- S2 code fallback `STOP_LOSS_RATIO=None`, S5 retired `ENTRY_QUANTITY`, S7 direct default 0.10 vs manifest 0.20, S8 retired `MIN_BUDGET`는 기존 fail-closed/compatibility 의미를 보존한다.
+- GLOBAL 운영 `max_order_qty` 및 margin limit, capital/risk null 값은 이 작업에서 설정화·수정하지 않는다.
+- S6 fallback/timeout, S7 order timeout, S9 entry time/opening threshold는 주문 lifecycle 또는 미승인 정책에 영향을 주므로 보류한다.
+
+### 검증 및 현재 수량
+
+- schema counters: complete **25** (기존 17 + A19에서 확인한 안전 경로 8), blocked **106** (기존 114 - 8), total hardcoded groups **131**. 신규 schema mapping은 7개이며 S7 lowercase mapping 1개는 기존 경로 재사용.
+- `py scripts/validate_user_parameters.py`: PASS.
+- `py scripts/sync_user_parameters.py --dry-run`: diff **0**, target values **70**, 파일 변경 없음.
+- 전략 회귀 baseline: **46 passed / 0 failed**.
+- 연결 후 회귀: **70 passed / 0 failed** (설정·registry 및 S3/S4/S5/S6/S7 관련 테스트 포함).
+- 전략 source 및 manifest parameter values 변경 없음. S4/S5/S7 activation/runtime flags 변경 없음.
+- 83 structure-change 항목과 23 hold 항목은 별도 승인 없이 값/동작을 변경하지 않는다.

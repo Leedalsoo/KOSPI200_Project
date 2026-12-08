@@ -169,3 +169,11 @@
 - [B] `S9-OPENING-SHOCK-THRESHOLD-TRACK9-EVENT-OVERNIGHT-INSURANCE-1012` — `Decimal('0.01')`; `core/strategy/track9_event_overnight_insurance.py:58 HARDCODED`
 - [B] `S9-REBUY-MAX-RATIO` — `Decimal('1.30')`; `core/strategy/track9_s1_put_insurance_policy.py:22 HARDCODED`
 - [B] `S9-STOP-RATIO` — `Decimal('0.50')`; `core/strategy/track9_s1_put_insurance_policy.py:19 HARDCODED`
+
+## A19 Control Tower 설정 UI 절차 — 2026-12-08
+
+1. Control Tower의 USER PARAMETERS 화면은 config/USER_PARAMETERS.yaml 단일 원본을 읽는다. 220 A/B 항목을 표시하고 C 164 항목은 read-only다.
+2. 편집은 A/B 중 검증된 mapped/local-only 항목만 가능하다. 안전 스위치, 전략 활성화, 인증, scheduler, 주문, 운영 자본·위험값은 UI에서 변경할 수 없다.
+3. 값 변경 시 즉시 validate → 영향 보고 → sync dry-run preview를 확인한다. UI의 사용자 확인은 USER_PARAMETERS.yaml 한 파일 기록에만 적용된다.
+4. UI는 sync apply, manifest write, git commit/push를 수행하지 않는다. 저장 이후 A16/A18 표준 절차에 따라 ChatGPT가 별도 검증·동기화를 수행한다.
+5. 계좌자본 null이면 신규 진입 0건이며, 상단 SYNTHETIC / NOT_READY_FOR_LIVE 표시를 유지한다.

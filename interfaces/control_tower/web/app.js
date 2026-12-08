@@ -108,26 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
     catch(error) { addAuditLog(`[RUN] ${action} failed: ${error.message}`, "error"); alert(error.message); }
   }
 
-  async function setStrategyControl(strategyId, version, field, value) {
-    try {
-      await apiFetch("/api/strategy/control", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({strategy_id: strategyId, version, [field]: value}),
-      });
-      addAuditLog(`[STRATEGY] ${strategyId} ${field}=${value ? "ON" : "OFF"}`);
-      await fetchTabDetail("option_program");
-    } catch (error) {
-      addAuditLog(`[STRATEGY] ${strategyId} control failed: ${error.message}`, "error");
-      alert(error.message);
-    }
-  }
-
-  document.getElementById("op-strategy-controls")?.addEventListener("change", (event) => {
-    const input = event.target.closest("input[data-strategy-id]");
-    if (!input) return;
-    setStrategyControl(input.dataset.strategyId, input.dataset.version, input.dataset.control, input.checked);
-  });
+  // Strategy activation and entry/exit flags are observation-only in A19.
   runCreateBtn?.addEventListener("click", async () => {
     const key=(strategySelect?.value || "").split(":");
     if (!runIdInput?.value.trim() || key.length !== 2) return alert("Run ID\uc640 Strategy\ub97c \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.");
@@ -175,26 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
     fetchTabDetail(tabId);
   }
 
-  panicHaltBtn?.addEventListener("click", async () => {
-    if (panicHaltBtn.disabled) return;
-    if (!confirm("\uae34\uae09 \uc815\uc9c0(PANIC HALT)? \uc694\uccad\ud569\ub2c8\uae4c?\n\uc2e4\ud589 \uc5ec\ubd80\ub294 \uc2dc\uc2a4\ud15c \uc0c1\ud0dc\uc640 \uc5f0\uacb0 \uc5ec\ubd80\uc5d0 \ub530\ub77c \ub2ec\ub77c\uc9c8 \uc218 \uc788\uc2b5\ub2c8\ub2e4.")) return;
-    panicHaltBtn.disabled = true;
-    try {
-      const data = await apiFetch("/api/command", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ command: "PANIC_HALT" }),
-      });
-      addAuditLog(`[PANIC_HALT] ${data.message || "\uae34\uae09 \uc815\uc9c0 \uc694\uccad\uc774 \ucc28\ub2e8\ub418\uc5c8\uc2b5\ub2c8\ub2e4"}`, "warning");
-      updateSafetyState(data.kill_switch_active === true, data.runtime_state);
-    } catch (error) {
-      addAuditLog(`[PANIC_HALT] \uc694\uccad \uc2e4\ud328: ${error.message}`, "error");
-      alert(`\uae34\uae09 \uc815\uc9c0 \uc694\uccad \uc2e4\ud328: ${error.message}`);
-    } finally {
-      panicHaltBtn.disabled = false;
-      fetchSummary();
-    }
-  });
+  // Kill-switch state is display-only; no safety-switch action is exposed in A19.
 
   function updateSafetyState(killSwitchActive, runtimeState) {
     const active = killSwitchActive === true;
@@ -353,13 +315,12 @@ document.addEventListener("DOMContentLoaded", () => {
     root.innerHTML = strategies.map((item, index) => {
       const sid = escapeHtml(item.strategy_id);
       const version = escapeHtml(item.version);
-      const key = `s${index + 1}`;
       return `<div class="strategy-control-card">
         <div class="strategy-control-title"><span>STRATEGY ${String(index + 1).padStart(2, "0")}</span><strong>${sid}</strong></div>
         <span class="strategy-control-version">v${version}</span>
-        <label><input type="checkbox" data-strategy-id="${sid}" data-version="${version}" data-control="enabled" ${item.enabled ? "checked" : ""}> USE <b>${item.enabled ? "ON" : "OFF"}</b></label>
-        <label><input type="checkbox" data-strategy-id="${sid}" data-version="${version}" data-control="entry_enabled" ${item.entry_enabled ? "checked" : ""} ${item.enabled ? "" : "disabled"}> ENTRY <b>${item.entry_enabled ? "ON" : "OFF"}</b></label>
-        <label><input type="checkbox" data-strategy-id="${sid}" data-version="${version}" data-control="exit_enabled" ${item.exit_enabled ? "checked" : ""} ${item.enabled ? "" : "disabled"}> EXIT <b>${item.exit_enabled ? "ON" : "OFF"}</b></label>
+        <div class="strategy-readonly-state"><span>USE</span><b>${item.enabled ? "ON" : "OFF"}</b></div>
+        <div class="strategy-readonly-state"><span>ENTRY</span><b>${item.entry_enabled ? "ON" : "OFF"}</b></div>
+        <div class="strategy-readonly-state"><span>EXIT</span><b>${item.exit_enabled ? "ON" : "OFF"}</b></div>
       </div>`;
     }).join("");
   }
@@ -393,13 +354,22 @@ document.addEventListener("DOMContentLoaded", () => {
       const pnlClass = pnl == null ? "pnl-neutral" : Number(pnl) >= 0 ? "pnl-positive" : "pnl-negative";
       const pnlLabel = pnl == null ? "STRATEGY INTEGRATED P/L UNAVAILABLE" : `STRATEGY INTEGRATED P/L ${moneyText(pnl)}`;
       const trades = Array.isArray(graph.trades) ? graph.trades : [];
-      const tradeLedger = trades.length ? `<div class="strategy-trade-ledger"><div class="strategy-trade-ledger-title">MONTHLY TRADE P/L · ENTRY → CLOSE / EXPIRY</div>${trades.map((trade, tradeIndex) => {
+      const closedRows = trades.filter((trade) => trade.complete === true);
+      const closedPnls = closedRows.map((trade) => Number(trade.total_pnl)).filter(Number.isFinite).sort((a, b) => a - b);
+      const pnlMedian = closedPnls.length ? (closedPnls.length % 2 ? closedPnls[(closedPnls.length - 1) / 2] : (closedPnls[closedPnls.length / 2 - 1] + closedPnls[closedPnls.length / 2]) / 2) : null;
+      const pnlDistribution = closedPnls.length
+        ? `closed rows ${closedPnls.length} · min ${moneyText(closedPnls[0])} · median ${moneyText(pnlMedian)} · max ${moneyText(closedPnls[closedPnls.length - 1])}`
+        : "UNAVAILABLE — NO CLOSED TRADE RECORDS";
+      const riskBudget = item.risk_budget_krw ?? status.risk_budget_krw ?? "NOT_PROVIDED";
+      const riskState = item.risk_state ?? status.risk_state ?? "NOT_PROVIDED";
+      const stopReason = item.stop_reason ?? status.stop_reason ?? status.stop_reason_code ?? "NOT_PROVIDED";
+      const tradeLedger = trades.length ? `<div class="strategy-trade-ledger"><div class="strategy-trade-ledger-title">SYNTHETIC TRADE RECORDS · ENTRY → CLOSE / EXPIRY</div>${trades.map((trade, tradeIndex) => {
         const value = trade.total_pnl;
         const valueClass = value == null ? "pnl-neutral" : Number(value) >= 0 ? "pnl-positive" : "pnl-negative";
         const stateLabel = trade.complete ? "CLOSED" : "OPEN";
         return `<div class="strategy-trade-row"><span>#${tradeIndex + 1}</span><span>${escapeHtml(trade.expiry || "EXPIRY UNAVAILABLE")}</span><span>${escapeHtml(stateLabel)}</span><b class="${valueClass}">${escapeHtml(value == null ? "P/L UNAVAILABLE" : moneyText(value))}</b></div>`;
       }).join("")}</div>` : `<div class="strategy-trade-ledger-unavailable">TRADE-LEVEL P/L UNAVAILABLE</div>`;
-      return `<article class="strategy-card"><div class="strategy-card-top"><span>TRACK ${String(index+1).padStart(2,"0")}</span><b>${escapeHtml(state)}</b></div><h4>${escapeHtml(item.strategy_id)}</h4><div class="strategy-version">${escapeHtml(item.version)}</div><div class="strategy-graph-heading"><span>OPTION / FUTURES COMPOSITION</span><b>BUY · SELL</b></div>${renderStrategyCompositionGraph(graph)}${tradeLedger}<div class="strategy-stats"><span>signals <b>${escapeHtml(status.reaction_signals??0)}</b></span><span>approved <b>${escapeHtml(status.approved??0)}</b></span><span>routed <b>${escapeHtml(status.routed??0)}</b></span><span>filled <b>${escapeHtml(status.filled_quantity??0)}</b></span></div><div class="strategy-evidence"><span>Source <b>${escapeHtml(item.source_status||"SOURCE_UNSPECIFIED")}</b></span><span>Runtime Input <b>${escapeHtml(item.runtime_input_status||"UNAVAILABLE")}</b></span><span>Signal <b>${escapeHtml(item.signal_status||observation)}</b></span></div><span class="verification-state ${cls}">${escapeHtml(observation)}</span><div class="strategy-pnl-footer ${pnlClass}">${escapeHtml(pnlLabel)}</div></article>`;
+      return `<article class="strategy-card"><div class="strategy-card-top"><span>TRACK ${String(index+1).padStart(2,"0")}</span><b>${escapeHtml(state)}</b></div><h4>${escapeHtml(item.strategy_id)}</h4><div class="strategy-version">${escapeHtml(item.version)}</div><div class="strategy-graph-heading"><span>OPTION / FUTURES COMPOSITION</span><b>BUY · SELL</b></div>${renderStrategyCompositionGraph(graph)}${tradeLedger}<div class="strategy-stats"><span>signals <b>${escapeHtml(status.reaction_signals??0)}</b></span><span>approved <b>${escapeHtml(status.approved??0)}</b></span><span>routed <b>${escapeHtml(status.routed??0)}</b></span><span>filled <b>${escapeHtml(status.filled_quantity??0)}</b></span></div><div class="strategy-evidence"><span>Source <b>${escapeHtml(item.source_status||"SOURCE_UNSPECIFIED")}</b></span><span>Runtime Input <b>${escapeHtml(item.runtime_input_status||"UNAVAILABLE")}</b></span><span>Signal <b>${escapeHtml(item.signal_status||observation)}</b></span><span>Risk Budget <b>${escapeHtml(riskBudget)}</b></span><span>Risk State <b>${escapeHtml(riskState)}</b></span><span>Stop Reason <b>${escapeHtml(stopReason)}</b></span></div><div class="strategy-pnl-footer ${pnlClass}">${escapeHtml(pnlLabel)}</div><div class="strategy-pnl-distribution">Synthetic P/L distribution: ${escapeHtml(pnlDistribution)}<br>30 completed round trips: NOT VERIFIED · PSB_UNVERIFIED</div><span class="verification-state ${cls}">${escapeHtml(observation)}</span></article>`;
     }).join("");
     const marketDetail=document.getElementById("op-market-detail"); if(marketDetail) marketDetail.textContent=JSON.stringify(market||{status:"UNAVAILABLE"},null,2);
     const accountDetail=document.getElementById("op-account-detail"); if(accountDetail) accountDetail.textContent=JSON.stringify({account:data.account,margin:data.margin,pnl:data.pnl,position:data.position,execution_reports:data.execution_reports},null,2);

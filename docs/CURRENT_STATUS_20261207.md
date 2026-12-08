@@ -1,4 +1,29 @@
-# Project200 현행 상태 — 2026-12-07
+# Project200 현행 상태 — A19 (2026-12-08)
+
+## A19 실계좌 개설 전 잔여 작업
+
+- 전체 판정: NOT_READY_FOR_LIVE. validation-only scope.
+- G0: VALIDATION_ONLY_PASS — 잔여 작업 장부 작성 및 P1~P6 매핑.
+- P1: PARTIAL / OPEN — L-01 54-file delta path-level 기준본 부재로 단정불가; M-03 original sidecar 결손; M-06 10/12·10/13 REST manifest/raw mismatch; 41 manifest discrepancies OPEN. 원본 Raw/Canonical/Master/manifest 수정 없음.
+- P2: PARTIAL / OPEN — S2 U17 1/30, S3 timestamp conflict, S4 isolated only, S5 policy runtime unapproved, 30 RT 미달. Stage 3 ±1 step/capital/real cost 미정. Stage 4 synthetic account 8 shared strategies, 42 execution IDs, peak reserve 3,997,766 KRW, assumed budget 5,000,000 KRW, net PnL 314,250 KRW, max DD 303,000 KRW, final flat; full StrategyHub natural runtime PLUMBING_ONLY.
+- P3: VALIDATION_ONLY_PASS(scope=SYNTHETIC_BROKER_MODEL) — ACK delay/depth shortage/queue priority 24 tests PASS; actual broker semantics PSB_UNVERIFIED.
+- P4: VALIDATION_ONLY_PASS(scope=A19-hardcoded-injection-audit) — 114 blockers: safe path 8 (7 new mappings + S7 canonical mapping), structural 83, behavior-change hold 23. T4 counts complete 25 / blocked 106 / total 131.
+- P5: VALIDATION_ONLY_PASS(scope=Control-Tower-synthetic-parameters-UI) — 220 schema parameters, C 164 read-only; validate/impact/dry-run preview/file-only save. Strategy and kill-switch controls read-only.
+- P6: docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md completed; user input values remain blank.
+- A19 full isolated-checkout pytest: 2,183 passed / 0 failed / 5 skipped. Unchanged HEAD baseline with identical fixtures: 2,152 passed / 0 failed / 5 skipped. A19 adds 31 passing tests; 0 new failures and 0 new skips. Focused A19 suite 54 passed; compileall, diff-check, Node syntax, validate, sync dry-run diff=0 passed.
+- Git starting HEAD = origin/Project200 = 4c88345e49bf31dd616e946296ba5619ca51a5c4. Commit/push pending after final diff review. Existing untracked artifacts preserved; work/* branches unchanged.
+- Account capital null, operational risk fail-closed, new entries 0. Independent review DEFERRED_BY_USER and mandatory before Zone R. No live account/API/auth/token/REAL_VTS/orders/scheduler/new collection or source-data mutation.
+
+## A19 source documents
+- docs/A19_G0_REMAINING_WORK_LEDGER_20261208.md
+- docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md
+- reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.md
+- reports/synth/A19_SYNTHETIC_BROKER_MATRIX_20261208.md
+- reports/synth/A19_HARDCODED_PARAMETER_INJECTION_AUDIT_20261208.md
+
+---
+
+# Historical record: Project200 status — 2026-12-07
 
 
 ## A16 사용자 결정 레지스터 (2026-12-07)
@@ -114,7 +139,7 @@
 
 ## A17 최종 감사 결과 (2026-12-07)
 
-- A16 반영: commit 78d4aa3021a9ad0ea87913e171f7653a19572ebd가 Project200에 non-force fast-forward push 완료. A17 작업 시작/종료 시 local HEAD = origin/Project200 HEAD.
+- A16 반영: commit 78d4aa3021a9ad0ea87913e171f7653a19572ebd가 Project200에 non-force fast-forward push 완료. A17 작�� 시작/종료 시 local HEAD = origin/Project200 HEAD.
 - A17 결정 대상 262개 분류: DECIDE_NOW 40, KEEP_CURRENT 131, MEASURE_LATER 0, NO_CONVENTION_KEEP_SPEC 85, NEEDS_USER_FACT 6. C 분류 200개는 262개 바깥의 측정 집합으로 MEASURE_LATER 유지.
 - 출처: USER_DELEGATED_QUANT_CONVENTION 251개, 기존 사용자 결정(S6 timeout_split=per_order) 1개, NEEDS_USER_FACT 6개, 근거가 부족한 UNDECIDED 4개. 사용자 입력 칸 262개는 모두 공란.
 - 위험 기준: pair 0.5%, 동시 1.0%, 일 1.5%, 주 3.0%, 최대 낙폭 중단 10.0%, 증거금 사용률 30.0%; pair ≤ concurrent ≤ daily ≤ weekly ≤ drawdown 단조성 테스트 PASS. 전략별 옵션 프리미엄 예산 0.5%, 합산 1.0%.

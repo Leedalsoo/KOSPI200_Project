@@ -17,6 +17,9 @@ from urllib.parse import urlparse
 from application.bootstrap import create_virtual_runtime_bootstrap
 from contracts.types import BrokerOrderCommand, OptionInstrumentIdentity
 from interfaces.control_tower.view_models import TabEnvironmentId
+from interfaces.control_tower.user_parameters_service import UserParametersService, UserParametersServiceError
+
+_user_parameters_service = UserParametersService()
 
 _virtual_bootstrap = None
 
@@ -43,6 +46,7 @@ class ControlTowerRequestHandler(BaseHTTPRequestHandler):
     adapter = None
     web_dir = Path(__file__).resolve().parent / "web"
     _skip_bootstrap = False
+    user_parameters_service = _user_parameters_service
 
     def __init__(self, *args, **kwargs):
         injected = type(self).tower is not None and type(self).adapter is not None
@@ -83,6 +87,12 @@ class ControlTowerRequestHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
+        if path == "/api/user-parameters":
+            try:
+                self._send_json(self.user_parameters_service.get_read_model())
+            except UserParametersServiceError as exc:
+                self._send_json({"success": False, "error": {"code": exc.code, "message": str(exc)}}, exc.status)
+            return
         if path == "/api/status":
             self._send_json(self.tower.status())
             return
@@ -144,6 +154,29 @@ class ControlTowerRequestHandler(BaseHTTPRequestHandler):
             self._send_json({"success": False, "error": {"code": "INVALID_JSON", "message": "Request body is not valid JSON."}}, HTTPStatus.BAD_REQUEST)
             return
 
+        if path == "/api/user-parameters/validate":
+            if not isinstance(payload, dict):
+                self._send_json({"success": False, "error": {"code": "INVALID_REQUEST", "message": "Request body must be a JSON object."}}, HTTPStatus.BAD_REQUEST)
+                return
+            try:
+                result = self.user_parameters_service.validate_changes(payload.get("changes", {}))
+                self._send_json({"success": True, "result": result})
+            except UserParametersServiceError as exc:
+                self._send_json({"success": False, "error": {"code": exc.code, "message": str(exc)}}, exc.status)
+            return
+        if path == "/api/user-parameters/save":
+            if not isinstance(payload, dict):
+                self._send_json({"success": False, "error": {"code": "INVALID_REQUEST", "message": "Request body must be a JSON object."}}, HTTPStatus.BAD_REQUEST)
+                return
+            try:
+                result = self.user_parameters_service.save_changes(
+                    payload.get("changes", {}),
+                    payload.get("expected_sha256", ""),
+                )
+                self._send_json({"success": True, "result": result})
+            except UserParametersServiceError as exc:
+                self._send_json({"success": False, "error": {"code": exc.code, "message": str(exc)}}, exc.status)
+            return
         if path == "/api/environment/virtual_broker/order":
             self._submit_virtual_order(payload)
             return

@@ -2384,7 +2384,9 @@ parameters:
     meaning: S3 코드 최대 보유 평가 횟수
     item_ids:
     - S3-MAX-HOLDING-TICKS-CODE
-    targets: []
+    targets:
+    - path: config/strategies/strategy-manifest.v1.json
+      key: strategies.Strategy_3_StatArb.parameters.max_holding_ticks
     hardcoded_locations:
     - core/strategy/track3_statistical_arbitrage.py:64 HARDCODED
     blocked_targets: []
@@ -2393,12 +2395,11 @@ parameters:
     impact_down: 최대 보유 평가 횟수가 줄어 시간 청산이 빨라집니다.
     delegated_decisions:
     - KEEP_CURRENT
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: standard_registry._instantiate_strategy injects values through constructor signatures; registry instance matches manifest baseline.
+    blocked_reason: null
+    sync_mode: mapped
   S3.max_loss_krw:
     strategy: S3
     key: max_loss_krw
@@ -2449,12 +2450,11 @@ parameters:
     delegated_decisions:
     - NO_CONVENTION_KEEP_SPEC
     - NO_CONVENTION_KEEP_SPEC
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: standard_registry._instantiate_strategy injects values through constructor signatures; registry instance matches manifest baseline.
+    blocked_reason: null
+    sync_mode: mapped
   S3.s3_cooldown_normal_exit:
     strategy: S3
     key: s3_cooldown_normal_exit
@@ -3206,12 +3206,11 @@ parameters:
     delegated_decisions:
     - KEEP_CURRENT
     - KEEP_CURRENT
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: standard_registry._instantiate_strategy injects values through constructor signatures; registry instance matches manifest baseline.
+    blocked_reason: null
+    sync_mode: mapped
   S3.z_exit_threshold:
     strategy: S3
     key: z_exit_threshold
@@ -3238,12 +3237,11 @@ parameters:
     delegated_decisions:
     - KEEP_CURRENT
     - KEEP_CURRENT
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: standard_registry._instantiate_strategy injects values through constructor signatures; registry instance matches manifest baseline.
+    blocked_reason: null
+    sync_mode: mapped
   S3.z_stop_loss_threshold:
     strategy: S3
     key: z_stop_loss_threshold
@@ -3270,12 +3268,11 @@ parameters:
     delegated_decisions:
     - KEEP_CURRENT
     - KEEP_CURRENT
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: standard_registry._instantiate_strategy injects values through constructor signatures; registry instance matches manifest baseline.
+    blocked_reason: null
+    sync_mode: mapped
   S4.equity_threshold:
     strategy: S4
     key: equity_threshold
@@ -3302,12 +3299,11 @@ parameters:
     delegated_decisions:
     - KEEP_CURRENT
     - KEEP_CURRENT
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: standard_registry._instantiate_strategy injects values through constructor signatures; registry instance matches manifest baseline.
+    blocked_reason: null
+    sync_mode: mapped
   S4.max_concurrent_positions:
     strategy: S4
     key: max_concurrent_positions
@@ -4182,12 +4178,11 @@ parameters:
     delegated_decisions:
     - KEEP_CURRENT
     - KEEP_CURRENT
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: standard_registry._instantiate_strategy injects values through constructor signatures; registry instance matches manifest baseline.
+    blocked_reason: null
+    sync_mode: mapped
   S6.INSURANCE_QTY:
     strategy: S6
     key: INSURANCE_QTY
@@ -4560,10 +4555,9 @@ parameters:
     delegated_decisions:
     - KEEP_CURRENT
     runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: The canonical lowercase S7.insurance_qty parameter already injects the manifest constructor value; the legacy uppercase alias remains read-only to prevent duplicate editable controls.
+    blocked_reason: Legacy uppercase alias is intentionally read-only; edit canonical S7.insurance_qty instead.
     sync_mode: blocked
   S7.PER_LEG_STOP_MULTIPLE:
     strategy: S7
@@ -4735,8 +4729,10 @@ parameters:
     impact_down: 영향 미확인
     delegated_decisions:
     - KEEP_CURRENT
-    runtime_configurable: false
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: standard_registry._instantiate_strategy injects insurance_qty through the constructor signature; registry instance matches manifest baseline.
+    sync_mode: mapped
   S7.max_concurrent_positions:
     strategy: S7
     key: max_concurrent_positions
@@ -7001,6 +6997,6 @@ dependencies:
   enforced_by: manual code review
 t4_manifest_injection_count: 33
 t4_hardcoded_total_parameters: 131
-t4_hardcoded_complete_count: 17
-t4_hardcoded_blocked_count: 114
+t4_hardcoded_complete_count: 25
+t4_hardcoded_blocked_count: 106
 t4_hardcoded_location_count: 133

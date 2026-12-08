@@ -35,13 +35,14 @@
           <span class="indicator-dot dot-danger"></span>
           <span id="safety-text" class="safety-label">SAFETY STATUS UNKNOWN</span>
         </div>
-        <button id="btn-panic-halt" class="btn btn-panic" title="紐⑤뱺 二쇰Ц 痍⑥냼 諛?湲닿툒 ?뺤?">
+        <button id="btn-user-parameters" class="btn btn-user-parameters" type="button">USER PARAMETERS</button>
+        <button id="btn-panic-halt" class="btn btn-panic" title="Read-only safety status in validation-only mode" disabled aria-disabled="true">
           <svg class="icon-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
             <line x1="12" y1="8" x2="12" y2="12"></line>
             <line x1="12" y1="16" x2="12.01" y2="16"></line>
           </svg>
-          PANIC HALT
+          PANIC HALT — STATUS ONLY
         </button>
       </div>
     </header>
@@ -317,7 +318,7 @@
             <span class="status-badge badge-neutral">VIRTUAL VERIFICATION CONTROL</span>
           </div>
           <div class="card-body">
-            <p class="panel-desc">전략별 전체 ON/OFF와 Entry/Exit를 독립 제어합니다. 변경은 현재 Virtual Run의 Strategy Hub 제어 경계에 즉시 반영됩니다.</p>
+            <p class="panel-desc">Strategy USE / ENTRY / EXIT flags are displayed for observation only. Editing and activation controls are unavailable in A19 validation-only mode.</p>
             <div id="op-strategy-controls" class="strategy-control-grid"></div>
           </div>
         </div>
@@ -478,6 +479,79 @@
     </footer>
   </div>
 
+  <dialog id="user-parameters-dialog" class="user-parameters-dialog" aria-labelledby="up-title">
+    <div class="up-shell">
+      <header class="up-header">
+        <div>
+          <span class="up-safety-badge">SYNTHETIC / NOT_READY_FOR_LIVE</span>
+          <h2 id="up-title">USER PARAMETERS</h2>
+          <p>Read-only status, validation, impact and sync preview. Save writes USER_PARAMETERS.yaml only.</p>
+        </div>
+        <button id="up-close" class="btn btn-secondary" type="button">Close</button>
+      </header>
+
+      <section class="up-status-grid" aria-label="Parameter safety status">
+        <div class="up-status-card"><span>Validation</span><strong id="up-validation-status">Loading</strong></div>
+        <div class="up-status-card"><span>Account capital</span><strong id="up-capital-status">null</strong><small id="up-entry-status">New entries: 0</small></div>
+        <div class="up-status-card"><span>Risk monotonicity</span><strong id="up-monotonicity">Loading</strong></div>
+        <div class="up-status-card"><span>Last commit impact</span><strong id="up-head-status">Loading</strong><small id="up-head-hash"></small></div>
+      </section>
+
+      <div class="up-toolbar">
+        <input id="up-search" type="search" placeholder="Search parameter, meaning, source..." aria-label="Search parameters">
+        <select id="up-strategy-filter" aria-label="Filter strategy">
+          <option value="">All groups</option>
+        </select>
+        <button id="up-refresh" class="btn btn-secondary" type="button">Refresh</button>
+        <button id="up-edit-mode" class="btn btn-secondary" type="button">Enable editing</button>
+      </div>
+
+      <section id="up-feedback" class="up-feedback" role="status" aria-live="polite">Loading parameter inventory...</section>
+
+      <section id="up-impact-panel" class="up-impact-panel" hidden>
+        <h3>Validation / impact / sync dry-run preview</h3>
+        <div id="up-validation-errors"></div>
+        <div id="up-impact-table-wrap"></div>
+        <div id="up-sync-preview"></div>
+      </section>
+
+      <details id="up-last-commit-details" class="up-c-reference">
+        <summary>Last commit parameter impact</summary>
+        <div id="up-last-commit-table-wrap"></div>
+      </details>
+
+      <section class="up-table-section">
+        <h3>A/B parameters by strategy</h3>
+        <p class="up-note">Only mapped or local-only parameters can be edited. Blocked, operational-risk and safety-switch fields remain read-only.</p>
+        <div class="up-table-scroll">
+          <table class="up-table">
+            <thead><tr><th>Parameter</th><th>Current value</th><th>Unit / range</th><th>Meaning / impact</th><th>Source / connection</th><th>Status</th></tr></thead>
+            <tbody id="up-parameters-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <details class="up-c-reference">
+        <summary>C reference values (read-only)</summary>
+        <div class="up-table-scroll">
+          <table class="up-table">
+            <thead><tr><th>ID</th><th>Value</th><th>Unit</th><th>Source</th></tr></thead>
+            <tbody id="up-c-reference-body"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <footer class="up-footer">
+        <span id="up-save-status" role="status">No pending changes.</span>
+        <div>
+          <button id="up-discard" class="btn btn-secondary" type="button">Discard changes</button>
+          <button id="up-save" class="btn btn-primary" type="button" disabled>Confirm: save YAML only</button>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
   <script src="app.js"></script>
+  <script src="user_parameters.js"></script>
 </body>
 </html>

@@ -55,3 +55,15 @@
 ## 결론
 
 가상 Control Tower의 표시 기능과 Virtual-only 경계는 보완했다. 다만 8개 공유 전략의 실제 전략 자연 신호가 하나의 runtime에서 Market Input → Signal → Risk → Virtual Order → Fill → Position → Risk State까지 완주한 증거와 시장 하루 soak는 아직 없다. 따라서 W3는 `PLUMBING_ONLY`; 실거래 준비 판정은 `NOT_READY_FOR_LIVE`다.
+
+## A19 P5 UI 보완 — 2026-12-08
+
+- Control Tower 상단에 고정 SYNTHETIC / NOT_READY_FOR_LIVE 표시를 유지한다.
+- 전략별 USE/ENTRY/EXIT 상태와 PANIC HALT는 read-only로 전환했다. 설정 UI에는 전략 활성화, 인증, Live/REAL_VTS, 주문, scheduler safety control이 없다.
+- 전략 카드에 synthetic closed-trade P/L min/median/max 및 closed-row 수를 표시한다. 30 completed RT 충족 여부는 NOT VERIFIED / PSB_UNVERIFIED로 표시하며, 실제 수익성으로 해석하지 않는다.
+- 전략별 risk budget/state/stop reason은 read model 제공값만 표시하고 미제공은 NOT_PROVIDED로 표시한다.
+- USER_PARAMETERS UI는 220 A/B 값을 읽고 C 164개를 read-only로 표시한다. validate, 영향표, sync dry-run preview, 사용자 확인 후 USER_PARAMETERS.yaml 단일 파일 저장을 제공한다. sync apply, manifest write, git commit/push는 하지 않는다.
+- 계좌자본 null이면 신규 진입 0건을 표시한다. UI save는 stale SHA를 확인하고 YAML 주석을 보존한다.
+- UI/service/API 테스트: tests/interfaces/control_tower/test_user_parameters_ui.py; validation-only broker tests: tests/validation_only/test_a19_synthetic_broker_matrix.py.
+- A19 관련 UI/설정/브로커 테스트 54 passed. Node syntax checks for app.js and user_parameters.js passed.
+- Control Tower 접근: 프로젝트 루트에서 py -m interfaces.control_tower.server 실행 후 http://127.0.0.1:8080/ 접속. USER PARAMETERS 버튼에서 설정 화면을 연다. UI는 local Virtual runtime에 한정.
