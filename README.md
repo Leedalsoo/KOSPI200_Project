@@ -5,8 +5,18 @@
 - 전체 pytest: 2193 passed / 0 failed / 5 skipped (clean checkout, fixture SHA-verified).
 - 계좌 자본: None / 신규 진입: 0 / 운영 설정 변경: False.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / 독립 검토: DEFERRED_BY_USER.
-- 레지스트리 기준 HEAD: 8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98 / 렌더링 시점 HEAD: 8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98 / HEAD 관계: MATCH.
+- 레지스트리 기준 HEAD: 8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98 / 렌더링 시점 HEAD: 32420e7ba472fe65665269b9c019c29aec924832 / HEAD 관계: CODE_OVERLAY_VERIFIED.
 <!-- PROJECT200_STATUS:END -->
+
+# A20 CURRENT GOVERNING RULES — 2026-12-10
+
+- Authority: A20 final result (Notion No.2028) plus the latest user instruction recorded on 2026-12-10. Apply this section ahead of older A14/A13 historical wording below.
+- Before the real-account investment API is connected, continue validation using clearly labeled `SYNTHETIC` / `ASSUMED_SYNTHETIC` data and provisional criteria. Missing real-market inputs alone must not stop synthetic validation. Never merge synthetic values, fills, PnL, or evidence with `REAL_PRESERVED` results.
+- When an authorized real-account investment API becomes available and is separately approved for use, re-map the full code/configuration baseline against authoritative contract identity, units, timestamps, market data, fees, margin, broker execution and account rules. Until then, do not claim that synthetic assumptions are confirmed real-world standards or that Live readiness is established.
+- Defect workflow is test-first: reproduce with a failing test; fix the responsible source directly; run the focused test and relevant regression/full validation; explicitly stage only intended changed files; commit; non-force fast-forward push to `origin/Project200`; fetch and verify local HEAD equals remote HEAD. If the branch diverges, stop without reset/rebase/force push.
+- Resolve conflicts by preferring the latest Notion decision/result. If still unresolved, use conventional quantitative-investing practice only as an explicitly labeled provisional assumption; do not silently promote it to user-approved policy or production configuration.
+- Update Notion and the baseline documents (`AGENTS.md`, `README.md`, and registry-generated `docs/CURRENT_STATUS.md`) with each material result. Preserve existing untracked files and historical records. Work only on `Project200`.
+- Safety boundary remains: no KIS/KRX/API authentication, token or `.env` access, new collection, REAL_VTS, live account/order, scheduler, operational capital/risk mutation, raw-data mutation, or safety-switch control without the required separate written authorization. Account capital/risk stay null/fail-closed; new entries stay 0; overall status remains `NOT_READY_FOR_LIVE`.
 
 # A14 CURRENT GOVERNING STATUS ? 2026-12-07
 
