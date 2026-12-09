@@ -1,0 +1,3937 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-09T13:36:53.339150+00:00",
+  "generated_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+  "current_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+  "authority": "origin/Project200",
+  "parameter_file_sha256": "291e3fa8b89007bed3f0e813b40f04a067cb12c083ec8c80c5f1b96bf1c068b0",
+  "parameter_schema_sha256": "73468910feaf94e0ae37178676da592db65c039025875f57c573bd5971b947eb",
+  "parameter_snapshot": {
+    "공통_계좌_위험.계좌자본_원": "null",
+    "공통_계좌_위험.pair_max_loss_ratio": "0.005",
+    "공통_계좌_위험.concurrent_total_risk_ratio": "0.01",
+    "공통_계좌_위험.daily_loss_limit_ratio": "0.015",
+    "공통_계좌_위험.weekly_loss_limit_ratio": "0.03",
+    "공통_계좌_위험.max_drawdown_stop_ratio": "0.1",
+    "공통_계좌_위험.margin_utilization_cap_ratio": "0.3",
+    "공통_계좌_위험.option_premium_budget_per_strategy_ratio": "0.005",
+    "공통_계좌_위험.aggregate_option_premium_budget_ratio": "0.01",
+    "공통_실행.GLOBAL.max_gross_premium_outlay_krw__riskcfg": "2500000",
+    "공통_실행.GLOBAL.max_total_loss_krw": "2500000",
+    "공통_실행.GLOBAL.max_margin_utilization_ratio__riskcfg": "0.5",
+    "공통_실행.GLOBAL.max_concurrent_risk_budget_krw": "2500000",
+    "공통_실행.GLOBAL.max_gross_premium_outlay_krw__riskcfg__global_max_gross_premium_outlay_krw_option_hedge_risk_v1_69": "500000",
+    "공통_실행.GLOBAL.max_loss_krw__riskcfg": "500000",
+    "공통_실행.GLOBAL.max_concurrent_positions": "2",
+    "공통_실행.GLOBAL.capital_krw": "null",
+    "공통_실행.GLOBAL.max_loss_krw__a13": "null",
+    "공통_실행.GLOBAL.daily_risk_krw": "null",
+    "공통_실행.GLOBAL.weekly_risk_krw": "null",
+    "공통_실행.GLOBAL.concurrent_risk_krw": "null",
+    "공통_실행.GLOBAL.max_order_qty": "50",
+    "공통_실행.GLOBAL.max_margin_utilization_ratio__code": "0.85",
+    "공통_실행.GLOBAL.per_trade_risk_ratio": "null",
+    "공통_실행.GLOBAL.daily_loss_limit_ratio": "null",
+    "공통_실행.GLOBAL.weekly_loss_limit_ratio": "null",
+    "공통_실행.GLOBAL.max_concurrent_risk_ratio": "null",
+    "공통_실행.GLOBAL.global_market_return_window": "60",
+    "공통_실행.GLOBAL.global_market_baseline_window": "240",
+    "공통_실행.GLOBAL.global_market_minimum_return_window": "10",
+    "공통_실행.GLOBAL.global_market_circuit_breaker_move": "0.08",
+    "공통_실행.GLOBAL.global_market_crash_move": "0.02",
+    "공통_실행.GLOBAL.global_market_crash_vol_ratio": "2.5",
+    "공통_실행.GLOBAL.global_market_high_vol_ratio": "1.4",
+    "공통_실행.GLOBAL.global_market_flash_move_ratio": "0.005",
+    "공통_실행.GLOBAL.global_market_stress_vol_scale": "2",
+    "공통_실행.GLOBAL.global_market_stress_vol_weight": "0.65",
+    "공통_실행.GLOBAL.global_market_stress_dd_scale": "0.1",
+    "공통_실행.GLOBAL.global_market_stress_dd_weight": "0.25",
+    "공통_실행.GLOBAL.global_market_stress_flash_weight": "0.1",
+    "공통_실행.GLOBAL.OPEN": "\"09:00:00\"",
+    "공통_실행.GLOBAL.STABILIZATION_END": "\"09:05:00\"",
+    "공통_실행.GLOBAL.ENTRY_WINDOW_END": "\"09:30:00\"",
+    "공통_실행.GLOBAL.LIMIT_CUTOFF": "\"15:00:00\"",
+    "공통_실행.GLOBAL.MARKET_CUTOFF": "\"15:15:00\"",
+    "공통_실행.GLOBAL.PENDING_CANCEL_END": "\"15:20:00\"",
+    "공통_실행.GLOBAL.CLOSE": "\"15:30:00\"",
+    "S1.DTE_CUTOFF": "4",
+    "S1.MAX_OPEN_SHORT_CONTRACTS": "10",
+    "S1.SHORT_OFFSET_POINTS": "7.5",
+    "S1.SHORT_QUANTITY_PER_CROSSING": "1",
+    "S1.SHORT_STEP_POINTS": "2.5",
+    "S1.hedge_trigger_distance_pt": "null",
+    "S1.max_concurrent_positions": "2",
+    "S1.max_gross_premium_outlay_krw": "500000",
+    "S1.max_hedge_allowed": "20",
+    "S1.max_loss_krw": "500000",
+    "S1.provisional_base_qty_per_leg": "1",
+    "S1.provisional_short_offset_pt": "7.5",
+    "S1.provisional_short_step_pt": "2.5",
+    "S1.provisional_total_short_cap": "10",
+    "S2.BASIS_MIN_THRESHOLD": "0.3",
+    "S2.COOLDOWN": "\"PT15M\"",
+    "S2.ENTRY_QUANTITY": "1",
+    "S2.LOW_VOL_THRESHOLD_RATIO": "0.85",
+    "S2.MAX_DAILY_ENTRIES": "2",
+    "S2.NARROW_LONG_OFFSET": "2.5",
+    "S2.NARROW_SHORT_OFFSET": "7.5",
+    "S2.OBI_NEUTRAL_THRESHOLD": "0.5",
+    "S2.POC_DISTANCE_THRESHOLD": "1",
+    "S2.STOP_LOSS_RATIO__manifest": "-0.3",
+    "S2.STOP_LOSS_RATIO__code": "null",
+    "S2.TRAILING_PULLBACK_RATIO": "null",
+    "S2.TRAILING_RETAIN_HIGH_PNL": "0.9",
+    "S2.TRAILING_RETAIN_LOW_PNL": "0.85",
+    "S2.TRAILING_RETAIN_MID_PNL": "0.88",
+    "S2.TRAILING_TIER_HIGH": "1",
+    "S2.TRAILING_TIER_MID": "0.5",
+    "S2.WIDE_LONG_OFFSET": "5",
+    "S2.WIDE_SHORT_OFFSET": "10",
+    "S2.max_concurrent_positions": "1",
+    "S2.max_gross_premium_outlay_krw": "500000",
+    "S2.max_loss_krw": "500000",
+    "S2.retry_interval_seconds": "null",
+    "S2.s2_u16_additional_retry_limit": "3",
+    "S2.s2_u16_repair_deadline": "120",
+    "S2.s2_volume_zscore_max": "3",
+    "S2.stop_loss_ratio": "null",
+    "S2.trailing_pullback_ratio": "null",
+    "S3.base_round_trip_cost": "10000",
+    "S3.convergence_exit_abs_z": "0.5",
+    "S3.entry_abs_z": "2",
+    "S3.max_concurrent_positions": "0",
+    "S3.max_gross_premium_outlay_krw": "0",
+    "S3.max_hold_minutes": "60",
+    "S3.max_holding_ticks": "300",
+    "S3.max_loss_krw": "0",
+    "S3.min_required_profit": "15000",
+    "S3.s3_cooldown_normal_exit": "20",
+    "S3.s3_cooldown_stop_exit": "40",
+    "S3.s3_extreme_move_block_sentinel": "999",
+    "S3.s3_extreme_move_min_profit_multiplier": "3",
+    "S3.s3_gap_entry_z_floor": "2",
+    "S3.s3_gap_entry_z_multiplier": "1.1",
+    "S3.s3_gap_min_profit_multiplier": "1.3",
+    "S3.s3_gap_profit_bypass_krw": "5000",
+    "S3.s3_gross_profit_capture_ratio": "0.8",
+    "S3.s3_high_vol_entry_z_floor": "2.2",
+    "S3.s3_high_vol_entry_z_multiplier": "1.2",
+    "S3.s3_high_vol_min_profit_multiplier": "1.5",
+    "S3.s3_high_vol_profit_bypass_krw": "10000",
+    "S3.s3_minimum_net_exit_krw": "-5000",
+    "S3.s3_minimum_spread_history_observations": "10",
+    "S3.s3_normal_entry_z_floor": "1.5",
+    "S3.s3_reentry_z_distance_block": "0.8",
+    "S3.s3_size_up_quantity": "2",
+    "S3.s3_size_up_z_threshold": "2.5",
+    "S3.s3_trailing_profit_activation_krw": "30000",
+    "S3.s3_trailing_ratio_1_3x_threshold": "1.3",
+    "S3.s3_trailing_ratio_2x_threshold": "2",
+    "S3.s3_trailing_retain_1_3x": "0.88",
+    "S3.s3_trailing_retain_2x": "0.9",
+    "S3.s3_trailing_retain_base": "0.85",
+    "S3.stop_abs_z": "3.5",
+    "S3.z_entry_threshold": "2",
+    "S3.z_exit_threshold": "0.2",
+    "S3.z_stop_loss_threshold": "3.5",
+    "S4.equity_threshold": "0",
+    "S4.max_concurrent_positions": "0",
+    "S4.max_gross_premium_outlay_krw": "0",
+    "S4.max_loss_krw": "0",
+    "S4.s4_basecamp_high_vol_ratio": "1.3",
+    "S4.s4_basecamp_low_vol_ratio": "0.85",
+    "S4.s4_basecamp_strike_offset": "2.5",
+    "S4.s4_trailing_profit_activation_krw": "30000",
+    "S4.s4_trailing_ratio_1_3x_threshold": "1.3",
+    "S4.s4_trailing_ratio_2x_threshold": "2",
+    "S4.s4_trailing_retain_1_3x": "0.88",
+    "S4.s4_trailing_retain_2x": "0.9",
+    "S4.s4_trailing_retain_base": "0.85",
+    "S5.ENTRY_QUANTITY__manifest": "1",
+    "S5.ENTRY_QUANTITY__code": "2",
+    "S5.EXIT_PROPOSAL_QUANTITY": "1",
+    "S5.MAX_OPEN_EVALUATIONS": "30",
+    "S5.MINI_FUTURES_QUANTITY": "5",
+    "S5.max_concurrent_positions": "0",
+    "S5.max_gross_premium_outlay_krw": "0",
+    "S5.max_loss_krw": "0",
+    "S5.s5_expected_move_multiplier": "1.1",
+    "S5.s5_intraday_gap_window": "30",
+    "S5.s5_maximum_abs_z_score": "4",
+    "S5.s5_minimum_gap_points": "1",
+    "S5.s5_option_close_min_open_ticks": "1",
+    "S5.s5_profit_ratio_full_scale": "1",
+    "S5.s5_profit_ratio_reduced_scale": "0.3",
+    "S5.s5_trailing_reversal_floor": "0.1",
+    "S5.s5_trailing_scale_full": "0.67",
+    "S5.s5_trailing_scale_reduced": "0.8",
+    "S5.s5_trailing_target_floor": "0.3",
+    "S5.z_threshold": "1.5",
+    "S6.INSURANCE_QTY": "1",
+    "S6.fallback_on_preflight_unavailable": "true",
+    "S6.fallback_on_submitted_order_timeout": "false",
+    "S6.insurance_qty": "1",
+    "S6.margin_included": "false",
+    "S6.max_concurrent_positions": "1",
+    "S6.max_gross_premium_outlay_krw": "250000",
+    "S6.max_loss_krw": "250000",
+    "S6.order_timeout_seconds": "600",
+    "S6.s6_take_profit_activation_multiple": "2",
+    "S6.s6_trailing_retain_ratio": "0.9",
+    "S6.take_profit_suppression_time": "\"15:12:00\"",
+    "S6.timeout_split": "null",
+    "S7.INSURANCE_QTY": "1",
+    "S7.PER_LEG_STOP_MULTIPLE": "0.5",
+    "S7.PER_LEG_TRAILING_ACTIVATION_MULTIPLE": "2",
+    "S7.STRIKE_OFFSET": "12.5",
+    "S7.TRAILING_DRAWDOWN__code": "0.1",
+    "S7.TRAILING_DRAWDOWN__manifest": "0.2",
+    "S7.insurance_qty": "1",
+    "S7.max_concurrent_positions": "1",
+    "S7.max_gross_premium_outlay_krw": "250000",
+    "S7.max_loss_krw": "250000",
+    "S7.quantity_per_leg": "1",
+    "S7.s7_call_followup_timeout_minutes": "10",
+    "S7.s7_entry_cutoff_time": "\"15:00:00\"",
+    "S7.s7_entry_cutoff_time_second": "\"15:00:00\"",
+    "S7.s7_expiry_close_time": "1510",
+    "S7.s7_volatility_entry_multiplier": "1.3",
+    "S7.synthetic_budget_krw": "3300000",
+    "S7.track7_order_timeout_seconds": "null",
+    "S7.trailing_retain_ratio": "0.8",
+    "S8.BASE_CALL_QTY": "1",
+    "S8.DTE_ENTRY": "15",
+    "S8.EXPIRY_HOLD_DTE_CUTOFF": "4",
+    "S8.MACRO_HEDGE_MARGIN_LIMIT": "0.85",
+    "S8.MIN_BUDGET__manifest": "200000",
+    "S8.MIN_BUDGET__code": "null",
+    "S8.TAKE_PROFIT_RETAIN_RATIO": "0.85",
+    "S8.dte_entry_minimum": "10",
+    "S8.high_vol_call_qty": "1",
+    "S8.high_vol_put_qty": "2",
+    "S8.max_concurrent_positions": "1",
+    "S8.max_gross_premium_outlay_krw": "250000",
+    "S8.max_loss_krw": "250000",
+    "S8.normal_call_qty": "1",
+    "S8.normal_put_qty": "1",
+    "S8.profit_target": "300000",
+    "S8.s8_per_leg_stop_ratio": "0.5",
+    "S8.s8_retry_confirmation_timeout": "600",
+    "S8.s8_retry_limit": "3",
+    "S8.s8_trailing_activation_multiple": "2",
+    "S8.synthetic_budget_krw": "2300000",
+    "S8.trailing_retain_ratio": "0.85",
+    "S9.ENTRY_EVALUATION_TIME": "\"15:00:00\"",
+    "S9.ENTRY_TIME": "\"15:10\"",
+    "S9.OPENING_MOVE_THRESHOLD": "0.01",
+    "S9.max_concurrent_positions": "1",
+    "S9.max_gross_premium_outlay_krw": "250000",
+    "S9.max_loss_krw": "250000",
+    "수정_불필요_참고.항목[0].id": "\"S3-RUNTIME-MAX-HOLDING-TICKS\"",
+    "수정_불필요_참고.항목[0].value": "300",
+    "수정_불필요_참고.항목[0].unit": "\"틱\"",
+    "수정_불필요_참고.항목[0].source": "\"config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.max_holding_ticks\"",
+    "수정_불필요_참고.항목[1].id": "\"S3-COOLDOWN-TICKS\"",
+    "수정_불필요_참고.항목[1].value": "0",
+    "수정_불필요_참고.항목[1].unit": "\"틱\"",
+    "수정_불필요_참고.항목[1].source": "\"config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.cooldown_ticks\"",
+    "수정_불필요_참고.항목[2].id": "\"S9-TRAILING-PROFIT-GIVEBACK\"",
+    "수정_불필요_참고.항목[2].value": "0.3",
+    "수정_불필요_참고.항목[2].unit": "\"값\"",
+    "수정_불필요_참고.항목[2].source": "\"config/strategies/strategy-manifest.v1.json:strategies.track9_event_overnight_insurance.parameters.TRAILING_PROFIT_GIVEBACK\"",
+    "수정_불필요_참고.항목[3].id": "\"GLOBAL-REQUIRE-AUTHORITATIVE-OPTION-MASTER\"",
+    "수정_불필요_참고.항목[3].value": "true",
+    "수정_불필요_참고.항목[3].unit": "\"값\"",
+    "수정_불필요_참고.항목[3].source": "\"config/risk/option-hedge-risk.v1.json:execution_constraints.require_authoritative_option_master\"",
+    "수정_불필요_참고.항목[4].id": "\"GLOBAL-REQUIRE-FRESH-AUTHORITATIVE-QUOTE\"",
+    "수정_불필요_참고.항목[4].value": "true",
+    "수정_불필요_참고.항목[4].unit": "\"값\"",
+    "수정_불필요_참고.항목[4].source": "\"config/risk/option-hedge-risk.v1.json:execution_constraints.require_fresh_authoritative_quote\"",
+    "수정_불필요_참고.항목[5].id": "\"GLOBAL-REQUIRE-CONTRACT-MULTIPLIER-MATCH\"",
+    "수정_불필요_참고.항목[5].value": "true",
+    "수정_불필요_참고.항목[5].unit": "\"승수\"",
+    "수정_불필요_참고.항목[5].source": "\"config/risk/option-hedge-risk.v1.json:execution_constraints.require_contract_multiplier_match\"",
+    "수정_불필요_참고.항목[6].id": "\"GLOBAL-MAX-BID-ASK-SPREAD-RATIO\"",
+    "수정_불필요_참고.항목[6].value": "0.2",
+    "수정_불필요_참고.항목[6].unit": "\"비율\"",
+    "수정_불필요_참고.항목[6].source": "\"config/risk/option-hedge-risk.v1.json:execution_constraints.max_bid_ask_spread_ratio\"",
+    "수정_불필요_참고.항목[7].id": "\"GLOBAL-MAX-QUOTE-AGE-SECONDS\"",
+    "수정_불필요_참고.항목[7].value": "5",
+    "수정_불필요_참고.항목[7].unit": "\"초\"",
+    "수정_불필요_참고.항목[7].source": "\"config/risk/option-hedge-risk.v1.json:execution_constraints.max_quote_age_seconds\"",
+    "수정_불필요_참고.항목[8].id": "\"GLOBAL-ESTIMATED-SLIPPAGE-TICKS-PER-LEG\"",
+    "수정_불필요_참고.항목[8].value": "1",
+    "수정_불필요_참고.항목[8].unit": "\"틱\"",
+    "수정_불필요_참고.항목[8].source": "\"config/risk/option-hedge-risk.v1.json:execution_constraints.estimated_slippage_ticks_per_leg\"",
+    "수정_불필요_참고.항목[9].id": "\"S1-FEE-KRW\"",
+    "수정_불필요_참고.항목[9].value": "null",
+    "수정_불필요_참고.항목[9].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[9].source": "\"config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S1.fee_krw\"",
+    "수정_불필요_참고.항목[10].id": "\"S2-FEE-KRW-PER-LEG\"",
+    "수정_불필요_참고.항목[10].value": "1000",
+    "수정_불필요_참고.항목[10].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[10].source": "\"config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S2.fee_krw_per_leg\"",
+    "수정_불필요_참고.항목[11].id": "\"S2-TICK-SIZE\"",
+    "수정_불필요_참고.항목[11].value": "0.05",
+    "수정_불필요_참고.항목[11].unit": "\"틱\"",
+    "수정_불필요_참고.항목[11].source": "\"config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S2.tick_size\"",
+    "수정_불필요_참고.항목[12].id": "\"S2-SLIPPAGE-TICKS\"",
+    "수정_불필요_참고.항목[12].value": "1",
+    "수정_불필요_참고.항목[12].unit": "\"틱\"",
+    "수정_불필요_참고.항목[12].source": "\"config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S2.slippage_ticks\"",
+    "수정_불필요_참고.항목[13].id": "\"S3-FEE-KRW\"",
+    "수정_불필요_참고.항목[13].value": "null",
+    "수정_불필요_참고.항목[13].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[13].source": "\"config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S3.fee_krw\"",
+    "수정_불필요_참고.항목[14].id": "\"S4-FEE-KRW\"",
+    "수정_불필요_참고.항목[14].value": "null",
+    "수정_불필요_참고.항목[14].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[14].source": "\"config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S4.fee_krw\"",
+    "수정_불필요_참고.항목[15].id": "\"S5-FEE-KRW\"",
+    "수정_불필요_참고.항목[15].value": "null",
+    "수정_불필요_참고.항목[15].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[15].source": "\"config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S5.fee_krw\"",
+    "수정_불필요_참고.항목[16].id": "\"S6-SLIPPAGE-INCLUDED\"",
+    "수정_불필요_참고.항목[16].value": "false",
+    "수정_불필요_참고.항목[16].unit": "\"값\"",
+    "수정_불필요_참고.항목[16].source": "\"config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S6.slippage_included\"",
+    "수정_불필요_참고.항목[17].id": "\"S7-FEE-KRW\"",
+    "수정_불필요_참고.항목[17].value": "null",
+    "수정_불필요_참고.항목[17].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[17].source": "\"config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S7.fee_krw\"",
+    "수정_불필요_참고.항목[18].id": "\"S8-FEE-KRW\"",
+    "수정_불필요_참고.항목[18].value": "null",
+    "수정_불필요_참고.항목[18].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[18].source": "\"config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S8.fee_krw\"",
+    "수정_불필요_참고.항목[19].id": "\"S9-FEE-KRW-PER-CONTRACT\"",
+    "수정_불필요_참고.항목[19].value": "0",
+    "수정_불필요_참고.항목[19].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[19].source": "\"config/validation_only/a13_assumptions_20261206.yaml:cost_profiles.S9.fee_krw_per_contract\"",
+    "수정_불필요_참고.항목[20].id": "\"S4-ACTIVE-VOL\"",
+    "수정_불필요_참고.항목[20].value": "20",
+    "수정_불필요_참고.항목[20].unit": "\"값\"",
+    "수정_불필요_참고.항목[20].source": "\"config/validation_only/a13_assumptions_20261206.yaml:strategy_specific.S4.active_vol\"",
+    "수정_불필요_참고.항목[21].id": "\"S4-REQUIRES-AUTHORITATIVE-GREEKS-AND-CONTRACT-IDENTITY-FOR-NON-SYNTHETIC-US\"",
+    "수정_불필요_참고.항목[21].value": "true",
+    "수정_불필요_참고.항목[21].unit": "\"값\"",
+    "수정_불필요_참고.항목[21].source": "\"config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:s4.requires_authoritative_greeks_and_contract_identity_for_non_synthetic_use\"",
+    "수정_불필요_참고.항목[22].id": "\"S5-GAP-BOUNDARY-INCLUSIVE\"",
+    "수정_불필요_참고.항목[22].value": "true",
+    "수정_불필요_참고.항목[22].unit": "\"값\"",
+    "수정_불필요_참고.항목[22].source": "\"config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:s5.D2.gap_boundary_inclusive\"",
+    "수정_불필요_참고.항목[23].id": "\"S5-CONSECUTIVE-CONFIRMATIONS\"",
+    "수정_불필요_참고.항목[23].value": "2",
+    "수정_불필요_참고.항목[23].unit": "\"값\"",
+    "수정_불필요_참고.항목[23].source": "\"config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:s5.D3.consecutive_confirmations\"",
+    "수정_불필요_참고.항목[24].id": "\"S5-TRAILING-ACTIVATION-PROFIT-PCT\"",
+    "수정_불필요_참고.항목[24].value": "30",
+    "수정_불필요_참고.항목[24].unit": "\"%\"",
+    "수정_불필요_참고.항목[24].source": "\"config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:s5.D4.trailing_activation_profit_pct\"",
+    "수정_불필요_참고.항목[25].id": "\"S5-MAX-SPREAD-TO-MID-PCT\"",
+    "수정_불필요_참고.항목[25].value": "10",
+    "수정_불필요_참고.항목[25].unit": "\"%\"",
+    "수정_불필요_참고.항목[25].source": "\"config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:s5.D7.max_spread_to_mid_pct\"",
+    "수정_불필요_참고.항목[26].id": "\"S5-RESUME-ONLY-AFTER-AUTHORITATIVE-FLAT-OR-RECONCILED-POSITIONS\"",
+    "수정_불필요_참고.항목[26].value": "true",
+    "수정_불필요_참고.항목[26].unit": "\"값\"",
+    "수정_불필요_참고.항목[26].source": "\"config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:s5.D8.resume_only_after_authoritative_flat_or_reconciled_positions\"",
+    "수정_불필요_참고.항목[27].id": "\"S4-LIVE-ACCOUNT\"",
+    "수정_불필요_참고.항목[27].value": "false",
+    "수정_불필요_참고.항목[27].unit": "\"값\"",
+    "수정_불필요_참고.항목[27].source": "\"config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:authorization_boundary.live_account\"",
+    "수정_불필요_참고.항목[28].id": "\"S4-LIVE-ORDERS\"",
+    "수정_불필요_참고.항목[28].value": "false",
+    "수정_불필요_참고.항목[28].unit": "\"값\"",
+    "수정_불필요_참고.항목[28].source": "\"config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json:authorization_boundary.live_orders\"",
+    "수정_불필요_참고.항목[29].id": "\"S8-FEE-MODEL-STATUS\"",
+    "수정_불필요_참고.항목[29].value": "\"NOT_DEFINED_BY_S09_DATASET_GENERATION\"",
+    "수정_불필요_참고.항목[29].unit": "\"값\"",
+    "수정_불필요_참고.항목[29].source": "\"config/validation_only/q25_a5_s09_s8_exit_scenarios/expiry/risk_profile.json:fee_model_status\"",
+    "수정_불필요_참고.항목[30].id": "\"S8-FEE-MODEL-STATUS-RISK-PROFILE-219\"",
+    "수정_불필요_참고.항목[30].value": "\"NOT_DEFINED_BY_S09_DATASET_GENERATION\"",
+    "수정_불필요_참고.항목[30].unit": "\"값\"",
+    "수정_불필요_참고.항목[30].source": "\"config/validation_only/q25_a5_s09_s8_exit_scenarios/stop/risk_profile.json:fee_model_status\"",
+    "수정_불필요_참고.항목[31].id": "\"S8-FEE-MODEL-STATUS-RISK-PROFILE-229\"",
+    "수정_불필요_참고.항목[31].value": "\"NOT_DEFINED_BY_S09_DATASET_GENERATION\"",
+    "수정_불필요_참고.항목[31].unit": "\"값\"",
+    "수정_불필요_참고.항목[31].source": "\"config/validation_only/q25_a5_s09_s8_exit_scenarios/trailing/risk_profile.json:fee_model_status\"",
+    "수정_불필요_참고.항목[32].id": "\"S8-FEE-MODEL-STATUS-RISK-PROFILE-239\"",
+    "수정_불필요_참고.항목[32].value": "\"NOT_DEFINED_BY_S09_DATASET_GENERATION\"",
+    "수정_불필요_참고.항목[32].unit": "\"값\"",
+    "수정_불필요_참고.항목[32].source": "\"config/validation_only/q25_a5_s11b_s8_retry/retry_exhausted/risk_profile.json:fee_model_status\"",
+    "수정_불필요_참고.항목[33].id": "\"S8-FEE-MODEL-STATUS-RISK-PROFILE-249\"",
+    "수정_불필요_참고.항목[33].value": "\"NOT_DEFINED_BY_S09_DATASET_GENERATION\"",
+    "수정_불필요_참고.항목[33].unit": "\"값\"",
+    "수정_불필요_참고.항목[33].source": "\"config/validation_only/q25_a5_s11b_s8_retry/retry_success/risk_profile.json:fee_model_status\"",
+    "수정_불필요_참고.항목[34].id": "\"S8-FEE-MODEL-STATUS-RISK-PROFILE-259\"",
+    "수정_불필요_참고.항목[34].value": "\"NOT_DEFINED_BY_S09_DATASET_GENERATION\"",
+    "수정_불필요_참고.항목[34].unit": "\"값\"",
+    "수정_불필요_참고.항목[34].source": "\"config/validation_only/q25_a5_s11b_s8_retry/third_day_cutoff/risk_profile.json:fee_model_status\"",
+    "수정_불필요_참고.항목[35].id": "\"GLOBAL-LIVE-OR-REAL-ACCOUNT-ALLOWED\"",
+    "수정_불필요_참고.항목[35].value": "false",
+    "수정_불필요_참고.항목[35].unit": "\"값\"",
+    "수정_불필요_참고.항목[35].source": "\"config/validation_only/q25_a5_s13_s1_scenarios/risk_profile.json:live_or_real_account_allowed\"",
+    "수정_불필요_참고.항목[36].id": "\"GLOBAL-EXPIRY-IS-AUTHORITATIVE\"",
+    "수정_불필요_참고.항목[36].value": "false",
+    "수정_불필요_참고.항목[36].unit": "\"값\"",
+    "수정_불필요_참고.항목[36].source": "\"config/validation_only/q25_a5_s15a_s1_runtime_input/manifest.json:expiry_is_authoritative\"",
+    "수정_불필요_참고.항목[37].id": "\"GLOBAL-EXPIRY-IS-AUTHORITATIVE-RISK-PROFILE-284\"",
+    "수정_불필요_참고.항목[37].value": "false",
+    "수정_불필요_참고.항목[37].unit": "\"값\"",
+    "수정_불필요_참고.항목[37].source": "\"config/validation_only/q25_a5_s15a_s1_runtime_input/risk_profile.json:expiry_is_authoritative\"",
+    "수정_불필요_참고.항목[38].id": "\"GLOBAL-OBSERVED-OPEN-RECEIVED-AT\"",
+    "수정_불필요_참고.항목[38].value": "\"2026-10-21T00:00:30.582860+00:00\"",
+    "수정_불필요_참고.항목[38].unit": "\"값\"",
+    "수정_불필요_참고.항목[38].source": "\"config/validation_only/q25_a5_s15b_observed_s1_call_alignment/manifest.json:underlying_reference.observed_open_received_at\"",
+    "수정_불필요_참고.항목[39].id": "\"GLOBAL-RECEIVED-AT\"",
+    "수정_불필요_참고.항목[39].value": "\"2026-10-21T00:01:14.429652+00:00\"",
+    "수정_불필요_참고.항목[39].unit": "\"값\"",
+    "수정_불필요_참고.항목[39].source": "\"config/validation_only/q25_a5_s15b_observed_s1_call_alignment/manifest.json:signal_observation.received_at\"",
+    "수정_불필요_참고.항목[40].id": "\"GLOBAL-SIGNAL-TO-ORDERBOOK-RECEIVED-LAG-MS\"",
+    "수정_불필요_참고.항목[40].value": "1676",
+    "수정_불필요_참고.항목[40].unit": "\"값\"",
+    "수정_불필요_참고.항목[40].source": "\"config/validation_only/q25_a5_s15b_observed_s1_call_alignment/manifest.json:signal_observation.signal_to_orderbook_received_lag_ms\"",
+    "수정_불필요_참고.항목[41].id": "\"GLOBAL-MAX-AGE-SECONDS\"",
+    "수정_불필요_참고.항목[41].value": "600",
+    "수정_불필요_참고.항목[41].unit": "\"초\"",
+    "수정_불필요_참고.항목[41].source": "\"config/validation_only/q25_a5_s15b_observed_s1_call_alignment/manifest.json:freshness_policy.max_age_seconds\"",
+    "수정_불필요_참고.항목[42].id": "\"GLOBAL-PRODUCTION-FRESHNESS-ELIGIBLE\"",
+    "수정_불필요_참고.항목[42].value": "false",
+    "수정_불필요_참고.항목[42].unit": "\"값\"",
+    "수정_불필요_참고.항목[42].source": "\"config/validation_only/q25_a5_s15b_observed_s1_call_alignment/manifest.json:freshness_policy.production_freshness_eligible\"",
+    "수정_불필요_참고.항목[43].id": "\"GLOBAL-VALIDATION-ONLY-NON-AUTHORITATIVE-RUNTIME-PROFILE\"",
+    "수정_불필요_참고.항목[43].value": "true",
+    "수정_불필요_참고.항목[43].unit": "\"KST\"",
+    "수정_불필요_참고.항목[43].source": "\"config/validation_only/q25_a5_s15b_observed_s1_call_alignment/manifest.json:multiplier_profile.validation_only_non_authoritative_runtime_profile\"",
+    "수정_불필요_참고.항목[44].id": "\"GLOBAL-FRESHNESS-MAX-AGE-SECONDS\"",
+    "수정_불필요_참고.항목[44].value": "600",
+    "수정_불필요_참고.항목[44].unit": "\"초\"",
+    "수정_불필요_참고.항목[44].source": "\"config/validation_only/q25_a5_s15b_option_quote_supplement/manifest.json:freshness_max_age_seconds\"",
+    "수정_불필요_참고.항목[45].id": "\"GLOBAL-SYNTHETIC-SPREAD-HALF-BPS\"",
+    "수정_불필요_참고.항목[45].value": "50",
+    "수정_불필요_참고.항목[45].unit": "\"값\"",
+    "수정_불필요_참고.항목[45].source": "\"config/validation_only/q25_a5_s15b_option_quote_supplement/manifest.json:synthetic_spread_half_bps\"",
+    "수정_불필요_참고.항목[46].id": "\"S9-LIVE-OR-REAL-ACCOUNT-ALLOWED\"",
+    "수정_불필요_참고.항목[46].value": "false",
+    "수정_불필요_참고.항목[46].unit": "\"값\"",
+    "수정_불필요_참고.항목[46].source": "\"config/validation_only/q25_a5_s17_s9_scenarios/risk_profile.json:live_or_real_account_allowed\"",
+    "수정_불필요_참고.항목[47].id": "\"S9-CUMULATIVE-TOP5-DEPTH-MIN-EACH-SIDE\"",
+    "수정_불필요_참고.항목[47].value": "4",
+    "수정_불필요_참고.항목[47].unit": "\"값\"",
+    "수정_불필요_참고.항목[47].source": "\"config/validation_only/q25_a5_s17_s9_scenarios/risk_profile.json:research_only_candidates.cumulative_top5_depth_min_each_side\"",
+    "수정_불필요_참고.항목[48].id": "\"S9-RANK3-RELATIVE-SPREAD-MAX-PCT\"",
+    "수정_불필요_참고.항목[48].value": "15",
+    "수정_불필요_참고.항목[48].unit": "\"%\"",
+    "수정_불필요_참고.항목[48].source": "\"config/validation_only/q25_a5_s17_s9_scenarios/risk_profile.json:research_only_candidates.rank3_relative_spread_max_pct\"",
+    "수정_불필요_참고.항목[49].id": "\"S9-RANK4-RELATIVE-SPREAD-MAX-PCT\"",
+    "수정_불필요_참고.항목[49].value": "10",
+    "수정_불필요_참고.항목[49].unit": "\"%\"",
+    "수정_불필요_참고.항목[49].source": "\"config/validation_only/q25_a5_s17_s9_scenarios/risk_profile.json:research_only_candidates.rank4_relative_spread_max_pct\"",
+    "수정_불필요_참고.항목[50].id": "\"S9-DTE7-ROLLOVER-AS-ACTIVE-EXIT\"",
+    "수정_불필요_참고.항목[50].value": "false",
+    "수정_불필요_참고.항목[50].unit": "\"거래일\"",
+    "수정_불필요_참고.항목[50].source": "\"config/validation_only/q25_a5_s17_s9_scenarios/risk_profile.json:superseded_policy.dte7_rollover_as_active_exit\"",
+    "수정_불필요_참고.항목[51].id": "\"S7-EXPIRY-IS-AUTHORITATIVE\"",
+    "수정_불필요_참고.항목[51].value": "false",
+    "수정_불필요_참고.항목[51].unit": "\"값\"",
+    "수정_불필요_참고.항목[51].source": "\"config/validation_only/q25_s05_1_s7_v2/risk_profile.json:expiry_is_authoritative\"",
+    "수정_불필요_참고.항목[52].id": "\"S7-EXPIRY-IS-AUTHORITATIVE-RISK-PROFILE-388\"",
+    "수정_불필요_참고.항목[52].value": "false",
+    "수정_불필요_참고.항목[52].unit": "\"값\"",
+    "수정_불필요_참고.항목[52].source": "\"config/validation_only/q25_s05_3_s7_concurrent/risk_profile.json:expiry_is_authoritative\"",
+    "수정_불필요_참고.항목[53].id": "\"GLOBAL-EXPIRY-IS-AUTHORITATIVE-RISK-PROFILE-406\"",
+    "수정_불필요_참고.항목[53].value": "false",
+    "수정_불필요_참고.항목[53].unit": "\"값\"",
+    "수정_불필요_참고.항목[53].source": "\"config/validation_only/q25_s06_3_u17_natural_signal/cancel_at_1500/risk_profile.json:expiry_is_authoritative\"",
+    "수정_불필요_참고.항목[54].id": "\"GLOBAL-EXPIRY-IS-AUTHORITATIVE-RISK-PROFILE-425\"",
+    "수정_불필요_참고.항목[54].value": "false",
+    "수정_불필요_참고.항목[54].unit": "\"값\"",
+    "수정_불필요_참고.항목[54].source": "\"config/validation_only/q25_s06_3_u17_natural_signal/fill_before_1500_cancel/risk_profile.json:expiry_is_authoritative\"",
+    "수정_불필요_참고.항목[55].id": "\"S7-EXPIRY-IS-AUTHORITATIVE-RISK-PROFILE-444\"",
+    "수정_불필요_참고.항목[55].value": "false",
+    "수정_불필요_참고.항목[55].unit": "\"값\"",
+    "수정_불필요_참고.항목[55].source": "\"config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:expiry_is_authoritative\"",
+    "수정_불필요_참고.항목[56].id": "\"S7-DERIVATIVES-TRANSACTION-TAX-RATE\"",
+    "수정_불필요_참고.항목[56].value": "0",
+    "수정_불필요_참고.항목[56].unit": "\"값\"",
+    "수정_불필요_참고.항목[56].source": "\"config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:fee_model.derivatives_transaction_tax_rate\"",
+    "수정_불필요_참고.항목[57].id": "\"S7-HIGH-PRICE-EXCHANGE-FEE-KRW-PER-CONTRACT\"",
+    "수정_불필요_참고.항목[57].value": "78",
+    "수정_불필요_참고.항목[57].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[57].source": "\"config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:fee_model.high_price_exchange_fee_krw_per_contract\"",
+    "수정_불필요_참고.항목[58].id": "\"S7-LOW-PRICE-EXCHANGE-FEE-KRW-PER-CONTRACT\"",
+    "수정_불필요_참고.항목[58].value": "13",
+    "수정_불필요_참고.항목[58].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[58].source": "\"config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:fee_model.low_price_exchange_fee_krw_per_contract\"",
+    "수정_불필요_참고.항목[59].id": "\"S7-DERIVATIVES-TRANSACTION-TAX-RATE-RISK-PROFILE-454\"",
+    "수정_불필요_참고.항목[59].value": "0",
+    "수정_불필요_참고.항목[59].unit": "\"값\"",
+    "수정_불필요_참고.항목[59].source": "\"config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:fees.derivatives_transaction_tax_rate\"",
+    "수정_불필요_참고.항목[60].id": "\"S7-HIGH-PRICE-EXCHANGE-FEE-KRW-PER-CONTRACT-RISK-PROFILE-456\"",
+    "수정_불필요_참고.항목[60].value": "78",
+    "수정_불필요_참고.항목[60].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[60].source": "\"config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:fees.high_price_exchange_fee_krw_per_contract\"",
+    "수정_불필요_참고.항목[61].id": "\"S7-LOW-PRICE-EXCHANGE-FEE-KRW-PER-CONTRACT-RISK-PROFILE-459\"",
+    "수정_불필요_참고.항목[61].value": "13",
+    "수정_불필요_참고.항목[61].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[61].source": "\"config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:fees.low_price_exchange_fee_krw_per_contract\"",
+    "수정_불필요_참고.항목[62].id": "\"S7-AUTHORITATIVE-WITHIN-SCENARIO\"",
+    "수정_불필요_참고.항목[62].value": "true",
+    "수정_불필요_참고.항목[62].unit": "\"값\"",
+    "수정_불필요_참고.항목[62].source": "\"config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:scenario_expiry_authority.authoritative_within_scenario\"",
+    "수정_불필요_참고.항목[63].id": "\"S7-PRODUCTION-EXCHANGE-EXPIRY-AUTHORITATIVE\"",
+    "수정_불필요_참고.항목[63].value": "false",
+    "수정_불필요_참고.항목[63].unit": "\"값\"",
+    "수정_불필요_참고.항목[63].source": "\"config/validation_only/q25_s08_s7_fee_authority/risk_profile.json:scenario_expiry_authority.production_exchange_expiry_authoritative\"",
+    "수정_불필요_참고.항목[64].id": "\"S4-LIVE-ELIGIBLE\"",
+    "수정_불필요_참고.항목[64].value": "false",
+    "수정_불필요_참고.항목[64].unit": "\"값\"",
+    "수정_불필요_참고.항목[64].source": "\"config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:authority.live_eligible\"",
+    "수정_불필요_참고.항목[65].id": "\"S4-CONTRACT-MULTIPLIER\"",
+    "수정_불필요_참고.항목[65].value": "50000",
+    "수정_불필요_참고.항목[65].unit": "\"승수\"",
+    "수정_불필요_참고.항목[65].source": "\"config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:contract_evidence.contract_multiplier\"",
+    "수정_불필요_참고.항목[66].id": "\"S4-MULTIPLIER-SOURCE\"",
+    "수정_불필요_참고.항목[66].value": "\"KRX official Mini KOSPI200 Futures contract specification, recorded in No.638\"",
+    "수정_불필요_참고.항목[66].unit": "\"승수\"",
+    "수정_불필요_참고.항목[66].source": "\"config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:contract_evidence.multiplier_source\"",
+    "수정_불필요_참고.항목[67].id": "\"S4-CONTRACT-MULTIPLIER-MINI-FUTURES-PROFILE-V2-483\"",
+    "수정_불필요_참고.항목[67].value": "50000",
+    "수정_불필요_참고.항목[67].unit": "\"승수\"",
+    "수정_불필요_참고.항목[67].source": "\"config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:futures_market.contract_multiplier\"",
+    "수정_불필요_참고.항목[68].id": "\"S4-SPREAD-WIDTH-POINTS\"",
+    "수정_불필요_참고.항목[68].value": "0.1",
+    "수정_불필요_참고.항목[68].unit": "\"포인트\"",
+    "수정_불필요_참고.항목[68].source": "\"config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:futures_market.quote_proxy.spread_width_points\"",
+    "수정_불필요_참고.항목[69].id": "\"S4-OFFICIAL-TICK-SIZE-CLAIMED\"",
+    "수정_불필요_참고.항목[69].value": "false",
+    "수정_불필요_참고.항목[69].unit": "\"틱\"",
+    "수정_불필요_참고.항목[69].source": "\"config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:futures_market.quote_proxy.official_tick_size_claimed\"",
+    "수정_불필요_참고.항목[70].id": "\"S3-CONTRACT-MULTIPLIER\"",
+    "수정_불필요_참고.항목[70].value": "50000",
+    "수정_불필요_참고.항목[70].unit": "\"승수\"",
+    "수정_불필요_참고.항목[70].source": "\"config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:s3.contract_multiplier\"",
+    "수정_불필요_참고.항목[71].id": "\"S3-SPREAD-STD\"",
+    "수정_불필요_참고.항목[71].value": "0.5162003002711254",
+    "수정_불필요_참고.항목[71].unit": "\"값\"",
+    "수정_불필요_참고.항목[71].source": "\"config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:s3.spread_std\"",
+    "수정_불필요_참고.항목[72].id": "\"S4-ACTIVE-VOL-MINI-FUTURES-PROFILE-V2-558\"",
+    "수정_불필요_참고.항목[72].value": "20",
+    "수정_불필요_참고.항목[72].unit": "\"값\"",
+    "수정_불필요_참고.항목[72].source": "\"config/validation_only/q25_s3_s4/mini_futures_profile.v2.json:s4.active_vol\"",
+    "수정_불필요_참고.항목[73].id": "\"S4-LIVE-ELIGIBLE-PROFILE-V1-586\"",
+    "수정_불필요_참고.항목[73].value": "false",
+    "수정_불필요_참고.항목[73].unit": "\"값\"",
+    "수정_불필요_참고.항목[73].source": "\"config/validation_only/q25_s3_s4/profile.v1.json:authority.live_eligible\"",
+    "수정_불필요_참고.항목[74].id": "\"S3-CONTRACT-MULTIPLIER-PROFILE-V1-587\"",
+    "수정_불필요_참고.항목[74].value": "250000",
+    "수정_불필요_참고.항목[74].unit": "\"승수\"",
+    "수정_불필요_참고.항목[74].source": "\"config/validation_only/q25_s3_s4/profile.v1.json:s3.contract_multiplier\"",
+    "수정_불필요_참고.항목[75].id": "\"S3-SPREAD-STD-PROFILE-V1-588\"",
+    "수정_불필요_참고.항목[75].value": "0.5286631725399453",
+    "수정_불필요_참고.항목[75].unit": "\"값\"",
+    "수정_불필요_참고.항목[75].source": "\"config/validation_only/q25_s3_s4/profile.v1.json:s3.spread_std\"",
+    "수정_불필요_참고.항목[76].id": "\"S4-ACTIVE-VOL-PROFILE-V1-651\"",
+    "수정_불필요_참고.항목[76].value": "20",
+    "수정_불필요_참고.항목[76].unit": "\"값\"",
+    "수정_불필요_참고.항목[76].source": "\"config/validation_only/q25_s3_s4/profile.v1.json:s4.active_vol\"",
+    "수정_불필요_참고.항목[77].id": "\"S8-CONTRACT-MULTIPLIER\"",
+    "수정_불필요_참고.항목[77].value": "250000",
+    "수정_불필요_참고.항목[77].unit": "\"승수\"",
+    "수정_불필요_참고.항목[77].source": "\"config/validation_only/q25_s8_v3/expiry_settlement_profile_v1.json:contract_multiplier\"",
+    "수정_불필요_참고.항목[78].id": "\"S8-CONTRACT-MULTIPLIER-BASIS\"",
+    "수정_불필요_참고.항목[78].value": "\"Project standard KOSPI200 option benchmark; core/option/option_master.py and SyntheticOptionContractMaster. Not a KIS master field assertion.\"",
+    "수정_불필요_참고.항목[78].unit": "\"승수\"",
+    "수정_불필요_참고.항목[78].source": "\"config/validation_only/q25_s8_v3/expiry_settlement_profile_v1.json:contract_multiplier_basis\"",
+    "수정_불필요_참고.항목[79].id": "\"S8-FEE-PER-FILL-KRW\"",
+    "수정_불필요_참고.항목[79].value": "0",
+    "수정_불필요_참고.항목[79].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[79].source": "\"config/validation_only/q25_s8_v3/normal/partial_fill_profile.json:fee_per_fill_krw\"",
+    "수정_불필요_참고.항목[80].id": "\"S9-FEE-PER-CONTRACT-KRW\"",
+    "수정_불필요_참고.항목[80].value": "0",
+    "수정_불필요_참고.항목[80].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[80].source": "\"config/validation_only/q25_s9_independent_overnight_20261108/risk_profile.json:fee_assumption.fee_per_contract_krw\"",
+    "수정_불필요_참고.항목[81].id": "\"S9-MAX-QUOTE-AGE-SECONDS\"",
+    "수정_불필요_참고.항목[81].value": "5",
+    "수정_불필요_참고.항목[81].unit": "\"초\"",
+    "수정_불필요_참고.항목[81].source": "\"config/validation_only/q25_s9_independent_overnight_20261108/risk_profile.json:limits.max_quote_age_seconds\"",
+    "수정_불필요_참고.항목[82].id": "\"S2-FEE-MODEL-VERSION\"",
+    "수정_불필요_참고.항목[82].value": "null",
+    "수정_불필요_참고.항목[82].unit": "\"값\"",
+    "수정_불필요_참고.항목[82].source": "\"config/validation_only/track2/risk_profile.v1.json:risk_limits.fee_model_version\"",
+    "수정_불필요_참고.항목[83].id": "\"S2-SLIPPAGE-MODEL-VERSION\"",
+    "수정_불필요_참고.항목[83].value": "null",
+    "수정_불필요_참고.항목[83].unit": "\"값\"",
+    "수정_불필요_참고.항목[83].source": "\"config/validation_only/track2/risk_profile.v1.json:risk_limits.slippage_model_version\"",
+    "수정_불필요_참고.항목[84].id": "\"S2-FEE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-EXIT-PATH-TEST-V3-813\"",
+    "수정_불필요_참고.항목[84].value": "\"SYNTHETIC_FLAT_FEE_1000KRW_PER_LEG_v1\"",
+    "수정_불필요_참고.항목[84].unit": "\"값\"",
+    "수정_불필요_참고.항목[84].source": "\"config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:risk_limits.fee_model_version\"",
+    "수정_불필요_참고.항목[85].id": "\"S2-SLIPPAGE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-EXIT-PATH-TEST-V3-814\"",
+    "수정_불필요_참고.항목[85].value": "\"SYNTHETIC_ONE_TICK_0.05_v1\"",
+    "수정_불필요_참고.항목[85].unit": "\"값\"",
+    "수정_불필요_참고.항목[85].source": "\"config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:risk_limits.slippage_model_version\"",
+    "수정_불필요_참고.항목[86].id": "\"S2-MAX-QUOTE-AGE-SECONDS\"",
+    "수정_불필요_참고.항목[86].value": "5",
+    "수정_불필요_참고.항목[86].unit": "\"초\"",
+    "수정_불필요_참고.항목[86].source": "\"config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:U16_quote_policy.max_quote_age_seconds\"",
+    "수정_불필요_참고.항목[87].id": "\"S2-MAX-SPREAD\"",
+    "수정_불필요_참고.항목[87].value": "4.7",
+    "수정_불필요_참고.항목[87].unit": "\"값\"",
+    "수정_불필요_참고.항목[87].source": "\"config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:U16_quote_policy.max_spread\"",
+    "수정_불필요_참고.항목[88].id": "\"S2-MAX-AGE-SECONDS\"",
+    "수정_불필요_참고.항목[88].value": "5",
+    "수정_불필요_참고.항목[88].unit": "\"초\"",
+    "수정_불필요_참고.항목[88].source": "\"config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:U21_quote_policy.max_age_seconds\"",
+    "수정_불필요_참고.항목[89].id": "\"S2-MAX-SPREAD-SYNTHETIC-SCENARIO-PROFILE-EXIT-PATH-TEST-V3-828\"",
+    "수정_불필요_참고.항목[89].value": "4.7",
+    "수정_불필요_참고.항목[89].unit": "\"값\"",
+    "수정_불필요_참고.항목[89].source": "\"config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:U21_quote_policy.max_spread\"",
+    "수정_불필요_참고.항목[90].id": "\"S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-EXIT-PATH-TEST-V3-829\"",
+    "수정_불필요_참고.항목[90].value": "0.05",
+    "수정_불필요_참고.항목[90].unit": "\"틱\"",
+    "수정_불필요_참고.항목[90].source": "\"config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:U21_quote_policy.tick_size\"",
+    "수정_불필요_참고.항목[91].id": "\"S2-FEE-KRW-PER-LEG-SYNTHETIC-SCENARIO-PROFILE-EXIT-PATH-TEST-V3-830\"",
+    "수정_불필요_참고.항목[91].value": "1000",
+    "수정_불필요_참고.항목[91].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[91].source": "\"config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:synthetic_cost_models.fee_krw_per_leg\"",
+    "수정_불필요_참고.항목[92].id": "\"S2-SLIPPAGE-TICKS-PER-LEG\"",
+    "수정_불필요_참고.항목[92].value": "1",
+    "수정_불필요_참고.항목[92].unit": "\"틱\"",
+    "수정_불필요_참고.항목[92].source": "\"config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:synthetic_cost_models.slippage_ticks_per_leg\"",
+    "수정_불필요_참고.항목[93].id": "\"S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-EXIT-PATH-TEST-V3-832\"",
+    "수정_불필요_참고.항목[93].value": "0.05",
+    "수정_불필요_참고.항목[93].unit": "\"틱\"",
+    "수정_불필요_참고.항목[93].source": "\"config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:synthetic_cost_models.tick_size\"",
+    "수정_불필요_참고.항목[94].id": "\"S2-OBSERVED-SPREAD-QUANTILE\"",
+    "수정_불필요_참고.항목[94].value": "0.95",
+    "수정_불필요_참고.항목[94].unit": "\"값\"",
+    "수정_불필요_참고.항목[94].source": "\"config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:market_calibration.observed_spread_quantile\"",
+    "수정_불필요_참고.항목[95].id": "\"S2-VALIDATION-MAX-SPREAD-RULE\"",
+    "수정_불필요_참고.항목[95].value": "\"SAME_DATASET_SPREAD_P95_PLUS_ONE_TICK\"",
+    "수정_불필요_참고.항목[95].unit": "\"값\"",
+    "수정_불필요_참고.항목[95].source": "\"config/validation_only/track2/synthetic_scenario_profile.exit_path_test.v3.json:market_calibration.validation_max_spread_rule\"",
+    "수정_불필요_참고.항목[96].id": "\"S2-FEE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-854\"",
+    "수정_불필요_참고.항목[96].value": "\"SYNTHETIC_FLAT_FEE_1000KRW_PER_LEG_v1\"",
+    "수정_불필요_참고.항목[96].unit": "\"값\"",
+    "수정_불필요_참고.항목[96].source": "\"config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:risk_limits.fee_model_version\"",
+    "수정_불필요_참고.항목[97].id": "\"S2-SLIPPAGE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-855\"",
+    "수정_불필요_참고.항목[97].value": "\"SYNTHETIC_ONE_TICK_0.05_v1\"",
+    "수정_불필요_참고.항목[97].unit": "\"값\"",
+    "수정_불필요_참고.항목[97].source": "\"config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:risk_limits.slippage_model_version\"",
+    "수정_불필요_참고.항목[98].id": "\"S2-MAX-QUOTE-AGE-SECONDS-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-857\"",
+    "수정_불필요_참고.항목[98].value": "5",
+    "수정_불필요_참고.항목[98].unit": "\"초\"",
+    "수정_불필요_참고.항목[98].source": "\"config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:U16_quote_policy.max_quote_age_seconds\"",
+    "수정_불필요_참고.항목[99].id": "\"S2-MAX-SPREAD-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-858\"",
+    "수정_불필요_참고.항목[99].value": "4.7",
+    "수정_불필요_참고.항목[99].unit": "\"값\"",
+    "수정_불필요_참고.항목[99].source": "\"config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:U16_quote_policy.max_spread\"",
+    "수정_불필요_참고.항목[100].id": "\"S2-MAX-AGE-SECONDS-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-868\"",
+    "수정_불필요_참고.항목[100].value": "5",
+    "수정_불필요_참고.항목[100].unit": "\"초\"",
+    "수정_불필요_참고.항목[100].source": "\"config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:U21_quote_policy.max_age_seconds\"",
+    "수정_불필요_참고.항목[101].id": "\"S2-MAX-SPREAD-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-869\"",
+    "수정_불필요_참고.항목[101].value": "4.7",
+    "수정_불필요_참고.항목[101].unit": "\"값\"",
+    "수정_불필요_참고.항목[101].source": "\"config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:U21_quote_policy.max_spread\"",
+    "수정_불필요_참고.항목[102].id": "\"S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-870\"",
+    "수정_불필요_참고.항목[102].value": "0.05",
+    "수정_불필요_참고.항목[102].unit": "\"틱\"",
+    "수정_불필요_참고.항목[102].source": "\"config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:U21_quote_policy.tick_size\"",
+    "수정_불필요_참고.항목[103].id": "\"S2-FEE-KRW-PER-LEG-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-871\"",
+    "수정_불필요_참고.항목[103].value": "1000",
+    "수정_불필요_참고.항목[103].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[103].source": "\"config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:synthetic_cost_models.fee_krw_per_leg\"",
+    "수정_불필요_참고.항목[104].id": "\"S2-SLIPPAGE-TICKS-PER-LEG-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-872\"",
+    "수정_불필요_참고.항목[104].value": "1",
+    "수정_불필요_참고.항목[104].unit": "\"틱\"",
+    "수정_불필요_참고.항목[104].source": "\"config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:synthetic_cost_models.slippage_ticks_per_leg\"",
+    "수정_불필요_참고.항목[105].id": "\"S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-873\"",
+    "수정_불필요_참고.항목[105].value": "0.05",
+    "수정_불필요_참고.항목[105].unit": "\"틱\"",
+    "수정_불필요_참고.항목[105].source": "\"config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:synthetic_cost_models.tick_size\"",
+    "수정_불필요_참고.항목[106].id": "\"S2-OBSERVED-SPREAD-QUANTILE-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-877\"",
+    "수정_불필요_참고.항목[106].value": "0.95",
+    "수정_불필요_참고.항목[106].unit": "\"값\"",
+    "수정_불필요_참고.항목[106].source": "\"config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:market_calibration.observed_spread_quantile\"",
+    "수정_불필요_참고.항목[107].id": "\"S2-VALIDATION-MAX-SPREAD-RULE-SYNTHETIC-SCENARIO-PROFILE-MARKET-CALIBRATED-V2-878\"",
+    "수정_불필요_참고.항목[107].value": "\"SAME_DATASET_SPREAD_P95_PLUS_ONE_TICK\"",
+    "수정_불필요_참고.항목[107].unit": "\"값\"",
+    "수정_불필요_참고.항목[107].source": "\"config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json:market_calibration.validation_max_spread_rule\"",
+    "수정_불필요_참고.항목[108].id": "\"S2-FEE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-893\"",
+    "수정_불필요_참고.항목[108].value": "\"SYNTHETIC_FLAT_FEE_1000KRW_PER_LEG_v1\"",
+    "수정_불필요_참고.항목[108].unit": "\"값\"",
+    "수정_불필요_참고.항목[108].source": "\"config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:risk_limits.fee_model_version\"",
+    "수정_불필요_참고.항목[109].id": "\"S2-SLIPPAGE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-894\"",
+    "수정_불필요_참고.항목[109].value": "\"SYNTHETIC_ONE_TICK_0.05_v1\"",
+    "수정_불필요_참고.항목[109].unit": "\"값\"",
+    "수정_불필요_참고.항목[109].source": "\"config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:risk_limits.slippage_model_version\"",
+    "수정_불필요_참고.항목[110].id": "\"S2-MAX-QUOTE-AGE-SECONDS-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-896\"",
+    "수정_불필요_참고.항목[110].value": "5",
+    "수정_불필요_참고.항목[110].unit": "\"초\"",
+    "수정_불필요_참고.항목[110].source": "\"config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:U16_quote_policy.max_quote_age_seconds\"",
+    "수정_불필요_참고.항목[111].id": "\"S2-MAX-SPREAD-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-897\"",
+    "수정_불필요_참고.항목[111].value": "4.7",
+    "수정_불필요_참고.항목[111].unit": "\"값\"",
+    "수정_불필요_참고.항목[111].source": "\"config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:U16_quote_policy.max_spread\"",
+    "수정_불필요_참고.항목[112].id": "\"S2-MAX-AGE-SECONDS-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-907\"",
+    "수정_불필요_참고.항목[112].value": "5",
+    "수정_불필요_참고.항목[112].unit": "\"초\"",
+    "수정_불필요_참고.항목[112].source": "\"config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:U21_quote_policy.max_age_seconds\"",
+    "수정_불필요_참고.항목[113].id": "\"S2-MAX-SPREAD-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-908\"",
+    "수정_불필요_참고.항목[113].value": "4.7",
+    "수정_불필요_참고.항목[113].unit": "\"값\"",
+    "수정_불필요_참고.항목[113].source": "\"config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:U21_quote_policy.max_spread\"",
+    "수정_불필요_참고.항목[114].id": "\"S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-909\"",
+    "수정_불필요_참고.항목[114].value": "0.05",
+    "수정_불필요_참고.항목[114].unit": "\"틱\"",
+    "수정_불필요_참고.항목[114].source": "\"config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:U21_quote_policy.tick_size\"",
+    "수정_불필요_참고.항목[115].id": "\"S2-FEE-KRW-PER-LEG-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-910\"",
+    "수정_불필요_참고.항목[115].value": "1000",
+    "수정_불필요_참고.항목[115].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[115].source": "\"config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:synthetic_cost_models.fee_krw_per_leg\"",
+    "수정_불필요_참고.항목[116].id": "\"S2-SLIPPAGE-TICKS-PER-LEG-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-911\"",
+    "수정_불필요_참고.항목[116].value": "1",
+    "수정_불필요_참고.항목[116].unit": "\"틱\"",
+    "수정_불필요_참고.항목[116].source": "\"config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:synthetic_cost_models.slippage_ticks_per_leg\"",
+    "수정_불필요_참고.항목[117].id": "\"S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-912\"",
+    "수정_불필요_참고.항목[117].value": "0.05",
+    "수정_불필요_참고.항목[117].unit": "\"틱\"",
+    "수정_불필요_참고.항목[117].source": "\"config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:synthetic_cost_models.tick_size\"",
+    "수정_불필요_참고.항목[118].id": "\"S2-OBSERVED-SPREAD-QUANTILE-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-917\"",
+    "수정_불필요_참고.항목[118].value": "0.95",
+    "수정_불필요_참고.항목[118].unit": "\"값\"",
+    "수정_불필요_참고.항목[118].source": "\"config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:market_calibration.observed_spread_quantile\"",
+    "수정_불필요_참고.항목[119].id": "\"S2-VALIDATION-MAX-SPREAD-RULE-SYNTHETIC-SCENARIO-PROFILE-TRAILING-PATH-TEST-V4-918\"",
+    "수정_불필요_참고.항목[119].value": "\"SAME_DATASET_SPREAD_P95_PLUS_ONE_TICK\"",
+    "수정_불필요_참고.항목[119].unit": "\"값\"",
+    "수정_불필요_참고.항목[119].source": "\"config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:market_calibration.validation_max_spread_rule\"",
+    "수정_불필요_참고.항목[120].id": "\"S2-ACTIVATION-RATIO\"",
+    "수정_불필요_참고.항목[120].value": "0.4",
+    "수정_불필요_참고.항목[120].unit": "\"비율\"",
+    "수정_불필요_참고.항목[120].source": "\"config/validation_only/track2/synthetic_scenario_profile.trailing_path_test.v4.json:trailing_path_test.activation_ratio\"",
+    "수정_불필요_참고.항목[121].id": "\"S2-FEE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-V1-935\"",
+    "수정_불필요_참고.항목[121].value": "\"SYNTHETIC_FLAT_FEE_1000KRW_PER_LEG_v1\"",
+    "수정_불필요_참고.항목[121].unit": "\"값\"",
+    "수정_불필요_참고.항목[121].source": "\"config/validation_only/track2/synthetic_scenario_profile.v1.json:risk_limits.fee_model_version\"",
+    "수정_불필요_참고.항목[122].id": "\"S2-SLIPPAGE-MODEL-VERSION-SYNTHETIC-SCENARIO-PROFILE-V1-936\"",
+    "수정_불필요_참고.항목[122].value": "\"SYNTHETIC_ONE_TICK_0.05_v1\"",
+    "수정_불필요_참고.항목[122].unit": "\"값\"",
+    "수정_불필요_참고.항목[122].source": "\"config/validation_only/track2/synthetic_scenario_profile.v1.json:risk_limits.slippage_model_version\"",
+    "수정_불필요_참고.항목[123].id": "\"S2-MAX-QUOTE-AGE-SECONDS-SYNTHETIC-SCENARIO-PROFILE-V1-938\"",
+    "수정_불필요_참고.항목[123].value": "5",
+    "수정_불필요_참고.항목[123].unit": "\"초\"",
+    "수정_불필요_참고.항목[123].source": "\"config/validation_only/track2/synthetic_scenario_profile.v1.json:U16_quote_policy.max_quote_age_seconds\"",
+    "수정_불필요_참고.항목[124].id": "\"S2-MAX-SPREAD-SYNTHETIC-SCENARIO-PROFILE-V1-939\"",
+    "수정_불필요_참고.항목[124].value": "0.2",
+    "수정_불필요_참고.항목[124].unit": "\"값\"",
+    "수정_불필요_참고.항목[124].source": "\"config/validation_only/track2/synthetic_scenario_profile.v1.json:U16_quote_policy.max_spread\"",
+    "수정_불필요_참고.항목[125].id": "\"S2-MAX-AGE-SECONDS-SYNTHETIC-SCENARIO-PROFILE-V1-949\"",
+    "수정_불필요_참고.항목[125].value": "5",
+    "수정_불필요_참고.항목[125].unit": "\"초\"",
+    "수정_불필요_참고.항목[125].source": "\"config/validation_only/track2/synthetic_scenario_profile.v1.json:U21_quote_policy.max_age_seconds\"",
+    "수정_불필요_참고.항목[126].id": "\"S2-MAX-SPREAD-SYNTHETIC-SCENARIO-PROFILE-V1-950\"",
+    "수정_불필요_참고.항목[126].value": "0.2",
+    "수정_불필요_참고.항목[126].unit": "\"값\"",
+    "수정_불필요_참고.항목[126].source": "\"config/validation_only/track2/synthetic_scenario_profile.v1.json:U21_quote_policy.max_spread\"",
+    "수정_불필요_참고.항목[127].id": "\"S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-V1-951\"",
+    "수정_불필요_참고.항목[127].value": "0.05",
+    "수정_불필요_참고.항목[127].unit": "\"틱\"",
+    "수정_불필요_참고.항목[127].source": "\"config/validation_only/track2/synthetic_scenario_profile.v1.json:U21_quote_policy.tick_size\"",
+    "수정_불필요_참고.항목[128].id": "\"S2-FEE-KRW-PER-LEG-SYNTHETIC-SCENARIO-PROFILE-V1-952\"",
+    "수정_불필요_참고.항목[128].value": "1000",
+    "수정_불필요_참고.항목[128].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[128].source": "\"config/validation_only/track2/synthetic_scenario_profile.v1.json:synthetic_cost_models.fee_krw_per_leg\"",
+    "수정_불필요_참고.항목[129].id": "\"S2-SLIPPAGE-TICKS-PER-LEG-SYNTHETIC-SCENARIO-PROFILE-V1-953\"",
+    "수정_불필요_참고.항목[129].value": "1",
+    "수정_불필요_참고.항목[129].unit": "\"틱\"",
+    "수정_불필요_참고.항목[129].source": "\"config/validation_only/track2/synthetic_scenario_profile.v1.json:synthetic_cost_models.slippage_ticks_per_leg\"",
+    "수정_불필요_참고.항목[130].id": "\"S2-TICK-SIZE-SYNTHETIC-SCENARIO-PROFILE-V1-954\"",
+    "수정_불필요_참고.항목[130].value": "0.05",
+    "수정_불필요_참고.항목[130].unit": "\"틱\"",
+    "수정_불필요_참고.항목[130].source": "\"config/validation_only/track2/synthetic_scenario_profile.v1.json:synthetic_cost_models.tick_size\"",
+    "수정_불필요_참고.항목[131].id": "\"S9-LIVE-API-ALLOWED\"",
+    "수정_불필요_참고.항목[131].value": "false",
+    "수정_불필요_참고.항목[131].unit": "\"값\"",
+    "수정_불필요_참고.항목[131].source": "\"config/validation_only/track9_independent_synthetic_contract_profile.json:live_api_allowed\"",
+    "수정_불필요_참고.항목[132].id": "\"S9-CONTRACT-MULTIPLIER\"",
+    "수정_불필요_참고.항목[132].value": "100000",
+    "수정_불필요_참고.항목[132].unit": "\"승수\"",
+    "수정_불필요_참고.항목[132].source": "\"config/validation_only/track9_independent_synthetic_contract_profile.json:contract_multiplier\"",
+    "수정_불필요_참고.항목[133].id": "\"GLOBAL-ACCOUNT-MARGIN-RATIO\"",
+    "수정_불필요_참고.항목[133].value": "0",
+    "수정_불필요_참고.항목[133].unit": "\"비율\"",
+    "수정_불필요_참고.항목[133].source": "\"core/risk/risk_sensor.py:account_margin_ratio\"",
+    "수정_불필요_참고.항목[134].id": "\"S2-MAX-AGE-SECONDS-TRACK2-U21-QUOTE-POLICY-972\"",
+    "수정_불필요_참고.항목[134].value": "null",
+    "수정_불필요_참고.항목[134].unit": "\"초\"",
+    "수정_불필요_참고.항목[134].source": "\"core/risk/track2_u21_quote_policy.py:max_age_seconds\"",
+    "수정_불필요_참고.항목[135].id": "\"S2-MAX-SPREAD-TRACK2-U21-QUOTE-POLICY-973\"",
+    "수정_불필요_참고.항목[135].value": "null",
+    "수정_불필요_참고.항목[135].unit": "\"값\"",
+    "수정_불필요_참고.항목[135].source": "\"core/risk/track2_u21_quote_policy.py:max_spread\"",
+    "수정_불필요_참고.항목[136].id": "\"S2-MAX-QUOTE-AGE-SECONDS-TRACK2-U16-REPAIR-LIFECYCLE-991\"",
+    "수정_불필요_참고.항목[136].value": "null",
+    "수정_불필요_참고.항목[136].unit": "\"초\"",
+    "수정_불필요_참고.항목[136].source": "\"core/strategy/track2_u16_repair_lifecycle.py:max_quote_age_seconds\"",
+    "수정_불필요_참고.항목[137].id": "\"S2-MAX-SPREAD-TRACK2-U16-REPAIR-LIFECYCLE-992\"",
+    "수정_불필요_참고.항목[137].value": "null",
+    "수정_불필요_참고.항목[137].unit": "\"값\"",
+    "수정_불필요_참고.항목[137].source": "\"core/strategy/track2_u16_repair_lifecycle.py:max_spread\"",
+    "수정_불필요_참고.항목[138].id": "\"GLOBAL-EXCHANGE-RATE\"",
+    "수정_불필요_참고.항목[138].value": "0.00012654",
+    "수정_불필요_참고.항목[138].unit": "\"값\"",
+    "수정_불필요_참고.항목[138].source": "\"environments/high_speed/validation_only_option_fee_model.py:EXCHANGE_RATE\"",
+    "수정_불필요_참고.항목[139].id": "\"GLOBAL-LOW-PRICE-THRESHOLD\"",
+    "수정_불필요_참고.항목[139].value": "0.42",
+    "수정_불필요_참고.항목[139].unit": "\"값\"",
+    "수정_불필요_참고.항목[139].source": "\"environments/high_speed/validation_only_option_fee_model.py:LOW_PRICE_THRESHOLD\"",
+    "수정_불필요_참고.항목[140].id": "\"GLOBAL-HIGH-PRICE-THRESHOLD\"",
+    "수정_불필요_참고.항목[140].value": "2.47",
+    "수정_불필요_참고.항목[140].unit": "\"값\"",
+    "수정_불필요_참고.항목[140].source": "\"environments/high_speed/validation_only_option_fee_model.py:HIGH_PRICE_THRESHOLD\"",
+    "수정_불필요_참고.항목[141].id": "\"GLOBAL-MAX-ACCOUNT-STALENESS-SECONDS\"",
+    "수정_불필요_참고.항목[141].value": "5",
+    "수정_불필요_참고.항목[141].unit": "\"초\"",
+    "수정_불필요_참고.항목[141].source": "\"environments/live/contracts.py:max_account_staleness_seconds\"",
+    "수정_불필요_참고.항목[142].id": "\"GLOBAL-ACCOUNT-AGE-SECONDS\"",
+    "수정_불필요_참고.항목[142].value": "null",
+    "수정_불필요_참고.항목[142].unit": "\"초\"",
+    "수정_불필요_참고.항목[142].source": "\"environments/live/safety_gate.py:account_age_seconds\"",
+    "수정_불필요_참고.항목[143].id": "\"GLOBAL-SLIPPAGE-MULTIPLIER\"",
+    "수정_불필요_참고.항목[143].value": "1",
+    "수정_불필요_참고.항목[143].unit": "\"승수\"",
+    "수정_불필요_참고.항목[143].source": "\"environments/virtual/market/config.py:slippage_multiplier\"",
+    "수정_불필요_참고.항목[144].id": "\"GLOBAL-FEE-RATE-MULTIPLIER\"",
+    "수정_불필요_참고.항목[144].value": "1",
+    "수정_불필요_참고.항목[144].unit": "\"승수\"",
+    "수정_불필요_참고.항목[144].source": "\"environments/virtual/market/config.py:fee_rate_multiplier\"",
+    "수정_불필요_참고.항목[145].id": "\"GLOBAL-LATENCY-MS\"",
+    "수정_불필요_참고.항목[145].value": "50",
+    "수정_불필요_참고.항목[145].unit": "\"값\"",
+    "수정_불필요_참고.항목[145].source": "\"environments/virtual/market/config.py:latency_ms\"",
+    "수정_불필요_참고.항목[146].id": "\"GLOBAL-FUTURES-BASIS-POINTS\"",
+    "수정_불필요_참고.항목[146].value": "0",
+    "수정_불필요_참고.항목[146].unit": "\"포인트\"",
+    "수정_불필요_참고.항목[146].source": "\"environments/virtual/market/config.py:futures_basis_points\"",
+    "수정_불필요_참고.항목[147].id": "\"GLOBAL-OPTION-QUOTE-QTY\"",
+    "수정_불필요_참고.항목[147].value": "100",
+    "수정_불필요_참고.항목[147].unit": "\"계약\"",
+    "수정_불필요_참고.항목[147].source": "\"environments/virtual/market/config.py:option_quote_qty\"",
+    "수정_불필요_참고.항목[148].id": "\"GLOBAL-SLIPPAGE-MULTIPLIER-CONFIG-1045\"",
+    "수정_불필요_참고.항목[148].value": "1",
+    "수정_불필요_참고.항목[148].unit": "\"승수\"",
+    "수정_불필요_참고.항목[148].source": "\"environments/virtual/market/reference_vms_market/config.py:slippage_multiplier\"",
+    "수정_불필요_참고.항목[149].id": "\"GLOBAL-FEE-RATE-MULTIPLIER-CONFIG-1046\"",
+    "수정_불필요_참고.항목[149].value": "1",
+    "수정_불필요_참고.항목[149].unit": "\"승수\"",
+    "수정_불필요_참고.항목[149].source": "\"environments/virtual/market/reference_vms_market/config.py:fee_rate_multiplier\"",
+    "수정_불필요_참고.항목[150].id": "\"GLOBAL-LATENCY-MS-CONFIG-1047\"",
+    "수정_불필요_참고.항목[150].value": "50",
+    "수정_불필요_참고.항목[150].unit": "\"값\"",
+    "수정_불필요_참고.항목[150].source": "\"environments/virtual/market/reference_vms_market/config.py:latency_ms\"",
+    "수정_불필요_참고.항목[151].id": "\"S3-BASE-ROUND-TRIP-COST-CODE\"",
+    "수정_불필요_참고.항목[151].value": "10000",
+    "수정_불필요_참고.항목[151].unit": "\"KRW\"",
+    "수정_불필요_참고.항목[151].source": "\"core/strategy/track3_statistical_arbitrage.py:base_round_trip_cost\"",
+    "수정_불필요_참고.항목[152].id": "\"GLOBAL-VIRTUAL-VOLATILITY-SCALE\"",
+    "수정_불필요_참고.항목[152].value": "1",
+    "수정_불필요_참고.항목[152].unit": "\"배수\"",
+    "수정_불필요_참고.항목[152].source": "\"environments/virtual/market/config.py:volatility_scale\"",
+    "수정_불필요_참고.항목[153].id": "\"GLOBAL-VIRTUAL-GAP-PCT\"",
+    "수정_불필요_참고.항목[153].value": "0",
+    "수정_불필요_참고.항목[153].unit": "\"비율\"",
+    "수정_불필요_참고.항목[153].source": "\"environments/virtual/market/config.py:gap_pct\"",
+    "수정_불필요_참고.항목[154].id": "\"GLOBAL-VIRTUAL-BASE-SPREAD\"",
+    "수정_불필요_참고.항목[154].value": "0.05",
+    "수정_불필요_참고.항목[154].unit": "\"포인트\"",
+    "수정_불필요_참고.항목[154].source": "\"environments/virtual/market/config.py:base_spread\"",
+    "수정_불필요_참고.항목[155].id": "\"GLOBAL-VIRTUAL-INITIAL-SPOT-PRICE\"",
+    "수정_불필요_참고.항목[155].value": "350",
+    "수정_불필요_참고.항목[155].unit": "\"포인트\"",
+    "수정_불필요_참고.항목[155].source": "\"environments/virtual/market/simulator_runtime.py:initial_spot_price\"",
+    "수정_불필요_참고.항목[156].id": "\"GLOBAL-VIRTUAL-OPTION-PRICE-FLOOR\"",
+    "수정_불필요_참고.항목[156].value": "0.01",
+    "수정_불필요_참고.항목[156].unit": "\"포인트\"",
+    "수정_불필요_참고.항목[156].source": "\"environments/virtual/market/simulator_runtime.py:option_price_floor\"",
+    "수정_불필요_참고.항목[157].id": "\"GLOBAL-VIRTUAL-EXPIRY-YEAR-FRACTION-FLOOR\"",
+    "수정_불필요_참고.항목[157].value": "\"1.0 / 365.0\"",
+    "수정_불필요_참고.항목[157].unit": "\"연 비율\"",
+    "수정_불필요_참고.항목[157].source": "\"environments/virtual/market/simulator_runtime.py:expiry_year_fraction_floor\"",
+    "수정_불필요_참고.항목[158].id": "\"GLOBAL-VIRTUAL-SECONDS-PER-YEAR\"",
+    "수정_불필요_참고.항목[158].value": "31536000",
+    "수정_불필요_참고.항목[158].unit": "\"초\"",
+    "수정_불필요_참고.항목[158].source": "\"environments/virtual/market/simulator_runtime.py:seconds_per_year\"",
+    "수정_불필요_참고.항목[159].id": "\"GLOBAL-VIRTUAL-IV-FLOOR\"",
+    "수정_불필요_참고.항목[159].value": "0.05",
+    "수정_불필요_참고.항목[159].unit": "\"IV 비율\"",
+    "수정_불필요_참고.항목[159].source": "\"environments/virtual/market/simulator_runtime.py:iv_floor\"",
+    "수정_불필요_참고.항목[160].id": "\"GLOBAL-VIRTUAL-IV-BASE\"",
+    "수정_불필요_참고.항목[160].value": "0.2",
+    "수정_불필요_참고.항목[160].unit": "\"IV 비율\"",
+    "수정_불필요_참고.항목[160].source": "\"environments/virtual/market/simulator_runtime.py:iv_base\"",
+    "수정_불필요_참고.항목[161].id": "\"GLOBAL-VIRTUAL-STRIKE-GRID\"",
+    "수정_불필요_참고.항목[161].value": "2.5",
+    "수정_불필요_참고.항목[161].unit": "\"포인트\"",
+    "수정_불필요_참고.항목[161].source": "\"environments/virtual/market/simulator_runtime.py:strike_grid_points\"",
+    "수정_불필요_참고.항목[162].id": "\"GLOBAL-VIRTUAL-STRIKE-OFFSETS\"",
+    "수정_불필요_참고.항목[162].value": "\"(-15.0, 0.0, 15.0)\"",
+    "수정_불필요_참고.항목[162].unit": "\"포인트\"",
+    "수정_불필요_참고.항목[162].source": "\"environments/virtual/market/simulator_runtime.py:strike_offsets_points\"",
+    "수정_불필요_참고.항목[163].id": "\"GLOBAL-VIRTUAL-QUOTE-HALF-SPREAD\"",
+    "수정_불필요_참고.항목[163].value": "0.05",
+    "수정_불필요_참고.항목[163].unit": "\"포인트\"",
+    "수정_불필요_참고.항목[163].source": "\"environments/virtual/market/simulator_runtime.py:quote_half_spread_points\""
+  },
+  "overall_verdict": "NOT_READY_FOR_LIVE",
+  "source_labels": [
+    "REAL_PRESERVED",
+    "SYNTHETIC",
+    "SYNTHETIC_ACCOUNT",
+    "NOT_PROVIDED",
+    "MEASURE_LATER"
+  ],
+  "strategies": {
+    "S1": {
+      "synthetic_stage2": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=S1-bounded-existing-replay)",
+        "source_status": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+        "scope": "S1-bounded-existing-replay"
+      },
+      "synthetic_stage3": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=S1-relative-cost-sensitivity)",
+        "limitations": [
+          "BLOCKED_PARAMETER_STEP_UNDEFINED",
+          "MEASURE_LATER absolute fee/slippage/margin sensitivity"
+        ]
+      },
+      "synthetic_stage4": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+        "source_label": "SYNTHETIC_ACCOUNT",
+        "scope": "shared-ledger"
+      },
+      "real_preserved": {
+        "verdict": "BLOCKED_DATA_INSUFFICIENT",
+        "source_label": "REAL_PRESERVED",
+        "evidence_status": "UNVERIFIED"
+      },
+      "pnl_sample": {
+        "source_label": "SYNTHETIC",
+        "completed_round_trips": null,
+        "target_round_trips": 30,
+        "verdict": "PSB_UNVERIFIED",
+        "profitability_claim": false
+      },
+      "user_decision_status": "NO_NEW_DECISION_RECORDED",
+      "parameter_ids": [
+        "GLOBAL.CLOSE",
+        "GLOBAL.ENTRY_WINDOW_END",
+        "GLOBAL.LIMIT_CUTOFF",
+        "GLOBAL.MARKET_CUTOFF",
+        "GLOBAL.OPEN",
+        "GLOBAL.PENDING_CANCEL_END",
+        "GLOBAL.STABILIZATION_END",
+        "GLOBAL.capital_krw",
+        "GLOBAL.concurrent_risk_krw",
+        "GLOBAL.daily_loss_limit_ratio",
+        "GLOBAL.daily_risk_krw",
+        "GLOBAL.global_market_baseline_window",
+        "GLOBAL.global_market_circuit_breaker_move",
+        "GLOBAL.global_market_crash_move",
+        "GLOBAL.global_market_crash_vol_ratio",
+        "GLOBAL.global_market_flash_move_ratio",
+        "GLOBAL.global_market_high_vol_ratio",
+        "GLOBAL.global_market_minimum_return_window",
+        "GLOBAL.global_market_return_window",
+        "GLOBAL.global_market_stress_dd_scale",
+        "GLOBAL.global_market_stress_dd_weight",
+        "GLOBAL.global_market_stress_flash_weight",
+        "GLOBAL.global_market_stress_vol_scale",
+        "GLOBAL.global_market_stress_vol_weight",
+        "GLOBAL.max_concurrent_positions",
+        "GLOBAL.max_concurrent_risk_budget_krw",
+        "GLOBAL.max_concurrent_risk_ratio",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg__global_max_gross_premium_outlay_krw_option_hedge_risk_v1_69",
+        "GLOBAL.max_loss_krw__a13",
+        "GLOBAL.max_loss_krw__riskcfg",
+        "GLOBAL.max_margin_utilization_ratio__code",
+        "GLOBAL.max_margin_utilization_ratio__riskcfg",
+        "GLOBAL.max_order_qty",
+        "GLOBAL.max_total_loss_krw",
+        "GLOBAL.per_trade_risk_ratio",
+        "GLOBAL.weekly_loss_limit_ratio",
+        "GLOBAL.weekly_risk_krw"
+      ],
+      "evidence": [
+        {
+          "path": "tests/verification/test_q25_a8_r2_s1_base_strangle_e2e.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "3583d22eb2021f5203fbc07a3baabf57639e3c311c0fbd89d99455e7b7f31f5c",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.json",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c787f5db6dc997d7e855f5a3c89214fd071d3f5bf296ca9a3ea76138b26f2c38",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c278d58d144974e50814218d2b0fa097aa77ee1702e282e47a8a5ae10028cb34",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "6b217070dfec503e782e4bdca6d284ec154c4ba932150f0a814b1e225fe97d24",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "901b8756391bf98a2d72845fb9ee37339e37f57974f476ec5951c642606cb562",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ],
+      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+    },
+    "S2": {
+      "synthetic_stage2": {
+        "verdict": "BLOCKED_U17",
+        "source_status": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
+        "scope": null
+      },
+      "synthetic_stage3": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=S2-relative-cost-sensitivity)",
+        "limitations": [
+          "BLOCKED_PARAMETER_STEP_UNDEFINED",
+          "MEASURE_LATER absolute fee/slippage/margin sensitivity"
+        ]
+      },
+      "synthetic_stage4": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+        "source_label": "SYNTHETIC_ACCOUNT",
+        "scope": "shared-ledger"
+      },
+      "real_preserved": {
+        "verdict": "BLOCKED_U17",
+        "source_label": "REAL_PRESERVED",
+        "evidence_status": "UNVERIFIED"
+      },
+      "pnl_sample": {
+        "source_label": "SYNTHETIC",
+        "completed_round_trips": 1,
+        "target_round_trips": 30,
+        "verdict": "PSB_UNVERIFIED",
+        "profitability_claim": false
+      },
+      "user_decision_status": "NO_NEW_DECISION_RECORDED",
+      "parameter_ids": [
+        "GLOBAL.CLOSE",
+        "GLOBAL.ENTRY_WINDOW_END",
+        "GLOBAL.LIMIT_CUTOFF",
+        "GLOBAL.MARKET_CUTOFF",
+        "GLOBAL.OPEN",
+        "GLOBAL.PENDING_CANCEL_END",
+        "GLOBAL.STABILIZATION_END",
+        "GLOBAL.capital_krw",
+        "GLOBAL.concurrent_risk_krw",
+        "GLOBAL.daily_loss_limit_ratio",
+        "GLOBAL.daily_risk_krw",
+        "GLOBAL.global_market_baseline_window",
+        "GLOBAL.global_market_circuit_breaker_move",
+        "GLOBAL.global_market_crash_move",
+        "GLOBAL.global_market_crash_vol_ratio",
+        "GLOBAL.global_market_flash_move_ratio",
+        "GLOBAL.global_market_high_vol_ratio",
+        "GLOBAL.global_market_minimum_return_window",
+        "GLOBAL.global_market_return_window",
+        "GLOBAL.global_market_stress_dd_scale",
+        "GLOBAL.global_market_stress_dd_weight",
+        "GLOBAL.global_market_stress_flash_weight",
+        "GLOBAL.global_market_stress_vol_scale",
+        "GLOBAL.global_market_stress_vol_weight",
+        "GLOBAL.max_concurrent_positions",
+        "GLOBAL.max_concurrent_risk_budget_krw",
+        "GLOBAL.max_concurrent_risk_ratio",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg__global_max_gross_premium_outlay_krw_option_hedge_risk_v1_69",
+        "GLOBAL.max_loss_krw__a13",
+        "GLOBAL.max_loss_krw__riskcfg",
+        "GLOBAL.max_margin_utilization_ratio__code",
+        "GLOBAL.max_margin_utilization_ratio__riskcfg",
+        "GLOBAL.max_order_qty",
+        "GLOBAL.max_total_loss_krw",
+        "GLOBAL.per_trade_risk_ratio",
+        "GLOBAL.weekly_loss_limit_ratio",
+        "GLOBAL.weekly_risk_krw"
+      ],
+      "evidence": [
+        {
+          "path": "tests/verification/test_q25_a8_r9_s2_u18_stop_close_runtime_e2e.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "40c8f0ba3b728f09d914014b0dc488c8ee023317aff6f353f5a10943e9d417b6",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "tests/application/composition/test_validation_only_s2_quote_only_replay.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "2f251acc98f748fef4eb92e943db5619657377a91abfea67ee81a5d1e6810740",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.json",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c787f5db6dc997d7e855f5a3c89214fd071d3f5bf296ca9a3ea76138b26f2c38",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c278d58d144974e50814218d2b0fa097aa77ee1702e282e47a8a5ae10028cb34",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "6b217070dfec503e782e4bdca6d284ec154c4ba932150f0a814b1e225fe97d24",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "901b8756391bf98a2d72845fb9ee37339e37f57974f476ec5951c642606cb562",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ],
+      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+    },
+    "S3": {
+      "synthetic_stage2": {
+        "verdict": "OPEN_MISMATCH",
+        "source_status": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
+        "scope": null
+      },
+      "synthetic_stage3": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=S3-basis-and-cost-proxy-sensitivity)",
+        "limitations": [
+          "BLOCKED_PARAMETER_STEP_UNDEFINED",
+          "MEASURE_LATER absolute fee/slippage/margin sensitivity"
+        ]
+      },
+      "synthetic_stage4": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+        "source_label": "SYNTHETIC_ACCOUNT",
+        "scope": "shared-ledger"
+      },
+      "real_preserved": {
+        "verdict": "OPEN_MISMATCH",
+        "source_label": "REAL_PRESERVED",
+        "evidence_status": "UNVERIFIED"
+      },
+      "pnl_sample": {
+        "source_label": "SYNTHETIC",
+        "completed_round_trips": null,
+        "target_round_trips": 30,
+        "verdict": "PSB_UNVERIFIED",
+        "profitability_claim": false
+      },
+      "user_decision_status": "NO_NEW_DECISION_RECORDED",
+      "parameter_ids": [
+        "GLOBAL.CLOSE",
+        "GLOBAL.ENTRY_WINDOW_END",
+        "GLOBAL.LIMIT_CUTOFF",
+        "GLOBAL.MARKET_CUTOFF",
+        "GLOBAL.OPEN",
+        "GLOBAL.PENDING_CANCEL_END",
+        "GLOBAL.STABILIZATION_END",
+        "GLOBAL.capital_krw",
+        "GLOBAL.concurrent_risk_krw",
+        "GLOBAL.daily_loss_limit_ratio",
+        "GLOBAL.daily_risk_krw",
+        "GLOBAL.global_market_baseline_window",
+        "GLOBAL.global_market_circuit_breaker_move",
+        "GLOBAL.global_market_crash_move",
+        "GLOBAL.global_market_crash_vol_ratio",
+        "GLOBAL.global_market_flash_move_ratio",
+        "GLOBAL.global_market_high_vol_ratio",
+        "GLOBAL.global_market_minimum_return_window",
+        "GLOBAL.global_market_return_window",
+        "GLOBAL.global_market_stress_dd_scale",
+        "GLOBAL.global_market_stress_dd_weight",
+        "GLOBAL.global_market_stress_flash_weight",
+        "GLOBAL.global_market_stress_vol_scale",
+        "GLOBAL.global_market_stress_vol_weight",
+        "GLOBAL.max_concurrent_positions",
+        "GLOBAL.max_concurrent_risk_budget_krw",
+        "GLOBAL.max_concurrent_risk_ratio",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg__global_max_gross_premium_outlay_krw_option_hedge_risk_v1_69",
+        "GLOBAL.max_loss_krw__a13",
+        "GLOBAL.max_loss_krw__riskcfg",
+        "GLOBAL.max_margin_utilization_ratio__code",
+        "GLOBAL.max_margin_utilization_ratio__riskcfg",
+        "GLOBAL.max_order_qty",
+        "GLOBAL.max_total_loss_krw",
+        "GLOBAL.per_trade_risk_ratio",
+        "GLOBAL.weekly_loss_limit_ratio",
+        "GLOBAL.weekly_risk_krw"
+      ],
+      "evidence": [
+        {
+          "path": "tests/validation_only/test_s3_synthetic_basis_spread_model.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "ec0a4f10d58be95cf5f6d10df11a3f37b1d0ac4cfa4f6b1fae9aea4d1d60caf7",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "tests/validation_only/test_a14_s3_synthetic_pnl_cost_sensitivity.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "a263546c0ad7d68e75035a5d3bc24d6ae31d67ee2be067f0a2d9edb6614404d9",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.json",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c787f5db6dc997d7e855f5a3c89214fd071d3f5bf296ca9a3ea76138b26f2c38",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c278d58d144974e50814218d2b0fa097aa77ee1702e282e47a8a5ae10028cb34",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "6b217070dfec503e782e4bdca6d284ec154c4ba932150f0a814b1e225fe97d24",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "901b8756391bf98a2d72845fb9ee37339e37f57974f476ec5951c642606cb562",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ],
+      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+    },
+    "S4": {
+      "synthetic_stage2": {
+        "verdict": "PLUMBING_ONLY",
+        "source_status": "PARTIAL_ISOLATED_GREEKS_ONLY",
+        "scope": null
+      },
+      "synthetic_stage3": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=S4-isolated-Greeks-hedge-sensitivity)",
+        "limitations": [
+          "BLOCKED_PARAMETER_STEP_UNDEFINED",
+          "MEASURE_LATER absolute fee/slippage/margin sensitivity"
+        ]
+      },
+      "synthetic_stage4": {
+        "verdict": "PLUMBING_ONLY",
+        "source_label": "SYNTHETIC_ACCOUNT",
+        "scope": "isolated-only"
+      },
+      "real_preserved": {
+        "verdict": "BLOCKED_DATA_INSUFFICIENT",
+        "source_label": "REAL_PRESERVED",
+        "evidence_status": "UNVERIFIED"
+      },
+      "pnl_sample": {
+        "source_label": "SYNTHETIC",
+        "completed_round_trips": null,
+        "target_round_trips": 30,
+        "verdict": "PSB_UNVERIFIED",
+        "profitability_claim": false
+      },
+      "user_decision_status": "ISOLATED_SYNTHETIC_VALIDATION_ONLY",
+      "parameter_ids": [
+        "GLOBAL.CLOSE",
+        "GLOBAL.ENTRY_WINDOW_END",
+        "GLOBAL.LIMIT_CUTOFF",
+        "GLOBAL.MARKET_CUTOFF",
+        "GLOBAL.OPEN",
+        "GLOBAL.PENDING_CANCEL_END",
+        "GLOBAL.STABILIZATION_END",
+        "GLOBAL.capital_krw",
+        "GLOBAL.concurrent_risk_krw",
+        "GLOBAL.daily_loss_limit_ratio",
+        "GLOBAL.daily_risk_krw",
+        "GLOBAL.global_market_baseline_window",
+        "GLOBAL.global_market_circuit_breaker_move",
+        "GLOBAL.global_market_crash_move",
+        "GLOBAL.global_market_crash_vol_ratio",
+        "GLOBAL.global_market_flash_move_ratio",
+        "GLOBAL.global_market_high_vol_ratio",
+        "GLOBAL.global_market_minimum_return_window",
+        "GLOBAL.global_market_return_window",
+        "GLOBAL.global_market_stress_dd_scale",
+        "GLOBAL.global_market_stress_dd_weight",
+        "GLOBAL.global_market_stress_flash_weight",
+        "GLOBAL.global_market_stress_vol_scale",
+        "GLOBAL.global_market_stress_vol_weight",
+        "GLOBAL.max_concurrent_positions",
+        "GLOBAL.max_concurrent_risk_budget_krw",
+        "GLOBAL.max_concurrent_risk_ratio",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg__global_max_gross_premium_outlay_krw_option_hedge_risk_v1_69",
+        "GLOBAL.max_loss_krw__a13",
+        "GLOBAL.max_loss_krw__riskcfg",
+        "GLOBAL.max_margin_utilization_ratio__code",
+        "GLOBAL.max_margin_utilization_ratio__riskcfg",
+        "GLOBAL.max_order_qty",
+        "GLOBAL.max_total_loss_krw",
+        "GLOBAL.per_trade_risk_ratio",
+        "GLOBAL.weekly_loss_limit_ratio",
+        "GLOBAL.weekly_risk_krw"
+      ],
+      "evidence": [
+        {
+          "path": "tests/validation_only/test_a14_s4_greeks_hedge_pnl_sensitivity.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "923c08d5e88ef4cafd441d5a6b1c211ee65d92487803a07ffd689c8228115e60",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "tests/validation_only/test_a14_s4_greeks_hedge_pnl_sensitivity.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "923c08d5e88ef4cafd441d5a6b1c211ee65d92487803a07ffd689c8228115e60",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.json",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c787f5db6dc997d7e855f5a3c89214fd071d3f5bf296ca9a3ea76138b26f2c38",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c278d58d144974e50814218d2b0fa097aa77ee1702e282e47a8a5ae10028cb34",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "6b217070dfec503e782e4bdca6d284ec154c4ba932150f0a814b1e225fe97d24",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "901b8756391bf98a2d72845fb9ee37339e37f57974f476ec5951c642606cb562",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ],
+      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+    },
+    "S5": {
+      "synthetic_stage2": {
+        "verdict": "PLUMBING_ONLY",
+        "source_status": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
+        "scope": null
+      },
+      "synthetic_stage3": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=S5-user-approved-synthetic-policy-cost-boundaries)",
+        "limitations": [
+          "BLOCKED_PARAMETER_STEP_UNDEFINED",
+          "MEASURE_LATER absolute fee/slippage/margin sensitivity"
+        ]
+      },
+      "synthetic_stage4": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+        "source_label": "SYNTHETIC_ACCOUNT",
+        "scope": "shared-ledger"
+      },
+      "real_preserved": {
+        "verdict": "BLOCKED_DATA_INSUFFICIENT",
+        "source_label": "REAL_PRESERVED",
+        "evidence_status": "UNVERIFIED"
+      },
+      "pnl_sample": {
+        "source_label": "SYNTHETIC",
+        "completed_round_trips": null,
+        "target_round_trips": 30,
+        "verdict": "PSB_UNVERIFIED",
+        "profitability_claim": false
+      },
+      "user_decision_status": "D2_D8_SYNTHETIC_POLICY_APPROVED_ONLY",
+      "parameter_ids": [
+        "GLOBAL.CLOSE",
+        "GLOBAL.ENTRY_WINDOW_END",
+        "GLOBAL.LIMIT_CUTOFF",
+        "GLOBAL.MARKET_CUTOFF",
+        "GLOBAL.OPEN",
+        "GLOBAL.PENDING_CANCEL_END",
+        "GLOBAL.STABILIZATION_END",
+        "GLOBAL.capital_krw",
+        "GLOBAL.concurrent_risk_krw",
+        "GLOBAL.daily_loss_limit_ratio",
+        "GLOBAL.daily_risk_krw",
+        "GLOBAL.global_market_baseline_window",
+        "GLOBAL.global_market_circuit_breaker_move",
+        "GLOBAL.global_market_crash_move",
+        "GLOBAL.global_market_crash_vol_ratio",
+        "GLOBAL.global_market_flash_move_ratio",
+        "GLOBAL.global_market_high_vol_ratio",
+        "GLOBAL.global_market_minimum_return_window",
+        "GLOBAL.global_market_return_window",
+        "GLOBAL.global_market_stress_dd_scale",
+        "GLOBAL.global_market_stress_dd_weight",
+        "GLOBAL.global_market_stress_flash_weight",
+        "GLOBAL.global_market_stress_vol_scale",
+        "GLOBAL.global_market_stress_vol_weight",
+        "GLOBAL.max_concurrent_positions",
+        "GLOBAL.max_concurrent_risk_budget_krw",
+        "GLOBAL.max_concurrent_risk_ratio",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg__global_max_gross_premium_outlay_krw_option_hedge_risk_v1_69",
+        "GLOBAL.max_loss_krw__a13",
+        "GLOBAL.max_loss_krw__riskcfg",
+        "GLOBAL.max_margin_utilization_ratio__code",
+        "GLOBAL.max_margin_utilization_ratio__riskcfg",
+        "GLOBAL.max_order_qty",
+        "GLOBAL.max_total_loss_krw",
+        "GLOBAL.per_trade_risk_ratio",
+        "GLOBAL.weekly_loss_limit_ratio",
+        "GLOBAL.weekly_risk_krw"
+      ],
+      "evidence": [
+        {
+          "path": "tests/validation_only/test_a14_s5_d2_d8_assumed_boundaries.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "0b5aa99931b69b3e48812f3b08fd2203d8e58ed7ebadc3d9130722ae3e531a73",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "tests/validation_only/test_a14_s5_d2_d8_assumed_boundaries.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "0b5aa99931b69b3e48812f3b08fd2203d8e58ed7ebadc3d9130722ae3e531a73",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.json",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c787f5db6dc997d7e855f5a3c89214fd071d3f5bf296ca9a3ea76138b26f2c38",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c278d58d144974e50814218d2b0fa097aa77ee1702e282e47a8a5ae10028cb34",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "6b217070dfec503e782e4bdca6d284ec154c4ba932150f0a814b1e225fe97d24",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "901b8756391bf98a2d72845fb9ee37339e37f57974f476ec5951c642606cb562",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ],
+      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+    },
+    "S6": {
+      "synthetic_stage2": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=S6-bounded-replay)",
+        "source_status": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+        "scope": "S6-bounded-replay"
+      },
+      "synthetic_stage3": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=S6-risk-regime-and-reserve-sensitivity)",
+        "limitations": [
+          "BLOCKED_PARAMETER_STEP_UNDEFINED",
+          "MEASURE_LATER absolute fee/slippage/margin sensitivity"
+        ]
+      },
+      "synthetic_stage4": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+        "source_label": "SYNTHETIC_ACCOUNT",
+        "scope": "shared-ledger"
+      },
+      "real_preserved": {
+        "verdict": "BLOCKED_DATA_INSUFFICIENT",
+        "source_label": "REAL_PRESERVED",
+        "evidence_status": "UNVERIFIED"
+      },
+      "pnl_sample": {
+        "source_label": "SYNTHETIC",
+        "completed_round_trips": null,
+        "target_round_trips": 30,
+        "verdict": "PSB_UNVERIFIED",
+        "profitability_claim": false
+      },
+      "user_decision_status": "NO_NEW_DECISION_RECORDED",
+      "parameter_ids": [
+        "GLOBAL.CLOSE",
+        "GLOBAL.ENTRY_WINDOW_END",
+        "GLOBAL.LIMIT_CUTOFF",
+        "GLOBAL.MARKET_CUTOFF",
+        "GLOBAL.OPEN",
+        "GLOBAL.PENDING_CANCEL_END",
+        "GLOBAL.STABILIZATION_END",
+        "GLOBAL.capital_krw",
+        "GLOBAL.concurrent_risk_krw",
+        "GLOBAL.daily_loss_limit_ratio",
+        "GLOBAL.daily_risk_krw",
+        "GLOBAL.global_market_baseline_window",
+        "GLOBAL.global_market_circuit_breaker_move",
+        "GLOBAL.global_market_crash_move",
+        "GLOBAL.global_market_crash_vol_ratio",
+        "GLOBAL.global_market_flash_move_ratio",
+        "GLOBAL.global_market_high_vol_ratio",
+        "GLOBAL.global_market_minimum_return_window",
+        "GLOBAL.global_market_return_window",
+        "GLOBAL.global_market_stress_dd_scale",
+        "GLOBAL.global_market_stress_dd_weight",
+        "GLOBAL.global_market_stress_flash_weight",
+        "GLOBAL.global_market_stress_vol_scale",
+        "GLOBAL.global_market_stress_vol_weight",
+        "GLOBAL.max_concurrent_positions",
+        "GLOBAL.max_concurrent_risk_budget_krw",
+        "GLOBAL.max_concurrent_risk_ratio",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg__global_max_gross_premium_outlay_krw_option_hedge_risk_v1_69",
+        "GLOBAL.max_loss_krw__a13",
+        "GLOBAL.max_loss_krw__riskcfg",
+        "GLOBAL.max_margin_utilization_ratio__code",
+        "GLOBAL.max_margin_utilization_ratio__riskcfg",
+        "GLOBAL.max_order_qty",
+        "GLOBAL.max_total_loss_krw",
+        "GLOBAL.per_trade_risk_ratio",
+        "GLOBAL.weekly_loss_limit_ratio",
+        "GLOBAL.weekly_risk_krw"
+      ],
+      "evidence": [
+        {
+          "path": "tests/environments/high_speed/test_a10_s6_s9_strategy_risk_profile_calibration.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "a3b9b0117247f352a5b05ca5833c05138d04e43070323c7bd48b3d87be94cd79",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "tests/environments/high_speed/test_a10_s6_s9_strategy_risk_market_regime_stress_20261204.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "062734f517c77d8a04855f8a9c796185ccf89add2ff63dd4a35aee846a6bf2e2",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.json",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c787f5db6dc997d7e855f5a3c89214fd071d3f5bf296ca9a3ea76138b26f2c38",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c278d58d144974e50814218d2b0fa097aa77ee1702e282e47a8a5ae10028cb34",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "6b217070dfec503e782e4bdca6d284ec154c4ba932150f0a814b1e225fe97d24",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "901b8756391bf98a2d72845fb9ee37339e37f57974f476ec5951c642606cb562",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ],
+      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+    },
+    "S7": {
+      "synthetic_stage2": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=S7-bounded-natural-signal-replay)",
+        "source_status": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+        "scope": "S7-bounded-natural-signal-replay"
+      },
+      "synthetic_stage3": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=S7-relative-cost-sensitivity)",
+        "limitations": [
+          "BLOCKED_PARAMETER_STEP_UNDEFINED",
+          "MEASURE_LATER absolute fee/slippage/margin sensitivity"
+        ]
+      },
+      "synthetic_stage4": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+        "source_label": "SYNTHETIC_ACCOUNT",
+        "scope": "shared-ledger"
+      },
+      "real_preserved": {
+        "verdict": "BLOCKED_DATA_INSUFFICIENT",
+        "source_label": "REAL_PRESERVED",
+        "evidence_status": "UNVERIFIED"
+      },
+      "pnl_sample": {
+        "source_label": "SYNTHETIC",
+        "completed_round_trips": null,
+        "target_round_trips": 30,
+        "verdict": "PSB_UNVERIFIED",
+        "profitability_claim": false
+      },
+      "user_decision_status": "NO_NEW_DECISION_RECORDED",
+      "parameter_ids": [
+        "GLOBAL.CLOSE",
+        "GLOBAL.ENTRY_WINDOW_END",
+        "GLOBAL.LIMIT_CUTOFF",
+        "GLOBAL.MARKET_CUTOFF",
+        "GLOBAL.OPEN",
+        "GLOBAL.PENDING_CANCEL_END",
+        "GLOBAL.STABILIZATION_END",
+        "GLOBAL.capital_krw",
+        "GLOBAL.concurrent_risk_krw",
+        "GLOBAL.daily_loss_limit_ratio",
+        "GLOBAL.daily_risk_krw",
+        "GLOBAL.global_market_baseline_window",
+        "GLOBAL.global_market_circuit_breaker_move",
+        "GLOBAL.global_market_crash_move",
+        "GLOBAL.global_market_crash_vol_ratio",
+        "GLOBAL.global_market_flash_move_ratio",
+        "GLOBAL.global_market_high_vol_ratio",
+        "GLOBAL.global_market_minimum_return_window",
+        "GLOBAL.global_market_return_window",
+        "GLOBAL.global_market_stress_dd_scale",
+        "GLOBAL.global_market_stress_dd_weight",
+        "GLOBAL.global_market_stress_flash_weight",
+        "GLOBAL.global_market_stress_vol_scale",
+        "GLOBAL.global_market_stress_vol_weight",
+        "GLOBAL.max_concurrent_positions",
+        "GLOBAL.max_concurrent_risk_budget_krw",
+        "GLOBAL.max_concurrent_risk_ratio",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg__global_max_gross_premium_outlay_krw_option_hedge_risk_v1_69",
+        "GLOBAL.max_loss_krw__a13",
+        "GLOBAL.max_loss_krw__riskcfg",
+        "GLOBAL.max_margin_utilization_ratio__code",
+        "GLOBAL.max_margin_utilization_ratio__riskcfg",
+        "GLOBAL.max_order_qty",
+        "GLOBAL.max_total_loss_krw",
+        "GLOBAL.per_trade_risk_ratio",
+        "GLOBAL.weekly_loss_limit_ratio",
+        "GLOBAL.weekly_risk_krw"
+      ],
+      "evidence": [
+        {
+          "path": "tests/environments/high_speed/test_s7_validation_only_runtime_adapter.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "d8ab9549e09e4869dd9925b9ff4a766d77164718258fbdcfa9a97bacaf7b72cb",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.json",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c787f5db6dc997d7e855f5a3c89214fd071d3f5bf296ca9a3ea76138b26f2c38",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c278d58d144974e50814218d2b0fa097aa77ee1702e282e47a8a5ae10028cb34",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "6b217070dfec503e782e4bdca6d284ec154c4ba932150f0a814b1e225fe97d24",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "901b8756391bf98a2d72845fb9ee37339e37f57974f476ec5951c642606cb562",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ],
+      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+    },
+    "S8": {
+      "synthetic_stage2": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=S8-bounded-natural-signal-replay)",
+        "source_status": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+        "scope": "S8-bounded-natural-signal-replay"
+      },
+      "synthetic_stage3": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=S8-relative-cost-sensitivity)",
+        "limitations": [
+          "BLOCKED_PARAMETER_STEP_UNDEFINED",
+          "MEASURE_LATER absolute fee/slippage/margin sensitivity"
+        ]
+      },
+      "synthetic_stage4": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+        "source_label": "SYNTHETIC_ACCOUNT",
+        "scope": "shared-ledger"
+      },
+      "real_preserved": {
+        "verdict": "BLOCKED_DATA_INSUFFICIENT",
+        "source_label": "REAL_PRESERVED",
+        "evidence_status": "UNVERIFIED"
+      },
+      "pnl_sample": {
+        "source_label": "SYNTHETIC",
+        "completed_round_trips": null,
+        "target_round_trips": 30,
+        "verdict": "PSB_UNVERIFIED",
+        "profitability_claim": false
+      },
+      "user_decision_status": "NO_NEW_DECISION_RECORDED",
+      "parameter_ids": [
+        "GLOBAL.CLOSE",
+        "GLOBAL.ENTRY_WINDOW_END",
+        "GLOBAL.LIMIT_CUTOFF",
+        "GLOBAL.MARKET_CUTOFF",
+        "GLOBAL.OPEN",
+        "GLOBAL.PENDING_CANCEL_END",
+        "GLOBAL.STABILIZATION_END",
+        "GLOBAL.capital_krw",
+        "GLOBAL.concurrent_risk_krw",
+        "GLOBAL.daily_loss_limit_ratio",
+        "GLOBAL.daily_risk_krw",
+        "GLOBAL.global_market_baseline_window",
+        "GLOBAL.global_market_circuit_breaker_move",
+        "GLOBAL.global_market_crash_move",
+        "GLOBAL.global_market_crash_vol_ratio",
+        "GLOBAL.global_market_flash_move_ratio",
+        "GLOBAL.global_market_high_vol_ratio",
+        "GLOBAL.global_market_minimum_return_window",
+        "GLOBAL.global_market_return_window",
+        "GLOBAL.global_market_stress_dd_scale",
+        "GLOBAL.global_market_stress_dd_weight",
+        "GLOBAL.global_market_stress_flash_weight",
+        "GLOBAL.global_market_stress_vol_scale",
+        "GLOBAL.global_market_stress_vol_weight",
+        "GLOBAL.max_concurrent_positions",
+        "GLOBAL.max_concurrent_risk_budget_krw",
+        "GLOBAL.max_concurrent_risk_ratio",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg__global_max_gross_premium_outlay_krw_option_hedge_risk_v1_69",
+        "GLOBAL.max_loss_krw__a13",
+        "GLOBAL.max_loss_krw__riskcfg",
+        "GLOBAL.max_margin_utilization_ratio__code",
+        "GLOBAL.max_margin_utilization_ratio__riskcfg",
+        "GLOBAL.max_order_qty",
+        "GLOBAL.max_total_loss_krw",
+        "GLOBAL.per_trade_risk_ratio",
+        "GLOBAL.weekly_loss_limit_ratio",
+        "GLOBAL.weekly_risk_krw"
+      ],
+      "evidence": [
+        {
+          "path": "tests/environments/high_speed/test_validation_only_s8_runtime_adapter.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "f3954899e6acc7606f7633a6bc8f282a57a57ffdc1d66f691fba3b8485160ee5",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.json",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c787f5db6dc997d7e855f5a3c89214fd071d3f5bf296ca9a3ea76138b26f2c38",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c278d58d144974e50814218d2b0fa097aa77ee1702e282e47a8a5ae10028cb34",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "6b217070dfec503e782e4bdca6d284ec154c4ba932150f0a814b1e225fe97d24",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "901b8756391bf98a2d72845fb9ee37339e37f57974f476ec5951c642606cb562",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ],
+      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+    },
+    "S9": {
+      "synthetic_stage2": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=S9-bounded-branch-replay)",
+        "source_status": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+        "scope": "S9-bounded-branch-replay"
+      },
+      "synthetic_stage3": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=S9-risk-regime-and-reserve-sensitivity)",
+        "limitations": [
+          "BLOCKED_PARAMETER_STEP_UNDEFINED",
+          "MEASURE_LATER absolute fee/slippage/margin sensitivity"
+        ]
+      },
+      "synthetic_stage4": {
+        "verdict": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+        "source_label": "SYNTHETIC_ACCOUNT",
+        "scope": "shared-ledger"
+      },
+      "real_preserved": {
+        "verdict": "BLOCKED_DATA_INSUFFICIENT",
+        "source_label": "REAL_PRESERVED",
+        "evidence_status": "UNVERIFIED"
+      },
+      "pnl_sample": {
+        "source_label": "SYNTHETIC",
+        "completed_round_trips": null,
+        "target_round_trips": 30,
+        "verdict": "PSB_UNVERIFIED",
+        "profitability_claim": false
+      },
+      "user_decision_status": "OPERATIONAL_POLICY_DECISION_PENDING",
+      "parameter_ids": [
+        "GLOBAL.CLOSE",
+        "GLOBAL.ENTRY_WINDOW_END",
+        "GLOBAL.LIMIT_CUTOFF",
+        "GLOBAL.MARKET_CUTOFF",
+        "GLOBAL.OPEN",
+        "GLOBAL.PENDING_CANCEL_END",
+        "GLOBAL.STABILIZATION_END",
+        "GLOBAL.capital_krw",
+        "GLOBAL.concurrent_risk_krw",
+        "GLOBAL.daily_loss_limit_ratio",
+        "GLOBAL.daily_risk_krw",
+        "GLOBAL.global_market_baseline_window",
+        "GLOBAL.global_market_circuit_breaker_move",
+        "GLOBAL.global_market_crash_move",
+        "GLOBAL.global_market_crash_vol_ratio",
+        "GLOBAL.global_market_flash_move_ratio",
+        "GLOBAL.global_market_high_vol_ratio",
+        "GLOBAL.global_market_minimum_return_window",
+        "GLOBAL.global_market_return_window",
+        "GLOBAL.global_market_stress_dd_scale",
+        "GLOBAL.global_market_stress_dd_weight",
+        "GLOBAL.global_market_stress_flash_weight",
+        "GLOBAL.global_market_stress_vol_scale",
+        "GLOBAL.global_market_stress_vol_weight",
+        "GLOBAL.max_concurrent_positions",
+        "GLOBAL.max_concurrent_risk_budget_krw",
+        "GLOBAL.max_concurrent_risk_ratio",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg",
+        "GLOBAL.max_gross_premium_outlay_krw__riskcfg__global_max_gross_premium_outlay_krw_option_hedge_risk_v1_69",
+        "GLOBAL.max_loss_krw__a13",
+        "GLOBAL.max_loss_krw__riskcfg",
+        "GLOBAL.max_margin_utilization_ratio__code",
+        "GLOBAL.max_margin_utilization_ratio__riskcfg",
+        "GLOBAL.max_order_qty",
+        "GLOBAL.max_total_loss_krw",
+        "GLOBAL.per_trade_risk_ratio",
+        "GLOBAL.weekly_loss_limit_ratio",
+        "GLOBAL.weekly_risk_krw"
+      ],
+      "evidence": [
+        {
+          "path": "tests/application/composition/test_s9_fee_inclusive_natural_runtime_e2e.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "1f1f4e276ceb371188f0bc4119213d5e20bc2a6621ad87c4a6c8a1d1907274ae",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "tests/environments/high_speed/test_a10_s6_s9_strategy_risk_market_regime_stress_20261204.py",
+          "kind": "test",
+          "exists": true,
+          "sha256": "062734f517c77d8a04855f8a9c796185ccf89add2ff63dd4a35aee846a6bf2e2",
+          "run_head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "VERIFIED"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.json",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c787f5db6dc997d7e855f5a3c89214fd071d3f5bf296ca9a3ea76138b26f2c38",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "c278d58d144974e50814218d2b0fa097aa77ee1702e282e47a8a5ae10028cb34",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "6b217070dfec503e782e4bdca6d284ec154c4ba932150f0a814b1e225fe97d24",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        },
+        {
+          "path": "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "901b8756391bf98a2d72845fb9ee37339e37f57974f476ec5951c642606cb562",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
+            "stage3": {
+              "existing_sensitivities_reused": true,
+              "capital_krw": null,
+              "operational_risk_fail_closed": true,
+              "parameter_step_schema_defined": false,
+              "fee_slippage_margin_loss_absolute_sensitivity": "PARTIAL_MEASURE_LATER"
+            },
+            "stage4": {
+              "status": "VALIDATION_ONLY_PASS(scope=SYNTHETIC_ACCOUNT)",
+              "shared_strategies": 8,
+              "s4_isolated": true,
+              "execution_ids": 42,
+              "peak_reserve_krw": 3997766,
+              "assumed_risk_budget_krw": 5000000,
+              "net_pnl_krw": 314250,
+              "max_drawdown_krw": 303000,
+              "final_flat": true,
+              "full_strategyhub_natural_signal_runtime": "PLUMBING_ONLY",
+              "market_day_soak": "BLOCKED_DATA_INSUFFICIENT"
+            }
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ],
+      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+    }
+  },
+  "defects": [
+    {
+      "id": "H-01",
+      "severity": "High",
+      "description": "실제 broker order/fill/execution identity 증거 0",
+      "affected_strategies": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "47a1e6174c54511cdb0430185149b3a1a0685324509e4bee74f0c67651314590",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "status": "OPEN"
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ]
+    },
+    {
+      "id": "H-02",
+      "severity": "High",
+      "description": "실제 연속 depth·queue·fillability 미확인",
+      "affected_strategies": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "47a1e6174c54511cdb0430185149b3a1a0685324509e4bee74f0c67651314590",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "status": "OPEN"
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ]
+    },
+    {
+      "id": "H-03",
+      "severity": "High",
+      "description": "KIS option WS mock capability 미확인",
+      "affected_strategies": [
+        "S2",
+        "S6",
+        "S9"
+      ],
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "47a1e6174c54511cdb0430185149b3a1a0685324509e4bee74f0c67651314590",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "status": "OPEN"
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ]
+    },
+    {
+      "id": "H-04",
+      "severity": "High",
+      "description": "S2 REST/WS chain·Master·underlying·IV 연결 미완료",
+      "affected_strategies": [
+        "S2"
+      ],
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "47a1e6174c54511cdb0430185149b3a1a0685324509e4bee74f0c67651314590",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "status": "OPEN"
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ]
+    },
+    {
+      "id": "H-05",
+      "severity": "High",
+      "description": "S9 공식 일별 시가·종가 lineage 미확인",
+      "affected_strategies": [
+        "S9"
+      ],
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "47a1e6174c54511cdb0430185149b3a1a0685324509e4bee74f0c67651314590",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "status": "OPEN"
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ]
+    },
+    {
+      "id": "M-01",
+      "severity": "Medium",
+      "description": "IV 단위·timezone·event-time·CALL/PUT skew 미확인",
+      "affected_strategies": [
+        "S2"
+      ],
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "47a1e6174c54511cdb0430185149b3a1a0685324509e4bee74f0c67651314590",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "status": "OPEN"
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ]
+    },
+    {
+      "id": "M-02",
+      "severity": "Medium",
+      "description": "계좌별 비용·증거금·slippage·queue·ACK/fill latency 미확인",
+      "affected_strategies": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "47a1e6174c54511cdb0430185149b3a1a0685324509e4bee74f0c67651314590",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "status": "OPEN"
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ]
+    },
+    {
+      "id": "M-03",
+      "severity": "Medium",
+      "description": "2026-10-01 WS sidecar 원본 provenance 결손",
+      "affected_strategies": [
+        "S2",
+        "S6",
+        "S9"
+      ],
+      "status": "PARTIAL_OPEN",
+      "evidence": [
+        {
+          "path": "docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "47a1e6174c54511cdb0430185149b3a1a0685324509e4bee74f0c67651314590",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "status": "PARTIAL_OPEN"
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ]
+    },
+    {
+      "id": "M-04",
+      "severity": "Medium",
+      "description": "S4 Greeks/hedge identity·multiplier·lot은 fixture assumption",
+      "affected_strategies": [
+        "S4"
+      ],
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "47a1e6174c54511cdb0430185149b3a1a0685324509e4bee74f0c67651314590",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "status": "OPEN"
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ]
+    },
+    {
+      "id": "M-05",
+      "severity": "Medium",
+      "description": "A19 defect ledger에 현행 항목 확인되지 않음",
+      "affected_strategies": [],
+      "status": "UNVERIFIED",
+      "evidence": [
+        {
+          "path": "docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "47a1e6174c54511cdb0430185149b3a1a0685324509e4bee74f0c67651314590",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "status": "UNVERIFIED"
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ]
+    },
+    {
+      "id": "M-06",
+      "severity": "Medium",
+      "description": "2026-10-12/13 REST manifest와 raw row 수 불일치",
+      "affected_strategies": [
+        "S2"
+      ],
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "47a1e6174c54511cdb0430185149b3a1a0685324509e4bee74f0c67651314590",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "status": "OPEN"
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ]
+    },
+    {
+      "id": "M-07",
+      "severity": "Medium",
+      "description": "S2 U18 synthetic stress loss test-only observation",
+      "affected_strategies": [
+        "S2"
+      ],
+      "status": "OPEN",
+      "evidence": [
+        {
+          "path": "docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "47a1e6174c54511cdb0430185149b3a1a0685324509e4bee74f0c67651314590",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "status": "OPEN"
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ]
+    },
+    {
+      "id": "L-01",
+      "severity": "Low",
+      "description": "No.1534 대비 54 files / 144,971,797 bytes 차이; 과거 path-level baseline 없음",
+      "affected_strategies": [],
+      "status": "OPEN_INDETERMINATE",
+      "evidence": [
+        {
+          "path": "docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md",
+          "kind": "report",
+          "exists": true,
+          "sha256": "47a1e6174c54511cdb0430185149b3a1a0685324509e4bee74f0c67651314590",
+          "run_head": "UNVERIFIED",
+          "environment": "UNVERIFIED",
+          "results": {
+            "status": "OPEN_INDETERMINATE"
+          },
+          "verification": "FILE_HASH_ONLY"
+        }
+      ]
+    }
+  ],
+  "open_mismatches": [
+    {
+      "id": "OM-01",
+      "strategy": "S9",
+      "field": "ENTRY_TIME",
+      "observed_values": [
+        "15:10",
+        "15:00"
+      ],
+      "locations": [
+        "manifest legacy ENTRY_TIME",
+        "Track9EventOvernightInsurance ENTRY_EVALUATION_TIME"
+      ],
+      "recommendation": "No automatic alignment; retain until explicit user decision",
+      "decision_status": "PENDING"
+    },
+    {
+      "id": "OM-02",
+      "strategy": "S7",
+      "field": "TRAILING_DRAWDOWN",
+      "observed_values": [
+        "0.20",
+        "0.10"
+      ],
+      "locations": [
+        "manifest injection",
+        "direct class default"
+      ],
+      "recommendation": "No automatic alignment; retain both scoped values until explicit decision",
+      "decision_status": "PENDING"
+    },
+    {
+      "id": "OM-03",
+      "strategy": "S3",
+      "field": "TIMESTAMP_SOURCE",
+      "observed_values": [
+        "conflicting timestamps"
+      ],
+      "locations": [
+        "preserved dataset / source replay"
+      ],
+      "recommendation": "Do not infer source priority; reconcile only with matching provenance",
+      "decision_status": "PENDING"
+    }
+  ],
+  "gates": {
+    "stage5": {
+      "status": "DRAFT",
+      "execution_authorized": false,
+      "source_label": "NOT_PROVIDED"
+    },
+    "stage7": {
+      "status": "WRITTEN_APPROVAL_PENDING",
+      "execution_authorized": false
+    },
+    "independent_review": {
+      "status": "DEFERRED_BY_USER",
+      "completed": false,
+      "zone_r_precondition": true
+    }
+  },
+  "global_facts": {
+    "account_capital_krw": null,
+    "operational_risk_values": "null_fail_closed",
+    "new_entries_allowed": 0,
+    "operational_config_mutated": false,
+    "parameter_connectivity_report": {
+      "path": "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
+      "sha256": "901b8756391bf98a2d72845fb9ee37339e37f57974f476ec5951c642606cb562"
+    },
+    "single_runtime_natural_signal": {
+      "verdict": "PLUMBING_ONLY",
+      "completed_shared_strategies": 0,
+      "target_shared_strategies": 8,
+      "market_day_soak": "BLOCKED_DATA_INSUFFICIENT",
+      "report_path": "reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md",
+      "report_sha256": "6b217070dfec503e782e4bdca6d284ec154c4ba932150f0a814b1e225fe97d24"
+    },
+    "safety_controls": "READ_ONLY_NO_UI_ACTION_PATH",
+    "shared_stage4": {
+      "source_label": "SYNTHETIC_ACCOUNT",
+      "strategies": 8,
+      "execution_ids": 42,
+      "peak_reserve_krw": 3997766,
+      "assumed_budget_krw": 5000000,
+      "net_pnl_krw": 314250,
+      "max_drawdown_krw": 303000,
+      "final_flat": true
+    },
+    "last_full_pytest": {
+      "head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+      "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+      "passed": 2192,
+      "failed": 0,
+      "skipped": 5,
+      "fixture_expected": 103,
+      "fixture_copied": 103,
+      "fixture_absent": [],
+      "fixture_sha_mismatch": [],
+      "summary": "2192 passed, 5 skipped in 274.60s (0:04:34)",
+      "report_path": "reports/validation/a20_authoritative_full_pytest/result.json",
+      "report_sha256": "f391dee5939e384c90d2c3b8b93d438aeff72efc3ba5db40b42e0dee3925d650",
+      "skip_audit_report": "reports/validation/A20_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261209.md",
+      "skip_audit_sha256": "aee62cc7dfd820d1db993e0e7974209ef155b9204245b0a990715f3d0e145f92",
+      "skip_details": [
+        "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_source_evidence_providers.py:275: original read-only KIS source fixture is not mounted",
+        "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:89: original KIS source inventory is not mounted",
+        "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:154: original KIS source inventory is not mounted",
+        "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:170: original KIS source inventory is not mounted",
+        "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:193: original KIS source inventory is not mounted"
+      ],
+      "overlay_file_count": 39,
+      "overlay_sha256": "183ce67412b064fa10851d3d16cc78875f864e65876b6519a78f23e3c0765cc5",
+      "code_overlay_files": [
+        {
+          "path": "application/validation_registry_read_model.py",
+          "sha256": "b2e7077e88ac25814e3b9edec92ec997a28cb86153efc85211a2ac0aefb8ef82"
+        },
+        {
+          "path": "interfaces/control_tower/server.py",
+          "sha256": "b47bf4d354e3ceb7f1f2b35633bd674f952e439dc5a68a30686d1f43b94dcbc9"
+        },
+        {
+          "path": "interfaces/control_tower/web/app.js",
+          "sha256": "0bcbe618d20d1c1491fa11ab67aa966dbf8c67df41ae4ad13e074beffe80e88f"
+        },
+        {
+          "path": "interfaces/control_tower/web/index.html",
+          "sha256": "2a46f4c12db0ccddf96ef63e8b01e3927e01131020cc0edc0e9138f52307296d"
+        },
+        {
+          "path": "interfaces/control_tower/web/style.css",
+          "sha256": "c2d3757c1aa17032fc3a5ba3fffc0806656a22b27ab10de5dddc28360bb00927"
+        },
+        {
+          "path": "interfaces/control_tower/web/user_parameters.js",
+          "sha256": "e6951de9053625c36a768dc697b9a62df97647e797c33f70c8ca62cea84305b1"
+        },
+        {
+          "path": "scripts/build_validation_registry.py",
+          "sha256": "53f30c24f4c9741baa5887b173bee31266d8cc29be59c1f1e94fc80b69ea114a"
+        },
+        {
+          "path": "scripts/render_status_from_registry.py",
+          "sha256": "5f68c55215dc2cec49f128141fc76f71c55753e85678f7c7c26a2801b3043240"
+        },
+        {
+          "path": "scripts/run_clean_full_pytest.py",
+          "sha256": "0c7a03f8e228f1486c94fd660ffad4053a57c1976d1da9943d0e541598d463c0"
+        },
+        {
+          "path": "tests/application/composition/test_s9_fee_inclusive_natural_runtime_e2e.py",
+          "sha256": "1f1f4e276ceb371188f0bc4119213d5e20bc2a6621ad87c4a6c8a1d1907274ae"
+        },
+        {
+          "path": "tests/application/composition/test_validation_only_s2_quote_only_replay.py",
+          "sha256": "2f251acc98f748fef4eb92e943db5619657377a91abfea67ee81a5d1e6810740"
+        },
+        {
+          "path": "tests/application/test_validation_registry_read_model.py",
+          "sha256": "c577735fdad7ecd1fb2d348bf84e93fec4261b77b99eeecd41abebe027ffff4f"
+        },
+        {
+          "path": "tests/environments/high_speed/test_a10_s6_s9_strategy_risk_market_regime_stress_20261204.py",
+          "sha256": "062734f517c77d8a04855f8a9c796185ccf89add2ff63dd4a35aee846a6bf2e2"
+        },
+        {
+          "path": "tests/environments/high_speed/test_a10_s6_s9_strategy_risk_profile_calibration.py",
+          "sha256": "a3b9b0117247f352a5b05ca5833c05138d04e43070323c7bd48b3d87be94cd79"
+        },
+        {
+          "path": "tests/environments/high_speed/test_s7_validation_only_runtime_adapter.py",
+          "sha256": "d8ab9549e09e4869dd9925b9ff4a766d77164718258fbdcfa9a97bacaf7b72cb"
+        },
+        {
+          "path": "tests/environments/high_speed/test_validation_only_s8_runtime_adapter.py",
+          "sha256": "f3954899e6acc7606f7633a6bc8f282a57a57ffdc1d66f691fba3b8485160ee5"
+        },
+        {
+          "path": "tests/interfaces/control_tower/test_validation_evidence_ui_contract.py",
+          "sha256": "9f29ffb330cbf7b460946384959e251c446390b4a66cbcdd773fc38e52e927ae"
+        },
+        {
+          "path": "tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py",
+          "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f"
+        },
+        {
+          "path": "tests/validation_only/test_a14_s3_synthetic_pnl_cost_sensitivity.py",
+          "sha256": "a263546c0ad7d68e75035a5d3bc24d6ae31d67ee2be067f0a2d9edb6614404d9"
+        },
+        {
+          "path": "tests/validation_only/test_a14_s4_greeks_hedge_pnl_sensitivity.py",
+          "sha256": "923c08d5e88ef4cafd441d5a6b1c211ee65d92487803a07ffd689c8228115e60"
+        },
+        {
+          "path": "tests/validation_only/test_a14_s5_d2_d8_assumed_boundaries.py",
+          "sha256": "0b5aa99931b69b3e48812f3b08fd2203d8e58ed7ebadc3d9130722ae3e531a73"
+        },
+        {
+          "path": "tests/validation_only/test_s3_synthetic_basis_spread_model.py",
+          "sha256": "ec0a4f10d58be95cf5f6d10df11a3f37b1d0ac4cfa4f6b1fae9aea4d1d60caf7"
+        },
+        {
+          "path": "tests/verification/test_q25_a8_r2_s1_base_strangle_e2e.py",
+          "sha256": "3583d22eb2021f5203fbc07a3baabf57639e3c311c0fbd89d99455e7b7f31f5c"
+        },
+        {
+          "path": "tests/verification/test_q25_a8_r9_s2_u18_stop_close_runtime_e2e.py",
+          "sha256": "40c8f0ba3b728f09d914014b0dc488c8ee023317aff6f353f5a10943e9d417b6"
+        }
+      ],
+      "code_overlay_sha256": "2eebaff9103901c27c7ad2d810eb0890d8923fd1b8eb020b0c676c04324a235a",
+      "status": "PASSED"
+    }
+  },
+  "parameter_connectivity": {
+    "parameter_count": 220,
+    "CONNECTED": 0,
+    "FILE_ONLY": 220,
+    "LOCAL_ONLY": 0,
+    "sync_groups": {
+      "mapped": 58,
+      "blocked": 153,
+      "local_only": 9
+    },
+    "code_usage_traced_without_sensitivity_test": 45,
+    "code_impact_unverified": 175,
+    "blocked_behavior_change": 114,
+    "structure_change_required": 83,
+    "behavior_change_user_decision": 23,
+    "note": "No parameter has a sensitivity test proving a changed strategy output; 45 code paths are traced but remain FILE_ONLY until that test exists. Sync group counts are reported separately."
+  },
+  "parameter_injection_audit": {
+    "schema_version": "a19-hardcoded-injection-audit-v1",
+    "total_blockers": 114,
+    "classification": {
+      "safe_injection_possible": 8,
+      "structure_change_required": 83,
+      "behavior_change_required_hold": 23
+    },
+    "safe_injection_items": [
+      "S3.max_holding_ticks",
+      "S3.min_required_profit",
+      "S3.z_entry_threshold",
+      "S3.z_exit_threshold",
+      "S3.z_stop_loss_threshold",
+      "S4.equity_threshold",
+      "S5.z_threshold",
+      "S7.insurance_qty"
+    ],
+    "completed_count": 25,
+    "blocked_count": 106,
+    "total_hardcoded_groups": 131,
+    "validation": {
+      "baseline_strategy_regression": {
+        "passed": 46,
+        "failed": 0
+      },
+      "post_change_strategy_and_config_regression": {
+        "passed": 70,
+        "failed": 0
+      },
+      "user_parameter_validation": "VALIDATION_ONLY_PASS(scope=A19-user-parameter-validation)",
+      "sync_dry_run_diff": 0,
+      "sync_target_values": 70
+    },
+    "strategy_source_changed": false,
+    "manifest_values_changed": false,
+    "operational_risk_values_changed": false,
+    "live_readiness": "NOT_READY_FOR_LIVE"
+  },
+  "safety": {
+    "live": false,
+    "real_vts": false,
+    "orders": false,
+    "authentication": false,
+    "scheduler": false,
+    "strategy_activation_controls": false,
+    "panic_controls": false
+  }
+}

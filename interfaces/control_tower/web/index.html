@@ -69,6 +69,11 @@
         <span class="tab-title">옵션프로그램</span>
         <span class="tab-status-pill status-stopped">UNKNOWN</span>
       </button>
+      <button class="tab-btn" role="tab" aria-selected="false" draggable="true" data-tab="validation_evidence" id="tab-validation_evidence">
+        <span class="tab-index">07</span>
+        <span class="tab-title">검증 근거</span>
+        <span id="validation-evidence-tab-status" class="tab-status-pill status-blocked">STALE</span>
+      </button>
       <button class="tab-btn" role="tab" aria-selected="false" draggable="true" data-tab="paper" id="tab-paper" disabled aria-disabled="true" title="Disabled: synthetic validation only">
         <span class="tab-index">05</span>
         <span class="tab-title">모의투자</span>
@@ -371,6 +376,38 @@
         </div>
       </section>
 
+      <!-- Validation evidence is a read-only application read model. -->
+      <section id="panel-validation_evidence" class="env-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2>Validation Evidence</h2>
+            <p class="panel-desc">Registry-backed strategy verdicts, source labels, evidence hashes and open mismatches. Read-only; no parameter, strategy or safety controls.</p>
+          </div>
+          <div class="panel-actions">
+            <span class="status-badge badge-blocked">SYNTHETIC / NOT_READY_FOR_LIVE</span>
+            <span id="ve-stale-badge" class="status-badge badge-blocked">STALE</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Registry integrity / HEAD</h3><span id="ve-registry-integrity" class="status-badge badge-neutral">NOT_PROVIDED</span></div>
+          <div class="card-body validation-evidence-head">
+            <div><span>Registry evidence HEAD</span><strong id="ve-generated-head">NOT_PROVIDED</strong></div>
+            <div><span>Current HEAD</span><strong id="ve-current-head">NOT_PROVIDED</strong></div>
+            <div><span>HEAD relation</span><strong id="ve-head-relation">STALE</strong></div>
+            <div><span>Evidence stale count</span><strong id="ve-stale-count">?</strong></div>
+            <div><span>Capital / new entries</span><strong id="ve-capital-entry">null / 0</strong></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-header"><h3>Parameter connectivity</h3></div><div class="card-body" id="ve-param-connectivity">NOT_PROVIDED</div></div>
+        <div id="ve-strategy-grid" class="validation-evidence-strategy-grid"></div>
+        <div class="grid-two-col">
+          <div class="card"><div class="card-header"><h3>Defect ledger</h3></div><div class="card-body"><div id="ve-defect-list" class="validation-evidence-list"></div></div></div>
+          <div class="card"><div class="card-header"><h3>OPEN_MISMATCH</h3></div><div class="card-body"><div id="ve-mismatch-list" class="validation-evidence-list"></div></div></div>
+        </div>
+        <div class="card"><div class="card-header"><h3>Gates / global facts</h3></div><div class="card-body"><div id="ve-gate-list" class="validation-evidence-list"></div></div></div>
+        <p class="validation-evidence-disclaimer">합성·가상 결과는 배관 검증일 뿐이며 실제 브로커 동작, 체결 품질, 수익성, 계좌 한도는 입증되지 않았다. 독립 검토는 수행되지 않았다. UI는 검증 근거를 보여 주는 도구이며 안전 스위치를 조작하지 않는다. 실투자 준비 판정: NOT_READY_FOR_LIVE.</p>
+      </section>
+
       <!-- 5. Paper Trading Panel -->
       <section id="panel-paper" class="env-panel">
         <div class="panel-header">
@@ -507,6 +544,7 @@
       </div>
 
       <section id="up-feedback" class="up-feedback" role="status" aria-live="polite">Loading parameter inventory...</section>
+      <section id="up-connectivity-status" class="up-connectivity-status" aria-live="polite">CONNECTED 0 · FILE_ONLY 220 · LOCAL_ONLY 9 sync groups</section>
 
       <section id="up-impact-panel" class="up-impact-panel" hidden>
         <h3>Validation / impact / sync dry-run preview</h3>

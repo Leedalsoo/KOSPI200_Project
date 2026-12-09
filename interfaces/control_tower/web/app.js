@@ -34,6 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     virtual_exchange: "가상거래소 (Virtual Market)",
     virtual_broker: "가상증권사 (Virtual Broker)",
     option_program: "옵션프로그램 (Option Program)",
+    validation_evidence: "검증 근거",
     paper: "모의투자 (KIS Paper)",
     live: "\uc2e4\ud22c\uc790 (KIS Live)",
   };
@@ -147,7 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (activeEnvBadge) activeEnvBadge.textContent = tabNames[tabId];
     if (dockEnvName) dockEnvName.textContent = tabNames[tabId];
 
-    apiFetch("/api/active_tab", {
+    if (tabId !== "validation_evidence") apiFetch("/api/active_tab", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ tab_id: tabId }),
@@ -198,9 +199,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const panel = document.getElementById(`panel-${tabId}`);
     setPanelLoading(panel, true);
     try {
-      const data = await apiFetch(`/api/environment/${encodeURIComponent(tabId)}`);
+      const data = tabId === "validation_evidence"
+        ? await apiFetch("/api/validation/evidence")
+        : await apiFetch(`/api/environment/${encodeURIComponent(tabId)}`);
       setConnectionMessage(`panel-${tabId}`, "");
-      if (tabId === "virtual_exchange") renderVirtualExchange(data);
+      if (tabId === "validation_evidence") renderValidationEvidence(data);
+      else if (tabId === "virtual_exchange") renderVirtualExchange(data);
       else if (tabId === "virtual_broker") renderVirtualBroker(data);
       else if (tabId === "option_program") {
         const controlModel = await apiFetch("/api/strategies");
@@ -222,6 +226,103 @@ document.addEventListener("DOMContentLoaded", () => {
   function setText(id, value) {
     const el = document.getElementById(id);
     if (el) el.textContent = value;
+  }
+
+  function renderValidationEvidence(data) {
+    const grid = document.getElementById("ve-strategy-grid");
+    if (!grid) return;
+    setText("ve-registry-integrity", data.registry_integrity || "NOT_PROVIDED");
+    setText("ve-generated-head", data.generated_head || "NOT_PROVIDED");
+    setText("ve-current-head", data.current_head || "NOT_PROVIDED");
+    setText("ve-head-relation", data.head_relation || "STALE");
+    setText("ve-stale-count", data.stale_evidence_count ?? "?");
+    const facts = data.global_facts || {};
+    setText("ve-capital-entry", `${facts.account_capital_krw == null ? "null" : numberText(facts.account_capital_krw, 0)} / ${facts.new_entries_allowed ?? 0}`);
+    const connectivity = data.parameter_connectivity || {};
+    setText("ve-param-connectivity", `CONNECTED ${connectivity.CONNECTED ?? "?"} · FILE_ONLY ${connectivity.FILE_ONLY ?? "?"} · LOCAL_ONLY ${connectivity.LOCAL_ONLY ?? "?"} parameters; sync groups mapped ${connectivity.sync_groups?.mapped ?? "?"}, blocked ${connectivity.sync_groups?.blocked ?? "?"}, local-only ${connectivity.sync_groups?.local_only ?? "?"}. Code usage traced without sensitivity tests: ${connectivity.code_usage_traced_without_sensitivity_test ?? "?"}; code impact unverified: ${connectivity.code_impact_unverified ?? "?"}. No CONNECTED promotion without sensitivity evidence.`);
+    const stale = data.stale === true || data.status === "STALE" || data.status === "NOT_PROVIDED";
+    const staleBadge = document.getElementById("ve-stale-badge");
+    if (staleBadge) {
+      staleBadge.textContent = stale ? "STALE" : "CURRENT";
+      staleBadge.className = `status-badge ${stale ? "badge-blocked" : "badge-neutral"}`;
+    }
+    const tabStatus = document.getElementById("validation-evidence-tab-status");
+    if (tabStatus) {
+      tabStatus.textContent = stale ? "STALE" : "CURRENT";
+      tabStatus.className = `tab-status-pill ${stale ? "status-blocked" : "status-stopped"}`;
+    }
+    const strategies = data.strategies || {};
+    grid.innerHTML = Object.entries(strategies).map(([sid, item]) => {
+      const s2 = item.synthetic_stage2 || {};
+      const s3 = item.synthetic_stage3 || {};
+      const s4 = item.synthetic_stage4 || {};
+      const real = item.real_preserved || {};
+      const pnl = item.pnl_sample || {};
+      const evidence = Array.isArray(item.evidence) ? item.evidence : [];
+      const evidenceHtml = evidence.map((entry) => {
+        const href = "https://github.com/Leedalsoo/KOSPI200_Project/blob/Project200/" +
+          String(entry.path || "").split("/").map(encodeURIComponent).join("/");
+        return `
+          <div class="ve-evidence-row">
+            <b>${escapeHtml(entry.kind || "evidence")}</b> <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(entry.path || "NOT_PROVIDED")}</a>
+            <small>HEAD: ${escapeHtml(entry.run_head || "UNVERIFIED")} · SHA-256: ${escapeHtml(entry.sha256 || "NOT_PROVIDED")} · ${escapeHtml(entry.verification || "UNVERIFIED")}</small>
+          </div>`;
+      }).join("");
+      const blockingDefects = (data.defects || []).filter((defect) => (defect.affected_strategies || []).includes(sid));
+      const rt = pnl.completed_round_trips == null ? "NOT_PROVIDED" : String(pnl.completed_round_trips);
+      return `
+        <article class="card ve-strategy-card">
+          <div class="card-header"><h3>${escapeHtml(sid)}</h3><span class="status-badge badge-blocked">SYNTHETIC</span></div>
+          <div class="card-body">
+            <div class="ve-verdict-row"><span>Stage 2 · SYNTHETIC</span><b>${escapeHtml(s2.verdict || "NOT_PROVIDED")}</b></div>
+            <div class="ve-verdict-row"><span>Stage 3 · SYNTHETIC</span><b>${escapeHtml(s3.verdict || "NOT_PROVIDED")}</b></div>
+            <div class="ve-verdict-row"><span>Stage 4 · SYNTHETIC_ACCOUNT</span><b>${escapeHtml(s4.verdict || "NOT_PROVIDED")}</b></div>
+            <div class="ve-verdict-row"><span>REAL_PRESERVED</span><b>${escapeHtml(real.verdict || "NOT_PROVIDED")}</b></div>
+            <div class="ve-verdict-row"><span>SYNTHETIC round trips</span><b>${escapeHtml(rt)}/30 · PSB_UNVERIFIED</b></div>
+            <div class="ve-verdict-row"><span>User decision</span><b>${escapeHtml(item.user_decision_status || "UNVERIFIED")}</b></div>
+            <div class="ve-verdict-row"><span>Parameter IDs</span><b>${Array.isArray(item.parameter_ids) ? item.parameter_ids.length : 0}</b></div>
+            <div class="ve-verdict-row"><span>Parameter revalidation</span><b>${escapeHtml(item.parameter_revalidation_status || "CURRENT")}</b></div>
+            <div class="ve-verdict-row"><span>Blocking defects</span><b>${blockingDefects.length ? blockingDefects.map((defect) => escapeHtml(defect.id)).join(", ") : "NONE_RECORDED"}</b></div>
+            <details class="ve-evidence-details"><summary>Evidence paths / HEAD / SHA (${evidence.length})</summary>${evidenceHtml || '<div class="ve-evidence-row">NOT_PROVIDED</div>'}</details>
+          </div>
+        </article>`;
+    }).join("") || '<div class="empty-state">NOT_PROVIDED</div>';
+
+    const defects = Array.isArray(data.defects) ? data.defects : [];
+    const defectRoot = document.getElementById("ve-defect-list");
+    if (defectRoot) defectRoot.innerHTML = defects.map((item) => `
+      <div class="ve-list-row"><b>${escapeHtml(item.id)} · ${escapeHtml(item.severity)}</b><span>${escapeHtml(item.status)}</span><small>${escapeHtml(item.description)}</small></div>`).join("") || '<div class="empty-state">NOT_PROVIDED</div>';
+
+    const mismatches = Array.isArray(data.open_mismatches) ? data.open_mismatches : [];
+    const mismatchRoot = document.getElementById("ve-mismatch-list");
+    if (mismatchRoot) mismatchRoot.innerHTML = mismatches.map((item) => `
+      <div class="ve-list-row"><b>${escapeHtml(item.id)} · ${escapeHtml(item.strategy)} · ${escapeHtml(item.field)}</b>
+      <span>${escapeHtml((item.observed_values || []).join(" vs "))}</span><small>${escapeHtml(item.recommendation || "UNVERIFIED")}</small></div>`).join("") || '<div class="empty-state">NOT_PROVIDED</div>';
+
+    const gates = data.gates || {};
+    const pytest = facts.last_full_pytest || {};
+    const skipPath = String(pytest.skip_audit_report || "");
+    const skipUrl = skipPath ? "https://github.com/Leedalsoo/KOSPI200_Project/blob/Project200/" + skipPath.split("/").map(encodeURIComponent).join("/") : "";
+    const parameterReportPath = String(facts.parameter_connectivity_report?.path || "");
+    const parameterReportUrl = parameterReportPath ? "https://github.com/Leedalsoo/KOSPI200_Project/blob/Project200/" + parameterReportPath.split("/").map(encodeURIComponent).join("/") : "";
+    const runtimeReportPath = String(facts.single_runtime_natural_signal?.report_path || "");
+    const runtimeReportUrl = runtimeReportPath ? "https://github.com/Leedalsoo/KOSPI200_Project/blob/Project200/" + runtimeReportPath.split("/").map(encodeURIComponent).join("/") : "";
+    const gateRoot = document.getElementById("ve-gate-list");
+    if (gateRoot) gateRoot.innerHTML = [
+      ["Stage 5", gates.stage5?.status || "NOT_PROVIDED"],
+      ["Stage 7", gates.stage7?.status || "NOT_PROVIDED"],
+      ["Independent review", gates.independent_review?.status || "NOT_PROVIDED"],
+      ["Account capital", facts.account_capital_krw == null ? "null" : String(facts.account_capital_krw)],
+      ["New entries allowed", String(facts.new_entries_allowed ?? 0)],
+      ["Operational config mutated", String(facts.operational_config_mutated ?? "NOT_PROVIDED")],
+      ["Single runtime natural signal", `${facts.single_runtime_natural_signal?.verdict || "PLUMBING_ONLY"} · ${facts.single_runtime_natural_signal?.completed_shared_strategies ?? 0}/${facts.single_runtime_natural_signal?.target_shared_strategies ?? 8}`],
+      ["Market-day soak", facts.single_runtime_natural_signal?.market_day_soak || "BLOCKED_DATA_INSUFFICIENT"],
+      ["Full pytest", `${pytest.passed ?? "?"} passed / ${pytest.failed ?? "?"} failed / ${pytest.skipped ?? "?"} skipped`],
+      ["Fixture restore", `${pytest.fixture_copied ?? "?"}/${pytest.fixture_expected ?? "?"} SHA-verified; absent ${(pytest.fixture_absent || []).length}; mismatch ${(pytest.fixture_sha_mismatch || []).length}`],
+    ].map(([label, value]) => `<div class="ve-list-row"><b>${escapeHtml(label)}</b><span>${escapeHtml(value)}</span></div>`).join("") +
+      `<div class="ve-list-row"><b>Skip audit</b><span>${skipUrl ? `<a href="${escapeHtml(skipUrl)}" target="_blank" rel="noopener noreferrer">Open test names and reasons</a>` : "NOT_PROVIDED"}</span></div>` +
+      `<div class="ve-list-row"><b>Parameter connectivity report</b><span>${parameterReportUrl ? `<a href="${escapeHtml(parameterReportUrl)}" target="_blank" rel="noopener noreferrer">Open U4–U5 report</a>` : "NOT_PROVIDED"}</span></div>` +
+      `<div class="ve-list-row"><b>Single runtime gap report</b><span>${runtimeReportUrl ? `<a href="${escapeHtml(runtimeReportUrl)}" target="_blank" rel="noopener noreferrer">Open U7 report</a>` : "NOT_PROVIDED"}</span></div>`;
   }
 
   async function renderCurrentVerification() {

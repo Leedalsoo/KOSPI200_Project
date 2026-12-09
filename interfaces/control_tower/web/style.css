@@ -941,6 +941,26 @@ body {
   .up-table-scroll { max-height: 42vh; }
 }
 
+.validation-evidence-head { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.validation-evidence-head > div, .ve-verdict-row { display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; min-width: 0; }
+.validation-evidence-head span, .ve-verdict-row span { color: var(--text-muted); font-size: 10px; }
+.validation-evidence-head strong, .ve-verdict-row b { font-size: 11px; overflow-wrap: anywhere; }
+.validation-evidence-strategy-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 14px 0; }
+.ve-strategy-card .card-body { display: grid; gap: 7px; }
+.ve-verdict-row { padding: 6px 8px; }
+.ve-evidence-details { margin-top: 8px; border-top: 1px solid var(--border-color); padding-top: 8px; }
+.ve-evidence-details summary { cursor: pointer; color: var(--text-muted); font-size: 11px; }
+.ve-evidence-row, .ve-list-row { display: grid; gap: 3px; padding: 7px 0; border-bottom: 1px solid var(--border-color); font-size: 10px; overflow-wrap: anywhere; }
+.ve-evidence-row small, .ve-list-row small { color: var(--text-muted); overflow-wrap: anywhere; }
+.ve-list-row { grid-template-columns: 1fr auto; }
+.ve-list-row small { grid-column: 1 / -1; }
+.validation-evidence-disclaimer { margin: 14px 0; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 7px; color: var(--text-muted); font-size: 11px; line-height: 1.6; }
+@media (max-width: 1000px) { .validation-evidence-strategy-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .validation-evidence-head { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 650px) { .validation-evidence-strategy-grid { grid-template-columns: 1fr; } }
+
+.up-connectivity-status { margin: 8px 0 12px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-muted); font-size: 11px; }
+.up-reverify-required { margin: 8px 0; padding: 9px 10px; border: 1px solid var(--border-color); border-left-width: 3px; border-radius: 5px; font-size: 12px; }
+
 .strategy-readonly-state { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; color: var(--text-muted); font-size: 11px; }
 .strategy-readonly-state b { color: var(--text-primary); font-weight: 700; }
 .strategy-pnl-distribution { margin-top: 8px; padding: 7px 9px; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-muted); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }

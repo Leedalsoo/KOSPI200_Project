@@ -1,14 +1,12 @@
-# Project200 — A19 current governing status (2026-12-08)
+<!-- PROJECT200_STATUS:START -->
+# Project200 — 현행 검증 상태
 
-- Current authority: A19 pre-live residual-work directive. All work is validation-only; overall readiness remains NOT_READY_FOR_LIVE.
-- A19 status: G0 ledger completed; P1 data history PARTIAL/OPEN; P2 synthetic Stage 2–4 PARTIAL/OPEN; P3 SYNTHETIC_BROKER_MODEL PASS; P4 hardcoded injection audit PASS (8 safe paths, 83 structure changes, 23 behavior-change holds); P5 Control Tower synthetic parameters UI PASS; P6 final pre-live preparation report completed.
-- Full isolated-checkout pytest with A19 overlay: 2,183 passed / 0 failed / 5 skipped. Unchanged HEAD baseline with the same fixtures: 2,152 passed / 0 failed / 5 skipped; A19 adds 31 passing tests, with 0 new failures or skips. Focused A19 suite 54 passed; compileall, git diff --check, Node syntax, USER_PARAMETERS validation and sync dry-run diff=0 passed.
-- Account capital remains null; operational risk remains fail-closed; new entries remain 0. S4 remains isolated synthetic only; S5 D2-D8 synthetic only; S9 is not runtime-approved.
-- Independent review remains DEFERRED_BY_USER and is mandatory before Zone R. No KIS/KRX API, auth/token/.env, REAL_VTS, live account/orders, scheduler/collector, new data collection, Raw/Canonical/Master/manifest edits, destructive Git operations, or safety-switch UI controls.
-- Git: branch Project200; local HEAD = origin/Project200; A19 changes committed and pushed by non-force fast-forward. Other untracked artifacts preserved; work/* branches unchanged.
-- A19 report: docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md. Current status: docs/CURRENT_STATUS_20261207.md. A19 ledger: docs/A19_G0_REMAINING_WORK_LEDGER_20261208.md.
-- A17/A18 parameter register, decision sheet and change procedure remain authoritative for values and change workflow; A19 updates are appended to those records.
-- The A14/A16 sections below are retained as historical records and are superseded by this A19 current status.
+> SYNTHETIC / NOT_READY_FOR_LIVE
+- 전체 pytest: 2192 passed / 0 failed / 5 skipped (clean checkout, fixture SHA-verified).
+- 계좌 자본: None / 신규 진입: 0 / 운영 설정 변경: False.
+- Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / 독립 검토: DEFERRED_BY_USER.
+- 생성 HEAD: 721641a84e8698446abe2290a8173f43b26c3f1c / 현재 HEAD: 721641a84e8698446abe2290a8173f43b26c3f1c / CURRENT.
+<!-- PROJECT200_STATUS:END -->
 
 # A14 CURRENT GOVERNING STATUS ? 2026-12-07
 

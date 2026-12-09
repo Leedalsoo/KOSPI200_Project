@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Project200 Validation Registry v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_head",
+    "overall_verdict",
+    "strategies",
+    "defects",
+    "open_mismatches",
+    "gates",
+    "global_facts",
+    "parameter_connectivity"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "generated_head": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "overall_verdict": {
+      "const": "NOT_READY_FOR_LIVE"
+    },
+    "strategies": {
+      "type": "object",
+      "required": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "synthetic_stage2",
+          "synthetic_stage3",
+          "synthetic_stage4",
+          "real_preserved",
+          "pnl_sample",
+          "user_decision_status",
+          "parameter_ids",
+          "evidence"
+        ],
+        "properties": {
+          "synthetic_stage2": {
+            "type": "object",
+            "required": [
+              "verdict"
+            ],
+            "properties": {
+              "verdict": {
+                "type": "string",
+                "pattern": "^(VALIDATION_ONLY_PASS\\\\(scope=.+\\\\)|PLUMBING_ONLY|PSB_UNVERIFIED|BLOCKED_[A-Z0-9_]+|OPEN_MISMATCH|NOT_READY_FOR_LIVE|UNVERIFIED)$"
+              }
+            }
+          },
+          "synthetic_stage3": {
+            "type": "object",
+            "required": [
+              "verdict"
+            ],
+            "properties": {
+              "verdict": {
+                "type": "string",
+                "pattern": "^(VALIDATION_ONLY_PASS\\\\(scope=.+\\\\)|PLUMBING_ONLY|PSB_UNVERIFIED|BLOCKED_[A-Z0-9_]+|OPEN_MISMATCH|NOT_READY_FOR_LIVE|UNVERIFIED)$"
+              }
+            }
+          },
+          "synthetic_stage4": {
+            "type": "object",
+            "required": [
+              "verdict",
+              "source_label"
+            ],
+            "properties": {
+              "verdict": {
+                "type": "string",
+                "pattern": "^(VALIDATION_ONLY_PASS\\\\(scope=.+\\\\)|PLUMBING_ONLY|PSB_UNVERIFIED|BLOCKED_[A-Z0-9_]+|OPEN_MISMATCH|NOT_READY_FOR_LIVE|UNVERIFIED)$"
+              },
+              "source_label": {
+                "const": "SYNTHETIC_ACCOUNT"
+              }
+            }
+          },
+          "real_preserved": {
+            "type": "object",
+            "required": [
+              "verdict",
+              "source_label"
+            ],
+            "properties": {
+              "verdict": {
+                "type": "string",
+                "pattern": "^(VALIDATION_ONLY_PASS\\\\(scope=.+\\\\)|PLUMBING_ONLY|PSB_UNVERIFIED|BLOCKED_[A-Z0-9_]+|OPEN_MISMATCH|NOT_READY_FOR_LIVE|UNVERIFIED)$"
+              },
+              "source_label": {
+                "const": "REAL_PRESERVED"
+              }
+            }
+          },
+          "pnl_sample": {
+            "type": "object",
+            "required": [
+              "source_label",
+              "target_round_trips",
+              "verdict"
+            ],
+            "properties": {
+              "source_label": {
+                "const": "SYNTHETIC"
+              },
+              "target_round_trips": {
+                "const": 30
+              },
+              "verdict": {
+                "const": "PSB_UNVERIFIED"
+              }
+            }
+          },
+          "parameter_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "kind",
+                "exists",
+                "sha256",
+                "run_head",
+                "environment",
+                "results",
+                "verification"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "enum": [
+                    "test",
+                    "report"
+                  ]
+                },
+                "exists": {
+                  "type": "boolean"
+                },
+                "sha256": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "run_head": {
+                  "type": "string"
+                },
+                "environment": {
+                  "type": "string"
+                },
+                "results": {
+                  "type": "object"
+                },
+                "verification": {
+                  "enum": [
+                    "VERIFIED",
+                    "FILE_HASH_ONLY",
+                    "FILE_HASH_VERIFIED_RUN_METADATA_UNVERIFIED",
+                    "STALE",
+                    "UNVERIFIED"
+                  ]
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "defects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "severity",
+          "status",
+          "affected_strategies",
+          "evidence"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "kind",
+                "exists",
+                "sha256",
+                "run_head",
+                "environment",
+                "results",
+                "verification"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "enum": [
+                    "test",
+                    "report"
+                  ]
+                },
+                "exists": {
+                  "type": "boolean"
+                },
+                "sha256": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "run_head": {
+                  "type": "string"
+                },
+                "environment": {
+                  "type": "string"
+                },
+                "results": {
+                  "type": "object"
+                },
+                "verification": {
+                  "enum": [
+                    "VERIFIED",
+                    "FILE_HASH_ONLY",
+                    "FILE_HASH_VERIFIED_RUN_METADATA_UNVERIFIED",
+                    "STALE",
+                    "UNVERIFIED"
+                  ]
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        }
+      }
+    },
+    "open_mismatches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "strategy",
+          "field",
+          "observed_values",
+          "decision_status"
+        ]
+      }
+    },
+    "gates": {
+      "type": "object"
+    },
+    "global_facts": {
+      "type": "object"
+    },
+    "parameter_connectivity": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

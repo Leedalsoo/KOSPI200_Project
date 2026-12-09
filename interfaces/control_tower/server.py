@@ -18,8 +18,10 @@ from application.bootstrap import create_virtual_runtime_bootstrap
 from contracts.types import BrokerOrderCommand, OptionInstrumentIdentity
 from interfaces.control_tower.view_models import TabEnvironmentId
 from interfaces.control_tower.user_parameters_service import UserParametersService, UserParametersServiceError
+from application.validation_registry_read_model import ValidationRegistryReadModel
 
 _user_parameters_service = UserParametersService()
+_validation_registry_read_model = ValidationRegistryReadModel()
 
 _virtual_bootstrap = None
 
@@ -104,6 +106,9 @@ class ControlTowerRequestHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/run":
             self._send_json(self.tower.run_read_model())
+            return
+        if path == "/api/validation/evidence":
+            self._send_json(_validation_registry_read_model.build())
             return
         if path == "/api/verification/current":
             verification_dir = Path(__file__).resolve().parents[2] / "verification"
@@ -196,23 +201,6 @@ class ControlTowerRequestHandler(BaseHTTPRequestHandler):
             except Exception as exc:
                 self._send_json({"success": False, "error": str(exc)}, HTTPStatus.BAD_REQUEST)
             return
-        if path == "/api/strategy/control":
-            try:
-                strategy_id = str(payload.get("strategy_id", "")).strip()
-                version = str(payload.get("version", "")).strip()
-                if not strategy_id or not version:
-                    raise ValueError("STRATEGY_ID_AND_VERSION_REQUIRED")
-                allowed = {"enabled", "entry_enabled", "exit_enabled"}
-                updates = {key: payload[key] for key in allowed if key in payload}
-                if not updates:
-                    raise ValueError("STRATEGY_CONTROL_UPDATE_REQUIRED")
-                if any(not isinstance(value, bool) for value in updates.values()):
-                    raise ValueError("STRATEGY_CONTROL_VALUES_MUST_BE_BOOLEAN")
-                result = self.tower.strategy_control(strategy_id, version, **updates)
-                self._send_json({"success": True, "strategy": result})
-            except Exception as exc:
-                self._send_json({"success": False, "error": str(exc)}, HTTPStatus.BAD_REQUEST)
-            return
         if path == "/api/active_tab":
             tab_id = payload.get("tab_id", "")
             valid = tab_id in {tab.value for tab in TabEnvironmentId}
@@ -221,12 +209,6 @@ class ControlTowerRequestHandler(BaseHTTPRequestHandler):
                 return
             self.adapter.set_active_tab(tab_id)
             self._send_json({"success": True, "active_tab": tab_id})
-            return
-        # The ControlTowerHub delegates the established adapter.handle_command seam.
-        if path == "/api/command":
-            result = self.tower.command(payload.get("command", ""))
-            status_code = HTTPStatus.OK if result.get("success") else HTTPStatus.SERVICE_UNAVAILABLE
-            self._send_json(result, status_code)
             return
         self.send_error(HTTPStatus.NOT_FOUND, "Endpoint not found")
 

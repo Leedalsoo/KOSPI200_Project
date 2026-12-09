@@ -1,0 +1,328 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+HEAD = __import__("subprocess").run(
+    ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, capture_output=True, check=True
+).stdout.strip()
+STAGE_REPORT = ROOT / "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.json"
+PARAMETERS = ROOT / "config/USER_PARAMETERS.yaml"
+PARAMETER_SCHEMA = ROOT / "config/user_parameters.schema.yaml"
+AUDIT_REPORT = ROOT / "reports/synth/A19_HARDCODED_PARAMETER_INJECTION_AUDIT_20261208.json"
+OUT = ROOT / "status/validation_registry.v1.json"
+PYTEST_RESULT = ROOT / "reports/validation/a20_authoritative_full_pytest/result.json"
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def evidence(test_paths: list[str], report_paths: list[str], result: dict, run_metadata: dict, junit_modules: set[str]) -> list[dict]:
+    rows = []
+    for raw in [*test_paths, *report_paths]:
+        path = ROOT / raw
+        exists = path.is_file()
+        is_test = raw.startswith("tests/")
+        rows.append({
+            "path": raw,
+            "kind": "test" if is_test else "report",
+            "exists": exists,
+            "sha256": sha256(path) if exists else None,
+            "run_head": run_metadata.get("head") if is_test and run_metadata else "UNVERIFIED",
+            "environment": run_metadata.get("environment") if is_test and run_metadata else "UNVERIFIED",
+            "results": result,
+            "verification": "VERIFIED" if exists and is_test and run_metadata.get("pytest_exit_code") == 0 and raw[:-3].replace("/", ".") in junit_modules else ("FILE_HASH_ONLY" if exists else "STALE"),
+        })
+    return rows
+
+
+def flatten_parameter_values(document: dict) -> dict[str, str]:
+    flattened: dict[str, str] = {}
+
+    def walk(value, prefix: str) -> None:
+        if isinstance(value, dict):
+            for key, child in value.items():
+                walk(child, f"{prefix}.{key}" if prefix else str(key))
+        elif isinstance(value, list):
+            for index, child in enumerate(value):
+                walk(child, f"{prefix}[{index}]")
+        else:
+            flattened[prefix] = json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
+
+    walk(document, "")
+    return flattened
+
+
+def flatten_parameter_ids(document: dict) -> dict[str, list[str]]:
+    result: dict[str, list[str]] = {f"S{i}": [] for i in range(1, 10)}
+    for section, values in document.items():
+        if not isinstance(values, dict):
+            continue
+        for key, children in values.items():
+            if key in result and isinstance(children, dict):
+                result[key].extend(f"{key}.{name}" for name in children)
+            elif key == "GLOBAL" and isinstance(children, dict):
+                for strategy in result:
+                    result[strategy].extend(f"GLOBAL.{name}" for name in children)
+            elif isinstance(children, dict):
+                for strategy in result:
+                    if key.startswith(strategy) or strategy in key:
+                        result[strategy].extend(f"{key}.{name}" for name in children)
+    return {key: sorted(set(value)) for key, value in result.items()}
+
+
+def main() -> None:
+    stage = json.loads(STAGE_REPORT.read_text(encoding="utf-8"))
+    audit = json.loads(AUDIT_REPORT.read_text(encoding="utf-8"))
+    run_metadata = json.loads(PYTEST_RESULT.read_text(encoding="utf-8")) if PYTEST_RESULT.is_file() else {}
+    summary = run_metadata.get("pytest_summary", "")
+    match = re.search(r"(\d+) passed(?:,\s*(\d+) failed)?(?:,\s*(\d+) skipped)?", summary)
+    junit_path = Path(run_metadata.get("junit_report_path", ""))
+    junit_modules = set()
+    if junit_path.is_file():
+        try:
+            junit_modules = {case.attrib.get("classname", "") for case in ET.parse(junit_path).iter("testcase")}
+        except ET.ParseError:
+            junit_modules = set()
+    pytest_counts = {
+        "passed": int(match.group(1)) if match else None,
+        "failed": int(match.group(2) or 0) if match else None,
+        "skipped": int(match.group(3) or 0) if match else None,
+    }
+    if audit.get("validation", {}).get("user_parameter_validation") == "PASS":
+        audit["validation"]["user_parameter_validation"] = "VALIDATION_ONLY_PASS(scope=A19-user-parameter-validation)"
+    params = yaml.safe_load(PARAMETERS.read_text(encoding="utf-8"))
+    parameter_ids = flatten_parameter_ids(params)
+
+    stage2_tests = {
+        "S1": ["tests/verification/test_q25_a8_r2_s1_base_strangle_e2e.py"],
+        "S2": ["tests/verification/test_q25_a8_r9_s2_u18_stop_close_runtime_e2e.py", "tests/application/composition/test_validation_only_s2_quote_only_replay.py"],
+        "S3": ["tests/validation_only/test_s3_synthetic_basis_spread_model.py"],
+        "S4": ["tests/validation_only/test_a14_s4_greeks_hedge_pnl_sensitivity.py"],
+        "S5": ["tests/validation_only/test_a14_s5_d2_d8_assumed_boundaries.py"],
+        "S6": ["tests/environments/high_speed/test_a10_s6_s9_strategy_risk_profile_calibration.py"],
+        "S7": ["tests/environments/high_speed/test_s7_validation_only_runtime_adapter.py"],
+        "S8": ["tests/environments/high_speed/test_validation_only_s8_runtime_adapter.py"],
+        "S9": ["tests/application/composition/test_s9_fee_inclusive_natural_runtime_e2e.py"],
+    }
+    stage2_status = {
+        "S1": "VALIDATION_ONLY_PASS(scope=S1-bounded-existing-replay)",
+        "S2": "BLOCKED_U17",
+        "S3": "OPEN_MISMATCH",
+        "S4": "PLUMBING_ONLY",
+        "S5": "PLUMBING_ONLY",
+        "S6": "VALIDATION_ONLY_PASS(scope=S6-bounded-replay)",
+        "S7": "VALIDATION_ONLY_PASS(scope=S7-bounded-natural-signal-replay)",
+        "S8": "VALIDATION_ONLY_PASS(scope=S8-bounded-natural-signal-replay)",
+        "S9": "VALIDATION_ONLY_PASS(scope=S9-bounded-branch-replay)",
+    }
+    stage3_scope = {
+        "S1": "S1-relative-cost-sensitivity",
+        "S2": "S2-relative-cost-sensitivity",
+        "S3": "S3-basis-and-cost-proxy-sensitivity",
+        "S4": "S4-isolated-Greeks-hedge-sensitivity",
+        "S5": "S5-user-approved-synthetic-policy-cost-boundaries",
+        "S6": "S6-risk-regime-and-reserve-sensitivity",
+        "S7": "S7-relative-cost-sensitivity",
+        "S8": "S8-relative-cost-sensitivity",
+        "S9": "S9-risk-regime-and-reserve-sensitivity",
+    }
+    stage3_tests = {
+        "S1": ["tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py"],
+        "S2": ["tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py"],
+        "S3": ["tests/validation_only/test_a14_s3_synthetic_pnl_cost_sensitivity.py"],
+        "S4": ["tests/validation_only/test_a14_s4_greeks_hedge_pnl_sensitivity.py"],
+        "S5": ["tests/validation_only/test_a14_s5_d2_d8_assumed_boundaries.py"],
+        "S6": ["tests/environments/high_speed/test_a10_s6_s9_strategy_risk_market_regime_stress_20261204.py"],
+        "S7": ["tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py"],
+        "S8": ["tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py"],
+        "S9": ["tests/environments/high_speed/test_a10_s6_s9_strategy_risk_market_regime_stress_20261204.py"],
+    }
+    strategies = {}
+    report_paths = [
+        "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.json",
+        "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.md",
+        "reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md",
+        "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
+    ]
+    for sid in [f"S{i}" for i in range(1, 10)]:
+        stage2_value = stage["stage2"][sid]
+        stage4 = stage["stage4"]["status"] if sid != "S4" else "PLUMBING_ONLY"
+        if sid == "S3":
+            real = "OPEN_MISMATCH"
+        elif sid == "S2":
+            real = "BLOCKED_U17"
+        else:
+            real = "BLOCKED_DATA_INSUFFICIENT"
+        completed_rt = 1 if sid == "S2" else None
+        strategies[sid] = {
+            "synthetic_stage2": {"verdict": stage2_status[sid], "source_status": stage2_value, "scope": stage2_status[sid].partition("(scope=")[2].rstrip(")") if "(scope=" in stage2_status[sid] else None},
+            "synthetic_stage3": {"verdict": f"VALIDATION_ONLY_PASS(scope={stage3_scope[sid]})", "limitations": ["BLOCKED_PARAMETER_STEP_UNDEFINED", "MEASURE_LATER absolute fee/slippage/margin sensitivity"]},
+            "synthetic_stage4": {"verdict": stage4, "source_label": "SYNTHETIC_ACCOUNT", "scope": "shared-ledger" if sid != "S4" else "isolated-only"},
+            "real_preserved": {"verdict": real, "source_label": "REAL_PRESERVED", "evidence_status": "UNVERIFIED"},
+            "pnl_sample": {"source_label": "SYNTHETIC", "completed_round_trips": completed_rt, "target_round_trips": 30, "verdict": "PSB_UNVERIFIED", "profitability_claim": False},
+            "user_decision_status": {"S4": "ISOLATED_SYNTHETIC_VALIDATION_ONLY", "S5": "D2_D8_SYNTHETIC_POLICY_APPROVED_ONLY", "S9": "OPERATIONAL_POLICY_DECISION_PENDING"}.get(sid, "NO_NEW_DECISION_RECORDED"),
+            "parameter_ids": parameter_ids.get(sid, []),
+            "evidence": evidence(stage2_tests[sid] + stage3_tests[sid], report_paths, {"stage2": stage2_value, "stage3": stage["stage3"], "stage4": stage["stage4"]}, run_metadata, junit_modules),
+            "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation.",
+        }
+
+    defect_rows = []
+    descriptions = {
+        "H-01": ("High", "실제 broker order/fill/execution identity 증거 0", ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9"], "OPEN"),
+        "H-02": ("High", "실제 연속 depth·queue·fillability 미확인", ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9"], "OPEN"),
+        "H-03": ("High", "KIS option WS mock capability 미확인", ["S2", "S6", "S9"], "OPEN"),
+        "H-04": ("High", "S2 REST/WS chain·Master·underlying·IV 연결 미완료", ["S2"], "OPEN"),
+        "H-05": ("High", "S9 공식 일별 시가·종가 lineage 미확인", ["S9"], "OPEN"),
+        "M-01": ("Medium", "IV 단위·timezone·event-time·CALL/PUT skew 미확인", ["S2"], "OPEN"),
+        "M-02": ("Medium", "계좌별 비용·증거금·slippage·queue·ACK/fill latency 미확인", ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9"], "OPEN"),
+        "M-03": ("Medium", "2026-10-01 WS sidecar 원본 provenance 결손", ["S2", "S6", "S9"], "PARTIAL_OPEN"),
+        "M-04": ("Medium", "S4 Greeks/hedge identity·multiplier·lot은 fixture assumption", ["S4"], "OPEN"),
+        "M-05": ("Medium", "A19 defect ledger에 현행 항목 확인되지 않음", [], "UNVERIFIED"),
+        "M-06": ("Medium", "2026-10-12/13 REST manifest와 raw row 수 불일치", ["S2"], "OPEN"),
+        "M-07": ("Medium", "S2 U18 synthetic stress loss test-only observation", ["S2"], "OPEN"),
+        "L-01": ("Low", "No.1534 대비 54 files / 144,971,797 bytes 차이; 과거 path-level baseline 없음", [], "OPEN_INDETERMINATE"),
+    }
+    for defect_id, (severity, description, affected, state) in descriptions.items():
+        defect_rows.append({"id": defect_id, "severity": severity, "description": description, "affected_strategies": affected, "status": state, "evidence": evidence([], ["docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md"], {"status": state}, run_metadata, junit_modules)})
+
+    open_mismatches = [
+        {"id": "OM-01", "strategy": "S9", "field": "ENTRY_TIME", "observed_values": ["15:10", "15:00"], "locations": ["manifest legacy ENTRY_TIME", "Track9EventOvernightInsurance ENTRY_EVALUATION_TIME"], "recommendation": "No automatic alignment; retain until explicit user decision", "decision_status": "PENDING"},
+        {"id": "OM-02", "strategy": "S7", "field": "TRAILING_DRAWDOWN", "observed_values": ["0.20", "0.10"], "locations": ["manifest injection", "direct class default"], "recommendation": "No automatic alignment; retain both scoped values until explicit decision", "decision_status": "PENDING"},
+        {"id": "OM-03", "strategy": "S3", "field": "TIMESTAMP_SOURCE", "observed_values": ["conflicting timestamps"], "locations": ["preserved dataset / source replay"], "recommendation": "Do not infer source priority; reconcile only with matching provenance", "decision_status": "PENDING"},
+    ]
+
+    result = {
+        "schema_version": "1.0.0",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_head": HEAD,
+        "current_head": HEAD,
+        "authority": "origin/Project200",
+        "parameter_file_sha256": sha256(PARAMETERS),
+        "parameter_schema_sha256": sha256(PARAMETER_SCHEMA),
+        "parameter_snapshot": flatten_parameter_values(params),
+        "overall_verdict": "NOT_READY_FOR_LIVE",
+        "source_labels": ["REAL_PRESERVED", "SYNTHETIC", "SYNTHETIC_ACCOUNT", "NOT_PROVIDED", "MEASURE_LATER"],
+        "strategies": strategies,
+        "defects": defect_rows,
+        "open_mismatches": open_mismatches,
+        "gates": {
+            "stage5": {"status": "DRAFT", "execution_authorized": False, "source_label": "NOT_PROVIDED"},
+            "stage7": {"status": "WRITTEN_APPROVAL_PENDING", "execution_authorized": False},
+            "independent_review": {"status": "DEFERRED_BY_USER", "completed": False, "zone_r_precondition": True},
+        },
+        "global_facts": {
+            "account_capital_krw": None,
+            "operational_risk_values": "null_fail_closed",
+            "new_entries_allowed": 0,
+            "operational_config_mutated": False,
+            "parameter_connectivity_report": {
+                "path": "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
+                "sha256": sha256(ROOT / "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md"),
+            },
+            "single_runtime_natural_signal": {
+                "verdict": "PLUMBING_ONLY",
+                "completed_shared_strategies": 0,
+                "target_shared_strategies": 8,
+                "market_day_soak": "BLOCKED_DATA_INSUFFICIENT",
+                "report_path": "reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md",
+                "report_sha256": sha256(ROOT / "reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md"),
+            },
+            "safety_controls": "READ_ONLY_NO_UI_ACTION_PATH",
+            "shared_stage4": {"source_label": "SYNTHETIC_ACCOUNT", "strategies": 8, "execution_ids": 42, "peak_reserve_krw": 3997766, "assumed_budget_krw": 5000000, "net_pnl_krw": 314250, "max_drawdown_krw": 303000, "final_flat": True},
+            "last_full_pytest": {
+                "head": run_metadata.get("head", "UNVERIFIED"),
+                "environment": run_metadata.get("environment", "UNVERIFIED"),
+                **pytest_counts,
+                "fixture_expected": run_metadata.get("fixtures_expected"),
+                "fixture_copied": run_metadata.get("fixtures_copied"),
+                "fixture_absent": run_metadata.get("fixture_absent", []),
+                "fixture_sha_mismatch": run_metadata.get("fixture_sha_mismatch", []),
+                "summary": summary or "NOT_PROVIDED",
+                "report_path": PYTEST_RESULT.relative_to(ROOT).as_posix() if PYTEST_RESULT.is_file() else None,
+                "report_sha256": sha256(PYTEST_RESULT) if PYTEST_RESULT.is_file() else None,
+                "skip_audit_report": str(run_metadata.get("skip_audit_report") or "").replace("\\", "/") or None,
+                "skip_audit_sha256": run_metadata.get("skip_audit_sha256"),
+                "skip_details": run_metadata.get("pytest_skips", []),
+                "overlay_file_count": len(run_metadata.get("working_tree_overlay_files", [])),
+                "overlay_sha256": run_metadata.get("working_tree_overlay_sha256"),
+                "code_overlay_files": run_metadata.get("code_overlay_files", []),
+                "code_overlay_sha256": run_metadata.get("code_overlay_sha256"),
+                "status": "PASSED" if run_metadata.get("pytest_exit_code") == 0 and pytest_counts.get("failed") == 0 else "UNVERIFIED",
+            },
+        },
+        "parameter_connectivity": {"parameter_count": 220, "CONNECTED": 0, "FILE_ONLY": 220, "LOCAL_ONLY": 0, "sync_groups": {"mapped": 58, "blocked": 153, "local_only": 9}, "code_usage_traced_without_sensitivity_test": 45, "code_impact_unverified": 175, "blocked_behavior_change": 114, "structure_change_required": 83, "behavior_change_user_decision": 23, "note": "No parameter has a sensitivity test proving a changed strategy output; 45 code paths are traced but remain FILE_ONLY until that test exists. Sync group counts are reported separately."},
+        "parameter_injection_audit": audit,
+        "safety": {"live": False, "real_vts": False, "orders": False, "authentication": False, "scheduler": False, "strategy_activation_controls": False, "panic_controls": False},
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
+    OUT.write_text(payload, encoding="utf-8")
+    (OUT.with_suffix(OUT.suffix + ".sha256")).write_text(sha256(OUT) + "  " + OUT.name + "\n", encoding="ascii")
+    verdict_pattern = r"^(VALIDATION_ONLY_PASS\\(scope=.+\\)|PLUMBING_ONLY|PSB_UNVERIFIED|BLOCKED_[A-Z0-9_]+|OPEN_MISMATCH|NOT_READY_FOR_LIVE|UNVERIFIED)$"
+    evidence_schema = {
+        "type": "object",
+        "required": ["path", "kind", "exists", "sha256", "run_head", "environment", "results", "verification"],
+        "properties": {
+            "path": {"type": "string", "minLength": 1},
+            "kind": {"enum": ["test", "report"]},
+            "exists": {"type": "boolean"},
+            "sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+            "run_head": {"type": "string"},
+            "environment": {"type": "string"},
+            "results": {"type": "object"},
+            "verification": {"enum": ["VERIFIED", "FILE_HASH_ONLY", "FILE_HASH_VERIFIED_RUN_METADATA_UNVERIFIED", "STALE", "UNVERIFIED"]},
+        },
+        "additionalProperties": True,
+    }
+    strategy_schema = {
+        "type": "object",
+        "required": ["synthetic_stage2", "synthetic_stage3", "synthetic_stage4", "real_preserved", "pnl_sample", "user_decision_status", "parameter_ids", "evidence"],
+        "properties": {
+            "synthetic_stage2": {"type": "object", "required": ["verdict"], "properties": {"verdict": {"type": "string", "pattern": verdict_pattern}}},
+            "synthetic_stage3": {"type": "object", "required": ["verdict"], "properties": {"verdict": {"type": "string", "pattern": verdict_pattern}}},
+            "synthetic_stage4": {"type": "object", "required": ["verdict", "source_label"], "properties": {"verdict": {"type": "string", "pattern": verdict_pattern}, "source_label": {"const": "SYNTHETIC_ACCOUNT"}}},
+            "real_preserved": {"type": "object", "required": ["verdict", "source_label"], "properties": {"verdict": {"type": "string", "pattern": verdict_pattern}, "source_label": {"const": "REAL_PRESERVED"}}},
+            "pnl_sample": {"type": "object", "required": ["source_label", "target_round_trips", "verdict"], "properties": {"source_label": {"const": "SYNTHETIC"}, "target_round_trips": {"const": 30}, "verdict": {"const": "PSB_UNVERIFIED"}}},
+            "parameter_ids": {"type": "array", "items": {"type": "string"}},
+            "evidence": {"type": "array", "items": evidence_schema},
+        },
+        "additionalProperties": True,
+    }
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "Project200 Validation Registry v1",
+        "type": "object",
+        "required": ["schema_version", "generated_head", "overall_verdict", "strategies", "defects", "open_mismatches", "gates", "global_facts", "parameter_connectivity"],
+        "properties": {
+            "schema_version": {"const": "1.0.0"},
+            "generated_head": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+            "overall_verdict": {"const": "NOT_READY_FOR_LIVE"},
+            "strategies": {"type": "object", "required": [f"S{i}" for i in range(1, 10)], "additionalProperties": strategy_schema},
+            "defects": {"type": "array", "items": {"type": "object", "required": ["id", "severity", "status", "affected_strategies", "evidence"], "properties": {"status": {"type": "string"}, "evidence": {"type": "array", "items": evidence_schema}}}},
+            "open_mismatches": {"type": "array", "items": {"type": "object", "required": ["id", "strategy", "field", "observed_values", "decision_status"]}},
+            "gates": {"type": "object"},
+            "global_facts": {"type": "object"},
+            "parameter_connectivity": {"type": "object"},
+        },
+        "additionalProperties": True,
+    }
+    schema_path = OUT.parent / "validation_registry.v1.schema.json"
+    schema_path.write_text(json.dumps(schema, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    schema_path.with_suffix(schema_path.suffix + ".sha256").write_text(sha256(schema_path) + "  " + schema_path.name + "\n", encoding="ascii")
+    print(f"REGISTRY={OUT.relative_to(ROOT)}")
+    print(f"SHA256={sha256(OUT)}")
+    print(f"STRATEGIES={len(strategies)} DEFECTS={len(defect_rows)} MISMATCHES={len(open_mismatches)}")
+    print("NOTE=Stage test-to-report run-head attribution remains partially UNVERIFIED where source reports do not embed exact test execution metadata.")
+
+
+if __name__ == "__main__":
+    main()

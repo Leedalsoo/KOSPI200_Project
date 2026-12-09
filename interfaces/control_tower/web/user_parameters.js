@@ -6,6 +6,7 @@
   if (!dialog) return;
 
   let model = null;
+  let validationRegistry = null;
   let editMode = false;
   let changes = {};
   let validationResult = null;
@@ -50,6 +51,10 @@
     const last = model.last_commit_impact || {};
     $("up-head-status").textContent = last.status === "NO_PARAMETER_VALUE_CHANGES" ? "No value changes" : (last.status || "Unavailable");
     $("up-head-hash").textContent = last.head ? "HEAD " + last.head : "";
+    const connectivity = validationRegistry?.parameter_connectivity || {};
+    $("up-connectivity-status").textContent = validationRegistry
+      ? `CONNECTED ${connectivity.CONNECTED ?? "?"} · FILE_ONLY ${connectivity.FILE_ONLY ?? "?"} · LOCAL_ONLY ${connectivity.sync_groups?.local_only ?? "?"} sync groups · code impact unverified ${connectivity.code_impact_unverified ?? "?"}/220 · ${validationRegistry.parameter_revalidation_status || "CURRENT"}`
+      : "Parameter-to-validation mapping: NOT_PROVIDED";
     if (!validation.valid) setFeedback(validation.errors.join(" | "), "error");
     else if (validation.warnings?.length) setFeedback(validation.warnings.join(" | "), "error");
     else setFeedback("Loaded " + model.parameter_count + " parameters. Editable: " + model.editable_count + "; read-only: " + model.blocked_count + ".", "success");
@@ -109,13 +114,15 @@
         item.impact_up ? "<div>Up: " + escapeHtml(item.impact_up) + "</div>" : "",
         item.impact_down ? "<div>Down: " + escapeHtml(item.impact_down) + "</div>" : ""
       ].filter(Boolean).join("");
+      const connectivityState = item.sync_mode === "local_only" ? "LOCAL_ONLY" : "FILE_ONLY";
       const connection = Array.isArray(item.connection) ? item.connection.map((v) => {
         if (typeof v === "string") return v;
         return v.path ? (v.path + (v.key ? ":" + v.key : "")) : JSON.stringify(v);
       }).join("\n") : displayValue(item.connection);
-      let state = item.editable ? (item.sync_mode === "mapped" ? statusPill("MAPPED", "pass") : statusPill("LOCAL ONLY")) :
-        statusPill(item.read_only_reason === "OPERATIONAL_CAPITAL_OR_RISK_READ_ONLY" ? "RISK READ ONLY" :
-          item.read_only_reason === "SAFETY_SWITCH_FORBIDDEN" ? "FORBIDDEN" : "SYNC BLOCKED", "block");
+      let state = statusPill(connectivityState);
+      if (!item.editable) state += statusPill(item.read_only_reason === "OPERATIONAL_CAPITAL_OR_RISK_READ_ONLY" ? "RISK READ ONLY" :
+        item.read_only_reason === "SAFETY_SWITCH_FORBIDDEN" ? "FORBIDDEN" : "SYNC BLOCKED", "block");
+      else if (item.sync_mode === "mapped") state += statusPill("MAPPED", "pass");
       html += '<tr data-param-row="' + escapeHtml(item.path) + '">' +
         '<td><div class="up-parameter-path">' + escapeHtml(item.path) + '</div></td>' +
         '<td>' + (item.editable ? inputFor(item, value) : '<span class="up-readonly">' + escapeHtml(displayValue(value)) + "</span>") + '</td>' +
@@ -189,12 +196,30 @@
     panel.hidden = false;
     const errors = result.errors || [];
     const warnings = result.warnings || [];
+    const impactRows = result.changed || [];
+    const affected = new Set();
+    impactRows.forEach((row) => {
+      const candidate = row.strategy || String(row.path || "").split(".")[0];
+      if (/^S[1-9]$/.test(candidate)) affected.add(candidate);
+      else if (String(row.path || "").startsWith("GLOBAL.")) {
+        Object.keys(validationRegistry?.strategies || {}).forEach((sid) => affected.add(sid));
+      }
+    });
+    const tests = [...affected].sort().flatMap((sid) =>
+      (validationRegistry?.strategies?.[sid]?.evidence || [])
+        .filter((entry) => entry.kind === "test")
+        .map((entry) => `${sid}: ${entry.path}`)
+    );
+    const reverifyBanner = impactRows.length
+      ? '<p class="up-reverify-required"><strong>RE-VERIFY_REQUIRED</strong> — this change invalidates the affected synthetic Stage 2–4 evidence until the listed tests are rerun.</p>' +
+        '<p class="up-meta">Affected strategies: ' + escapeHtml([...affected].sort().join(", ") || "UNVERIFIED") + '</p>' +
+        '<p class="up-meta">Tests to rerun: ' + escapeHtml(tests.join(" · ") || "NOT_PROVIDED") + '</p>'
+      : "";
     $("up-validation-errors").innerHTML = [
+      reverifyBanner,
       ...errors.map((x) => '<p class="text-danger">BLOCK: ' + escapeHtml(x) + "</p>"),
       ...warnings.map((x) => '<p class="text-warning">WARN: ' + escapeHtml(x) + "</p>")
     ].join("") || '<p class="up-meta">Validation passed. No warnings.</p>';
-
-    const impactRows = result.changed || [];
     $("up-impact-table-wrap").innerHTML = impactRows.length ?
       '<h4>Parameter impact</h4><div class="up-table-scroll"><table class="up-table"><thead><tr><th>Parameter</th><th>Before</th><th>After</th><th>Up impact</th><th>Down impact</th><th>Revalidation</th></tr></thead><tbody>' +
       impactRows.map((row) => "<tr><td>" + escapeHtml(row.path) + "</td><td>" + escapeHtml(displayValue(row.before)) +
@@ -266,7 +291,12 @@
   async function loadModel() {
     setFeedback("Loading USER_PARAMETERS.yaml and schema...");
     try {
-      model = await requestJson("/api/user-parameters");
+      const loaded = await Promise.all([
+        requestJson("/api/user-parameters"),
+        requestJson("/api/validation/evidence").catch(() => null)
+      ]);
+      model = loaded[0];
+      validationRegistry = loaded[1];
       changes = {};
       validationResult = null;
       renderAll();
