@@ -3,10 +3,10 @@
 > SYNTHETIC / NOT_READY_FOR_LIVE. 이 문서는 status/validation_registry.v1.json에서 생성됨.
 
 - 레지스트리 생성 HEAD: `721641a84e8698446abe2290a8173f43b26c3f1c`
-- 현재 HEAD: `721641a84e8698446abe2290a8173f43b26c3f1c`
+- 현재 HEAD: `bd03b616b15c11dcbbd5f85b9996c5200c7a1b39`
 - HEAD 상태: **CURRENT**
-- HEAD 관계: MATCH
-- 생성 시각(UTC): 2026-12-09T13:36:53.520367+00:00
+- HEAD 관계: CODE_OVERLAY_VERIFIED
+- 생성 시각(UTC): 2026-12-09T13:39:07.333482+00:00
 
 ## 전략별 검증 근거
 
