@@ -57,3 +57,11 @@ def test_registry_document_and_evidence_paths_are_consistent() -> None:
             digest = hashlib.sha256(evidence_path.read_bytes()).hexdigest()
             assert digest == evidence["sha256"], evidence["path"]
     assert "item.synthetic_stage2" in (ROOT / "interfaces/control_tower/web/app.js").read_text(encoding="utf-8")
+
+
+def test_generated_summary_uses_verified_code_overlay_instead_of_false_stale() -> None:
+    renderer = (ROOT / "scripts/render_status_from_registry.py").read_text(encoding="utf-8")
+    assert "CODE_OVERLAY_VERIFIED" in renderer
+    assert "렌더링 시점 HEAD" in renderer
+    assert "현재 HEAD:" not in renderer
+    assert "HEAD 관계: {head_relation}" in renderer

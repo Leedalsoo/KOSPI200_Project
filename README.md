@@ -2,10 +2,10 @@
 # Project200 — 현행 검증 상태
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
-- 전체 pytest: 2192 passed / 0 failed / 5 skipped (clean checkout, fixture SHA-verified).
+- 전체 pytest: 2193 passed / 0 failed / 5 skipped (clean checkout, fixture SHA-verified).
 - 계좌 자본: None / 신규 진입: 0 / 운영 설정 변경: False.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / 독립 검토: DEFERRED_BY_USER.
-- 생성 HEAD: 721641a84e8698446abe2290a8173f43b26c3f1c / 현재 HEAD: bd03b616b15c11dcbbd5f85b9996c5200c7a1b39 / STALE.
+- 레지스트리 기준 HEAD: 8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98 / 렌더링 시점 HEAD: 8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98 / HEAD 관계: MATCH.
 <!-- PROJECT200_STATUS:END -->
 
 # A14 CURRENT GOVERNING STATUS ? 2026-12-07

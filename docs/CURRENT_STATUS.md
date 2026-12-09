@@ -2,11 +2,11 @@
 
 > SYNTHETIC / NOT_READY_FOR_LIVE. 이 문서는 status/validation_registry.v1.json에서 생성됨.
 
-- 레지스트리 생성 HEAD: `721641a84e8698446abe2290a8173f43b26c3f1c`
-- 현재 HEAD: `bd03b616b15c11dcbbd5f85b9996c5200c7a1b39`
+- 레지스트리 생성 HEAD: `8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98`
+- 렌더링 시점 HEAD: `8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98`
 - HEAD 상태: **CURRENT**
-- HEAD 관계: CODE_OVERLAY_VERIFIED
-- 생성 시각(UTC): 2026-12-09T13:39:07.333482+00:00
+- HEAD 관계: MATCH
+- 생성 시각(UTC): 2026-12-09T14:51:41.831558+00:00
 
 ## 전략별 검증 근거
 
@@ -51,8 +51,8 @@
 - 독립 검토: DEFERRED_BY_USER
 - 계좌 자본: None / 신규 진입: 0
 - 운영 위험값: null_fail_closed / 운영 설정 변경: False
-- 전체 pytest: 2192 passed / 0 failed / 5 skipped
-- pytest HEAD: `721641a84e8698446abe2290a8173f43b26c3f1c`; 환경: fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies
+- 전체 pytest: 2193 passed / 0 failed / 5 skipped
+- pytest HEAD: `8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98`; 환경: fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies
 - pytest fixture: 103/103 copied; absent=0; SHA mismatch=0
 - skip 원인표: [reports/validation/A20_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261209.md](../reports/validation/A20_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261209.md)
 - 단일 런타임 자연 신호: PLUMBING_ONLY (0/8); soak=BLOCKED_DATA_INSUFFICIENT

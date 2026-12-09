@@ -59,7 +59,7 @@ def render(registry: dict, head: str) -> str:
 > SYNTHETIC / NOT_READY_FOR_LIVE. 이 문서는 status/validation_registry.v1.json에서 생성됨.
 
 - 레지스트리 생성 HEAD: `{registry.get('generated_head', 'NOT_PROVIDED')}`
-- 현재 HEAD: `{head}`
+- 렌더링 시점 HEAD: `{head}`
 - HEAD 상태: **{'STALE' if stale else 'CURRENT'}**
 - HEAD 관계: {'CODE_OVERLAY_VERIFIED' if head_mismatch and code_overlay_verified else ('MATCH' if not head_mismatch else 'STALE')}
 - 생성 시각(UTC): {datetime.now(timezone.utc).isoformat()}
@@ -128,6 +128,16 @@ def main() -> None:
     facts = registry.get("global_facts", {})
     pytest = facts.get("last_full_pytest", {})
     gates = registry.get("gates", {})
+    code_overlay_files = pytest.get("code_overlay_files", [])
+    code_overlay_verified = bool(code_overlay_files) and all(
+        (ROOT / item.get("path", "")).is_file()
+        and __import__("hashlib").sha256((ROOT / item.get("path", "")).read_bytes()).hexdigest() == item.get("sha256")
+        for item in code_overlay_files
+    )
+    head_relation = (
+        "MATCH" if head == registry.get("generated_head")
+        else ("CODE_OVERLAY_VERIFIED" if code_overlay_verified else "STALE")
+    )
     summary = "\n".join([
         "# Project200 — 현행 검증 상태",
         "",
@@ -135,12 +145,12 @@ def main() -> None:
         f"- 전체 pytest: {pytest.get('passed', 'NOT_PROVIDED')} passed / {pytest.get('failed', 'NOT_PROVIDED')} failed / {pytest.get('skipped', 'NOT_PROVIDED')} skipped (clean checkout, fixture SHA-verified).",
         f"- 계좌 자본: {facts.get('account_capital_krw', 'NOT_PROVIDED')} / 신규 진입: {facts.get('new_entries_allowed', 'NOT_PROVIDED')} / 운영 설정 변경: {facts.get('operational_config_mutated', 'NOT_PROVIDED')}.",
         f"- Stage 5: {gates.get('stage5', {}).get('status', 'NOT_PROVIDED')} / Stage 7: {gates.get('stage7', {}).get('status', 'NOT_PROVIDED')} / 독립 검토: {gates.get('independent_review', {}).get('status', 'NOT_PROVIDED')}.",
-        f"- 생성 HEAD: {registry.get('generated_head', 'NOT_PROVIDED')} / 현재 HEAD: {head} / {'STALE' if head != registry.get('generated_head') else 'CURRENT'}.",
+        f"- 레지스트리 기준 HEAD: {registry.get('generated_head', 'NOT_PROVIDED')} / 렌더링 시점 HEAD: {head} / HEAD 관계: {head_relation}.",
     ])
     for name in ("README.md", "AGENTS.md"):
         update_summary_file(ROOT / name, summary)
     print(f"GENERATED={OUTPUT.relative_to(ROOT)}")
-    print(f"HEAD={head} REGISTRY_HEAD={registry.get('generated_head')} STALE={head != registry.get('generated_head')}")
+    print(f"HEAD={head} REGISTRY_HEAD={registry.get('generated_head')} RELATION={head_relation}")
 
 
 if __name__ == "__main__":

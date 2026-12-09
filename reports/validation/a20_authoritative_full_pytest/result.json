@@ -1,6 +1,6 @@
 {
-  "timestamp_utc": "2026-12-09T13:31:40.498486+00:00",
-  "head": "721641a84e8698446abe2290a8173f43b26c3f1c",
+  "timestamp_utc": "2026-12-09T14:46:35.417357+00:00",
+  "head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
   "branch": "Project200",
   "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
   "fixture_source": "C:\\Users\\white\\Desktop\\MovingProject\\_A17_FINAL_20261207",
@@ -42,14 +42,6 @@
   ],
   "working_tree_overlay_files": [
     {
-      "path": "AGENTS.md",
-      "sha256": "a2985dcff0c4d12af793cea873ca5fe3366988b4e8a48e2ee4894b4a03b36450"
-    },
-    {
-      "path": "README.md",
-      "sha256": "c627b29c717a7e9106198a915d1e430f5bb6806021c10ddcf1278fe376fd1921"
-    },
-    {
       "path": "application/validation_registry_read_model.py",
       "sha256": "b2e7077e88ac25814e3b9edec92ec997a28cb86153efc85211a2ac0aefb8ef82"
     },
@@ -59,35 +51,11 @@
     },
     {
       "path": "docs/CURRENT_STATUS.md",
-      "sha256": "e56062a000d4c3ac01691e7ff6b99c9653446de87c34058cb79747a894b355df"
-    },
-    {
-      "path": "docs/CURRENT_STATUS_20261207.md",
-      "sha256": "0e8e45862468cdc5d362d3fb4dd2759cf323e2bc48ac73f9ed774dd4b4f7153a"
+      "sha256": "0d3143aeec7063b979351ba9106505a240e0c57a3a48ac8f863cb56a68317a1c"
     },
     {
       "path": "docs/archive/CURRENT_STATUS_HISTORY_20261209.md",
       "sha256": "ff24496ce8312158a29d1cf57266fa9093e2f51d933e8d3ee027296b6d370c52"
-    },
-    {
-      "path": "interfaces/control_tower/server.py",
-      "sha256": "b47bf4d354e3ceb7f1f2b35633bd674f952e439dc5a68a30686d1f43b94dcbc9"
-    },
-    {
-      "path": "interfaces/control_tower/web/app.js",
-      "sha256": "0bcbe618d20d1c1491fa11ab67aa966dbf8c67df41ae4ad13e074beffe80e88f"
-    },
-    {
-      "path": "interfaces/control_tower/web/index.html",
-      "sha256": "2a46f4c12db0ccddf96ef63e8b01e3927e01131020cc0edc0e9138f52307296d"
-    },
-    {
-      "path": "interfaces/control_tower/web/style.css",
-      "sha256": "c2d3757c1aa17032fc3a5ba3fffc0806656a22b27ab10de5dddc28360bb00927"
-    },
-    {
-      "path": "interfaces/control_tower/web/user_parameters.js",
-      "sha256": "e6951de9053625c36a768dc697b9a62df97647e797c33f70c8ca62cea84305b1"
     },
     {
       "path": "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.json",
@@ -115,7 +83,7 @@
     },
     {
       "path": "scripts/render_status_from_registry.py",
-      "sha256": "5f68c55215dc2cec49f128141fc76f71c55753e85678f7c7c26a2801b3043240"
+      "sha256": "ccd7155de7ab2aca368198e973fc782db9c577e9806703a024feeb68081daf8c"
     },
     {
       "path": "scripts/run_clean_full_pytest.py",
@@ -123,11 +91,11 @@
     },
     {
       "path": "status/validation_registry.v1.json",
-      "sha256": "bca803605a5f644678153ee600c2e90dc2f3878c704e8602627f8acc03c53b95"
+      "sha256": "e9083d497e38a1a0b81b8132e20a5cc4006b58c1c47ef0a08fb7806e8ed67b2d"
     },
     {
       "path": "status/validation_registry.v1.json.sha256",
-      "sha256": "e3fa62163f73943fc2804b2b1d2d1b55f28579e5c37aea824762f500670b34c3"
+      "sha256": "3471a98375b8c562ed70bd292329f35b8adfd5c5908b6f5d413de90ee7bb455a"
     },
     {
       "path": "status/validation_registry.v1.schema.json",
@@ -167,7 +135,7 @@
     },
     {
       "path": "tests/interfaces/control_tower/test_validation_evidence_ui_contract.py",
-      "sha256": "9f29ffb330cbf7b460946384959e251c446390b4a66cbcdd773fc38e52e927ae"
+      "sha256": "3d93706c35b7ab44fb68a2f3116b157022b311c5ccf4398078bae5a467db19bc"
     },
     {
       "path": "tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py",
@@ -198,31 +166,11 @@
       "sha256": "40c8f0ba3b728f09d914014b0dc488c8ee023317aff6f353f5a10943e9d417b6"
     }
   ],
-  "working_tree_overlay_sha256": "183ce67412b064fa10851d3d16cc78875f864e65876b6519a78f23e3c0765cc5",
+  "working_tree_overlay_sha256": "79d34c48462d4c334e13ba0150937b36b63dbd2fa899d0b3847ab623ad283b9b",
   "code_overlay_files": [
     {
       "path": "application/validation_registry_read_model.py",
       "sha256": "b2e7077e88ac25814e3b9edec92ec997a28cb86153efc85211a2ac0aefb8ef82"
-    },
-    {
-      "path": "interfaces/control_tower/server.py",
-      "sha256": "b47bf4d354e3ceb7f1f2b35633bd674f952e439dc5a68a30686d1f43b94dcbc9"
-    },
-    {
-      "path": "interfaces/control_tower/web/app.js",
-      "sha256": "0bcbe618d20d1c1491fa11ab67aa966dbf8c67df41ae4ad13e074beffe80e88f"
-    },
-    {
-      "path": "interfaces/control_tower/web/index.html",
-      "sha256": "2a46f4c12db0ccddf96ef63e8b01e3927e01131020cc0edc0e9138f52307296d"
-    },
-    {
-      "path": "interfaces/control_tower/web/style.css",
-      "sha256": "c2d3757c1aa17032fc3a5ba3fffc0806656a22b27ab10de5dddc28360bb00927"
-    },
-    {
-      "path": "interfaces/control_tower/web/user_parameters.js",
-      "sha256": "e6951de9053625c36a768dc697b9a62df97647e797c33f70c8ca62cea84305b1"
     },
     {
       "path": "scripts/build_validation_registry.py",
@@ -230,7 +178,7 @@
     },
     {
       "path": "scripts/render_status_from_registry.py",
-      "sha256": "5f68c55215dc2cec49f128141fc76f71c55753e85678f7c7c26a2801b3043240"
+      "sha256": "ccd7155de7ab2aca368198e973fc782db9c577e9806703a024feeb68081daf8c"
     },
     {
       "path": "scripts/run_clean_full_pytest.py",
@@ -266,7 +214,7 @@
     },
     {
       "path": "tests/interfaces/control_tower/test_validation_evidence_ui_contract.py",
-      "sha256": "9f29ffb330cbf7b460946384959e251c446390b4a66cbcdd773fc38e52e927ae"
+      "sha256": "3d93706c35b7ab44fb68a2f3116b157022b311c5ccf4398078bae5a467db19bc"
     },
     {
       "path": "tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py",
@@ -297,9 +245,9 @@
       "sha256": "40c8f0ba3b728f09d914014b0dc488c8ee023317aff6f353f5a10943e9d417b6"
     }
   ],
-  "code_overlay_sha256": "2eebaff9103901c27c7ad2d810eb0890d8923fd1b8eb020b0c676c04324a235a",
+  "code_overlay_sha256": "cb3136db9bf77082fc53d143269d65baa141dc63bfcebcefd268f311822302f4",
   "pytest_exit_code": 0,
-  "pytest_summary": "2192 passed, 5 skipped in 274.60s (0:04:34)",
+  "pytest_summary": "2193 passed, 5 skipped in 272.89s (0:04:32)",
   "pytest_skips": [
     "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_source_evidence_providers.py:275: original read-only KIS source fixture is not mounted",
     "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:89: original KIS source inventory is not mounted",
@@ -310,9 +258,9 @@
   "skip_audit_report": "reports\\validation\\A20_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261209.md",
   "skip_audit_sha256": "aee62cc7dfd820d1db993e0e7974209ef155b9204245b0a990715f3d0e145f92",
   "junit_report_path": "C:\\Users\\white\\Desktop\\MovingProject\\KOSPI200_Project\\reports\\validation\\a20_authoritative_full_pytest\\junit.xml",
-  "junit_report_sha256": "200f11e86bda7bb6e7495cb07e5c100a33b5f119e31c9db3fa852389c70161fb",
+  "junit_report_sha256": "608298ff76c005e81b0d1ff4959a023fff7e958eac4f47561b1e1563d05127ba",
   "pytest_counts": {
-    "passed": 2192,
+    "passed": 2193,
     "failed": 0,
     "skipped": 5
   },

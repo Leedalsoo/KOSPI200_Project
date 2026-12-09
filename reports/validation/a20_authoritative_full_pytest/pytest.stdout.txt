@@ -26,13 +26,13 @@
 ........................................................................ [ 85%]
 ........................................................................ [ 88%]
 ........................................................................ [ 91%]
-........................................................................ [ 95%]
+........................................................................ [ 94%]
 ........................................................................ [ 98%]
-.....................................                                    [100%]
+......................................                                   [100%]
 =========================== short test summary info ===========================
 SKIPPED [1] tests\application\composition\test_validation_only_s2_source_evidence_providers.py:275: original read-only KIS source fixture is not mounted
 SKIPPED [1] tests\application\composition\test_validation_only_s2_x2_latch_persistence.py:89: original KIS source inventory is not mounted
 SKIPPED [1] tests\application\composition\test_validation_only_s2_x2_latch_persistence.py:154: original KIS source inventory is not mounted
 SKIPPED [1] tests\application\composition\test_validation_only_s2_x2_latch_persistence.py:170: original KIS source inventory is not mounted
 SKIPPED [1] tests\application\composition\test_validation_only_s2_x2_latch_persistence.py:193: original KIS source inventory is not mounted
-2192 passed, 5 skipped in 274.60s (0:04:34)
+2193 passed, 5 skipped in 272.89s (0:04:32)
