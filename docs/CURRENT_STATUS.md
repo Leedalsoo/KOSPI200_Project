@@ -2,10 +2,10 @@
 
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
 
-- Registry HEAD: `6958700fc8879aab840971e135add3f734960acc`
-- Working HEAD: `3b44828c03b226fab384e84c4efcb2a2fa9ecfe5`
-- HEAD relation: **CODE_OVERLAY_VERIFIED**
-- Generated UTC: 2026-12-12T14:14:14.954039+00:00
+- Registry HEAD: `1151cfa30fa23b1cbb297f6611686c1d95990f05`
+- Working HEAD: `1151cfa30fa23b1cbb297f6611686c1d95990f05`
+- HEAD relation: **MATCH**
+- Generated UTC: 2026-12-12T17:06:54.858886+00:00
 
 ## Strategy validation evidence
 
@@ -39,9 +39,12 @@
 
 ## OPEN_MISMATCH
 
-- **OM-01 S9 ENTRY_TIME** values: 15:10 vs 15:00; PENDING.
 - **OM-02 S7 TRAILING_DRAWDOWN** values: 0.20 vs 0.10; PENDING.
 - **OM-03 S3 TIMESTAMP_SOURCE** values: conflicting timestamps; PENDING.
+
+## Resolved by user decision
+
+- **OM-01 S9 ENTRY_TIME** selected: 15:00 KST; RESOLVED_BY_USER_DECISION (2026-12-13).
 
 ## Gates and validation
 
@@ -59,7 +62,7 @@
 - U4/U5 connectivity: [report](../reports/validation/A21_U5_PARAMETER_CONNECTIVITY_20261212.md)
 - A21 R1 structure classification: A 2 / B 81 / C 0: [item reasons](../reports/validation/A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md)
 - A21 R2 sensitivity tests: 2 passed: [report](../reports/validation/A21_R2_S6_S9_PARAMETER_SENSITIVITY_20261212.md)
-- A21 R3 user decisions: behavior changes 23 / OPEN_MISMATCH 3 / unique cards 24 / applied 0: [decision cards](../docs/USER_DECISION_CARDS_20261212.md)
+- A21 R3 user decisions: behavior changes 23 / OPEN_MISMATCH 2 / unique cards 24 / applied 1: [decision cards](../docs/USER_DECISION_CARDS_20261212.md)
 - USER_PARAMETERS: CONNECTED 2 / FILE_ONLY 218 / LOCAL_ONLY 0 (total 220)
 - Registry SHA-256: SIDECAR
 

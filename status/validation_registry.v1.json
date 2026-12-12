@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-12T14:13:47.859744+00:00",
-  "generated_head": "6958700fc8879aab840971e135add3f734960acc",
-  "current_head": "6958700fc8879aab840971e135add3f734960acc",
+  "generated_at_utc": "2026-12-12T17:06:54.680074+00:00",
+  "generated_head": "1151cfa30fa23b1cbb297f6611686c1d95990f05",
+  "current_head": "1151cfa30fa23b1cbb297f6611686c1d95990f05",
   "authority": "origin/Project200",
   "parameter_file_sha256": "f1cfdd5e7255512b9421954a29eede72bcdcf6e4a6e18fd29b1586e59a7ddf7d",
   "parameter_schema_sha256": "ca9a26864123ed8c95704603761290b79ca45afc70378397270bbaa0345e22b6",
@@ -3656,21 +3656,6 @@
   ],
   "open_mismatches": [
     {
-      "id": "OM-01",
-      "strategy": "S9",
-      "field": "ENTRY_TIME",
-      "observed_values": [
-        "15:10",
-        "15:00"
-      ],
-      "locations": [
-        "manifest legacy ENTRY_TIME",
-        "Track9EventOvernightInsurance ENTRY_EVALUATION_TIME"
-      ],
-      "recommendation": "No automatic alignment; retain until explicit user decision",
-      "decision_status": "PENDING"
-    },
-    {
       "id": "OM-02",
       "strategy": "S7",
       "field": "TRAILING_DRAWDOWN",
@@ -3699,6 +3684,26 @@
       "decision_status": "PENDING"
     }
   ],
+  "resolved_mismatches": [
+    {
+      "id": "OM-01",
+      "strategy": "S9",
+      "field": "ENTRY_TIME",
+      "observed_values": [
+        "15:00",
+        "15:00"
+      ],
+      "selected_value": "15:00 KST",
+      "locations": [
+        "manifest ENTRY_TIME",
+        "Track9EventOvernightInsurance ENTRY_EVALUATION_TIME"
+      ],
+      "decision_status": "RESOLVED_BY_USER_DECISION",
+      "decision_date": "2026-12-13",
+      "decision_source": "USER_EXPLICIT_DECISION",
+      "behavior_preserving": true
+    }
+  ],
   "gates": {
     "stage5": {
       "status": "DRAFT",
@@ -3722,23 +3727,23 @@
     "operational_config_mutated": false,
     "parameter_connectivity_report": {
       "path": "reports/validation/A21_U5_PARAMETER_CONNECTIVITY_20261212.md",
-      "sha256": "ba9b22e76cb1b04bf3d7bf3a81b4f4c7a9942e8d54f137cdbb98b61abb44067e"
+      "sha256": "8661cec0405fe02e22d973c1fa38b5b57ab9c2037d2ad368170808fff4438752"
     },
     "parameter_register": {
       "path": "config/parameter_register.v1.yaml",
-      "sha256": "3c2374eb73c713d572b84568e8e60771c6a3fa086a39368751218cdcebc2afe0"
+      "sha256": "56350983cac21922f85116c98988830c2781419617755a390349dcdb9c251beb"
     },
     "a21_u5": {
       "structure_audit_report": "reports/validation/A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md",
       "structure_audit_sha256": "77e5e4494524e0ae5372f81a2dce448a627a3fc1f5ac6e2ffe138e095c7066fa",
       "sensitivity_report": "reports/validation/A21_R2_S6_S9_PARAMETER_SENSITIVITY_20261212.md",
-      "sensitivity_report_sha256": "607c4cbf3a9036c515f7aad1840f7ecbabb0add47d0b4ebc1f1a6de761dd8e22",
+      "sensitivity_report_sha256": "023e39814fad8af3437e078306f730754baa2eb618da6abca39503c03390e4a4",
       "decision_cards": "docs/USER_DECISION_CARDS_20261212.md",
-      "decision_cards_sha256": "933c215fe5c720509bacdfd2e13c0750d8c631008e96a464c8819a14a83ae341",
+      "decision_cards_sha256": "9c48352a7fcf35f804a5c16d0f0728167b55be58d40a70892deed9352f7e957e",
       "behavior_change_items": 23,
-      "open_mismatches": 3,
+      "open_mismatches": 2,
       "unique_decision_cards": 24,
-      "applied_decisions": 0
+      "applied_decisions": 1
     },
     "single_runtime_natural_signal": {
       "verdict": "PLUMBING_ONLY",
