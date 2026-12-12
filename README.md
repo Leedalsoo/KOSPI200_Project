@@ -8,7 +8,7 @@
 - USER_PARAMETERS: 220 total; CONNECTED 2 / FILE_ONLY 218 / LOCAL_ONLY 0.
 - A21: structure A 2 / B 81 / C 0; behavior decisions 23; mismatches 3; applied 0.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Local HEAD: 0f2a1524609c497b5056373e5fe239d62e72047e / origin branch baseline: 0f2a1524609c497b5056373e5fe239d62e72047e / relation: MATCH.
+- Local HEAD: 6958700fc8879aab840971e135add3f734960acc / origin branch baseline: 6958700fc8879aab840971e135add3f734960acc / relation: MATCH.
 <!-- PROJECT200_STATUS:END -->
 
 # A20 CURRENT GOVERNING RULES — 2026-12-10
