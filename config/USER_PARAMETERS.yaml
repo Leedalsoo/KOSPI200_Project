@@ -1219,18 +1219,18 @@ S6:
   # [연결] core/strategy/track6_order_lifecycle.py:order_timeout_seconds
   order_timeout_seconds: 600
   # [의미] 보험 옵션 이익 보호 시작 배수.
-  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
-  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [올리면] 배수가 높아지면 trailing 활성화가 늦어진다.
+  # [내리면] 배수가 낮아지면 trailing이 더 일찍 시작된다.
   # [단위/범위] 배수 / 최소 -1000000000, 최대 1000000000
   # [출처] USER_DELEGATED_QUANT_CONVENTION
-  # [연결] core/strategy/track6_daily_tail_insurance.py:s6_take_profit_activation_multiple
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track6_daily_tail_insurance.parameters.s6_take_profit_activation_multiple; core/strategy/track6_daily_tail_insurance.py
   s6_take_profit_activation_multiple: 2
   # [의미] 고점 대비 보유 가격 비율.
-  # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
-  # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
+  # [올리면] 유지 비율이 높아지면 더 작은 되돌림에서 청산된다.
+  # [내리면] 유지 비율이 낮아지면 더 큰 되돌림이 있어야 청산된다.
   # [단위/범위] 비율 / 최소 0, 최대 1
   # [출처] USER_DELEGATED_QUANT_CONVENTION
-  # [연결] core/strategy/track6_daily_tail_insurance.py:s6_trailing_retain_ratio
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track6_daily_tail_insurance.parameters.s6_trailing_retain_ratio; core/strategy/track6_daily_tail_insurance.py
   s6_trailing_retain_ratio: 0.9
   # [의미] S6 익절 억제 시각.
   # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.

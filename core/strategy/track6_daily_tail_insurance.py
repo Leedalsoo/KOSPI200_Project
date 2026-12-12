@@ -93,6 +93,8 @@ class Track6DailyTailInsurance:
         vol_trigger_multiplier: Decimal = VOL_TRIGGER_MULTIPLIER,
         insurance_qty: int = INSURANCE_QTY,
         *,
+        s6_take_profit_activation_multiple: Decimal = Decimal("2.0"),
+        s6_trailing_retain_ratio: Decimal = Decimal("0.90"),
         runtime_config_verified: bool = False,
         risk_limits_available: bool = False,
         lifecycle_config: Track6LifecycleConfig | None = None,
@@ -101,6 +103,8 @@ class Track6DailyTailInsurance:
     ) -> None:
         self.vol_trigger_multiplier = vol_trigger_multiplier
         self.insurance_qty = insurance_qty
+        self.s6_take_profit_activation_multiple = Decimal(str(s6_take_profit_activation_multiple))
+        self.s6_trailing_retain_ratio = Decimal(str(s6_trailing_retain_ratio))
         # S6 spec has PROVISIONAL/null order-price, freshness and risk settings.
         self.runtime_config_verified = runtime_config_verified
         self.risk_limits_available = risk_limits_available
@@ -805,7 +809,7 @@ class Track6DailyTailInsurance:
             # Long-option liquidation value is measured at the executable bid, not
             # underlying intrinsic value or a synthetic theoretical mid.
             liquidation_mark = mark.bid_price
-            activated_now = not trailing_active and liquidation_mark >= entry_price * Decimal("2.0")
+            activated_now = not trailing_active and liquidation_mark >= entry_price * self.s6_take_profit_activation_multiple
             if activated_now:
                 if option_type == "PUT":
                     self.state = replace(self.state, put_trailing_active=True, put_high_watermark=liquidation_mark)
@@ -815,7 +819,7 @@ class Track6DailyTailInsurance:
             if not trailing_active:
                 continue
             new_high = max(high_water, liquidation_mark)
-            if liquidation_mark <= high_water * Decimal("0.90") and high_water > 0:
+            if liquidation_mark <= high_water * self.s6_trailing_retain_ratio and high_water > 0:
                 tag = f"DAILY_TAIL_INSURANCE_TRAILING_CLOSE_{option_type}"
                 proposal = self._close_execution_proposal(tag_id=tag, option_type=option_type, strike=strike)
                 if option_type == "PUT":
@@ -824,7 +828,7 @@ class Track6DailyTailInsurance:
                     self.state = replace(self.state, call_exit_pending=True, call_high_watermark=new_high)
                 return (Signal(
                     self.strategy_id, "CLOSE", 1.0,
-                    f"PER_LEG_TRAILING_STOP:{option_type};BID:{liquidation_mark};HIGH:{high_water};DRAWDOWN:0.10",
+                    f"PER_LEG_TRAILING_STOP:{option_type};BID:{liquidation_mark};HIGH:{high_water};DRAWDOWN:{(Decimal('1') - self.s6_trailing_retain_ratio):.2f}",
                     execution_proposal=proposal,
                 ),)
             if new_high != high_water:

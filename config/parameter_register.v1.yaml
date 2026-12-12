@@ -3,12 +3,12 @@ as_of: '2026-12-07'
 authority: origin/Project200 A15 HEAD a8e9831aca572dac469a97469270cdcbc5e3a9cf
 operational_config_mutated: false
 summary:
-  total: 1147
+  total: 1149
   classification_counts:
     A: 298
-    B: 649
+    B: 651
     C: 200
-  location_duplicate_groups: 163
+  location_duplicate_groups: 165
   location_duplicate_conflicts: 1
   duplicate_groups:
   - strategy: S1
@@ -2059,6 +2059,28 @@ summary:
     locations:
     - environments/virtual/market/config.py:14 HARDCODED
     - environments/virtual/market/reference_vms_market/config.py:14 HARDCODED
+    status: CONSISTENT
+  - strategy: S6
+    parameter: s6_take_profit_activation_multiple
+    values:
+    - '2'
+    - Decimal('2.0')
+    normalized_values:
+    - '2'
+    locations:
+    - config/strategies/strategy-manifest.v1.json:strategies.track6_daily_tail_insurance.parameters.s6_take_profit_activation_multiple
+    - core/strategy/track6_daily_tail_insurance.py:96 HARDCODED_LITERAL
+    status: CONSISTENT
+  - strategy: S6
+    parameter: s6_trailing_retain_ratio
+    values:
+    - '0.9'
+    - Decimal('0.90')
+    normalized_values:
+    - '0.9'
+    locations:
+    - config/strategies/strategy-manifest.v1.json:strategies.track6_daily_tail_insurance.parameters.s6_trailing_retain_ratio
+    - core/strategy/track6_daily_tail_insurance.py:97 HARDCODED_LITERAL
     status: CONSISTENT
   known_mismatches:
   - id: S9-ENTRY-TIME
@@ -20730,7 +20752,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track6_daily_tail_insurance.py
   source_key: s6_take_profit_activation_multiple
-  location: core/strategy/track6_daily_tail_insurance.py:808 HARDCODED_LITERAL
+  location: core/strategy/track6_daily_tail_insurance.py:96 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S6 고정 매트릭스 및 S6 관련 회귀 + 전체 pytest
@@ -20752,7 +20774,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track6_daily_tail_insurance.py
   source_key: s6_trailing_retain_ratio
-  location: core/strategy/track6_daily_tail_insurance.py:818 HARDCODED_LITERAL
+  location: core/strategy/track6_daily_tail_insurance.py:97 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S6 고정 매트릭스 및 S6 관련 회귀 + 전체 pytest
@@ -21652,6 +21674,36 @@ items:
   notes: AST numeric-literal candidate; code-path reviewed
   measurement_status: MEASURE_LATER
   measurement_note_ko: ?? ? ???? ??? ?? ???/?? ???? ????.
+- id: S6-TAKE-PROFIT-ACTIVATION-MULTIPLE-MANIFEST
+  strategy: S6
+  description_ko: S6 익절 활성화 배수 manifest 연결값
+  current_value: '2'
+  unit: 배수
+  source: CHATGPT_DEFAULT
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track6_daily_tail_insurance.parameters.s6_take_profit_activation_multiple
+  location: config/strategies/strategy-manifest.v1.json:strategies.track6_daily_tail_insurance.parameters.s6_take_profit_activation_multiple
+  classification: B
+  operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
+  revalidation_scope: S6 고정 매트릭스 및 S6 관련 회귀 + 전체 pytest
+  user_decision_required: false
+  user_input: null
+  notes: A21 sensitivity-connected; default unchanged from prior code literal
+- id: S6-TRAILING-RETAIN-RATIO-MANIFEST
+  strategy: S6
+  description_ko: S6 trailing 유지 비율 manifest 연결값
+  current_value: '0.9'
+  unit: 비율
+  source: CHATGPT_DEFAULT
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track6_daily_tail_insurance.parameters.s6_trailing_retain_ratio
+  location: config/strategies/strategy-manifest.v1.json:strategies.track6_daily_tail_insurance.parameters.s6_trailing_retain_ratio
+  classification: B
+  operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
+  revalidation_scope: S6 고정 매트릭스 및 S6 관련 회귀 + 전체 pytest
+  user_decision_required: false
+  user_input: null
+  notes: A21 sensitivity-connected; default unchanged from prior code literal
 delegated_risk_policy:
   source_label: USER_DELEGATED_QUANT_CONVENTION
   decider: CHATGPT_DELEGATED

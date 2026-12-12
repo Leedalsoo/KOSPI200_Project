@@ -40,6 +40,34 @@ A20_OVERLAY_FILES = [
     "reports/validation/A20_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261209.md",
     "reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md",
     "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
+    "core/strategy/track6_daily_tail_insurance.py",
+    "config/USER_PARAMETERS.yaml",
+    "config/parameter_register.v1.yaml",
+    "config/parameter_register.v1.yaml.sha256",
+    "config/user_parameters.schema.yaml",
+    "config/strategies/strategy-manifest.v1.json",
+    "config/USER_PARAMETERS.yaml.sha256",
+    "config/user_parameters.schema.yaml.sha256",
+    "config/strategies/strategy-manifest.v1.json.sha256",
+    "tests/core/test_a21_s6_parameter_sensitivity.py",
+    "tests/core/test_standard_strategy_registry_selection.py",
+    "scripts/build_validation_registry.py",
+    "scripts/run_clean_full_pytest.py",
+    "interfaces/control_tower/web/user_parameters.js",
+    "interfaces/control_tower/web/app.js",
+    "interfaces/control_tower/web/index.html",
+    "docs/USER_DECISION_CARDS_20261212.md",
+    "reports/validation/A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md",
+    "reports/validation/A21_U5_STRUCTURE_AUDIT_20261212.json",
+    "reports/validation/A21_R2_S6_S9_PARAMETER_SENSITIVITY_20261212.md",
+    "reports/validation/A21_U5_PARAMETER_CONNECTIVITY_20261212.md",
+    "status/validation_registry.v1.json",
+    "status/validation_registry.v1.json.sha256",
+    "status/validation_registry.v1.schema.json",
+    "status/validation_registry.v1.schema.json.sha256",
+    "docs/CURRENT_STATUS.md",
+    "README.md",
+    "AGENTS.md",
 ]
 
 
@@ -105,7 +133,7 @@ def main() -> int:
     registry = json.loads(registry_path.read_text(encoding="utf-8"))
     entries = list(registry.get("entries", []))
     entries.extend({"path": path, "sha256": digest, "evidence": "pinned manifest"} for path, digest in registry.get("pinned_manifests", {}).items())
-    output_dir = (args.output_dir or (repo / "reports" / "validation" / "clean_full_pytest")).resolve()
+    output_dir = (args.output_dir or (repo / "reports" / "validation" / "a21_clean_full_pytest")).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     clone = Path(tempfile.mkdtemp(prefix="project200-clean-"))
     clone_path = clone / "repo"
@@ -204,7 +232,7 @@ def main() -> int:
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "head": checked_head,
         "branch": "Project200",
-        "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+        "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
         "fixture_source": str(fixture_source),
         "fixtures_expected": len(entries),
         "fixtures_copied": len(copied),
@@ -247,7 +275,7 @@ def main() -> int:
             + chr(10),
             encoding="utf-8",
         )
-        stable_skip_report = repo / "reports" / "validation" / "A20_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261209.md"
+        stable_skip_report = repo / "reports" / "validation" / "A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md"
         stable_skip_report.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(skip_report, stable_skip_report)
         result["skip_audit_report"] = str(stable_skip_report.relative_to(repo))

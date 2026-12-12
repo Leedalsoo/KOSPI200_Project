@@ -239,7 +239,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const facts = data.global_facts || {};
     setText("ve-capital-entry", `${facts.account_capital_krw == null ? "null" : numberText(facts.account_capital_krw, 0)} / ${facts.new_entries_allowed ?? 0}`);
     const connectivity = data.parameter_connectivity || {};
-    setText("ve-param-connectivity", `CONNECTED ${connectivity.CONNECTED ?? "?"} · FILE_ONLY ${connectivity.FILE_ONLY ?? "?"} · LOCAL_ONLY ${connectivity.LOCAL_ONLY ?? "?"} parameters; sync groups mapped ${connectivity.sync_groups?.mapped ?? "?"}, blocked ${connectivity.sync_groups?.blocked ?? "?"}, local-only ${connectivity.sync_groups?.local_only ?? "?"}. Code usage traced without sensitivity tests: ${connectivity.code_usage_traced_without_sensitivity_test ?? "?"}; code impact unverified: ${connectivity.code_impact_unverified ?? "?"}. No CONNECTED promotion without sensitivity evidence.`);
+    setText("ve-param-connectivity", `CONNECTED ${connectivity.CONNECTED ?? "?"} · FILE_ONLY ${connectivity.FILE_ONLY ?? "?"} · LOCAL_ONLY ${connectivity.LOCAL_ONLY ?? "?"} parameters; sync groups mapped ${connectivity.sync_groups?.mapped ?? "?"}, blocked ${connectivity.sync_groups?.blocked ?? "?"}, local-only ${connectivity.sync_groups?.local_only ?? "?"}. Code usage traced without sensitivity tests: ${connectivity.code_usage_traced_without_sensitivity_test ?? "?"}; code impact unverified: ${connectivity.code_impact_unverified ?? "?"}; sensitivity tests mapped: ${connectivity.connected_sensitivity_test_count ?? 0}.`);
     const stale = data.stale === true || data.status === "STALE" || data.status === "NOT_PROVIDED";
     const staleBadge = document.getElementById("ve-stale-badge");
     if (staleBadge) {

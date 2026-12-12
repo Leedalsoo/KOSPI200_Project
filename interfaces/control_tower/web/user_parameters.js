@@ -101,6 +101,7 @@
 
     let html = "";
     let lastGroup = null;
+    const connectedParameterIds = new Set(validationRegistry?.parameter_connectivity?.connected_parameter_ids || []);
     for (const item of rows) {
       const group = item.strategy || "Common";
       if (group !== lastGroup) {
@@ -114,7 +115,7 @@
         item.impact_up ? "<div>Up: " + escapeHtml(item.impact_up) + "</div>" : "",
         item.impact_down ? "<div>Down: " + escapeHtml(item.impact_down) + "</div>" : ""
       ].filter(Boolean).join("");
-      const connectivityState = item.sync_mode === "local_only" ? "LOCAL_ONLY" : "FILE_ONLY";
+      const connectivityState = connectedParameterIds.has(item.path) ? "CONNECTED" : (item.sync_mode === "local_only" ? "LOCAL_ONLY" : "FILE_ONLY");
       const connection = Array.isArray(item.connection) ? item.connection.map((v) => {
         if (typeof v === "string") return v;
         return v.path ? (v.path + (v.key ? ":" + v.key : "")) : JSON.stringify(v);

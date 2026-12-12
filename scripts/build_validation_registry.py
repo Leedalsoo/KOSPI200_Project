@@ -18,7 +18,8 @@ PARAMETERS = ROOT / "config/USER_PARAMETERS.yaml"
 PARAMETER_SCHEMA = ROOT / "config/user_parameters.schema.yaml"
 AUDIT_REPORT = ROOT / "reports/synth/A19_HARDCODED_PARAMETER_INJECTION_AUDIT_20261208.json"
 OUT = ROOT / "status/validation_registry.v1.json"
-PYTEST_RESULT = ROOT / "reports/validation/a20_authoritative_full_pytest/result.json"
+PYTEST_RESULT = ROOT / "reports/validation/a21_clean_full_pytest/result.json"
+A21_AUDIT_REPORT = ROOT / "reports/validation/A21_U5_STRUCTURE_AUDIT_20261212.json"
 
 
 def sha256(path: Path) -> str:
@@ -82,7 +83,29 @@ def flatten_parameter_ids(document: dict) -> dict[str, list[str]]:
 def main() -> None:
     stage = json.loads(STAGE_REPORT.read_text(encoding="utf-8"))
     audit = json.loads(AUDIT_REPORT.read_text(encoding="utf-8"))
+    a21_audit = json.loads(A21_AUDIT_REPORT.read_text(encoding="utf-8")) if A21_AUDIT_REPORT.is_file() else {}
     run_metadata = json.loads(PYTEST_RESULT.read_text(encoding="utf-8")) if PYTEST_RESULT.is_file() else {}
+    if a21_audit:
+        counts = a21_audit.get("classification_counts", {})
+        resolved = int(counts.get("A", 0))
+        audit["total_blockers"] = int(audit.get("total_blockers", 0)) - resolved
+        audit["classification"] = {
+            "safe_injection_possible": int(audit.get("classification", {}).get("safe_injection_possible", 0)),
+            "structure_change_required": int(counts.get("B", 0)),
+            "behavior_change_required_hold": int(audit.get("classification", {}).get("behavior_change_required_hold", 23)),
+        }
+        audit["completed_count"] = int(audit.get("completed_count", 0)) + resolved
+        audit["blocked_count"] = int(audit.get("blocked_count", 0)) - resolved
+        audit["a21_followup"] = {
+            "structure_change_total": int(a21_audit.get("total", 0)),
+            "classification_counts": counts,
+            "connected_parameter_ids": a21_audit.get("connected_parameter_ids", []),
+            "connected_sensitivity_tests": a21_audit.get("connected_sensitivity_tests", []),
+            "s6_file_only_items": a21_audit.get("s6_file_only_items", {}),
+            "s9_structure_change_items": a21_audit.get("s9_structure_change_items", 0),
+            "values_changed": False,
+            "operational_config_mutated": False,
+        }
     summary = run_metadata.get("pytest_summary", "")
     match = re.search(r"(\d+) passed(?:,\s*(\d+) failed)?(?:,\s*(\d+) skipped)?", summary)
     junit_path = Path(run_metadata.get("junit_report_path", ""))
@@ -225,8 +248,24 @@ def main() -> None:
             "new_entries_allowed": 0,
             "operational_config_mutated": False,
             "parameter_connectivity_report": {
-                "path": "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
-                "sha256": sha256(ROOT / "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md"),
+                "path": "reports/validation/A21_U5_PARAMETER_CONNECTIVITY_20261212.md",
+                "sha256": sha256(ROOT / "reports/validation/A21_U5_PARAMETER_CONNECTIVITY_20261212.md"),
+            },
+            "parameter_register": {
+                "path": "config/parameter_register.v1.yaml",
+                "sha256": sha256(ROOT / "config/parameter_register.v1.yaml"),
+            },
+            "a21_u5": {
+                "structure_audit_report": "reports/validation/A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md",
+                "structure_audit_sha256": sha256(ROOT / "reports/validation/A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md"),
+                "sensitivity_report": "reports/validation/A21_R2_S6_S9_PARAMETER_SENSITIVITY_20261212.md",
+                "sensitivity_report_sha256": sha256(ROOT / "reports/validation/A21_R2_S6_S9_PARAMETER_SENSITIVITY_20261212.md"),
+                "decision_cards": "docs/USER_DECISION_CARDS_20261212.md",
+                "decision_cards_sha256": sha256(ROOT / "docs/USER_DECISION_CARDS_20261212.md"),
+                "behavior_change_items": 23,
+                "open_mismatches": 3,
+                "unique_decision_cards": 24,
+                "applied_decisions": 0,
             },
             "single_runtime_natural_signal": {
                 "verdict": "PLUMBING_ONLY",
@@ -259,7 +298,26 @@ def main() -> None:
                 "status": "PASSED" if run_metadata.get("pytest_exit_code") == 0 and pytest_counts.get("failed") == 0 else "UNVERIFIED",
             },
         },
-        "parameter_connectivity": {"parameter_count": 220, "CONNECTED": 0, "FILE_ONLY": 220, "LOCAL_ONLY": 0, "sync_groups": {"mapped": 58, "blocked": 153, "local_only": 9}, "code_usage_traced_without_sensitivity_test": 45, "code_impact_unverified": 175, "blocked_behavior_change": 114, "structure_change_required": 83, "behavior_change_user_decision": 23, "note": "No parameter has a sensitivity test proving a changed strategy output; 45 code paths are traced but remain FILE_ONLY until that test exists. Sync group counts are reported separately."},
+        "parameter_connectivity": {
+            "parameter_count": 220,
+            "CONNECTED": len(a21_audit.get("connected_parameter_ids", [])),
+            "FILE_ONLY": 220 - len(a21_audit.get("connected_parameter_ids", [])),
+            "LOCAL_ONLY": 0,
+            "sync_groups": {"mapped": 58, "blocked": 153, "local_only": 9},
+            "code_usage_traced_without_sensitivity_test": max(0, 45 - len(a21_audit.get("connected_parameter_ids", []))),
+            "code_impact_unverified": 175,
+            "blocked_behavior_change": int(audit.get("total_blockers", 114)),
+            "structure_change_required": int(audit.get("classification", {}).get("structure_change_required", 83)),
+            "behavior_change_user_decision": int(audit.get("classification", {}).get("behavior_change_required_hold", 23)),
+            "connected_parameter_ids": a21_audit.get("connected_parameter_ids", []),
+            "connected_sensitivity_test_count": 2 if a21_audit else 0,
+            "connected_sensitivity_tests": a21_audit.get("connected_sensitivity_tests", []),
+            "sensitivity_test_mappings": [
+                {"parameter": "S6.s6_take_profit_activation_multiple", "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_take_profit_activation_multiple_delays_trailing_activation", "expected_direction": "higher multiple delays trailing activation"},
+                {"parameter": "S6.s6_trailing_retain_ratio", "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_trailing_retain_ratio_triggers_close_at_a_smaller_pullback", "expected_direction": "higher retain ratio closes after a smaller pullback"},
+            ],
+            "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. All other parameters remain FILE_ONLY; no operating values were changed. Sync group counts are reported separately."
+        },
         "parameter_injection_audit": audit,
         "safety": {"live": False, "real_vts": False, "orders": False, "authentication": False, "scheduler": False, "strategy_activation_controls": False, "panic_controls": False},
     }

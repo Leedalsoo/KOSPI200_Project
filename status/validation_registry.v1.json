@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-09T14:51:41.650852+00:00",
-  "generated_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-  "current_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
+  "generated_at_utc": "2026-12-12T14:10:47.675060+00:00",
+  "generated_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+  "current_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
   "authority": "origin/Project200",
-  "parameter_file_sha256": "291e3fa8b89007bed3f0e813b40f04a067cb12c083ec8c80c5f1b96bf1c068b0",
-  "parameter_schema_sha256": "73468910feaf94e0ae37178676da592db65c039025875f57c573bd5971b947eb",
+  "parameter_file_sha256": "f1cfdd5e7255512b9421954a29eede72bcdcf6e4a6e18fd29b1586e59a7ddf7d",
+  "parameter_schema_sha256": "ca9a26864123ed8c95704603761290b79ca45afc70378397270bbaa0345e22b6",
   "parameter_snapshot": {
     "공통_계좌_위험.계좌자본_원": "null",
     "공통_계좌_위험.pair_max_loss_ratio": "0.005",
@@ -970,8 +970,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "3583d22eb2021f5203fbc07a3baabf57639e3c311c0fbd89d99455e7b7f31f5c",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -1002,8 +1002,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -1237,8 +1237,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "40c8f0ba3b728f09d914014b0dc488c8ee023317aff6f353f5a10943e9d417b6",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
             "stage3": {
@@ -1269,8 +1269,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "2f251acc98f748fef4eb92e943db5619657377a91abfea67ee81a5d1e6810740",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
             "stage3": {
@@ -1301,8 +1301,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
             "stage3": {
@@ -1536,8 +1536,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "ec0a4f10d58be95cf5f6d10df11a3f37b1d0ac4cfa4f6b1fae9aea4d1d60caf7",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
             "stage3": {
@@ -1568,8 +1568,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "a263546c0ad7d68e75035a5d3bc24d6ae31d67ee2be067f0a2d9edb6614404d9",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
             "stage3": {
@@ -1803,8 +1803,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "923c08d5e88ef4cafd441d5a6b1c211ee65d92487803a07ffd689c8228115e60",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
             "stage3": {
@@ -1835,8 +1835,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "923c08d5e88ef4cafd441d5a6b1c211ee65d92487803a07ffd689c8228115e60",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
             "stage3": {
@@ -2070,8 +2070,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "0b5aa99931b69b3e48812f3b08fd2203d8e58ed7ebadc3d9130722ae3e531a73",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
             "stage3": {
@@ -2102,8 +2102,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "0b5aa99931b69b3e48812f3b08fd2203d8e58ed7ebadc3d9130722ae3e531a73",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
             "stage3": {
@@ -2337,8 +2337,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "a3b9b0117247f352a5b05ca5833c05138d04e43070323c7bd48b3d87be94cd79",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -2369,8 +2369,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "062734f517c77d8a04855f8a9c796185ccf89add2ff63dd4a35aee846a6bf2e2",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -2604,8 +2604,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "d8ab9549e09e4869dd9925b9ff4a766d77164718258fbdcfa9a97bacaf7b72cb",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -2636,8 +2636,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -2871,8 +2871,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "f3954899e6acc7606f7633a6bc8f282a57a57ffdc1d66f691fba3b8485160ee5",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -2903,8 +2903,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -3138,8 +3138,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "1f1f4e276ceb371188f0bc4119213d5e20bc2a6621ad87c4a6c8a1d1907274ae",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -3170,8 +3170,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "062734f517c77d8a04855f8a9c796185ccf89add2ff63dd4a35aee846a6bf2e2",
-          "run_head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
+          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -3721,8 +3721,24 @@
     "new_entries_allowed": 0,
     "operational_config_mutated": false,
     "parameter_connectivity_report": {
-      "path": "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
-      "sha256": "901b8756391bf98a2d72845fb9ee37339e37f57974f476ec5951c642606cb562"
+      "path": "reports/validation/A21_U5_PARAMETER_CONNECTIVITY_20261212.md",
+      "sha256": "ba9b22e76cb1b04bf3d7bf3a81b4f4c7a9942e8d54f137cdbb98b61abb44067e"
+    },
+    "parameter_register": {
+      "path": "config/parameter_register.v1.yaml",
+      "sha256": "3c2374eb73c713d572b84568e8e60771c6a3fa086a39368751218cdcebc2afe0"
+    },
+    "a21_u5": {
+      "structure_audit_report": "reports/validation/A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md",
+      "structure_audit_sha256": "77e5e4494524e0ae5372f81a2dce448a627a3fc1f5ac6e2ffe138e095c7066fa",
+      "sensitivity_report": "reports/validation/A21_R2_S6_S9_PARAMETER_SENSITIVITY_20261212.md",
+      "sensitivity_report_sha256": "607c4cbf3a9036c515f7aad1840f7ecbabb0add47d0b4ebc1f1a6de761dd8e22",
+      "decision_cards": "docs/USER_DECISION_CARDS_20261212.md",
+      "decision_cards_sha256": "933c215fe5c720509bacdfd2e13c0750d8c631008e96a464c8819a14a83ae341",
+      "behavior_change_items": 23,
+      "open_mismatches": 3,
+      "unique_decision_cards": 24,
+      "applied_decisions": 0
     },
     "single_runtime_natural_signal": {
       "verdict": "PLUMBING_ONLY",
@@ -3744,19 +3760,19 @@
       "final_flat": true
     },
     "last_full_pytest": {
-      "head": "8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98",
-      "environment": "fresh local clone at recorded HEAD + SHA-verified A20 working-tree source overlay + SHA-verified preserved fixture copies",
-      "passed": 2193,
+      "head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+      "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
+      "passed": 2197,
       "failed": 0,
       "skipped": 5,
       "fixture_expected": 103,
       "fixture_copied": 103,
       "fixture_absent": [],
       "fixture_sha_mismatch": [],
-      "summary": "2193 passed, 5 skipped in 272.89s (0:04:32)",
-      "report_path": "reports/validation/a20_authoritative_full_pytest/result.json",
-      "report_sha256": "f8734589187dc2cdce82c9ca6799b76a9fe1121e0a31ee3673a50be8885f72a6",
-      "skip_audit_report": "reports/validation/A20_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261209.md",
+      "summary": "2197 passed, 5 skipped in 282.12s (0:04:42)",
+      "report_path": "reports/validation/a21_clean_full_pytest/result.json",
+      "report_sha256": "4de02c16d8d3490719a12b173b12e413fca40aab8a235e624f0a83a037044997",
+      "skip_audit_report": "reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md",
       "skip_audit_sha256": "aee62cc7dfd820d1db993e0e7974209ef155b9204245b0a990715f3d0e145f92",
       "skip_details": [
         "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_source_evidence_providers.py:275: original read-only KIS source fixture is not mounted",
@@ -3765,24 +3781,36 @@
         "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:170: original KIS source inventory is not mounted",
         "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:193: original KIS source inventory is not mounted"
       ],
-      "overlay_file_count": 31,
-      "overlay_sha256": "79d34c48462d4c334e13ba0150937b36b63dbd2fa899d0b3847ab623ad283b9b",
+      "overlay_file_count": 53,
+      "overlay_sha256": "877001d4ec0ce2b81d062d6e249c57d2d7b2f58ef0250f3035cd3538fd27d199",
       "code_overlay_files": [
         {
           "path": "application/validation_registry_read_model.py",
           "sha256": "b2e7077e88ac25814e3b9edec92ec997a28cb86153efc85211a2ac0aefb8ef82"
         },
         {
+          "path": "interfaces/control_tower/web/app.js",
+          "sha256": "586a3e0a11a91c58144a19ee693ede5f82cf508d00182dc7893ff7cb394b0525"
+        },
+        {
+          "path": "interfaces/control_tower/web/index.html",
+          "sha256": "c468428ff4c76bcbe29f926f3d1d9e001c771a97281bebf8e46fc5c85f835958"
+        },
+        {
+          "path": "interfaces/control_tower/web/user_parameters.js",
+          "sha256": "096ce85433ce836fac4b7f9dc730511c4f4a5f8ba1b6808d28a41737d42dae56"
+        },
+        {
           "path": "scripts/build_validation_registry.py",
-          "sha256": "53f30c24f4c9741baa5887b173bee31266d8cc29be59c1f1e94fc80b69ea114a"
+          "sha256": "420b1226edaf335379c118555a08a1652486e0096a881f005d2a87a0ad3e6675"
         },
         {
           "path": "scripts/render_status_from_registry.py",
-          "sha256": "ccd7155de7ab2aca368198e973fc782db9c577e9806703a024feeb68081daf8c"
+          "sha256": "423929a89382d6a393919d4102ee57e6c161e602546ef64ca6cdd59541780d78"
         },
         {
           "path": "scripts/run_clean_full_pytest.py",
-          "sha256": "0c7a03f8e228f1486c94fd660ffad4053a57c1976d1da9943d0e541598d463c0"
+          "sha256": "348cbd6bd9c011781c414487521e210c79c9a02a0c43c8d9098fa2771c6dfaad"
         },
         {
           "path": "tests/application/composition/test_s9_fee_inclusive_natural_runtime_e2e.py",
@@ -3795,6 +3823,18 @@
         {
           "path": "tests/application/test_validation_registry_read_model.py",
           "sha256": "c577735fdad7ecd1fb2d348bf84e93fec4261b77b99eeecd41abebe027ffff4f"
+        },
+        {
+          "path": "tests/config/test_user_parameters.py",
+          "sha256": "5e135b52dc9dff0aa75aa5ed19d80136b7ca4958c5ad256b4e5a73a88638e381"
+        },
+        {
+          "path": "tests/core/test_a21_s6_parameter_sensitivity.py",
+          "sha256": "d391eb60e568db67cf9fc2bdfaa7c18a8d4657991c593f0a8a1b2859b774b24e"
+        },
+        {
+          "path": "tests/core/test_standard_strategy_registry_selection.py",
+          "sha256": "80b61dc3cd8f258611c6874fe2c79daad250449a952e0a72cb3814286d9fe585"
         },
         {
           "path": "tests/environments/high_speed/test_a10_s6_s9_strategy_risk_market_regime_stress_20261204.py",
@@ -3813,8 +3853,12 @@
           "sha256": "f3954899e6acc7606f7633a6bc8f282a57a57ffdc1d66f691fba3b8485160ee5"
         },
         {
+          "path": "tests/interfaces/control_tower/test_user_parameters_ui.py",
+          "sha256": "089f0750b00a46ad9d486e111566ff91e14d6fb75523228eb658ac625cc67d7b"
+        },
+        {
           "path": "tests/interfaces/control_tower/test_validation_evidence_ui_contract.py",
-          "sha256": "3d93706c35b7ab44fb68a2f3116b157022b311c5ccf4398078bae5a467db19bc"
+          "sha256": "ad1d622c675896607296d686a692b664ceddf95e68f2194aff7d89c8984c0366"
         },
         {
           "path": "tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py",
@@ -3845,33 +3889,56 @@
           "sha256": "40c8f0ba3b728f09d914014b0dc488c8ee023317aff6f353f5a10943e9d417b6"
         }
       ],
-      "code_overlay_sha256": "cb3136db9bf77082fc53d143269d65baa141dc63bfcebcefd268f311822302f4",
+      "code_overlay_sha256": "bb703bd2f27331a2717f3c6e64a3a3427fe7652ec41a5af35e0337e828b2400d",
       "status": "PASSED"
     }
   },
   "parameter_connectivity": {
     "parameter_count": 220,
-    "CONNECTED": 0,
-    "FILE_ONLY": 220,
+    "CONNECTED": 2,
+    "FILE_ONLY": 218,
     "LOCAL_ONLY": 0,
     "sync_groups": {
       "mapped": 58,
       "blocked": 153,
       "local_only": 9
     },
-    "code_usage_traced_without_sensitivity_test": 45,
+    "code_usage_traced_without_sensitivity_test": 43,
     "code_impact_unverified": 175,
-    "blocked_behavior_change": 114,
-    "structure_change_required": 83,
+    "blocked_behavior_change": 112,
+    "structure_change_required": 81,
     "behavior_change_user_decision": 23,
-    "note": "No parameter has a sensitivity test proving a changed strategy output; 45 code paths are traced but remain FILE_ONLY until that test exists. Sync group counts are reported separately."
+    "connected_parameter_ids": [
+      "S6.s6_take_profit_activation_multiple",
+      "S6.s6_trailing_retain_ratio"
+    ],
+    "connected_sensitivity_test_count": 2,
+    "connected_sensitivity_tests": [
+      "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_parameter_defaults_match_existing_literals_exactly",
+      "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_take_profit_activation_multiple_delays_trailing_activation",
+      "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_trailing_retain_ratio_triggers_close_at_a_smaller_pullback",
+      "tests/core/test_standard_strategy_registry_selection.py::test_registry_injects_s6_thresholds_from_manifest_with_original_values"
+    ],
+    "sensitivity_test_mappings": [
+      {
+        "parameter": "S6.s6_take_profit_activation_multiple",
+        "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_take_profit_activation_multiple_delays_trailing_activation",
+        "expected_direction": "higher multiple delays trailing activation"
+      },
+      {
+        "parameter": "S6.s6_trailing_retain_ratio",
+        "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_trailing_retain_ratio_triggers_close_at_a_smaller_pullback",
+        "expected_direction": "higher retain ratio closes after a smaller pullback"
+      }
+    ],
+    "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. All other parameters remain FILE_ONLY; no operating values were changed. Sync group counts are reported separately."
   },
   "parameter_injection_audit": {
     "schema_version": "a19-hardcoded-injection-audit-v1",
-    "total_blockers": 114,
+    "total_blockers": 112,
     "classification": {
       "safe_injection_possible": 8,
-      "structure_change_required": 83,
+      "structure_change_required": 81,
       "behavior_change_required_hold": 23
     },
     "safe_injection_items": [
@@ -3884,8 +3951,8 @@
       "S5.z_threshold",
       "S7.insurance_qty"
     ],
-    "completed_count": 25,
-    "blocked_count": 106,
+    "completed_count": 27,
+    "blocked_count": 104,
     "total_hardcoded_groups": 131,
     "validation": {
       "baseline_strategy_regression": {
@@ -3903,7 +3970,32 @@
     "strategy_source_changed": false,
     "manifest_values_changed": false,
     "operational_risk_values_changed": false,
-    "live_readiness": "NOT_READY_FOR_LIVE"
+    "live_readiness": "NOT_READY_FOR_LIVE",
+    "a21_followup": {
+      "structure_change_total": 83,
+      "classification_counts": {
+        "A": 2,
+        "B": 81,
+        "C": 0
+      },
+      "connected_parameter_ids": [
+        "S6.s6_take_profit_activation_multiple",
+        "S6.s6_trailing_retain_ratio"
+      ],
+      "connected_sensitivity_tests": [
+        "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_parameter_defaults_match_existing_literals_exactly",
+        "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_take_profit_activation_multiple_delays_trailing_activation",
+        "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_trailing_retain_ratio_triggers_close_at_a_smaller_pullback",
+        "tests/core/test_standard_strategy_registry_selection.py::test_registry_injects_s6_thresholds_from_manifest_with_original_values"
+      ],
+      "s6_file_only_items": {
+        "S6.INSURANCE_QTY": "Uppercase alias duplicates canonical lowercase S6.insurance_qty and unregistered candidate engine default; no unified source across both paths.",
+        "S6.take_profit_suppression_time": "Used only by S6Rules/S6CandidatePlugin, not the active standard registry."
+      },
+      "s9_structure_change_items": 0,
+      "values_changed": false,
+      "operational_config_mutated": false
+    }
   },
   "safety": {
     "live": false,

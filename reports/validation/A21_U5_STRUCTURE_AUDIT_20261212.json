@@ -1,0 +1,779 @@
+{
+  "schema_version": "a21-u5-structure-audit-v1",
+  "date": "2026-12-12",
+  "source": "docs/A18_T4_HARDCODED_BLOCKERS_20261207.md",
+  "total": 83,
+  "classification_counts": {
+    "A": 2,
+    "B": 81,
+    "C": 0
+  },
+  "items": [
+    {
+      "id": "공통_실행.GLOBAL.global_market_return_window",
+      "strategy": "공통_실행",
+      "current_value": "현재값: 60",
+      "ids": "GLOBAL-MARKET-RETURN-WINDOW",
+      "location": "위치: core/sensor/market_condition_sensor.py:33 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "시장 수익률 관측 구간다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_baseline_window",
+      "strategy": "공통_실행",
+      "current_value": "현재값: 240",
+      "ids": "GLOBAL-MARKET-BASELINE-WINDOW",
+      "location": "위치: core/sensor/market_condition_sensor.py:33 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "시장 기준값 비교 구간다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_minimum_return_window",
+      "strategy": "공통_실행",
+      "current_value": "현재값: 10",
+      "ids": "GLOBAL-MARKET-MINIMUM-RETURN-WINDOW",
+      "location": "위치: core/sensor/market_condition_sensor.py:34 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "시장 수익률 판정 최소 관측 구간다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_circuit_breaker_move",
+      "strategy": "공통_실행",
+      "current_value": "현재값: 0.08",
+      "ids": "GLOBAL-MARKET-CIRCUIT-BREAKER-MOVE",
+      "location": "위치: core/sensor/market_condition_sensor.py:54 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "시장 급변 차단 변동 폭다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_crash_move",
+      "strategy": "공통_실행",
+      "current_value": "현재값: 0.02",
+      "ids": "GLOBAL-MARKET-CRASH-MOVE",
+      "location": "위치: core/sensor/market_condition_sensor.py:56 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "급락 국면 판정 가격 변동 폭다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_crash_vol_ratio",
+      "strategy": "공통_실행",
+      "current_value": "현재값: 2.5",
+      "ids": "GLOBAL-MARKET-CRASH-VOL-RATIO",
+      "location": "위치: core/sensor/market_condition_sensor.py:56 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "급락 판정 거래량 배수다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_high_vol_ratio",
+      "strategy": "공통_실행",
+      "current_value": "현재값: 1.4",
+      "ids": "GLOBAL-MARKET-HIGH-VOL-RATIO",
+      "location": "위치: core/sensor/market_condition_sensor.py:58 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "고변동 국면 판정 거래량 배수다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_flash_move_ratio",
+      "strategy": "공통_실행",
+      "current_value": "현재값: 0.005",
+      "ids": "GLOBAL-MARKET-FLASH-MOVE-RATIO",
+      "location": "위치: core/sensor/market_condition_sensor.py:89 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "단기 급변 감지 비율다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_stress_vol_scale",
+      "strategy": "공통_실행",
+      "current_value": "현재값: 2",
+      "ids": "GLOBAL-MARKET-STRESS-VOL-SCALE",
+      "location": "위치: core/sensor/market_condition_sensor.py:93 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "스트레스 점수 변동성 배율다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_stress_vol_weight",
+      "strategy": "공통_실행",
+      "current_value": "현재값: 0.65",
+      "ids": "GLOBAL-MARKET-STRESS-VOL-WEIGHT",
+      "location": "위치: core/sensor/market_condition_sensor.py:93 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "스트레스 점수 변동성 가중치다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_stress_dd_scale",
+      "strategy": "공통_실행",
+      "current_value": "현재값: 0.1",
+      "ids": "GLOBAL-MARKET-STRESS-DD-SCALE",
+      "location": "위치: core/sensor/market_condition_sensor.py:93 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "스트레스 점수 낙폭 환산 기준다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_stress_dd_weight",
+      "strategy": "공통_실행",
+      "current_value": "현재값: 0.25",
+      "ids": "GLOBAL-MARKET-STRESS-DD-WEIGHT",
+      "location": "위치: core/sensor/market_condition_sensor.py:93 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "스트레스 점수 낙폭 가중치다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_stress_flash_weight",
+      "strategy": "공통_실행",
+      "current_value": "현재값: 0.1",
+      "ids": "GLOBAL-MARKET-STRESS-FLASH-WEIGHT",
+      "location": "위치: core/sensor/market_condition_sensor.py:93 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "스트레스 점수 급변 신호 가중치다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.OPEN",
+      "strategy": "공통_실행",
+      "current_value": "현재값: '09:00:00'",
+      "ids": "GLOBAL-SESSION-OPEN",
+      "location": "위치: core/market/session_policy.py:8 HARDCODED",
+      "classification": "B",
+      "reason": "정규장 시작 시각다. 공통 세션 상수이며 진입·주문 제한·취소·마감 처리의 여러 호출부가 공유한다. 단일 값만 설정화하면 호출부 간 시각이 어긋날 수 있어 공통 SessionPolicy 주입과 세션/주문 생명주기 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.STABILIZATION_END",
+      "strategy": "공통_실행",
+      "current_value": "현재값: '09:05:00'",
+      "ids": "GLOBAL-SESSION-STABILIZATION-END",
+      "location": "위치: core/market/session_policy.py:9 HARDCODED",
+      "classification": "B",
+      "reason": "시초 안정화 종료 시각다. 공통 세션 상수이며 진입·주문 제한·취소·마감 처리의 여러 호출부가 공유한다. 단일 값만 설정화하면 호출부 간 시각이 어긋날 수 있어 공통 SessionPolicy 주입과 세션/주문 생명주기 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.ENTRY_WINDOW_END",
+      "strategy": "공통_실행",
+      "current_value": "현재값: '09:30:00'",
+      "ids": "GLOBAL-SESSION-ENTRY-WINDOW-END",
+      "location": "위치: core/market/session_policy.py:10 HARDCODED",
+      "classification": "B",
+      "reason": "일반 신규 진입 종료 시각다. 공통 세션 상수이며 진입·주문 제한·취소·마감 처리의 여러 호출부가 공유한다. 단일 값만 설정화하면 호출부 간 시각이 어긋날 수 있어 공통 SessionPolicy 주입과 세션/주문 생명주기 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.LIMIT_CUTOFF",
+      "strategy": "공통_실행",
+      "current_value": "현재값: '15:00:00'",
+      "ids": "GLOBAL-SESSION-LIMIT-CUTOFF",
+      "location": "위치: core/market/session_policy.py:11 HARDCODED",
+      "classification": "B",
+      "reason": "지정가 주문 제한 시각다. 공통 세션 상수이며 진입·주문 제한·취소·마감 처리의 여러 호출부가 공유한다. 단일 값만 설정화하면 호출부 간 시각이 어긋날 수 있어 공통 SessionPolicy 주입과 세션/주문 생명주기 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.MARKET_CUTOFF",
+      "strategy": "공통_실행",
+      "current_value": "현재값: '15:15:00'",
+      "ids": "GLOBAL-SESSION-MARKET-CUTOFF",
+      "location": "위치: core/market/session_policy.py:12 HARDCODED",
+      "classification": "B",
+      "reason": "시장가 주문 제한 시각다. 공통 세션 상수이며 진입·주문 제한·취소·마감 처리의 여러 호출부가 공유한다. 단일 값만 설정화하면 호출부 간 시각이 어긋날 수 있어 공통 SessionPolicy 주입과 세션/주문 생명주기 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.PENDING_CANCEL_END",
+      "strategy": "공통_실행",
+      "current_value": "현재값: '15:20:00'",
+      "ids": "GLOBAL-SESSION-PENDING-CANCEL-END",
+      "location": "위치: core/market/session_policy.py:13 HARDCODED",
+      "classification": "B",
+      "reason": "미체결 주문 취소 종료 시각다. 공통 세션 상수이며 진입·주문 제한·취소·마감 처리의 여러 호출부가 공유한다. 단일 값만 설정화하면 호출부 간 시각이 어긋날 수 있어 공통 SessionPolicy 주입과 세션/주문 생명주기 회귀가 필요하다."
+    },
+    {
+      "id": "공통_실행.GLOBAL.CLOSE",
+      "strategy": "공통_실행",
+      "current_value": "현재값: '15:30:00'",
+      "ids": "GLOBAL-SESSION-CLOSE",
+      "location": "위치: core/market/session_policy.py:14 HARDCODED",
+      "classification": "B",
+      "reason": "정규장 종료 시각다. 공통 세션 상수이며 진입·주문 제한·취소·마감 처리의 여러 호출부가 공유한다. 단일 값만 설정화하면 호출부 간 시각이 어긋날 수 있어 공통 SessionPolicy 주입과 세션/주문 생명주기 회귀가 필요하다."
+    },
+    {
+      "id": "S2.s2_u16_additional_retry_limit",
+      "strategy": "S2",
+      "current_value": "현재값: 3",
+      "ids": "S2-U16-ADDITIONAL-RETRY-LIMIT",
+      "location": "위치: core/strategy/track2_u16_repair_lifecycle.py:116 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "U16 추가 재시도 최대 횟수다. U16 주문 복구 상태 전이와 재시도/만료 계산에 직접 연결된다. 설정 주입 시 재시도 소진·복구 종료 시점이 달라질 수 있어 lifecycle 설정과 fake-clock 회귀가 필요하다."
+    },
+    {
+      "id": "S2.s2_u16_repair_deadline",
+      "strategy": "S2",
+      "current_value": "현재값: 120",
+      "ids": "S2-U16-REPAIR-DEADLINE",
+      "location": "위치: core/strategy/track2_u16_repair_lifecycle.py:161 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "U16 주문 복구 제한 시간(초)다. U16 주문 복구 상태 전이와 재시도/만료 계산에 직접 연결된다. 설정 주입 시 재시도 소진·복구 종료 시점이 달라질 수 있어 lifecycle 설정과 fake-clock 회귀가 필요하다."
+    },
+    {
+      "id": "S2.s2_volume_zscore_max",
+      "strategy": "S2",
+      "current_value": "현재값: 3",
+      "ids": "S2-VOLUME-ZSCORE-MAX",
+      "location": "위치: core/strategy/track2_asymmetric_trap.py:326 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "S2 거래량 Z-score 상한다. S2 평가 로직 내부 진입 필터 literal이며 생성자/표준 registry 주입 경로가 없다. manifest→생성자 연결 후 진입 허용·차단 경계 회귀가 필요하다."
+    },
+    {
+      "id": "S3.s3_cooldown_normal_exit",
+      "strategy": "S3",
+      "current_value": "현재값: 20",
+      "ids": "S3-COOLDOWN-NORMAL-EXIT",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:296 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "일반 청산 후 재진입 대기 평가 횟수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_cooldown_stop_exit",
+      "strategy": "S3",
+      "current_value": "현재값: 40",
+      "ids": "S3-COOLDOWN-STOP-EXIT",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:310 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "손절 후 재진입 대기 평가 횟수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_extreme_move_block_sentinel",
+      "strategy": "S3",
+      "current_value": "현재값: 999",
+      "ids": "S3-EXTREME-MOVE-BLOCK-SENTINEL",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:243 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "극단 변동 진입 차단 센티널다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_extreme_move_min_profit_multiplier",
+      "strategy": "S3",
+      "current_value": "현재값: 3",
+      "ids": "S3-EXTREME-MOVE-MIN-PROFIT-MULTIPLIER",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:244 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "극단 변동 구간 최소 이익 배수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_gap_entry_z_floor",
+      "strategy": "S3",
+      "current_value": "현재값: 2",
+      "ids": "S3-GAP-ENTRY-Z-FLOOR",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:247 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "갭 구간 진입 Z-score 하한다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_gap_entry_z_multiplier",
+      "strategy": "S3",
+      "current_value": "현재값: 1.1",
+      "ids": "S3-GAP-ENTRY-Z-MULTIPLIER",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:247 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "갭 구간 진입 Z-score 배수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_gap_min_profit_multiplier",
+      "strategy": "S3",
+      "current_value": "현재값: 1.3",
+      "ids": "S3-GAP-MIN-PROFIT-MULTIPLIER",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:248 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "갭 구간 최소 이익 배수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_gap_profit_bypass_krw",
+      "strategy": "S3",
+      "current_value": "현재값: 5000",
+      "ids": "S3-GAP-PROFIT-BYPASS-KRW",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:323 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "갭 구간 조기 청산 허용 이익 금액다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_gross_profit_capture_ratio",
+      "strategy": "S3",
+      "current_value": "현재값: 0.8",
+      "ids": "S3-GROSS-PROFIT-CAPTURE-RATIO",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:268 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "예상 총이익 중 실현 가능 이익 반영 비율다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_high_vol_entry_z_floor",
+      "strategy": "S3",
+      "current_value": "현재값: 2.2",
+      "ids": "S3-HIGH-VOL-ENTRY-Z-FLOOR",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:239 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "고변동 구간 진입 Z-score 하한다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_high_vol_entry_z_multiplier",
+      "strategy": "S3",
+      "current_value": "현재값: 1.2",
+      "ids": "S3-HIGH-VOL-ENTRY-Z-MULTIPLIER",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:239 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "고변동 구간 진입 Z-score 배수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_high_vol_min_profit_multiplier",
+      "strategy": "S3",
+      "current_value": "현재값: 1.5",
+      "ids": "S3-HIGH-VOL-MIN-PROFIT-MULTIPLIER",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:240 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "고변동 구간 최소 이익 배수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_high_vol_profit_bypass_krw",
+      "strategy": "S3",
+      "current_value": "현재값: 10000",
+      "ids": "S3-HIGH-VOL-PROFIT-BYPASS-KRW",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:321 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "고변동 구간 조기 청산 허용 이익 금액다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_minimum_net_exit_krw",
+      "strategy": "S3",
+      "current_value": "현재값: -5000",
+      "ids": "S3-MINIMUM-NET-EXIT-KRW",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:320 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "청산 허용 최소 순손익다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_minimum_spread_history_observations",
+      "strategy": "S3",
+      "current_value": "현재값: 10",
+      "ids": "S3-MINIMUM-SPREAD-HISTORY-OBSERVATIONS",
+      "location": "위치: core/analytics/track3.py:22 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "S3 분석 모듈의 최소 표본 수다. 전략 클래스가 아닌 공통 분석 모듈의 기본값이므로 분석기 생성 경로까지 설정을 전달해야 한다. 표본 부족 구간 회귀 없이 연결하면 통계 결과와 진입 판정이 달라질 수 있다."
+    },
+    {
+      "id": "S3.s3_normal_entry_z_floor",
+      "strategy": "S3",
+      "current_value": "현재값: 1.5",
+      "ids": "S3-NORMAL-ENTRY-Z-FLOOR",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:251 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "일반 구간 진입 Z-score 하한다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_reentry_z_distance_block",
+      "strategy": "S3",
+      "current_value": "현재값: 0.8",
+      "ids": "S3-REENTRY-Z-DISTANCE-BLOCK",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:262 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "재진입 신호 최소 Z-score 거리다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_size_up_quantity",
+      "strategy": "S3",
+      "current_value": "현재값: 2",
+      "ids": "S3-SIZE-UP-QUANTITY",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:253 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "강한 신호에서 추가하는 계약 수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_size_up_z_threshold",
+      "strategy": "S3",
+      "current_value": "현재값: 2.5",
+      "ids": "S3-SIZE-UP-Z-THRESHOLD",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:253 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "추가 계약 수 허용 Z-score 기준다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_trailing_profit_activation_krw",
+      "strategy": "S3",
+      "current_value": "현재값: 30000",
+      "ids": "S3-TRAILING-PROFIT-ACTIVATION-KRW",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:300 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "이익 추적 시작 금액다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_trailing_ratio_1_3x_threshold",
+      "strategy": "S3",
+      "current_value": "현재값: 1.3",
+      "ids": "S3-TRAILING-RATIO-1-3X-THRESHOLD",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:302 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "1.3배 이익 구간 경계다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_trailing_ratio_2x_threshold",
+      "strategy": "S3",
+      "current_value": "현재값: 2",
+      "ids": "S3-TRAILING-RATIO-2X-THRESHOLD",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:302 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "2배 이익 구간 경계다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_trailing_retain_1_3x",
+      "strategy": "S3",
+      "current_value": "현재값: 0.88",
+      "ids": "S3-TRAILING-RETAIN-1-3X",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:302 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "1.3배 구간 이익 보존 비율다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_trailing_retain_2x",
+      "strategy": "S3",
+      "current_value": "현재값: 0.9",
+      "ids": "S3-TRAILING-RETAIN-2X",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:302 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "2배 구간 이익 보존 비율다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S3.s3_trailing_retain_base",
+      "strategy": "S3",
+      "current_value": "현재값: 0.85",
+      "ids": "S3-TRAILING-RETAIN-BASE",
+      "location": "위치: core/strategy/track3_statistical_arbitrage.py:302 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "기본 구간 이익 보존 비율다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다."
+    },
+    {
+      "id": "S4.s4_basecamp_high_vol_ratio",
+      "strategy": "S4",
+      "current_value": "현재값: 1.3",
+      "ids": "S4-BASECAMP-HIGH-VOL-RATIO",
+      "location": "위치: core/strategy/track4_gamma_scalping.py:106 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "고변동 베이스캠프 선택 비율다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다."
+    },
+    {
+      "id": "S4.s4_basecamp_low_vol_ratio",
+      "strategy": "S4",
+      "current_value": "현재값: 0.85",
+      "ids": "S4-BASECAMP-LOW-VOL-RATIO",
+      "location": "위치: core/strategy/track4_gamma_scalping.py:103 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "저변동 베이스캠프 선택 비율다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다."
+    },
+    {
+      "id": "S4.s4_basecamp_strike_offset",
+      "strategy": "S4",
+      "current_value": "현재값: 2.5",
+      "ids": "S4-BASECAMP-STRIKE-OFFSET",
+      "location": "위치: core/strategy/track4_gamma_scalping.py:105 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "베이스캠프 옵션 행사가 간격다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다."
+    },
+    {
+      "id": "S4.s4_trailing_profit_activation_krw",
+      "strategy": "S4",
+      "current_value": "현재값: 30000",
+      "ids": "S4-TRAILING-PROFIT-ACTIVATION-KRW",
+      "location": "위치: core/strategy/track4_gamma_scalping.py:165 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "이익 추적 시작 금액다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다."
+    },
+    {
+      "id": "S4.s4_trailing_ratio_1_3x_threshold",
+      "strategy": "S4",
+      "current_value": "현재값: 1.3",
+      "ids": "S4-TRAILING-RATIO-1-3X-THRESHOLD",
+      "location": "위치: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "1.3배 이익 구간 경계다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다."
+    },
+    {
+      "id": "S4.s4_trailing_ratio_2x_threshold",
+      "strategy": "S4",
+      "current_value": "현재값: 2",
+      "ids": "S4-TRAILING-RATIO-2X-THRESHOLD",
+      "location": "위치: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "2배 이익 구간 경계다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다."
+    },
+    {
+      "id": "S4.s4_trailing_retain_1_3x",
+      "strategy": "S4",
+      "current_value": "현재값: 0.88",
+      "ids": "S4-TRAILING-RETAIN-1-3X",
+      "location": "위치: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "1.3배 구간 이익 보존 비율다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다."
+    },
+    {
+      "id": "S4.s4_trailing_retain_2x",
+      "strategy": "S4",
+      "current_value": "현재값: 0.9",
+      "ids": "S4-TRAILING-RETAIN-2X",
+      "location": "위치: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "2배 구간 이익 보존 비율다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다."
+    },
+    {
+      "id": "S4.s4_trailing_retain_base",
+      "strategy": "S4",
+      "current_value": "현재값: 0.85",
+      "ids": "S4-TRAILING-RETAIN-BASE",
+      "location": "위치: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "기본 구간 이익 보존 비율다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다."
+    },
+    {
+      "id": "S5.s5_expected_move_multiplier",
+      "strategy": "S5",
+      "current_value": "현재값: 1.1",
+      "ids": "S5-EXPECTED-MOVE-MULTIPLIER",
+      "location": "위치: core/strategy/track5_gap_divergence.py:147 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "예상 변동폭 반영 배수다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다."
+    },
+    {
+      "id": "S5.s5_intraday_gap_window",
+      "strategy": "S5",
+      "current_value": "현재값: 30",
+      "ids": "S5-INTRADAY-GAP-WINDOW",
+      "location": "위치: core/strategy/track5_gap_divergence.py:144 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "갭 진입 허용 장중 시간(분)다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다."
+    },
+    {
+      "id": "S5.s5_maximum_abs_z_score",
+      "strategy": "S5",
+      "current_value": "현재값: 4",
+      "ids": "S5-MAXIMUM-ABS-Z-SCORE",
+      "location": "위치: core/strategy/track5_gap_divergence.py:151 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "진입 차단 최대 절대 Z-score다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다."
+    },
+    {
+      "id": "S5.s5_minimum_gap_points",
+      "strategy": "S5",
+      "current_value": "현재값: 1",
+      "ids": "S5-MINIMUM-GAP-POINTS",
+      "location": "위치: core/strategy/track5_gap_divergence.py:147 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "진입 최소 갭 포인트다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다."
+    },
+    {
+      "id": "S5.s5_option_close_min_open_ticks",
+      "strategy": "S5",
+      "current_value": "현재값: 1",
+      "ids": "S5-OPTION-CLOSE-MIN-OPEN-TICKS",
+      "location": "위치: core/strategy/track5_gap_divergence.py:409 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "옵션 청산 전 최소 평가 틱 수다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다."
+    },
+    {
+      "id": "S5.s5_profit_ratio_full_scale",
+      "strategy": "S5",
+      "current_value": "현재값: 1",
+      "ids": "S5-PROFIT-RATIO-FULL-SCALE",
+      "location": "위치: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "전체 추적 배율 적용 이익 경계다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다."
+    },
+    {
+      "id": "S5.s5_profit_ratio_reduced_scale",
+      "strategy": "S5",
+      "current_value": "현재값: 0.3",
+      "ids": "S5-PROFIT-RATIO-REDUCED-SCALE",
+      "location": "위치: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "축소 추적 배율 적용 이익 경계다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다."
+    },
+    {
+      "id": "S5.s5_trailing_reversal_floor",
+      "strategy": "S5",
+      "current_value": "현재값: 0.1",
+      "ids": "S5-TRAILING-REVERSAL-FLOOR",
+      "location": "위치: core/strategy/track5_gap_divergence.py:393 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "추적 청산 최소 반전 폭다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다."
+    },
+    {
+      "id": "S5.s5_trailing_scale_full",
+      "strategy": "S5",
+      "current_value": "현재값: 0.67",
+      "ids": "S5-TRAILING-SCALE-FULL",
+      "location": "위치: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "전체 추적 목표 배율다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다."
+    },
+    {
+      "id": "S5.s5_trailing_scale_reduced",
+      "strategy": "S5",
+      "current_value": "현재값: 0.8",
+      "ids": "S5-TRAILING-SCALE-REDUCED",
+      "location": "위치: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "축소 추적 목표 배율다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다."
+    },
+    {
+      "id": "S5.s5_trailing_target_floor",
+      "strategy": "S5",
+      "current_value": "현재값: 0.3",
+      "ids": "S5-TRAILING-TARGET-FLOOR",
+      "location": "위치: core/strategy/track5_gap_divergence.py:392 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "추적 청산 목표 최소 폭다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다."
+    },
+    {
+      "id": "S6.INSURANCE_QTY",
+      "strategy": "S6",
+      "current_value": "현재값: 1",
+      "ids": "S6-INSURANCE-QTY-TRACK6-DAILY-TAIL-INSURANCE-1000, S6-INSURANCE-QTY-S6-ENGINE-1018",
+      "location": "위치: core/strategy/track6_daily_tail_insurance.py:89 HARDCODED; core/strategy/engine/s6_engine.py:19 HARDCODED",
+      "classification": "B",
+      "reason": "S6 보험 계약 수다. 전략 모듈과 core/strategy/engine/s6_engine.py에 기본값이 중복되어 한쪽만 연결하면 수량 산정이 달라질 수 있다. 두 경로를 canonical 설정으로 통합하고 수량 산출 회귀가 필요하다."
+    },
+    {
+      "id": "S6.s6_take_profit_activation_multiple",
+      "strategy": "S6",
+      "current_value": "현재값: 2",
+      "ids": "S6-TAKE-PROFIT-ACTIVATION-MULTIPLE",
+      "location": "위치: core/strategy/track6_daily_tail_insurance.py:96 DEFAULT_ARGUMENT",
+      "classification": "A",
+      "reason": "기존 코드 기본값과 manifest 값이 일치하고 표준 registry 생성자 주입 경로가 확인됐다. 기본값을 바꾸지 않고 USER_PARAMETERS 설정 경로로 연결했으며 예상 방향 감도 테스트가 통과했다."
+    },
+    {
+      "id": "S6.s6_trailing_retain_ratio",
+      "strategy": "S6",
+      "current_value": "현재값: 0.9",
+      "ids": "S6-TRAILING-RETAIN-RATIO",
+      "location": "위치: core/strategy/track6_daily_tail_insurance.py:97 DEFAULT_ARGUMENT",
+      "classification": "A",
+      "reason": "기존 코드 기본값과 manifest 값이 일치하고 표준 registry 생성자 주입 경로가 확인됐다. 기본값을 바꾸지 않고 USER_PARAMETERS 설정 경로로 연결했으며 예상 방향 감도 테스트가 통과했다."
+    },
+    {
+      "id": "S6.take_profit_suppression_time",
+      "strategy": "S6",
+      "current_value": "현재값: '15:12:00'",
+      "ids": "S6-TAKE-PROFIT-SUPPRESSION-TIME",
+      "location": "위치: core/strategy/engine/s6_rules.py:20 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "S6 이익보호 억제 시각이다. S6Rules/S6CandidatePlugin 경로에서만 쓰이고 active standard registry에는 연결되지 않는다. 후보 플러그인 적용 범위와 시각 경계 회귀를 확인하기 전에는 FILE_ONLY로 둔다."
+    },
+    {
+      "id": "S7.PER_LEG_STOP_MULTIPLE",
+      "strategy": "S7",
+      "current_value": "현재값: 0.5",
+      "ids": "S7-PER-LEG-STOP-MULTIPLE",
+      "location": "위치: core/strategy/track7_volatility_skew_weekly_insurance.py:67 HARDCODED",
+      "classification": "B",
+      "reason": "옵션 다리별 손절 가격 배수다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다."
+    },
+    {
+      "id": "S7.PER_LEG_TRAILING_ACTIVATION_MULTIPLE",
+      "strategy": "S7",
+      "current_value": "현재값: 2",
+      "ids": "S7-PER-LEG-TRAILING-ACTIVATION-MULTIPLE",
+      "location": "위치: core/strategy/track7_volatility_skew_weekly_insurance.py:68 HARDCODED",
+      "classification": "B",
+      "reason": "옵션 다리별 이익보호 시작 배수다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다."
+    },
+    {
+      "id": "S7.s7_call_followup_timeout_minutes",
+      "strategy": "S7",
+      "current_value": "현재값: 10",
+      "ids": "S7-CALL-FOLLOWUP-TIMEOUT-MINUTES",
+      "location": "위치: core/strategy/track7_volatility_skew_weekly_insurance.py:325 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "풋 체결 후 콜 후속 진입 제한 시간(분)다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다."
+    },
+    {
+      "id": "S7.s7_entry_cutoff_time",
+      "strategy": "S7",
+      "current_value": "현재값: '15:00:00'",
+      "ids": "S7-ENTRY-CUTOFF-TIME",
+      "location": "위치: core/strategy/track7_volatility_skew_weekly_insurance.py:321 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "S7 신규 진입 마감 시각다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다."
+    },
+    {
+      "id": "S7.s7_entry_cutoff_time_second",
+      "strategy": "S7",
+      "current_value": "현재값: '15:00:00'",
+      "ids": "S7-ENTRY-CUTOFF-TIME-SECOND",
+      "location": "위치: core/strategy/track7_volatility_skew_weekly_insurance.py:351 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "S7 후속 진입 경로 마감 시각다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다."
+    },
+    {
+      "id": "S7.s7_expiry_close_time",
+      "strategy": "S7",
+      "current_value": "현재값: 1510",
+      "ids": "S7-EXPIRY-CLOSE-TIME",
+      "location": "위치: core/strategy/track7_volatility_skew_weekly_insurance.py:386 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "만기 청산 시각(HHMM 정수 형식)다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. HHMM 정수 형식과 KST 시각 문자열을 함께 사용하므로 단위 정규화가 필요하다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다."
+    },
+    {
+      "id": "S7.s7_volatility_entry_multiplier",
+      "strategy": "S7",
+      "current_value": "현재값: 1.3",
+      "ids": "S7-VOLATILITY-ENTRY-MULTIPLIER",
+      "location": "위치: core/strategy/track7_volatility_skew_weekly_insurance.py:414 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "변동성 진입 조건 배수다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다."
+    },
+    {
+      "id": "S8.s8_per_leg_stop_ratio",
+      "strategy": "S8",
+      "current_value": "현재값: 0.5",
+      "ids": "S8-PER-LEG-STOP-RATIO",
+      "location": "위치: core/strategy/track8_macro_regime_monthly_strangle.py:205 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "옵션 다리별 손절 비율다. S8 월물 양매도 전략에서 직접 읽힌다. 손절과 trailing 경계는 포지션 청산 시점을 직접 바꾼다. 표준 registry 주입 후 해당 청산/재시도 회귀를 함께 확인해야 한다."
+    },
+    {
+      "id": "S8.s8_retry_confirmation_timeout",
+      "strategy": "S8",
+      "current_value": "현재값: 600",
+      "ids": "S8-RETRY-CONFIRMATION-TIMEOUT",
+      "location": "위치: core/strategy/track8_macro_regime_monthly_strangle.py:530 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "재시도 확인 대기 제한 시간(초)다. S8 월물 양매도 전략에서 직접 읽힌다. 재시도 제한 시간과 횟수는 주문 생명주기 상태 전이에 함께 작동한다. 표준 registry 주입 후 해당 청산/재시도 회귀를 함께 확인해야 한다."
+    },
+    {
+      "id": "S8.s8_retry_limit",
+      "strategy": "S8",
+      "current_value": "현재값: 3",
+      "ids": "S8-RETRY-LIMIT",
+      "location": "위치: core/strategy/track8_macro_regime_monthly_strangle.py:528 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "재시도 최대 횟수다. S8 월물 양매도 전략에서 직접 읽힌다. 재시도 제한 시간과 횟수는 주문 생명주기 상태 전이에 함께 작동한다. 표준 registry 주입 후 해당 청산/재시도 회귀를 함께 확인해야 한다."
+    },
+    {
+      "id": "S8.s8_trailing_activation_multiple",
+      "strategy": "S8",
+      "current_value": "현재값: 2",
+      "ids": "S8-TRAILING-ACTIVATION-MULTIPLE",
+      "location": "위치: core/strategy/track8_macro_regime_monthly_strangle.py:207 HARDCODED_LITERAL",
+      "classification": "B",
+      "reason": "이익 추적 시작 배수다. S8 월물 양매도 전략에서 직접 읽힌다. 손절과 trailing 경계는 포지션 청산 시점을 직접 바꾼다. 표준 registry 주입 후 해당 청산/재시도 회귀를 함께 확인해야 한다."
+    }
+  ],
+  "separate_behavior_change_items": 23,
+  "connected_parameter_ids": [
+    "S6.s6_take_profit_activation_multiple",
+    "S6.s6_trailing_retain_ratio"
+  ],
+  "connected_sensitivity_tests": [
+    "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_parameter_defaults_match_existing_literals_exactly",
+    "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_take_profit_activation_multiple_delays_trailing_activation",
+    "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_trailing_retain_ratio_triggers_close_at_a_smaller_pullback",
+    "tests/core/test_standard_strategy_registry_selection.py::test_registry_injects_s6_thresholds_from_manifest_with_original_values"
+  ],
+  "s6_file_only_items": {
+    "S6.INSURANCE_QTY": "Uppercase alias duplicates canonical lowercase S6.insurance_qty and unregistered candidate engine default; no unified source across both paths.",
+    "S6.take_profit_suppression_time": "Used only by S6Rules/S6CandidatePlugin, not the active standard registry."
+  },
+  "s9_structure_change_items": 0,
+  "values_changed": false,
+  "operational_config_mutated": false,
+  "live_readiness": "NOT_READY_FOR_LIVE"
+}

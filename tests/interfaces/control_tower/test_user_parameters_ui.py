@@ -156,6 +156,9 @@ def test_user_parameters_modal_render_contract_and_no_safety_controls() -> None:
     assert "/api/user-parameters/validate" in js
     assert "/api/user-parameters/save" in js
     assert "No sync apply, manifest update, commit or push" in js
+    assert "connected_parameter_ids" in js
+    assert "connectedParameterIds.has(item.path)" in js
+    assert "CONNECTED 2" in html and "FILE_ONLY 218" in html
     assert all(not any(token in str(attrs).lower() for token in ("live", "real_vts", "scheduler", "auth", "entry_enabled", "exit_enabled")) for attrs in parser.dialog_inputs)
     assert 'id="btn-panic-halt"' in html and 'disabled aria-disabled="true"' in html
     app_js = (PROJECT_ROOT / "interfaces" / "control_tower" / "web" / "app.js").read_text(encoding="utf-8")

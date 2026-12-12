@@ -216,7 +216,9 @@
       ],
       "parameters": {
         "vol_trigger_multiplier": "1.3",
-        "insurance_qty": 1
+        "insurance_qty": 1,
+        "s6_take_profit_activation_multiple": "2",
+        "s6_trailing_retain_ratio": "0.9"
       }
     },
     {

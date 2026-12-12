@@ -1,11 +1,14 @@
 <!-- PROJECT200_STATUS:START -->
-# Project200 — 현행 검증 상태
+# Project200 Current Status
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
-- 전체 pytest: 2193 passed / 0 failed / 5 skipped (clean checkout, fixture SHA-verified).
-- 계좌 자본: None / 신규 진입: 0 / 운영 설정 변경: False.
-- Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / 독립 검토: DEFERRED_BY_USER.
-- 레지스트리 기준 HEAD: 8a5ad0259230a2238a4f76d96d4b9e4b80cb3f98 / 렌더링 시점 HEAD: 32420e7ba472fe65665269b9c019c29aec924832 / HEAD 관계: CODE_OVERLAY_VERIFIED.
+- Clean-checkout pytest: 2197 passed / 0 failed / 5 skipped.
+- Fixtures: 103/103 copied; absent 0; SHA mismatch 0.
+- Account capital/risk: null/fail-closed; new entries: 0; operational config mutated: False.
+- USER_PARAMETERS: 220 total; CONNECTED 2 / FILE_ONLY 218 / LOCAL_ONLY 0.
+- A21: structure A 2 / B 81 / C 0; behavior decisions 23; mismatches 3; applied 0.
+- Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
+- Local HEAD: 0f2a1524609c497b5056373e5fe239d62e72047e / origin branch baseline: 0f2a1524609c497b5056373e5fe239d62e72047e / relation: MATCH.
 <!-- PROJECT200_STATUS:END -->
 
 # A20 CURRENT GOVERNING RULES — 2026-12-10
@@ -17,6 +20,13 @@
 - Resolve conflicts by preferring the latest Notion decision/result. If still unresolved, use conventional quantitative-investing practice only as an explicitly labeled provisional assumption; do not silently promote it to user-approved policy or production configuration.
 - Update Notion and the baseline documents (`AGENTS.md`, `README.md`, and registry-generated `docs/CURRENT_STATUS.md`) with each material result. Preserve existing untracked files and historical records. Work only on `Project200`.
 - Safety boundary remains: no KIS/KRX/API authentication, token or `.env` access, new collection, REAL_VTS, live account/order, scheduler, operational capital/risk mutation, raw-data mutation, or safety-switch control without the required separate written authorization. Account capital/risk stay null/fail-closed; new entries stay 0; overall status remains `NOT_READY_FOR_LIVE`.
+
+## A21 EXECUTION STATUS — 2026-12-12
+
+- R1: 83 structure blockers individually classified A 2 / B 81 / C 0 with code locations and concrete reasons.
+- R2: S6 two values connected at unchanged defaults with two passing sensitivity tests; S6 other two remain FILE_ONLY. S9 related regression 100 passed; no S9 structure item connected.
+- R3: 23 behavior-change items and 3 OPEN_MISMATCH recorded in 24 unique user decision cards. No decision applied.
+- Overall remains NOT_READY_FOR_LIVE. No KIS/KRX API, auth/token, REAL_VTS, live account, order, scheduler, or operational capital/risk action.
 
 # A14 CURRENT GOVERNING STATUS ? 2026-12-07
 

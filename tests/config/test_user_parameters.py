@@ -156,10 +156,10 @@ def test_schema_marks_hardcoded_and_operational_risk_paths_as_blocked():
     entries = list(schema["parameters"].values())
     hardcoded = [entry for entry in entries if entry.get("hardcoded_locations")]
     assert len(hardcoded) == schema["t4_hardcoded_total_parameters"] == 131
-    assert schema["t4_hardcoded_complete_count"] == 25
-    assert schema["t4_hardcoded_blocked_count"] == 106
-    assert sum(entry.get("t4_status") == "COMPLETED_EXISTING_MANIFEST_INJECTION" for entry in hardcoded) == 25
-    assert sum(entry.get("t4_status") == "BLOCKED_BEHAVIOR_CHANGE" for entry in hardcoded) == 106
+    assert schema["t4_hardcoded_complete_count"] == 27
+    assert schema["t4_hardcoded_blocked_count"] == 104
+    assert sum(entry.get("t4_status") == "COMPLETED_EXISTING_MANIFEST_INJECTION" for entry in hardcoded) == 27
+    assert sum(entry.get("t4_status") == "BLOCKED_BEHAVIOR_CHANGE" for entry in hardcoded) == 104
     assert all(entry.get("t4_status") in {"COMPLETED_EXISTING_MANIFEST_INJECTION", "BLOCKED_BEHAVIOR_CHANGE"} for entry in hardcoded)
     assert any(entry.get("blocked_targets") for entry in entries)
     for entry in entries:

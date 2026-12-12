@@ -4210,9 +4210,8 @@ parameters:
     - KEEP_CURRENT
     runtime_configurable: false
     t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
+    t4_evidence: Active standard runtime already uses lowercase S6.insurance_qty through the manifest constructor. Uppercase alias is duplicated in the unregistered S6CandidatePlugin engine default.
+    blocked_reason: Uppercase alias duplicates canonical lowercase manifest setting; candidate engine default is not wired to standard registry, so this alias must not become a second sync writer.
     sync_mode: blocked
   S6.fallback_on_preflight_unavailable:
     strategy: S6
@@ -4433,21 +4432,22 @@ parameters:
     meaning: 보험 옵션 이익 보호 시작 배수
     item_ids:
     - S6-TAKE-PROFIT-ACTIVATION-MULTIPLE
-    targets: []
+    targets:
+    - path: config/strategies/strategy-manifest.v1.json
+      key: strategies.track6_daily_tail_insurance.parameters.s6_take_profit_activation_multiple
     hardcoded_locations:
-    - core/strategy/track6_daily_tail_insurance.py:808 HARDCODED_LITERAL
+    - core/strategy/track6_daily_tail_insurance.py:96 DEFAULT_ARGUMENT
     blocked_targets: []
     revalidation_scope: S6 고정 매트릭스 및 S6 관련 회귀 + 전체 pytest
-    impact_up: 영향 미확인
-    impact_down: 영향 미확인
+    impact_up: Higher activation multiple delays trailing activation at the same option price.
+    impact_down: Lower activation multiple starts trailing earlier.
     delegated_decisions:
     - NO_CONVENTION_KEEP_SPEC
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: standard_registry._instantiate_strategy passes the same-baseline constructor value; A21 default-equivalence and sensitivity regression tests pass.
+    blocked_reason: null
+    sync_mode: mapped
   S6.s6_trailing_retain_ratio:
     strategy: S6
     key: s6_trailing_retain_ratio
@@ -4461,21 +4461,22 @@ parameters:
     meaning: 고점 대비 보유 가격 비율
     item_ids:
     - S6-TRAILING-RETAIN-RATIO
-    targets: []
+    targets:
+    - path: config/strategies/strategy-manifest.v1.json
+      key: strategies.track6_daily_tail_insurance.parameters.s6_trailing_retain_ratio
     hardcoded_locations:
-    - core/strategy/track6_daily_tail_insurance.py:818 HARDCODED_LITERAL
+    - core/strategy/track6_daily_tail_insurance.py:97 DEFAULT_ARGUMENT
     blocked_targets: []
     revalidation_scope: S6 고정 매트릭스 및 S6 관련 회귀 + 전체 pytest
-    impact_up: 영향 미확인
-    impact_down: 영향 미확인
+    impact_up: Higher retain ratio reaches the trailing close threshold after a smaller pullback.
+    impact_down: Lower retain ratio requires a larger pullback before trailing close.
     delegated_decisions:
     - NO_CONVENTION_KEEP_SPEC
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: standard_registry._instantiate_strategy passes the same-baseline constructor value; A21 default-equivalence and sensitivity regression tests pass.
+    blocked_reason: null
+    sync_mode: mapped
   S6.take_profit_suppression_time:
     strategy: S6
     key: take_profit_suppression_time
@@ -4500,9 +4501,8 @@ parameters:
     - KEEP_CURRENT
     runtime_configurable: false
     t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
+    t4_evidence: Consumed by module-level S6_RULES in opt-in S6CandidatePlugin; this plugin is not in STANDARD_STRATEGY_TYPES and has no USER_PARAMETERS-to-plugin runtime injection path.
+    blocked_reason: S6Rules is consumed by opt-in S6CandidatePlugin, which is not registered in the active standard runtime; adding a Track6DailyTailInsurance manifest field would not affect this consumer.
     sync_mode: blocked
   S6.timeout_split:
     strategy: S6
@@ -6995,8 +6995,8 @@ dependencies:
   fields: []
   rule: no additional cross-field relationship asserted without code evidence
   enforced_by: manual code review
-t4_manifest_injection_count: 33
+t4_manifest_injection_count: 35
 t4_hardcoded_total_parameters: 131
-t4_hardcoded_complete_count: 25
-t4_hardcoded_blocked_count: 106
+t4_hardcoded_complete_count: 27
+t4_hardcoded_blocked_count: 104
 t4_hardcoded_location_count: 133
