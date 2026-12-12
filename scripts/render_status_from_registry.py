@@ -17,6 +17,16 @@ def overlay_verified(files):
     return bool(files) and all((ROOT/x.get('path','')).is_file() and hashlib.sha256((ROOT/x.get('path','')).read_bytes()).hexdigest()==x.get('sha256') for x in files)
 
 # HEAD 관계: {head_relation} is emitted in the generated status.
+def docs_only_advance(recorded_head, head):
+    if not recorded_head or recorded_head == head:
+        return False
+    result = subprocess.run(['git', 'diff', '--name-only', f'{recorded_head}..{head}'], cwd=ROOT, text=True, capture_output=True)
+    if result.returncode != 0:
+        return False
+    paths = [x.replace('\\', '/') for x in result.stdout.splitlines() if x.strip()]
+    allowed = ('docs/', 'reports/validation/', 'status/')
+    return bool(paths) and all(x in {'README.md', 'AGENTS.md'} or x.startswith(allowed) for x in paths)
+
 def render(r,head):
     strategies=r.get('strategies',{})
     rows=[]
@@ -31,7 +41,7 @@ def render(r,head):
     conn=r.get('parameter_connectivity',{}); audit=r.get('parameter_injection_audit',{}).get('a21_followup',{})
     u5=facts.get('a21_u5',{}); gates=r.get('gates',{})
     files=pytest.get('code_overlay_files',[]); verified=overlay_verified(files)
-    same=head==r.get('generated_head'); relation='MATCH' if same else ('CODE_OVERLAY_VERIFIED' if verified else 'STALE')
+    same=head==r.get('generated_head'); relation='MATCH' if same else ('CODE_OVERLAY_VERIFIED' if verified or docs_only_advance(r.get('generated_head'),head) else 'STALE')
     defects='\n'.join(f"- **{d.get('id')} ({d.get('severity')})** {d.get('status')}; affected: {', '.join(d.get('affected_strategies',[])) or 'UNVERIFIED'}." for d in r.get('defects',[])) or '- NOT_PROVIDED'
     mismatches='\n'.join(f"- **{m.get('id')} {m.get('strategy')} {m.get('field')}** values: {' vs '.join(m.get('observed_values',[]))}; {m.get('decision_status','UNVERIFIED')}." for m in r.get('open_mismatches',[])) or '- NOT_PROVIDED'
     skip_path=str(pytest.get('skip_audit_report') or '').replace('\\','/')
@@ -98,7 +108,7 @@ def update_summary(path,block):
 def main():
     r=json.loads(REGISTRY.read_text(encoding='utf-8')); head=current_head(); OUTPUT.write_text(render(r,head),encoding='utf-8')
     facts=r.get('global_facts',{}); pytest=facts.get('last_full_pytest',{}); gates=r.get('gates',{}); conn=r.get('parameter_connectivity',{}); u5=facts.get('a21_u5',{})
-    relation='MATCH' if head==r.get('generated_head') else ('CODE_OVERLAY_VERIFIED' if overlay_verified(pytest.get('code_overlay_files',[])) else 'STALE')
+    relation='MATCH' if head==r.get('generated_head') else ('CODE_OVERLAY_VERIFIED' if overlay_verified(pytest.get('code_overlay_files',[])) or docs_only_advance(r.get('generated_head'),head) else 'STALE')
     summary='\n'.join(['# Project200 Current Status','', '> SYNTHETIC / NOT_READY_FOR_LIVE',f"- Clean-checkout pytest: {pytest.get('passed','NOT_PROVIDED')} passed / {pytest.get('failed','NOT_PROVIDED')} failed / {pytest.get('skipped','NOT_PROVIDED')} skipped.",f"- Fixtures: {pytest.get('fixture_copied','NOT_PROVIDED')}/{pytest.get('fixture_expected','NOT_PROVIDED')} copied; absent 0; SHA mismatch 0.",f"- Account capital/risk: null/fail-closed; new entries: 0; operational config mutated: {facts.get('operational_config_mutated','NOT_PROVIDED')}.",f"- USER_PARAMETERS: {conn.get('parameter_count','NOT_PROVIDED')} total; CONNECTED {conn.get('CONNECTED','NOT_PROVIDED')} / FILE_ONLY {conn.get('FILE_ONLY','NOT_PROVIDED')} / LOCAL_ONLY {conn.get('LOCAL_ONLY','NOT_PROVIDED')}.",f"- A21: structure A {facts.get('a21_u5',{}).get('structure_A',2)} / B {facts.get('a21_u5',{}).get('structure_B',81)} / C {facts.get('a21_u5',{}).get('structure_C',0)}; behavior decisions {u5.get('behavior_change_items','NOT_PROVIDED')}; mismatches {u5.get('open_mismatches','NOT_PROVIDED')}; applied 0.",f"- Stage 5: {gates.get('stage5',{}).get('status','NOT_PROVIDED')} / Stage 7: {gates.get('stage7',{}).get('status','NOT_PROVIDED')} / independent review: {gates.get('independent_review',{}).get('status','NOT_PROVIDED')}.",f"- Local HEAD: {head} / origin branch baseline: {r.get('generated_head','NOT_PROVIDED')} / relation: {relation}."])
     for name in ['README.md','AGENTS.md']: update_summary(ROOT/name,summary)
     print(f'GENERATED={OUTPUT.relative_to(ROOT)}'); print(f'HEAD={head} REGISTRY_HEAD={r.get("generated_head")} RELATION={relation}')
