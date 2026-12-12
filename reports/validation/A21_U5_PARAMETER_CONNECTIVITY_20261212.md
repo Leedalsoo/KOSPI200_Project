@@ -11,3 +11,8 @@
 - 실투자 준비 상태: `NOT_READY_FOR_LIVE`.
 
 근거: `A21_R2_S6_S9_PARAMETER_SENSITIVITY_20261212.md`; 구조 사유: `A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md`; 사용자 결정: `docs/USER_DECISION_CARDS_20261212.md`.
+
+
+## USER DECISION ADDENDUM ? 2026-12-13
+
+The user explicitly confirmed S9 entry evaluation time as 15:00 KST. The legacy manifest ENTRY_TIME was aligned from 15:10 to 15:00; the executable policy was already 15:00 and was not changed. OM-01 is resolved by user decision. Remaining open mismatches: 2. Applied decisions: 1. This does not authorize operational activation or live trading.

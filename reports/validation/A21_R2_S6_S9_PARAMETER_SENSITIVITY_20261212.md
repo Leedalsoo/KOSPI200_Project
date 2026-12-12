@@ -40,3 +40,8 @@ A20의 sync group 집계(mapped 58 / blocked 153 / local-only 9)는 USER_PARAMET
 - 실투자 준비 상태: **NOT_READY_FOR_LIVE**.
 
 연결과 감도 테스트는 값 변경에 따라 코드 동작이 예상 방향으로 변하는지만 확인한다. 값의 적절성·수익성·실거래 성과를 보증하지 않는다. 합성·가상 결과는 배관 검증일 뿐.
+
+
+## USER DECISION ADDENDUM ? 2026-12-13
+
+The user explicitly confirmed S9 entry evaluation time as 15:00 KST. The legacy manifest ENTRY_TIME was aligned from 15:10 to 15:00; the executable policy was already 15:00 and was not changed. OM-01 is resolved by user decision. Remaining open mismatches: 2. Applied decisions: 1. This does not authorize operational activation or live trading.

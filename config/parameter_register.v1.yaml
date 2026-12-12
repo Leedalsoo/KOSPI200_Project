@@ -2084,14 +2084,11 @@ summary:
     status: CONSISTENT
   known_mismatches:
   - id: S9-ENTRY-TIME
-    status: OPEN_MISMATCH
-    values: manifest ENTRY_TIME 15:10 (CHATGPT_DEFAULT; legacy field unused by runtime)
-      vs executable ENTRY_EVALUATION_TIME 15:00:00 KST (USER; No.1661/No.1441)
-    resolution: NO_AUTOMATIC_ALIGNMENT — A16 hard stop prohibits manifest modification;
-      retain 15:10 registry value and 15:00 executable policy pending user decision
+    status: RESOLVED_BY_USER_DECISION
+    values: manifest ENTRY_TIME 15:00 KST = executable ENTRY_EVALUATION_TIME 15:00:00 KST
+    resolution: USER_CONFIRMED_15_00_KST on 2026-12-13; legacy manifest value aligned to the existing executable policy. No executable behavior change.
     behavior_preserving: true
-    evidence: core/strategy/track9_event_overnight_insurance.py:55-70,423; core/strategy/track9_independent_policy.py:93;
-      tests/core/test_track9_independent_policy.py:78-81; Notion No.1661 (2026-11-20)
+    evidence: config/strategies/strategy-manifest.v1.json:strategies.track9_event_overnight_insurance.parameters.ENTRY_TIME; core/strategy/track9_independent_policy.py:93; tests/core/test_track9_independent_policy.py; tests/config/test_parameter_register_consistency.py; user instruction 2026-12-13
   - id: S3-EXIT-PROFILE-SCOPE
     status: SCOPE_DIFFERENT
     values: 'runtime manifest/code/spec: z_exit=0.2, max_holding_ticks=300 evaluation
@@ -3449,28 +3446,26 @@ items:
   notes: ''
 - id: S9-ENTRY-TIME
   strategy: S9
-  description_ko: 진입을 평가하는 시각
-  current_value: '15:10'
+  description_ko: S9 entry evaluation time (KST)
+  current_value: '15:00'
   unit: KST
-  source: CHATGPT_DEFAULT
+  source: USER
   source_path: config/strategies/strategy-manifest.v1.json
   source_key: strategies.track9_event_overnight_insurance.parameters.ENTRY_TIME
   location: config/strategies/strategy-manifest.v1.json:strategies.track9_event_overnight_insurance.parameters.ENTRY_TIME
   classification: B
-  operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
-  revalidation_scope: S9 고정 매트릭스 및 S9 관련 회귀 + 전체 pytest
-  user_decision_required: true
-  user_input: ''
-  notes: manifest ENTRY_TIME 15:10은 runtime에서 사용하지 않는 legacy field. 실행 코드 ENTRY_EVALUATION_TIME=15:00
-    및 사용자 결정 No.1661/No.1441과 불일치. A16 하드 스톱으로 manifest 수정 보류.
-  delegated_decision: NO_CONVENTION_KEEP_SPEC
+  operational_impact: Aligned with the existing executable policy at 15:00; operational activation remains separately gated.
+  revalidation_scope: S9 exact entry-time regression and S9 strategy regression.
+  user_decision_required: false
+  user_input: 15:00 KST
+  notes: Explicit user decision on 2026-12-13. Legacy manifest ENTRY_TIME aligned to the existing 15:00 executable policy; executable behavior unchanged.
+  delegated_decision: USER_CONFIRMED_15_00
   adopted_value_delegated: 15:00 KST
-  decision_source_label: USER_DELEGATED_QUANT_CONVENTION
-  decision_rationale_ko: S9 독립 정책, 실행 코드 및 기존 결정 No.1661이 15:00을 사용하므로 유효 실행 기준을 유지한다.
-  decision_limitation_ko: manifest legacy 15:10은 OPEN_MISMATCH로 남기며 이번 작업에서 manifest를
-    수정하지 않는다.
-  current_vs_adopted: CHANGED_CANDIDATE
-  delegated_decider: CHATGPT_DELEGATED
+  decision_source_label: USER_EXPLICIT_DECISION
+  decision_rationale_ko: User explicitly confirmed S9 entry evaluation at 15:00 KST, matching the existing executable policy and prior user decision.
+  decision_limitation_ko: Resolves time alignment only; does not approve operational activation, account risk limits, or live trading.
+  current_vs_adopted: MATCHED_USER_DECISION
+  delegated_decider: USER
 - id: S9-TRAILING-PROFIT-GIVEBACK
   strategy: S9
   description_ko: TRAILING_PROFIT_GIVEBACK 설정값

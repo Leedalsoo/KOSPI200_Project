@@ -338,7 +338,7 @@
       "parameters": {
         "pair_quantity": 1,
         "opening_shock_threshold": "0.01",
-        "ENTRY_TIME": "15:10",
+        "ENTRY_TIME": "15:00",
         "TRAILING_PROFIT_GIVEBACK": "0.30"
       }
     }

@@ -217,8 +217,10 @@ def main() -> None:
     for defect_id, (severity, description, affected, state) in descriptions.items():
         defect_rows.append({"id": defect_id, "severity": severity, "description": description, "affected_strategies": affected, "status": state, "evidence": evidence([], ["docs/A19_PRELIVE_FINAL_PREPARATION_REPORT_20261208.md"], {"status": state}, run_metadata, junit_modules)})
 
+    resolved_mismatches = [
+        {"id": "OM-01", "strategy": "S9", "field": "ENTRY_TIME", "observed_values": ["15:00", "15:00"], "selected_value": "15:00 KST", "locations": ["manifest ENTRY_TIME", "Track9EventOvernightInsurance ENTRY_EVALUATION_TIME"], "decision_status": "RESOLVED_BY_USER_DECISION", "decision_date": "2026-12-13", "decision_source": "USER_EXPLICIT_DECISION", "behavior_preserving": True},
+    ]
     open_mismatches = [
-        {"id": "OM-01", "strategy": "S9", "field": "ENTRY_TIME", "observed_values": ["15:10", "15:00"], "locations": ["manifest legacy ENTRY_TIME", "Track9EventOvernightInsurance ENTRY_EVALUATION_TIME"], "recommendation": "No automatic alignment; retain until explicit user decision", "decision_status": "PENDING"},
         {"id": "OM-02", "strategy": "S7", "field": "TRAILING_DRAWDOWN", "observed_values": ["0.20", "0.10"], "locations": ["manifest injection", "direct class default"], "recommendation": "No automatic alignment; retain both scoped values until explicit decision", "decision_status": "PENDING"},
         {"id": "OM-03", "strategy": "S3", "field": "TIMESTAMP_SOURCE", "observed_values": ["conflicting timestamps"], "locations": ["preserved dataset / source replay"], "recommendation": "Do not infer source priority; reconcile only with matching provenance", "decision_status": "PENDING"},
     ]
@@ -237,6 +239,7 @@ def main() -> None:
         "strategies": strategies,
         "defects": defect_rows,
         "open_mismatches": open_mismatches,
+        "resolved_mismatches": resolved_mismatches,
         "gates": {
             "stage5": {"status": "DRAFT", "execution_authorized": False, "source_label": "NOT_PROVIDED"},
             "stage7": {"status": "WRITTEN_APPROVAL_PENDING", "execution_authorized": False},
@@ -263,9 +266,9 @@ def main() -> None:
                 "decision_cards": "docs/USER_DECISION_CARDS_20261212.md",
                 "decision_cards_sha256": sha256(ROOT / "docs/USER_DECISION_CARDS_20261212.md"),
                 "behavior_change_items": 23,
-                "open_mismatches": 3,
+                "open_mismatches": 2,
                 "unique_decision_cards": 24,
-                "applied_decisions": 0,
+                "applied_decisions": 1,
             },
             "single_runtime_natural_signal": {
                 "verdict": "PLUMBING_ONLY",

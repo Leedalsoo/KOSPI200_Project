@@ -155,12 +155,12 @@
 - 현재값: 코드 null; manifest 200,000원
 - 사용자 입력: `추천대로 / 현재값 유지 / 직접 입력`
 
-## 22. S9-01 — S9 진입 평가 시각
-- 결정 내용: S9가 신규 진입을 평가할 시각
-- 선택에 따른 변화: 실행 기준 15:00 / manifest 15:10. 10분 차이로 진입 기회와 보유 시간이 달라진다.
-- ChatGPT 추천: 15:00 권고: 기존 런타임 정책과 A17 결정 기준에 맞춘다. 승인 전 manifest는 수정하지 않는다.
-- 현재값: 코드 15:00; manifest 15:10 (OPEN_MISMATCH)
-- 사용자 입력: `추천대로 / 현재값 유지 / 직접 입력`
+## 22. S9-01 ? S9 entry evaluation time
+- Decision: time when S9 evaluates a new entry.
+- Selected value: **15:00 KST confirmed**; manifest aligned with the existing executable policy.
+- Rationale: explicit user decision on 2026-12-13; retain the existing 15:00 execution rule.
+- Current value: code 15:00 / manifest 15:00 (mismatch resolved).
+- User input: `confirmed 15:00` ? applied (time alignment only; no operational activation).
 
 ## 23. S9-02 — S9 시초 변동 기준
 - 결정 내용: 시초 가격 움직임이 어느 수준일 때 진입을 허용할지
