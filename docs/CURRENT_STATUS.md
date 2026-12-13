@@ -2,10 +2,10 @@
 
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
 
-- Registry HEAD: `1151cfa30fa23b1cbb297f6611686c1d95990f05`
-- Working HEAD: `dce01c060f1e5ebb38da9f45818addc07406a496`
+- Registry HEAD: `3eb2c826c3ba3160daba3409701d8af90a23ed7e`
+- Working HEAD: `0841f9b85fd0550b593da0aaa23ccb57d46b854b`
 - HEAD relation: **CODE_OVERLAY_VERIFIED**
-- Generated UTC: 2026-12-12T17:07:41.886808+00:00
+- Generated UTC: 2026-12-13T02:00:03.252360+00:00
 
 ## Strategy validation evidence
 
@@ -54,7 +54,7 @@
 - Account capital: None / new entries: 0
 - Operational risk values: null_fail_closed / operational config mutated: False
 - Clean-checkout pytest: 2197 passed / 0 failed / 5 skipped
-- Pytest HEAD: `0f2a1524609c497b5056373e5fe239d62e72047e`; environment: fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies
+- Pytest HEAD: `3eb2c826c3ba3160daba3409701d8af90a23ed7e`; environment: fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies
 - Fixtures: 103/103 copied; absent=0; SHA mismatch=0
 - Skip audit: [reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md](../reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md)
 - Shared natural-signal runtime: PLUMBING_ONLY (0/8); market-day soak=BLOCKED_DATA_INSUFFICIENT

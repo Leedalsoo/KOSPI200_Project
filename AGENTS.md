@@ -8,7 +8,7 @@
 - USER_PARAMETERS: 220 total; CONNECTED 2 / FILE_ONLY 218 / LOCAL_ONLY 0.
 - A21: structure A 2 / B 81 / C 0; behavior decisions 23; mismatches 2; applied 1.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Local HEAD: dce01c060f1e5ebb38da9f45818addc07406a496 / origin branch baseline: 1151cfa30fa23b1cbb297f6611686c1d95990f05 / relation: CODE_OVERLAY_VERIFIED.
+- Local HEAD: 0841f9b85fd0550b593da0aaa23ccb57d46b854b / origin branch baseline: 3eb2c826c3ba3160daba3409701d8af90a23ed7e / relation: CODE_OVERLAY_VERIFIED.
 <!-- PROJECT200_STATUS:END -->
 
 # A20 CURRENT GOVERNING RULES — 2026-12-10
@@ -24,8 +24,8 @@
 ## A21 EXECUTION STATUS — 2026-12-12
 
 - R1: 83 structure blockers individually classified A 2 / B 81 / C 0 with code locations and concrete reasons.
-- R2: S6 two values connected at unchanged defaults with two passing sensitivity tests; S6 other two remain FILE_ONLY. S9 related regression 100 passed; no S9 structure item connected.
-- R3: 23 behavior-change items and 3 OPEN_MISMATCH recorded in 24 unique user decision cards. No decision applied.
+- R2: S6 two values CONNECTED at unchanged defaults with two passing sensitivity tests; S6 other two remain FILE_ONLY. S9 related regression 100 passed; no S9 structure item connected. OM-01 is resolved; USER_PARAMETERS, schema baseline, manifest, and parameter register agree at 15:00 KST; executable policy unchanged.
+- R3: 23 behavior-change candidates; 2 OPEN_MISMATCH remain; OM-01 (S9 entry time) resolved by explicit user decision at 15:00 KST; 24 unique cards; 1 decision applied.
 - Overall remains NOT_READY_FOR_LIVE. No KIS/KRX API, auth/token, REAL_VTS, live account, order, scheduler, or operational capital/risk action.
 
 # A14 CURRENT GOVERNING STATUS ? 2026-12-07
