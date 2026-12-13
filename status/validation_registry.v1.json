@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-12T17:06:54.680074+00:00",
-  "generated_head": "1151cfa30fa23b1cbb297f6611686c1d95990f05",
-  "current_head": "1151cfa30fa23b1cbb297f6611686c1d95990f05",
+  "generated_at_utc": "2026-12-13T01:57:52.453325+00:00",
+  "generated_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
+  "current_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
   "authority": "origin/Project200",
-  "parameter_file_sha256": "f1cfdd5e7255512b9421954a29eede72bcdcf6e4a6e18fd29b1586e59a7ddf7d",
-  "parameter_schema_sha256": "ca9a26864123ed8c95704603761290b79ca45afc70378397270bbaa0345e22b6",
+  "parameter_file_sha256": "3cb873261bf70991b9399ac7bc96d7fb8a1d168bf9f80a3b0afce83de72173ae",
+  "parameter_schema_sha256": "62da9ce2e9aae5aaa1013a0463a398f6ec1cfcf4e280a4e4e283969af472b946",
   "parameter_snapshot": {
     "공통_계좌_위험.계좌자본_원": "null",
     "공통_계좌_위험.pair_max_loss_ratio": "0.005",
@@ -222,7 +222,7 @@
     "S8.synthetic_budget_krw": "2300000",
     "S8.trailing_retain_ratio": "0.85",
     "S9.ENTRY_EVALUATION_TIME": "\"15:00:00\"",
-    "S9.ENTRY_TIME": "\"15:10\"",
+    "S9.ENTRY_TIME": "\"15:00\"",
     "S9.OPENING_MOVE_THRESHOLD": "0.01",
     "S9.max_concurrent_positions": "1",
     "S9.max_gross_premium_outlay_krw": "250000",
@@ -970,7 +970,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "3583d22eb2021f5203fbc07a3baabf57639e3c311c0fbd89d99455e7b7f31f5c",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -1002,7 +1002,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -1237,7 +1237,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "40c8f0ba3b728f09d914014b0dc488c8ee023317aff6f353f5a10943e9d417b6",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
@@ -1269,7 +1269,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "2f251acc98f748fef4eb92e943db5619657377a91abfea67ee81a5d1e6810740",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
@@ -1301,7 +1301,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
@@ -1536,7 +1536,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "ec0a4f10d58be95cf5f6d10df11a3f37b1d0ac4cfa4f6b1fae9aea4d1d60caf7",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
@@ -1568,7 +1568,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "a263546c0ad7d68e75035a5d3bc24d6ae31d67ee2be067f0a2d9edb6614404d9",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
@@ -1803,7 +1803,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "923c08d5e88ef4cafd441d5a6b1c211ee65d92487803a07ffd689c8228115e60",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
@@ -1835,7 +1835,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "923c08d5e88ef4cafd441d5a6b1c211ee65d92487803a07ffd689c8228115e60",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
@@ -2070,7 +2070,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "0b5aa99931b69b3e48812f3b08fd2203d8e58ed7ebadc3d9130722ae3e531a73",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
@@ -2102,7 +2102,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "0b5aa99931b69b3e48812f3b08fd2203d8e58ed7ebadc3d9130722ae3e531a73",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
@@ -2337,7 +2337,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "a3b9b0117247f352a5b05ca5833c05138d04e43070323c7bd48b3d87be94cd79",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -2369,7 +2369,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "062734f517c77d8a04855f8a9c796185ccf89add2ff63dd4a35aee846a6bf2e2",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -2604,7 +2604,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "d8ab9549e09e4869dd9925b9ff4a766d77164718258fbdcfa9a97bacaf7b72cb",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -2636,7 +2636,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -2871,7 +2871,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "f3954899e6acc7606f7633a6bc8f282a57a57ffdc1d66f691fba3b8485160ee5",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -2903,7 +2903,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -3138,7 +3138,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "1f1f4e276ceb371188f0bc4119213d5e20bc2a6621ad87c4a6c8a1d1907274ae",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -3170,7 +3170,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "062734f517c77d8a04855f8a9c796185ccf89add2ff63dd4a35aee846a6bf2e2",
-          "run_head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+          "run_head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -3727,7 +3727,7 @@
     "operational_config_mutated": false,
     "parameter_connectivity_report": {
       "path": "reports/validation/A21_U5_PARAMETER_CONNECTIVITY_20261212.md",
-      "sha256": "8661cec0405fe02e22d973c1fa38b5b57ab9c2037d2ad368170808fff4438752"
+      "sha256": "fb6c0542d01fa8a130dc518c9db585971f647c798c4ee5134908d556ba958360"
     },
     "parameter_register": {
       "path": "config/parameter_register.v1.yaml",
@@ -3735,11 +3735,11 @@
     },
     "a21_u5": {
       "structure_audit_report": "reports/validation/A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md",
-      "structure_audit_sha256": "77e5e4494524e0ae5372f81a2dce448a627a3fc1f5ac6e2ffe138e095c7066fa",
+      "structure_audit_sha256": "fcb9b78b7ae0c98a25159ac164e78dc90bcfa3ed6471bc00b680cf911a1518b8",
       "sensitivity_report": "reports/validation/A21_R2_S6_S9_PARAMETER_SENSITIVITY_20261212.md",
-      "sensitivity_report_sha256": "023e39814fad8af3437e078306f730754baa2eb618da6abca39503c03390e4a4",
+      "sensitivity_report_sha256": "fad41719b0b205c195046c423e388376324add74ab930b72d0daf0c9cf1aed1c",
       "decision_cards": "docs/USER_DECISION_CARDS_20261212.md",
-      "decision_cards_sha256": "9c48352a7fcf35f804a5c16d0f0728167b55be58d40a70892deed9352f7e957e",
+      "decision_cards_sha256": "54986577c91837e7a0f9809f47dfe5a6335358f9867c9273aa1e3be7293c23d1",
       "behavior_change_items": 23,
       "open_mismatches": 2,
       "unique_decision_cards": 24,
@@ -3765,7 +3765,7 @@
       "final_flat": true
     },
     "last_full_pytest": {
-      "head": "0f2a1524609c497b5056373e5fe239d62e72047e",
+      "head": "3eb2c826c3ba3160daba3409701d8af90a23ed7e",
       "environment": "fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies",
       "passed": 2197,
       "failed": 0,
@@ -3774,11 +3774,11 @@
       "fixture_copied": 103,
       "fixture_absent": [],
       "fixture_sha_mismatch": [],
-      "summary": "2197 passed, 5 skipped in 282.12s (0:04:42)",
-      "report_path": "reports/validation/a21_clean_full_pytest/result.json",
-      "report_sha256": "4de02c16d8d3490719a12b173b12e413fca40aab8a235e624f0a83a037044997",
+      "summary": "2197 passed, 5 skipped in 502.06s (0:08:22)",
+      "report_path": "reports/validation/A21_CLEAN_FULL_PYTEST_20261213.json",
+      "report_sha256": "f246b040844115bfed04f66c25e155f6ac6b8fc0c952eacd1939574861731114",
       "skip_audit_report": "reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md",
-      "skip_audit_sha256": "aee62cc7dfd820d1db993e0e7974209ef155b9204245b0a990715f3d0e145f92",
+      "skip_audit_sha256": "bc63d1e547c34c1eba038f1de2610d17aaeecd7e736d7577be8ba0920a270ed2",
       "skip_details": [
         "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_source_evidence_providers.py:275: original read-only KIS source fixture is not mounted",
         "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:89: original KIS source inventory is not mounted",
@@ -3786,8 +3786,8 @@
         "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:170: original KIS source inventory is not mounted",
         "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:193: original KIS source inventory is not mounted"
       ],
-      "overlay_file_count": 53,
-      "overlay_sha256": "877001d4ec0ce2b81d062d6e249c57d2d7b2f58ef0250f3035cd3538fd27d199",
+      "overlay_file_count": 51,
+      "overlay_sha256": "06a166911a9ba39fa374fabf4210b7bb3a92177b8a843963821aaef9fbc22264",
       "code_overlay_files": [
         {
           "path": "application/validation_registry_read_model.py",
@@ -3807,11 +3807,11 @@
         },
         {
           "path": "scripts/build_validation_registry.py",
-          "sha256": "420b1226edaf335379c118555a08a1652486e0096a881f005d2a87a0ad3e6675"
+          "sha256": "41c2f5d73adcc36c7e98c3b7be6f9cd91680149a3873490d3492c89cc5539a2a"
         },
         {
           "path": "scripts/render_status_from_registry.py",
-          "sha256": "423929a89382d6a393919d4102ee57e6c161e602546ef64ca6cdd59541780d78"
+          "sha256": "e724df9e5a166d06bd7c720c2a00fadfeba119a90cba58eed9a6522917df2390"
         },
         {
           "path": "scripts/run_clean_full_pytest.py",
@@ -3830,12 +3830,8 @@
           "sha256": "c577735fdad7ecd1fb2d348bf84e93fec4261b77b99eeecd41abebe027ffff4f"
         },
         {
-          "path": "tests/config/test_user_parameters.py",
-          "sha256": "5e135b52dc9dff0aa75aa5ed19d80136b7ca4958c5ad256b4e5a73a88638e381"
-        },
-        {
           "path": "tests/core/test_a21_s6_parameter_sensitivity.py",
-          "sha256": "d391eb60e568db67cf9fc2bdfaa7c18a8d4657991c593f0a8a1b2859b774b24e"
+          "sha256": "1c81f447c4f634cccc195d2c963a77a087d80fb0e8f1092d78b665a72c3fac3f"
         },
         {
           "path": "tests/core/test_standard_strategy_registry_selection.py",
@@ -3856,10 +3852,6 @@
         {
           "path": "tests/environments/high_speed/test_validation_only_s8_runtime_adapter.py",
           "sha256": "f3954899e6acc7606f7633a6bc8f282a57a57ffdc1d66f691fba3b8485160ee5"
-        },
-        {
-          "path": "tests/interfaces/control_tower/test_user_parameters_ui.py",
-          "sha256": "089f0750b00a46ad9d486e111566ff91e14d6fb75523228eb658ac625cc67d7b"
         },
         {
           "path": "tests/interfaces/control_tower/test_validation_evidence_ui_contract.py",
@@ -3894,7 +3886,7 @@
           "sha256": "40c8f0ba3b728f09d914014b0dc488c8ee023317aff6f353f5a10943e9d417b6"
         }
       ],
-      "code_overlay_sha256": "bb703bd2f27331a2717f3c6e64a3a3427fe7652ec41a5af35e0337e828b2400d",
+      "code_overlay_sha256": "8efe12461636cf89e779ae8d05170754b34024ccab7bad67b896be5ecc4a6f61",
       "status": "PASSED"
     }
   },

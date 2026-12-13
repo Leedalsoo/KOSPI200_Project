@@ -26,9 +26,10 @@
 | 감도 테스트 연결 값 | 2 |
 | 구조 변경 83건 | A 2 / B 81 / C 0 |
 | 별도 동작 변경 결정 후보 | 23 |
-| OPEN_MISMATCH | 3 |
+| OPEN_MISMATCH (remaining) | 2 |
 | 고유 결정 카드 | 24 |
-| 실제 적용 | 0 |
+| RESOLVED_MISMATCH | 1 |
+| 실제 적용 | 1 |
 
 A20의 sync group 집계(mapped 58 / blocked 153 / local-only 9)는 USER_PARAMETERS 연결 상태와 다른 집계 단위이므로 별도 표시한다.
 
@@ -44,4 +45,4 @@ A20의 sync group 집계(mapped 58 / blocked 153 / local-only 9)는 USER_PARAMET
 
 ## USER DECISION ADDENDUM ? 2026-12-13
 
-The user explicitly confirmed S9 entry evaluation time as 15:00 KST. The legacy manifest ENTRY_TIME was aligned from 15:10 to 15:00; the executable policy was already 15:00 and was not changed. OM-01 is resolved by user decision. Remaining open mismatches: 2. Applied decisions: 1. This does not authorize operational activation or live trading.
+The user explicitly confirmed S9 entry evaluation time as 15:00 KST. USER_PARAMETERS, its schema baseline, the strategy manifest, and parameter register now agree at 15:00; the executable policy was already 15:00 and was not changed. OM-01 is resolved by user decision. Remaining open mismatches: 2. Applied decisions: 1. This does not authorize operational activation or live trading.

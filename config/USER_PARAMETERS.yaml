@@ -1557,7 +1557,7 @@ S9:
   # [출처] USER_DELEGATED_QUANT_CONVENTION
   # [연결] config/strategies/strategy-manifest.v1.json:strategies.track9_event_overnight_insurance.parameters.ENTRY_TIME
   # [불일치] A16 OPEN_MISMATCH: manifest 15:10 vs runtime 15:00. A17 권고 15:00은 미적용; 현재값 보존.
-  ENTRY_TIME: "15:10"
+  ENTRY_TIME: "15:00"
   # [의미] OPENING_MOVE_THRESHOLD 설정값.
   # [올리면] 보험 청산 신호에 필요한 시초 변동폭이 커져 해당 청산 판정이 줄어듭니다.
   # [내리면] 보험 청산 신호에 필요한 시초 변동폭이 작아져 해당 청산 판정이 늘어납니다.

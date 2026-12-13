@@ -5671,7 +5671,7 @@ parameters:
     unit: KST
     minimum: 09:00
     maximum: '15:30'
-    baseline_value: '15:10'
+    baseline_value: '15:00'
     classification: B
     source_label: USER_DELEGATED_QUANT_CONVENTION
     meaning: 진입을 평가하는 시각
