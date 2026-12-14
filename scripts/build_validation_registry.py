@@ -18,7 +18,7 @@ PARAMETERS = ROOT / "config/USER_PARAMETERS.yaml"
 PARAMETER_SCHEMA = ROOT / "config/user_parameters.schema.yaml"
 AUDIT_REPORT = ROOT / "reports/synth/A19_HARDCODED_PARAMETER_INJECTION_AUDIT_20261208.json"
 OUT = ROOT / "status/validation_registry.v1.json"
-PYTEST_RESULT = ROOT / "reports/validation/a22_s3_clean_full_pytest/result.json"
+PYTEST_RESULT = ROOT / "reports/validation/a22_s5_clean_full_pytest/result.json"
 A21_AUDIT_REPORT = ROOT / "reports/validation/A21_U5_STRUCTURE_AUDIT_20261212.json"
 
 
@@ -126,7 +126,13 @@ def main() -> None:
     parameter_ids = flatten_parameter_ids(params)
     connected_parameter_ids = sorted(set(
         a21_audit.get("connected_parameter_ids", [])
-        + ["S6.insurance_qty", "S2.s2_volume_zscore_max", "S3.s3_cooldown_normal_exit", "S3.s3_cooldown_stop_exit"]
+        + [
+            "S6.insurance_qty", "S2.s2_volume_zscore_max", "S3.s3_cooldown_normal_exit", "S3.s3_cooldown_stop_exit",
+            "S5.s5_trailing_target_floor", "S5.s5_trailing_reversal_floor",
+            "S5.s5_profit_ratio_full_scale", "S5.s5_profit_ratio_reduced_scale",
+            "S5.s5_trailing_scale_full", "S5.s5_trailing_scale_reduced",
+            "S5.s5_option_close_min_open_ticks",
+        ]
     ))
     connected_sensitivity_tests = sorted(set(
         a21_audit.get("connected_sensitivity_tests", [])
@@ -135,6 +141,13 @@ def main() -> None:
             "tests/core/test_a22_s2_parameter_sensitivity.py::test_s2_higher_volume_zscore_threshold_reduces_entry_admission",
             "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_normal_exit_cooldown_increases_post_close_cooldown_ticks",
             "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_stop_exit_cooldown_increases_post_close_cooldown_ticks",
+            "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_trailing_target_floor_delays_trailing_activation",
+            "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_trailing_reversal_floor_delays_trailing_exit",
+            "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_full_scale_profit_ratio_threshold_delays_full_scale_trailing",
+            "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_reduced_scale_profit_ratio_threshold_delays_reduced_scale_trailing",
+            "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_full_trailing_scale_increases_required_reversal",
+            "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_reduced_trailing_scale_increases_required_reversal",
+            "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_option_close_min_open_ticks_delays_option_close",
         ]
     ))
 
@@ -274,14 +287,14 @@ def main() -> None:
             },
             "a22_p2": {
                 "B_total": 81,
-                "B_connected": 3,
-                "B_file_only": 78,
+                "B_connected": 12,
+                "B_file_only": 69,
                 "strategy_counts": {
                     "S6": {"CONNECTED": 3, "FILE_ONLY": 2},
                     "S1": {"CONNECTED": 0, "FILE_ONLY": 0},
                     "S2": {"CONNECTED": 1, "FILE_ONLY": 2},
                     "S3": {"CONNECTED": 2, "FILE_ONLY": 23},
-                    "S5": {"CONNECTED": 0, "FILE_ONLY": 11},
+                    "S5": {"CONNECTED": 7, "FILE_ONLY": 4},
                     "S7": {"CONNECTED": 0, "FILE_ONLY": 7},
                     "S8": {"CONNECTED": 0, "FILE_ONLY": 4},
                     "S9": {"CONNECTED": 0, "FILE_ONLY": 0},
@@ -345,10 +358,10 @@ def main() -> None:
              "code_usage_traced_without_sensitivity_test": max(0, 45 - len(connected_parameter_ids)),
             "code_impact_unverified": 171,
             "blocked_behavior_change": int(audit.get("total_blockers", 114)),
-             "structure_change_required": max(0, int(audit.get("classification", {}).get("structure_change_required", 83)) - 3),
+             "structure_change_required": max(0, int(audit.get("classification", {}).get("structure_change_required", 83)) - 10),
             "behavior_change_user_decision": int(audit.get("classification", {}).get("behavior_change_required_hold", 23)),
              "connected_parameter_ids": connected_parameter_ids,
-            "connected_sensitivity_test_count": 6,
+            "connected_sensitivity_test_count": 13,
             "connected_sensitivity_tests": connected_sensitivity_tests,
             "sensitivity_test_mappings": [
                 {"parameter": "S6.s6_take_profit_activation_multiple", "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_take_profit_activation_multiple_delays_trailing_activation", "expected_direction": "higher multiple delays trailing activation"},
@@ -357,8 +370,15 @@ def main() -> None:
                 {"parameter": "S2.s2_volume_zscore_max", "test": "tests/core/test_a22_s2_parameter_sensitivity.py::test_s2_higher_volume_zscore_threshold_reduces_entry_admission", "expected_direction": "higher volume Z-score entry threshold reduces admission"},
                 {"parameter": "S3.s3_cooldown_normal_exit", "test": "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_normal_exit_cooldown_increases_post_close_cooldown_ticks", "expected_direction": "higher normal-exit cooldown increases post-close cooldown ticks"},
                 {"parameter": "S3.s3_cooldown_stop_exit", "test": "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_stop_exit_cooldown_increases_post_close_cooldown_ticks", "expected_direction": "higher stop-exit cooldown increases post-close cooldown ticks"},
+                {"parameter": "S5.s5_trailing_target_floor", "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_trailing_target_floor_delays_trailing_activation", "expected_direction": "higher target floor raises trailing activation threshold and delays activation"},
+                {"parameter": "S5.s5_trailing_reversal_floor", "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_trailing_reversal_floor_delays_trailing_exit", "expected_direction": "higher reversal floor increases required pullback and delays exit"},
+                {"parameter": "S5.s5_profit_ratio_full_scale", "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_full_scale_profit_ratio_threshold_delays_full_scale_trailing", "expected_direction": "higher profit ratio delays full-scale trailing activation"},
+                {"parameter": "S5.s5_profit_ratio_reduced_scale", "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_reduced_scale_profit_ratio_threshold_delays_reduced_scale_trailing", "expected_direction": "higher profit ratio delays reduced-scale trailing activation"},
+                {"parameter": "S5.s5_trailing_scale_full", "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_full_trailing_scale_increases_required_reversal", "expected_direction": "higher full trailing scale increases required reversal"},
+                {"parameter": "S5.s5_trailing_scale_reduced", "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_reduced_trailing_scale_increases_required_reversal", "expected_direction": "higher reduced trailing scale increases required reversal"},
+                {"parameter": "S5.s5_option_close_min_open_ticks", "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_option_close_min_open_ticks_delays_option_close", "expected_direction": "higher minimum open ticks delays second-leg option close"},
             ],
-             "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. S2 volume Z-score and S3 normal/stop cooldowns are manifest-injected from USER_PARAMETERS at unchanged defaults; each has a direction-of-change test. All other parameters remain FILE_ONLY; no operating values were changed. Sync group counts are reported separately."
+             "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. S2 volume Z-score, S3 normal/stop cooldowns, and seven S5 existing-position exit controls are manifest-injected from USER_PARAMETERS at unchanged defaults. Four S5 entry-only controls remain FILE_ONLY while CURRENT_EXECUTION_POLICY_APPROVED is false; no entry policy or operating value was changed. Sync group counts are reported separately."
         },
         "parameter_injection_audit": audit,
         "safety": {"live": False, "real_vts": False, "orders": False, "authentication": False, "scheduler": False, "strategy_activation_controls": False, "panic_controls": False},

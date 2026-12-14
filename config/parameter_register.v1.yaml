@@ -18569,7 +18569,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track5_gap_divergence.py
   source_key: z_threshold
-  location: core/strategy/track5_gap_divergence.py:75 HARDCODED
+  location: core/strategy/track5_gap_divergence.py:81 HARDCODED
   classification: B
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
@@ -20505,7 +20505,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track5_gap_divergence.py
   source_key: s5_intraday_gap_window
-  location: core/strategy/track5_gap_divergence.py:144 HARDCODED_LITERAL
+  location: core/strategy/track5_gap_divergence.py:179 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
@@ -20527,7 +20527,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track5_gap_divergence.py
   source_key: s5_minimum_gap_points
-  location: core/strategy/track5_gap_divergence.py:147 HARDCODED_LITERAL
+  location: core/strategy/track5_gap_divergence.py:182 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
@@ -20549,7 +20549,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track5_gap_divergence.py
   source_key: s5_expected_move_multiplier
-  location: core/strategy/track5_gap_divergence.py:147 HARDCODED_LITERAL
+  location: core/strategy/track5_gap_divergence.py:182 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
@@ -20571,7 +20571,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track5_gap_divergence.py
   source_key: s5_maximum_abs_z_score
-  location: core/strategy/track5_gap_divergence.py:151 HARDCODED_LITERAL
+  location: core/strategy/track5_gap_divergence.py:186 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
@@ -20591,15 +20591,15 @@ items:
   current_value: '0.3'
   unit: 포인트
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track5_gap_divergence.py
-  source_key: s5_trailing_target_floor
-  location: core/strategy/track5_gap_divergence.py:392 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track5_gap_divergence.parameters.s5_trailing_target_floor
+  location: config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.s5_trailing_target_floor
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected USER_PARAMETERS value; baseline 0.3 preserved; direction test added.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: '0.3'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20613,15 +20613,15 @@ items:
   current_value: '0.1'
   unit: 포인트
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track5_gap_divergence.py
-  source_key: s5_trailing_reversal_floor
-  location: core/strategy/track5_gap_divergence.py:393 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track5_gap_divergence.parameters.s5_trailing_reversal_floor
+  location: config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.s5_trailing_reversal_floor
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected USER_PARAMETERS value; baseline 0.1 preserved; direction test added.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: '0.1'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20635,15 +20635,15 @@ items:
   current_value: '1.0'
   unit: 비율
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track5_gap_divergence.py
-  source_key: s5_profit_ratio_full_scale
-  location: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track5_gap_divergence.parameters.s5_profit_ratio_full_scale
+  location: config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.s5_profit_ratio_full_scale
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected USER_PARAMETERS value; baseline 1 preserved; direction test added.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: '1.0'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20657,15 +20657,15 @@ items:
   current_value: '0.3'
   unit: 비율
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track5_gap_divergence.py
-  source_key: s5_profit_ratio_reduced_scale
-  location: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track5_gap_divergence.parameters.s5_profit_ratio_reduced_scale
+  location: config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.s5_profit_ratio_reduced_scale
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected USER_PARAMETERS value; baseline 0.3 preserved; direction test added.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: '0.3'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20679,15 +20679,15 @@ items:
   current_value: '0.67'
   unit: 배수
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track5_gap_divergence.py
-  source_key: s5_trailing_scale_full
-  location: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track5_gap_divergence.parameters.s5_trailing_scale_full
+  location: config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.s5_trailing_scale_full
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected USER_PARAMETERS value; baseline 0.67 preserved; direction test added.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: '0.67'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20701,15 +20701,15 @@ items:
   current_value: '0.80'
   unit: 배수
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track5_gap_divergence.py
-  source_key: s5_trailing_scale_reduced
-  location: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track5_gap_divergence.parameters.s5_trailing_scale_reduced
+  location: config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.s5_trailing_scale_reduced
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected USER_PARAMETERS value; baseline 0.8 preserved; direction test added.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: '0.80'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20723,15 +20723,15 @@ items:
   current_value: '1'
   unit: 틱
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track5_gap_divergence.py
-  source_key: s5_option_close_min_open_ticks
-  location: core/strategy/track5_gap_divergence.py:409 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track5_gap_divergence.parameters.s5_option_close_min_open_ticks
+  location: config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.s5_option_close_min_open_ticks
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected USER_PARAMETERS value; baseline 1 preserved; direction test added.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '1'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION

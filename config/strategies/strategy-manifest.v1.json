@@ -187,7 +187,14 @@
         "z_threshold": "1.5",
         "ENTRY_QUANTITY": 1,
         "MINI_FUTURES_QUANTITY": 5,
-        "MAX_OPEN_EVALUATIONS": 30
+        "MAX_OPEN_EVALUATIONS": 30,
+        "s5_trailing_target_floor": "0.3",
+        "s5_trailing_reversal_floor": "0.1",
+        "s5_profit_ratio_full_scale": "1.0",
+        "s5_profit_ratio_reduced_scale": "0.3",
+        "s5_trailing_scale_full": "0.67",
+        "s5_trailing_scale_reduced": "0.80",
+        "s5_option_close_min_open_ticks": 1
       }
     },
     {

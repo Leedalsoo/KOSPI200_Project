@@ -3863,18 +3863,17 @@ parameters:
     - S5-EXPECTED-MOVE-MULTIPLIER
     targets: []
     hardcoded_locations:
-    - core/strategy/track5_gap_divergence.py:147 HARDCODED_LITERAL
+    - core/strategy/track5_gap_divergence.py:182 HARDCODED_LITERAL
     blocked_targets: []
     revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
-    impact_up: 영향 미확인
-    impact_down: 영향 미확인
+    impact_up: "No active entry-path effect while the policy gate is closed."
+    impact_down: "No active entry-path effect while the policy gate is closed."
     delegated_decisions:
     - NO_CONVENTION_KEEP_SPEC
     runtime_configurable: false
     t4_status: BLOCKED_BEHAVIOR_CHANGE
     t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
+    blocked_reason: "Expected-move multiplier is inside _intraday_gap_candidate; evaluate_gap exits before calling that entry candidate while CURRENT_EXECUTION_POLICY_APPROVED is False. Keep FILE_ONLY until an entry policy is explicitly approved."
     sync_mode: blocked
   S5.s5_intraday_gap_window:
     strategy: S5
@@ -3891,18 +3890,17 @@ parameters:
     - S5-INTRADAY-GAP-WINDOW
     targets: []
     hardcoded_locations:
-    - core/strategy/track5_gap_divergence.py:144 HARDCODED_LITERAL
+    - core/strategy/track5_gap_divergence.py:179 HARDCODED_LITERAL
     blocked_targets: []
     revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
-    impact_up: 영향 미확인
-    impact_down: 영향 미확인
+    impact_up: "No active entry-path effect while the policy gate is closed."
+    impact_down: "No active entry-path effect while the policy gate is closed."
     delegated_decisions:
     - NO_CONVENTION_KEEP_SPEC
     runtime_configurable: false
     t4_status: BLOCKED_BEHAVIOR_CHANGE
     t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
+    blocked_reason: "Entry-window parameter is not reached by the active evaluate_gap path: CURRENT_EXECUTION_POLICY_APPROVED is False and evaluate_gap returns TRACK5_CURRENT_EXECUTION_POLICY_UNAPPROVED before candidate evaluation."
     sync_mode: blocked
   S5.s5_maximum_abs_z_score:
     strategy: S5
@@ -3919,18 +3917,17 @@ parameters:
     - S5-MAXIMUM-ABS-Z-SCORE
     targets: []
     hardcoded_locations:
-    - core/strategy/track5_gap_divergence.py:151 HARDCODED_LITERAL
+    - core/strategy/track5_gap_divergence.py:186 HARDCODED_LITERAL
     blocked_targets: []
     revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
-    impact_up: 영향 미확인
-    impact_down: 영향 미확인
+    impact_up: "No active entry-path effect while the policy gate is closed."
+    impact_down: "No active entry-path effect while the policy gate is closed."
     delegated_decisions:
     - KEEP_CURRENT
     runtime_configurable: false
     t4_status: BLOCKED_BEHAVIOR_CHANGE
     t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
+    blocked_reason: "Maximum absolute Z-score is an entry admission bound; evaluate_gap exits before calling the entry candidate while CURRENT_EXECUTION_POLICY_APPROVED is False. Keep FILE_ONLY until an entry policy is explicitly approved."
     sync_mode: blocked
   S5.s5_minimum_gap_points:
     strategy: S5
@@ -3947,18 +3944,17 @@ parameters:
     - S5-MINIMUM-GAP-POINTS
     targets: []
     hardcoded_locations:
-    - core/strategy/track5_gap_divergence.py:147 HARDCODED_LITERAL
+    - core/strategy/track5_gap_divergence.py:182 HARDCODED_LITERAL
     blocked_targets: []
     revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
-    impact_up: 영향 미확인
-    impact_down: 영향 미확인
+    impact_up: "No active entry-path effect while the policy gate is closed."
+    impact_down: "No active entry-path effect while the policy gate is closed."
     delegated_decisions:
     - NO_CONVENTION_KEEP_SPEC
     runtime_configurable: false
     t4_status: BLOCKED_BEHAVIOR_CHANGE
     t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
+    blocked_reason: "Minimum-gap filter is inside _intraday_gap_candidate; evaluate_gap exits before calling that entry candidate while CURRENT_EXECUTION_POLICY_APPROVED is False. Keep FILE_ONLY until an entry policy is explicitly approved."
     sync_mode: blocked
   S5.s5_option_close_min_open_ticks:
     strategy: S5
@@ -3973,21 +3969,22 @@ parameters:
     meaning: 옵션 청산 전 최소 보유 평가 횟수
     item_ids:
     - S5-OPTION-CLOSE-MIN-OPEN-TICKS
-    targets: []
+    targets:
+    - path: config/strategies/strategy-manifest.v1.json
+      key: strategies.track5_gap_divergence.parameters.s5_option_close_min_open_ticks
     hardcoded_locations:
-    - core/strategy/track5_gap_divergence.py:409 HARDCODED_LITERAL
+    - core/strategy/track5_gap_divergence.py:93 DEFAULT_VALUE
     blocked_targets: []
     revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
-    impact_up: 영향 미확인
-    impact_down: 영향 미확인
+    impact_up: "higher tick minimum delays the second-leg option close"
+    impact_down: "lower tick minimum advances the second-leg option close"
     delegated_decisions:
     - KEEP_CURRENT
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: Track5GapDivergence constructor receives the manifest value; unchanged-default equivalence and a named direction test cover the existing-position exit path.
+    blocked_reason: null
+    sync_mode: mapped
   S5.s5_profit_ratio_full_scale:
     strategy: S5
     key: s5_profit_ratio_full_scale
@@ -4001,21 +3998,22 @@ parameters:
     meaning: 전체 추적 배율 적용 이익 비율
     item_ids:
     - S5-PROFIT-RATIO-FULL-SCALE
-    targets: []
+    targets:
+    - path: config/strategies/strategy-manifest.v1.json
+      key: strategies.track5_gap_divergence.parameters.s5_profit_ratio_full_scale
     hardcoded_locations:
-    - core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL
+    - core/strategy/track5_gap_divergence.py:89 DEFAULT_VALUE
     blocked_targets: []
     revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
-    impact_up: 영향 미확인
-    impact_down: 영향 미확인
+    impact_up: "higher ratio delays full-scale trailing activation"
+    impact_down: "lower ratio advances full-scale trailing activation"
     delegated_decisions:
     - NO_CONVENTION_KEEP_SPEC
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: Track5GapDivergence constructor receives the manifest value; unchanged-default equivalence and a named direction test cover the existing-position exit path.
+    blocked_reason: null
+    sync_mode: mapped
   S5.s5_profit_ratio_reduced_scale:
     strategy: S5
     key: s5_profit_ratio_reduced_scale
@@ -4029,21 +4027,22 @@ parameters:
     meaning: 축소 추적 배율 적용 이익 비율
     item_ids:
     - S5-PROFIT-RATIO-REDUCED-SCALE
-    targets: []
+    targets:
+    - path: config/strategies/strategy-manifest.v1.json
+      key: strategies.track5_gap_divergence.parameters.s5_profit_ratio_reduced_scale
     hardcoded_locations:
-    - core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL
+    - core/strategy/track5_gap_divergence.py:90 DEFAULT_VALUE
     blocked_targets: []
     revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
-    impact_up: 영향 미확인
-    impact_down: 영향 미확인
+    impact_up: "higher ratio delays reduced-scale trailing activation"
+    impact_down: "lower ratio advances reduced-scale trailing activation"
     delegated_decisions:
     - NO_CONVENTION_KEEP_SPEC
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: Track5GapDivergence constructor receives the manifest value; unchanged-default equivalence and a named direction test cover the existing-position exit path.
+    blocked_reason: null
+    sync_mode: mapped
   S5.s5_trailing_reversal_floor:
     strategy: S5
     key: s5_trailing_reversal_floor
@@ -4057,21 +4056,22 @@ parameters:
     meaning: 추적 반전 최소 폭
     item_ids:
     - S5-TRAILING-REVERSAL-FLOOR
-    targets: []
+    targets:
+    - path: config/strategies/strategy-manifest.v1.json
+      key: strategies.track5_gap_divergence.parameters.s5_trailing_reversal_floor
     hardcoded_locations:
-    - core/strategy/track5_gap_divergence.py:393 HARDCODED_LITERAL
+    - core/strategy/track5_gap_divergence.py:88 DEFAULT_VALUE
     blocked_targets: []
     revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
-    impact_up: 영향 미확인
-    impact_down: 영향 미확인
+    impact_up: "higher floor increases the required pullback and delays trailing exit"
+    impact_down: "lower floor decreases the required pullback and advances trailing exit"
     delegated_decisions:
     - NO_CONVENTION_KEEP_SPEC
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: Track5GapDivergence constructor receives the manifest value; unchanged-default equivalence and a named direction test cover the existing-position exit path.
+    blocked_reason: null
+    sync_mode: mapped
   S5.s5_trailing_scale_full:
     strategy: S5
     key: s5_trailing_scale_full
@@ -4085,21 +4085,22 @@ parameters:
     meaning: 이익 구간 전체 추적 배율
     item_ids:
     - S5-TRAILING-SCALE-FULL
-    targets: []
+    targets:
+    - path: config/strategies/strategy-manifest.v1.json
+      key: strategies.track5_gap_divergence.parameters.s5_trailing_scale_full
     hardcoded_locations:
-    - core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL
+    - core/strategy/track5_gap_divergence.py:91 DEFAULT_VALUE
     blocked_targets: []
     revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
-    impact_up: 영향 미확인
-    impact_down: 영향 미확인
+    impact_up: "higher scale increases the required reversal and delays exit"
+    impact_down: "lower scale decreases the required reversal and advances exit"
     delegated_decisions:
     - NO_CONVENTION_KEEP_SPEC
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: Track5GapDivergence constructor receives the manifest value; unchanged-default equivalence and a named direction test cover the existing-position exit path.
+    blocked_reason: null
+    sync_mode: mapped
   S5.s5_trailing_scale_reduced:
     strategy: S5
     key: s5_trailing_scale_reduced
@@ -4113,21 +4114,22 @@ parameters:
     meaning: 이익 구간 축소 추적 배율
     item_ids:
     - S5-TRAILING-SCALE-REDUCED
-    targets: []
+    targets:
+    - path: config/strategies/strategy-manifest.v1.json
+      key: strategies.track5_gap_divergence.parameters.s5_trailing_scale_reduced
     hardcoded_locations:
-    - core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL
+    - core/strategy/track5_gap_divergence.py:92 DEFAULT_VALUE
     blocked_targets: []
     revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
-    impact_up: 영향 미확인
-    impact_down: 영향 미확인
+    impact_up: "higher scale increases the required reversal and delays exit"
+    impact_down: "lower scale decreases the required reversal and advances exit"
     delegated_decisions:
     - NO_CONVENTION_KEEP_SPEC
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: Track5GapDivergence constructor receives the manifest value; unchanged-default equivalence and a named direction test cover the existing-position exit path.
+    blocked_reason: null
+    sync_mode: mapped
   S5.s5_trailing_target_floor:
     strategy: S5
     key: s5_trailing_target_floor
@@ -4141,21 +4143,22 @@ parameters:
     meaning: 추적 목표 최소 폭
     item_ids:
     - S5-TRAILING-TARGET-FLOOR
-    targets: []
+    targets:
+    - path: config/strategies/strategy-manifest.v1.json
+      key: strategies.track5_gap_divergence.parameters.s5_trailing_target_floor
     hardcoded_locations:
-    - core/strategy/track5_gap_divergence.py:392 HARDCODED_LITERAL
+    - core/strategy/track5_gap_divergence.py:87 DEFAULT_VALUE
     blocked_targets: []
     revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
-    impact_up: 영향 미확인
-    impact_down: 영향 미확인
+    impact_up: "higher floor raises the trailing-activation threshold and delays activation"
+    impact_down: "lower floor raises the trailing-activation threshold and advances activation"
     delegated_decisions:
     - NO_CONVENTION_KEEP_SPEC
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
-    sync_mode: blocked
+    runtime_configurable: true
+    t4_status: COMPLETED_EXISTING_MANIFEST_INJECTION
+    t4_evidence: Track5GapDivergence constructor receives the manifest value; unchanged-default equivalence and a named direction test cover the existing-position exit path.
+    blocked_reason: null
+    sync_mode: mapped
   S5.z_threshold:
     strategy: S5
     key: z_threshold
@@ -7004,6 +7007,6 @@ dependencies:
   enforced_by: manual code review
 t4_manifest_injection_count: 35
 t4_hardcoded_total_parameters: 131
-t4_hardcoded_complete_count: 30
-t4_hardcoded_blocked_count: 101
+t4_hardcoded_complete_count: 37
+t4_hardcoded_blocked_count: 94
 t4_hardcoded_location_count: 133

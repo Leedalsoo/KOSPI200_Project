@@ -70,7 +70,13 @@ class Track5GapDivergence:
     EXIT_PROPOSAL_QUANTITY = 1
     # Counts evaluate_mean_reversion calls while a position is open, not elapsed minutes or bars.
     MAX_OPEN_EVALUATIONS = 30
-    CONFIGURABLE_PARAMETERS = ("ENTRY_QUANTITY", "MINI_FUTURES_QUANTITY", "MAX_OPEN_EVALUATIONS")
+    CONFIGURABLE_PARAMETERS = (
+        "ENTRY_QUANTITY", "MINI_FUTURES_QUANTITY", "MAX_OPEN_EVALUATIONS",
+        "s5_trailing_target_floor", "s5_trailing_reversal_floor",
+        "s5_profit_ratio_full_scale", "s5_profit_ratio_reduced_scale",
+        "s5_trailing_scale_full", "s5_trailing_scale_reduced",
+        "s5_option_close_min_open_ticks",
+    )
 
     def __init__(
         self,
@@ -78,13 +84,42 @@ class Track5GapDivergence:
         *,
         runtime_config_verified: bool = False,
         risk_limits_available: bool = False,
+        s5_trailing_target_floor: Decimal = Decimal("0.3"),
+        s5_trailing_reversal_floor: Decimal = Decimal("0.1"),
+        s5_profit_ratio_full_scale: Decimal = Decimal("1"),
+        s5_profit_ratio_reduced_scale: Decimal = Decimal("0.3"),
+        s5_trailing_scale_full: Decimal = Decimal("0.67"),
+        s5_trailing_scale_reduced: Decimal = Decimal("0.80"),
+        s5_option_close_min_open_ticks: int = 1,
     ) -> None:
         self.z_threshold = z_threshold
         # S5 config remains PROVISIONAL and capital/premium/max-loss gates are unset.
         self.runtime_config_verified = runtime_config_verified
         self.risk_limits_available = risk_limits_available
+        self.s5_trailing_target_floor = s5_trailing_target_floor
+        self.s5_trailing_reversal_floor = s5_trailing_reversal_floor
+        self.s5_profit_ratio_full_scale = s5_profit_ratio_full_scale
+        self.s5_profit_ratio_reduced_scale = s5_profit_ratio_reduced_scale
+        self.s5_trailing_scale_full = s5_trailing_scale_full
+        self.s5_trailing_scale_reduced = s5_trailing_scale_reduced
+        self.s5_option_close_min_open_ticks = s5_option_close_min_open_ticks
         self.last_block_reason: str | None = None
         self.state = Track5State()
+
+    def _trailing_profile(self, expected_move_pts: Decimal, pnl_ratio: Decimal):
+        target = max(self.s5_trailing_target_floor, expected_move_pts * self.s5_trailing_target_floor)
+        reversal = max(self.s5_trailing_reversal_floor, expected_move_pts * self.s5_trailing_reversal_floor)
+        scale = (
+            self.s5_trailing_scale_full
+            if pnl_ratio >= self.s5_profit_ratio_full_scale
+            else self.s5_trailing_scale_reduced
+            if pnl_ratio >= self.s5_profit_ratio_reduced_scale
+            else Decimal("1")
+        )
+        return target, reversal, scale, reversal * scale
+
+    def _option_close_min_open_ticks_met(self, open_ticks: int) -> bool:
+        return open_ticks > self.s5_option_close_min_open_ticks
 
     def feature_requirements(self) -> Sequence[StrategyFeatureRequirement]:
         return tuple(
@@ -389,11 +424,10 @@ class Track5GapDivergence:
         if not state.futures_closed and gap_started_filling:
             return self._request_futures_exit(state, current_price, "GAP_FILL_STARTED")
 
-        trail_threshold = max(Decimal("0.3"), state.expected_move_pts * Decimal("0.3"))
-        trail_reversal = max(Decimal("0.1"), state.expected_move_pts * Decimal("0.1"))
         pnl_ratio = pnl / max(Decimal("0.1"), state.expected_move_pts)
-        scale = Decimal("0.67") if pnl_ratio >= 1 else Decimal("0.80") if pnl_ratio >= Decimal("0.3") else Decimal("1")
-        effective_reversal = trail_reversal * scale
+        trail_threshold, trail_reversal, scale, effective_reversal = self._trailing_profile(
+            state.expected_move_pts, pnl_ratio
+        )
 
         # The option is the second leg. It remains open through the gap expansion
         # and closes only after an extreme has been established and the price
@@ -406,7 +440,7 @@ class Track5GapDivergence:
             (direction == "SHORT" and state.gap_extreme_price > state.entry_price) or
             (direction == "LONG" and state.gap_extreme_price < state.entry_price)
         )
-        if state.futures_closed and reached_target and (had_expansion or state.open_ticks > 1):
+        if state.futures_closed and reached_target and (had_expansion or self._option_close_min_open_ticks_met(state.open_ticks)):
             self.state = replace(state, option_close_requested=True)
             return (Signal(
                 self.strategy_id,

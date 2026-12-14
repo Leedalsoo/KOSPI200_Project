@@ -9,7 +9,7 @@ No parameter is promoted without a passing direction-of-change sensitivity test.
 | S6 | 3 | 2 | 0 | Canonical lowercase S6.insurance_qty is now CONNECTED; uppercase legacy alias remains read-only FILE_ONLY; candidate-only suppression time remains FILE_ONLY. |
 | S2 | 1 | 2 | 0 | s2_volume_zscore_max is USER_PARAMETERS-synchronized through the manifest at unchanged 3.0; higher threshold 4.0 in a test reduces admission at Z=3.5. U16 retry count/deadline remain FILE_ONLY because U16RepairInput/virtual bridge has no USER_PARAMETERS injection path. |
 | S3 | 2 | 23 | 0 | s3_cooldown_normal_exit and s3_cooldown_stop_exit are CONNECTED through manifest injection and direction tests. The other 23 S3 B values remain FILE_ONLY because they share entry/exit/trailing branches; OM-03 remains OPEN_MISMATCH. |
-| S5 | 0 | 11 | 0 | Gap-entry filters and trailing-exit values interact; S5 contract-quantity decision card remains pending. Parameter-level direction tests are absent. |
+| S5 | 7 | 4 | 0 | Seven existing-position exit parameters are manifest-injected at unchanged defaults with direction tests; four entry-only values remain FILE_ONLY while CURRENT_EXECUTION_POLICY_APPROVED is false. The entry-contract 2 vs manifest 1 mismatch remains unchanged. |
 | S7 | 0 | 7 | 0 | Two entry cutoffs and HHMM/string time formats coexist; trailing mismatch remains open. Unified regression is required before injection. |
 | S8 | 0 | 4 | 0 | Stop/trailing values and retry timeout/count are coupled to exit/order lifecycle; parameter-level direction tests are absent. |
 | S4 | 0 | 9 | 0 | Not in the prescribed A22 strategy order; isolated synthetic scope retained. |
@@ -22,14 +22,14 @@ No parameter is promoted without a passing direction-of-change sensitivity test.
 | S1 | 0 | 0 | 0 | No A22 B item in the A21 83-item audit. |
 | S2 | 1 | 2 | 0 | s2_volume_zscore_max CONNECTED with test_s2_higher_volume_zscore_threshold_reduces_entry_admission; U16 retry count/deadline FILE_ONLY because the USER_PARAMETERS values are not passed into U16RepairInput or the virtual bridge. |
 | S3 | 2 | 23 | 0 | Two cooldown values CONNECTED with direction tests; remaining 23 values are FILE_ONLY due shared entry/exit/trailing branches; OM-03 remains OPEN_MISMATCH. |
-| S5 | 0 | 11 | 0 | Gap filters and trailing exits interact; contract-count decision remains pending; no parameter-direction tests. |
+| S5 | 7 | 4 | 0 | Seven existing-position exit parameters CONNECTED with direction tests; four entry-only values remain FILE_ONLY because evaluate_gap returns before candidate evaluation while CURRENT_EXECUTION_POLICY_APPROVED is false. Contract-count mismatch remains unchanged. |
 | S7 | 0 | 7 | 0 | Entry cutoffs use multiple time formats and trailing mismatch remains open; no unified direction tests. |
 | S8 | 0 | 4 | 0 | Stop/trailing and retry settings are coupled to exit/order lifecycle; no parameter-direction tests. |
 | S9 | 0 | 0 | 0 | No A22 B item in the A21 83-item audit; the 15:00 user decision remains aligned. |
 | Common execution | 0 | 20 | 0 | Session and market-sensor constants are shared across callers; individual injection would split common policy. |
 | S4 (outside requested sequence) | 0 | 9 | 0 | Isolated synthetic-only strategy; A22 did not expand its validation scope. |
 
-The 81 B items comprise S6 2 + S2 3 + S3 25 + S5 11 + S7 7 + S8 4 + common execution 20 + S4 9. S1/S9 have no B item. Three of the 81 B items are now CONNECTED after unchanged-default equivalence and passing direction tests: S2.s2_volume_zscore_max, S3.s3_cooldown_normal_exit, and S3.s3_cooldown_stop_exit. The remaining 78 B items are FILE_ONLY with item-specific reasons. The two pre-existing CONNECTED S6 parameters and the canonical lowercase S6.insurance_qty connection are additional to these 81. The A21 audit item S6.INSURANCE_QTY is the uppercase legacy alias and remains FILE_ONLY/read-only; its duplicate engine default now references the canonical strategy constant. The separate candidate-only suppression time remains FILE_ONLY because it is not used by the active standard registry.
+The 81 B items comprise S6 2 + S2 3 + S3 25 + S5 11 + S7 7 + S8 4 + common execution 20 + S4 9. S1/S9 have no B item. Twelve of the 81 B items are now CONNECTED after unchanged-default equivalence and passing direction tests: S2.s2_volume_zscore_max, S3.s3_cooldown_normal_exit, S3.s3_cooldown_stop_exit, and seven S5 existing-position exit parameters. The remaining 69 B items are FILE_ONLY with item-specific reasons. The two pre-existing CONNECTED S6 parameters and the canonical lowercase S6.insurance_qty connection are additional to these 81. The A21 audit item S6.INSURANCE_QTY is the uppercase legacy alias and remains FILE_ONLY/read-only; its duplicate engine default now references the canonical strategy constant. The separate candidate-only suppression time remains FILE_ONLY because it is not used by the active standard registry.
 
 ## S2 volume Z-score connection evidence
 
@@ -51,7 +51,7 @@ The 81 B items comprise S6 2 + S2 3 + S3 25 + S5 11 + S7 7 + S8 4 + common execu
 
 ## Individual dispositions for all 81 B items
 
-Each row preserves the concrete reason and code location from the A21 structural audit. The two existing A21 S6 CONNECTED parameters and canonical lowercase S6.insurance_qty remain CONNECTED. Of the 81 structural B audit items, S2.s2_volume_zscore_max and the two S3 cooldown values are CONNECTED; the remaining 78 have item-specific FILE_ONLY reasons (including the uppercase S6 legacy alias).
+Each row preserves the concrete reason and code location from the A21 structural audit. The two existing A21 S6 CONNECTED parameters and canonical lowercase S6.insurance_qty remain CONNECTED. Of the 81 structural B audit items, S2.s2_volume_zscore_max, the two S3 cooldown values, and seven S5 exit parameters are CONNECTED; the remaining 69 have item-specific FILE_ONLY reasons (including the uppercase S6 legacy alias).
 
 | Strategy | Parameter | Current value | Code location | Specific reason |
 |---|---|---:|---|---|
@@ -112,17 +112,17 @@ Each row preserves the concrete reason and code location from the A21 structural
 | S4 | `s4_trailing_retain_1_3x` | 현재값: 0.88 | `위치: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL` | 1.3배 구간 이익 보존 비율다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다. |
 | S4 | `s4_trailing_retain_2x` | 현재값: 0.9 | `위치: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL` | 2배 구간 이익 보존 비율다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다. |
 | S4 | `s4_trailing_retain_base` | 현재값: 0.85 | `위치: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL` | 기본 구간 이익 보존 비율다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다. |
-| S5 | `s5_expected_move_multiplier` | 현재값: 1.1 | `위치: core/strategy/track5_gap_divergence.py:147 HARDCODED_LITERAL` | 예상 변동폭 반영 배수다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
-| S5 | `s5_intraday_gap_window` | 현재값: 30 | `위치: core/strategy/track5_gap_divergence.py:144 HARDCODED_LITERAL` | 갭 진입 허용 장중 시간(분)다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
-| S5 | `s5_maximum_abs_z_score` | 현재값: 4 | `위치: core/strategy/track5_gap_divergence.py:151 HARDCODED_LITERAL` | 진입 차단 최대 절대 Z-score다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
-| S5 | `s5_minimum_gap_points` | 현재값: 1 | `위치: core/strategy/track5_gap_divergence.py:147 HARDCODED_LITERAL` | 진입 최소 갭 포인트다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
-| S5 | `s5_option_close_min_open_ticks` | 현재값: 1 | `위치: core/strategy/track5_gap_divergence.py:409 HARDCODED_LITERAL` | 옵션 청산 전 최소 평가 틱 수다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
-| S5 | `s5_profit_ratio_full_scale` | 현재값: 1 | `위치: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL` | 전체 추적 배율 적용 이익 경계다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
-| S5 | `s5_profit_ratio_reduced_scale` | 현재값: 0.3 | `위치: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL` | 축소 추적 배율 적용 이익 경계다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
-| S5 | `s5_trailing_reversal_floor` | 현재값: 0.1 | `위치: core/strategy/track5_gap_divergence.py:393 HARDCODED_LITERAL` | 추적 청산 최소 반전 폭다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
-| S5 | `s5_trailing_scale_full` | 현재값: 0.67 | `위치: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL` | 전체 추적 목표 배율다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
-| S5 | `s5_trailing_scale_reduced` | 현재값: 0.8 | `위치: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL` | 축소 추적 목표 배율다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
-| S5 | `s5_trailing_target_floor` | 현재값: 0.3 | `위치: core/strategy/track5_gap_divergence.py:392 HARDCODED_LITERAL` | 추적 청산 목표 최소 폭다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
+| S5 | `s5_expected_move_multiplier` | 현재값: 1.1 | `location: core/strategy/track5_gap_divergence.py:182 HARDCODED_LITERAL` | FILE_ONLY: entry candidate is unreachable while CURRENT_EXECUTION_POLICY_APPROVED is false. |
+| S5 | `s5_intraday_gap_window` | 현재값: 30 | `location: core/strategy/track5_gap_divergence.py:179 HARDCODED_LITERAL` | FILE_ONLY: evaluate_gap exits before the entry-window candidate while CURRENT_EXECUTION_POLICY_APPROVED is false. |
+| S5 | `s5_maximum_abs_z_score` | 현재값: 4 | `location: core/strategy/track5_gap_divergence.py:186 HARDCODED_LITERAL` | FILE_ONLY: entry admission bound is unreachable while CURRENT_EXECUTION_POLICY_APPROVED is false. |
+| S5 | `s5_minimum_gap_points` | 현재값: 1 | `location: core/strategy/track5_gap_divergence.py:182 HARDCODED_LITERAL` | FILE_ONLY: minimum-gap entry filter is unreachable while CURRENT_EXECUTION_POLICY_APPROVED is false. |
+| S5 | `s5_option_close_min_open_ticks` | 현재값: 1 | `location: config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.s5_option_close_min_open_ticks` | CONNECTED: manifest-injected; higher minimum open ticks delays the second-leg option close. |
+| S5 | `s5_profit_ratio_full_scale` | 현재값: 1 | `location: config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.s5_profit_ratio_full_scale` | CONNECTED: manifest-injected; higher profit ratio delays full-scale trailing activation. |
+| S5 | `s5_profit_ratio_reduced_scale` | 현재값: 0.3 | `location: config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.s5_profit_ratio_reduced_scale` | CONNECTED: manifest-injected; higher profit ratio delays reduced-scale trailing activation. |
+| S5 | `s5_trailing_reversal_floor` | 현재값: 0.1 | `location: config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.s5_trailing_reversal_floor` | CONNECTED: manifest-injected; higher reversal floor increases required pullback and delays trailing exit. |
+| S5 | `s5_trailing_scale_full` | 현재값: 0.67 | `location: config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.s5_trailing_scale_full` | CONNECTED: manifest-injected; higher full trailing scale increases required reversal. |
+| S5 | `s5_trailing_scale_reduced` | 현재값: 0.8 | `location: config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.s5_trailing_scale_reduced` | CONNECTED: manifest-injected; higher reduced trailing scale increases required reversal. |
+| S5 | `s5_trailing_target_floor` | 현재값: 0.3 | `location: config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.s5_trailing_target_floor` | CONNECTED: manifest-injected; higher target floor raises trailing activation threshold and delays activation. |
 | S6 | `INSURANCE_QTY` | 현재값: 1 | `위치: core/strategy/track6_daily_tail_insurance.py:89 HARDCODED; core/strategy/engine/s6_engine.py:19 HARDCODED` | S6 보험 계약 수다. 전략 모듈과 core/strategy/engine/s6_engine.py에 기본값이 중복되어 한쪽만 연결하면 수량 산정이 달라질 수 있다. 두 경로를 canonical 설정으로 통합하고 수량 산출 회귀가 필요하다. |
 | S6 | `take_profit_suppression_time` | 현재값: '15:12:00' | `위치: core/strategy/engine/s6_rules.py:20 HARDCODED_LITERAL` | S6 이익보호 억제 시각이다. S6Rules/S6CandidatePlugin 경로에서만 쓰이고 active standard registry에는 연결되지 않는다. 후보 플러그인 적용 범위와 시각 경계 회귀를 확인하기 전에는 FILE_ONLY로 둔다. |
 | S7 | `PER_LEG_STOP_MULTIPLE` | 현재값: 0.5 | `위치: core/strategy/track7_volatility_skew_weekly_insurance.py:67 HARDCODED` | 옵션 다리별 손절 가격 배수다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다. |
@@ -146,3 +146,16 @@ Each row preserves the concrete reason and code location from the A21 structural
 - New sensitivity tests: 1. New CONNECTED promotions: 1 (canonical S6.insurance_qty; the uppercase legacy alias remains read-only). Operating values changed: 0.
 - USER_PARAMETERS remains 220 total; CONNECTED 3 / FILE_ONLY 217 / LOCAL_ONLY 0.
 - The canonical S6 insurance quantity path is now connected and sensitivity-tested; all remaining B audit rows are conservatively FILE_ONLY with item-specific reasons. `NOT_READY_FOR_LIVE` remains.
+## S5 verified existing-position exit sensitivity
+
+All seven parameters below use the unchanged USER_PARAMETERS baseline and a test-only one-step increase. The tests verify the specified output direction; the production defaults remain unchanged.
+
+- `s5_trailing_target_floor`: `test_s5_higher_trailing_target_floor_delays_trailing_activation` ? activation threshold increases.
+- `s5_trailing_reversal_floor`: `test_s5_higher_trailing_reversal_floor_delays_trailing_exit` ? required pullback increases.
+- `s5_profit_ratio_full_scale`: `test_s5_higher_full_scale_profit_ratio_threshold_delays_full_scale_trailing` ? full-scale activation is delayed.
+- `s5_profit_ratio_reduced_scale`: `test_s5_higher_reduced_scale_profit_ratio_threshold_delays_reduced_scale_trailing` ? reduced-scale activation is delayed.
+- `s5_trailing_scale_full`: `test_s5_higher_full_trailing_scale_increases_required_reversal` ? required reversal increases.
+- `s5_trailing_scale_reduced`: `test_s5_higher_reduced_trailing_scale_increases_required_reversal` ? required reversal increases.
+- `s5_option_close_min_open_ticks`: `test_s5_higher_option_close_min_open_ticks_delays_option_close` ? second-leg option close is delayed.
+
+The four entry-only parameters remain `FILE_ONLY`: `s5_intraday_gap_window`, `s5_minimum_gap_points`, `s5_expected_move_multiplier`, and `s5_maximum_abs_z_score`. The active `evaluate_gap` path returns `TRACK5_CURRENT_EXECUTION_POLICY_UNAPPROVED` before candidate evaluation while `CURRENT_EXECUTION_POLICY_APPROVED` is false.

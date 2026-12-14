@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-14T07:52:13.320989+00:00",
-  "generated_head": "7b03c1f50fa3971b4a48b211b7ff6baac947b705",
-  "current_head": "7b03c1f50fa3971b4a48b211b7ff6baac947b705",
+  "generated_at_utc": "2026-12-14T08:17:37.761967+00:00",
+  "generated_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
+  "current_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
   "authority": "origin/Project200",
   "parameter_file_sha256": "2368df74e86fdd150a01aa1f375788adccc03445e184612bce87f2fa23b62412",
-  "parameter_schema_sha256": "f7d948245ce59c30ef8f671a015c77a41e0c6df8c0d90f6471453ffe726785a7",
+  "parameter_schema_sha256": "0f55e4b2dd0d63929f8592f54983b1d49def635bbb568323c13ebbdbe1cdc68a",
   "parameter_snapshot": {
     "공통_계좌_위험.계좌자본_원": "null",
     "공통_계좌_위험.pair_max_loss_ratio": "0.005",
@@ -970,7 +970,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "3583d22eb2021f5203fbc07a3baabf57639e3c311c0fbd89d99455e7b7f31f5c",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -1002,7 +1002,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -1237,7 +1237,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "40c8f0ba3b728f09d914014b0dc488c8ee023317aff6f353f5a10943e9d417b6",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
@@ -1269,7 +1269,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "2f251acc98f748fef4eb92e943db5619657377a91abfea67ee81a5d1e6810740",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
@@ -1301,7 +1301,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
@@ -1536,7 +1536,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "ec0a4f10d58be95cf5f6d10df11a3f37b1d0ac4cfa4f6b1fae9aea4d1d60caf7",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
@@ -1568,7 +1568,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "a263546c0ad7d68e75035a5d3bc24d6ae31d67ee2be067f0a2d9edb6614404d9",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
@@ -1803,7 +1803,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "923c08d5e88ef4cafd441d5a6b1c211ee65d92487803a07ffd689c8228115e60",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
@@ -1835,7 +1835,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "923c08d5e88ef4cafd441d5a6b1c211ee65d92487803a07ffd689c8228115e60",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
@@ -2070,7 +2070,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "0b5aa99931b69b3e48812f3b08fd2203d8e58ed7ebadc3d9130722ae3e531a73",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
@@ -2102,7 +2102,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "0b5aa99931b69b3e48812f3b08fd2203d8e58ed7ebadc3d9130722ae3e531a73",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
@@ -2337,7 +2337,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "a3b9b0117247f352a5b05ca5833c05138d04e43070323c7bd48b3d87be94cd79",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -2369,7 +2369,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "062734f517c77d8a04855f8a9c796185ccf89add2ff63dd4a35aee846a6bf2e2",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -2604,7 +2604,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "d8ab9549e09e4869dd9925b9ff4a766d77164718258fbdcfa9a97bacaf7b72cb",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -2636,7 +2636,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -2871,7 +2871,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "f3954899e6acc7606f7633a6bc8f282a57a57ffdc1d66f691fba3b8485160ee5",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -2903,7 +2903,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -3138,7 +3138,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "1f1f4e276ceb371188f0bc4119213d5e20bc2a6621ad87c4a6c8a1d1907274ae",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -3170,7 +3170,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "062734f517c77d8a04855f8a9c796185ccf89add2ff63dd4a35aee846a6bf2e2",
-          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "run_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -3744,16 +3744,16 @@
     "operational_config_mutated": false,
     "parameter_connectivity_report": {
       "path": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
-      "sha256": "ee123636b1697d716040434d30b649f3ab38d8cb09f72f7245bd08211a99f960"
+      "sha256": "a12486540b5dd86bb307352f81f78b6063fac2f478f5cfac82a8d4b53cc90d00"
     },
     "parameter_register": {
       "path": "config/parameter_register.v1.yaml",
-      "sha256": "355201afda1f4b08ca8f2e9035ce4d08b28262e9ae66b6cb29ed47fedcd294a6"
+      "sha256": "d200fb1cda512690837fd873355a61460ff87680226c0183650ce8f2d0bdc7d2"
     },
     "a22_p2": {
       "B_total": 81,
-      "B_connected": 3,
-      "B_file_only": 78,
+      "B_connected": 12,
+      "B_file_only": 69,
       "strategy_counts": {
         "S6": {
           "CONNECTED": 3,
@@ -3772,8 +3772,8 @@
           "FILE_ONLY": 23
         },
         "S5": {
-          "CONNECTED": 0,
-          "FILE_ONLY": 11
+          "CONNECTED": 7,
+          "FILE_ONLY": 4
         },
         "S7": {
           "CONNECTED": 0,
@@ -3797,13 +3797,13 @@
         }
       },
       "report": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
-      "report_sha256": "ee123636b1697d716040434d30b649f3ab38d8cb09f72f7245bd08211a99f960"
+      "report_sha256": "a12486540b5dd86bb307352f81f78b6063fac2f478f5cfac82a8d4b53cc90d00"
     },
     "a21_u5": {
       "structure_audit_report": "reports/validation/A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md",
       "structure_audit_sha256": "fcb9b78b7ae0c98a25159ac164e78dc90bcfa3ed6471bc00b680cf911a1518b8",
       "sensitivity_report": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
-      "sensitivity_report_sha256": "ee123636b1697d716040434d30b649f3ab38d8cb09f72f7245bd08211a99f960",
+      "sensitivity_report_sha256": "a12486540b5dd86bb307352f81f78b6063fac2f478f5cfac82a8d4b53cc90d00",
       "decision_cards": "docs/USER_DECISION_CARDS_20261212.md",
       "decision_cards_sha256": "52ef69465aa41b6064c4421c0075c51d85840cb04263cc1daf046561b43bbf8c",
       "behavior_change_items": 23,
@@ -3833,18 +3833,18 @@
       "final_flat": true
     },
     "last_full_pytest": {
-      "head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+      "head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
       "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
-      "passed": 2201,
+      "passed": 2208,
       "failed": 0,
       "skipped": 5,
       "fixture_expected": 103,
       "fixture_copied": 103,
       "fixture_absent": [],
       "fixture_sha_mismatch": [],
-      "summary": "2201 passed, 5 skipped in 646.60s (0:10:46)",
-      "report_path": "reports/validation/a22_s3_clean_full_pytest/result.json",
-      "report_sha256": "62f3ac927958265a72bf8106c5c2d9f14846f32fe1eee2b23df914f9d07330e8",
+      "summary": "2208 passed, 5 skipped in 656.93s (0:10:56)",
+      "report_path": "reports/validation/a22_s5_clean_full_pytest/result.json",
+      "report_sha256": "a67044ee20dea7a409b559ab9bc62ed239e47c769f5b0087969cc4f71c029779",
       "skip_audit_report": "reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md",
       "skip_audit_sha256": "aee62cc7dfd820d1db993e0e7974209ef155b9204245b0a990715f3d0e145f92",
       "skip_details": [
@@ -3854,8 +3854,8 @@
         "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:170: original KIS source inventory is not mounted",
         "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:193: original KIS source inventory is not mounted"
       ],
-      "overlay_file_count": 58,
-      "overlay_sha256": "d740b608a031dd2b6b319f81398379df8c615fff4ee4c96a970f484ef09fb36e",
+      "overlay_file_count": 60,
+      "overlay_sha256": "031027833c4eb2c6d8194e47f6b0c706816484b85d05d3fcab0a3c1729c37bc5",
       "code_overlay_files": [
         {
           "path": "application/validation_registry_read_model.py",
@@ -3875,7 +3875,7 @@
         },
         {
           "path": "scripts/build_validation_registry.py",
-          "sha256": "a9b9a68081c70bfdd6323b48028316b031dfbed22bb24cd9bd8321569338a1bc"
+          "sha256": "23a03bc47f75f57399bc8f29deaf54bff90c12cb5e6dd43c49574857640dfef0"
         },
         {
           "path": "scripts/render_status_from_registry.py",
@@ -3883,7 +3883,7 @@
         },
         {
           "path": "scripts/run_clean_full_pytest.py",
-          "sha256": "7eae61d4167bb6da4164e29e44ac1f096b30d5c109cd8dfea024a5df831b653a"
+          "sha256": "c91e97e918f99282be09ec5a78237a144cf13f9b2cbab172ed89438473d3c41e"
         },
         {
           "path": "tests/application/composition/test_s9_fee_inclusive_natural_runtime_e2e.py",
@@ -3903,7 +3903,7 @@
         },
         {
           "path": "tests/config/test_user_parameters.py",
-          "sha256": "8c61ae7f2852bd359d5275a25d10954e27c02aabfd319a9ab13934b22511ae82"
+          "sha256": "859bc08d85462d71fefe597d190995eff235aa6a2e950bfd7638e934284747af"
         },
         {
           "path": "tests/core/test_a21_s6_parameter_sensitivity.py",
@@ -3915,7 +3915,11 @@
         },
         {
           "path": "tests/core/test_a22_s3_parameter_sensitivity.py",
-          "sha256": "c9142290545f730274b014d5a7fb3a4caf4792fb3b6c01e81209fc3a873371b1"
+          "sha256": "57481a85721dc02ff87859445dc70edc4949b844ea8643b56d1ac005590a4515"
+        },
+        {
+          "path": "tests/core/test_a22_s5_parameter_sensitivity.py",
+          "sha256": "3b9c0ad066b93269d8d7be415ad3235d0b74cce33847af6fe9c0793e91342081"
         },
         {
           "path": "tests/core/test_standard_strategy_registry_selection.py",
@@ -3939,7 +3943,7 @@
         },
         {
           "path": "tests/interfaces/control_tower/test_validation_evidence_ui_contract.py",
-          "sha256": "71c7ed7f63148f7053209196a5ef6c2970fa021ab11950e5817aad110c4a1888"
+          "sha256": "3fd1a1ca1c97674704c4ae8a7fd5d45013f2016d07d7f4d66ca7e27303748ed3"
         },
         {
           "path": "tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py",
@@ -3970,34 +3974,41 @@
           "sha256": "40c8f0ba3b728f09d914014b0dc488c8ee023317aff6f353f5a10943e9d417b6"
         }
       ],
-      "code_overlay_sha256": "88f9b946e8390fa8c3c1cfc048c55adb16dad5c53d7bfda1f457ac3468554a20",
+      "code_overlay_sha256": "e8fe7a4bcc4ae7c9e912ec49d966fec7269db1a91615e4a550fe52aebeb91009",
       "status": "PASSED"
     }
   },
   "parameter_connectivity": {
     "parameter_count": 220,
-    "CONNECTED": 6,
-    "FILE_ONLY": 214,
+    "CONNECTED": 13,
+    "FILE_ONLY": 207,
     "LOCAL_ONLY": 0,
     "sync_groups": {
       "mapped": 61,
       "blocked": 150,
       "local_only": 9
     },
-    "code_usage_traced_without_sensitivity_test": 39,
+    "code_usage_traced_without_sensitivity_test": 32,
     "code_impact_unverified": 171,
     "blocked_behavior_change": 112,
-    "structure_change_required": 78,
+    "structure_change_required": 71,
     "behavior_change_user_decision": 23,
     "connected_parameter_ids": [
       "S2.s2_volume_zscore_max",
       "S3.s3_cooldown_normal_exit",
       "S3.s3_cooldown_stop_exit",
+      "S5.s5_option_close_min_open_ticks",
+      "S5.s5_profit_ratio_full_scale",
+      "S5.s5_profit_ratio_reduced_scale",
+      "S5.s5_trailing_reversal_floor",
+      "S5.s5_trailing_scale_full",
+      "S5.s5_trailing_scale_reduced",
+      "S5.s5_trailing_target_floor",
       "S6.insurance_qty",
       "S6.s6_take_profit_activation_multiple",
       "S6.s6_trailing_retain_ratio"
     ],
-    "connected_sensitivity_test_count": 6,
+    "connected_sensitivity_test_count": 13,
     "connected_sensitivity_tests": [
       "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_insurance_qty_increases_entry_proposal_quantity",
       "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_take_profit_activation_multiple_delays_trailing_activation",
@@ -4006,6 +4017,13 @@
       "tests/core/test_a22_s2_parameter_sensitivity.py::test_s2_higher_volume_zscore_threshold_reduces_entry_admission",
       "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_normal_exit_cooldown_increases_post_close_cooldown_ticks",
       "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_stop_exit_cooldown_increases_post_close_cooldown_ticks",
+      "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_full_scale_profit_ratio_threshold_delays_full_scale_trailing",
+      "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_full_trailing_scale_increases_required_reversal",
+      "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_option_close_min_open_ticks_delays_option_close",
+      "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_reduced_scale_profit_ratio_threshold_delays_reduced_scale_trailing",
+      "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_reduced_trailing_scale_increases_required_reversal",
+      "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_trailing_reversal_floor_delays_trailing_exit",
+      "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_trailing_target_floor_delays_trailing_activation",
       "tests/core/test_standard_strategy_registry_selection.py::test_registry_injects_s6_thresholds_from_manifest_with_original_values"
     ],
     "sensitivity_test_mappings": [
@@ -4038,9 +4056,44 @@
         "parameter": "S3.s3_cooldown_stop_exit",
         "test": "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_stop_exit_cooldown_increases_post_close_cooldown_ticks",
         "expected_direction": "higher stop-exit cooldown increases post-close cooldown ticks"
+      },
+      {
+        "parameter": "S5.s5_trailing_target_floor",
+        "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_trailing_target_floor_delays_trailing_activation",
+        "expected_direction": "higher target floor raises trailing activation threshold and delays activation"
+      },
+      {
+        "parameter": "S5.s5_trailing_reversal_floor",
+        "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_trailing_reversal_floor_delays_trailing_exit",
+        "expected_direction": "higher reversal floor increases required pullback and delays exit"
+      },
+      {
+        "parameter": "S5.s5_profit_ratio_full_scale",
+        "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_full_scale_profit_ratio_threshold_delays_full_scale_trailing",
+        "expected_direction": "higher profit ratio delays full-scale trailing activation"
+      },
+      {
+        "parameter": "S5.s5_profit_ratio_reduced_scale",
+        "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_reduced_scale_profit_ratio_threshold_delays_reduced_scale_trailing",
+        "expected_direction": "higher profit ratio delays reduced-scale trailing activation"
+      },
+      {
+        "parameter": "S5.s5_trailing_scale_full",
+        "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_full_trailing_scale_increases_required_reversal",
+        "expected_direction": "higher full trailing scale increases required reversal"
+      },
+      {
+        "parameter": "S5.s5_trailing_scale_reduced",
+        "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_reduced_trailing_scale_increases_required_reversal",
+        "expected_direction": "higher reduced trailing scale increases required reversal"
+      },
+      {
+        "parameter": "S5.s5_option_close_min_open_ticks",
+        "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_option_close_min_open_ticks_delays_option_close",
+        "expected_direction": "higher minimum open ticks delays second-leg option close"
       }
     ],
-    "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. S2 volume Z-score and S3 normal/stop cooldowns are manifest-injected from USER_PARAMETERS at unchanged defaults; each has a direction-of-change test. All other parameters remain FILE_ONLY; no operating values were changed. Sync group counts are reported separately."
+    "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. S2 volume Z-score, S3 normal/stop cooldowns, and seven S5 existing-position exit controls are manifest-injected from USER_PARAMETERS at unchanged defaults. Four S5 entry-only controls remain FILE_ONLY while CURRENT_EXECUTION_POLICY_APPROVED is false; no entry policy or operating value was changed. Sync group counts are reported separately."
   },
   "parameter_injection_audit": {
     "schema_version": "a19-hardcoded-injection-audit-v1",
