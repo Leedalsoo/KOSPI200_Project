@@ -5,7 +5,7 @@
 | 카드 | 항목 | 현재값 | 추천값 | 사용자 응답 |
 |---:|---|---|---|---|
 | 1 | GLOBAL-01 — 주문 수량 상한 | 현재값: 현재 50계약 | ChatGPT 추천: 1계약 권고: 초기 검증은 최소 주문 단위로 시작해 수량·손실 확대를 제한한다. |  |
-| 2 | GLOBAL-02 ? Margin utilization cap | Code/S8 path 0.85; global risk-config file 0.50; A17 delegated documentation policy 0.30. | 0.50 recommendation uses the code default/global risk-config baseline as a conservative validation reference; A17's 0.30 is separate delegated documentation policy, not applied operating config. |  |
+| 2 | GLOBAL-02 ? ??? ?? ?? | Code/S8 path 0.85; global risk-config file 0.50; A17 delegated documentation policy 0.30. | 0.50 recommendation uses the code default/global risk-config baseline as a conservative validation reference; A17's 0.30 is separate delegated documentation policy, not applied operating config. |  |
 | 3 | GLOBAL-03 — 계좌 자본 | 현재값: null; fail-closed | ChatGPT 추천: null 권고: 증권사 계좌에서 확인하기 전에는 사실값을 추정하지 않는다. |  |
 | 4 | GLOBAL-04 — 최대 손실 한도 | 현재값: null; fail-closed | ChatGPT 추천: null 권고: 계좌 자본과 사용자 손실 허용액이 확인되지 않았다. |  |
 | 5 | GLOBAL-05 — 일일 위험 한도 | 현재값: null; fail-closed | ChatGPT 추천: null 권고: 계좌·비용·체결 자료 없이 금액을 정하면 안 된다. |  |

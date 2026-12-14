@@ -18,7 +18,7 @@ PARAMETERS = ROOT / "config/USER_PARAMETERS.yaml"
 PARAMETER_SCHEMA = ROOT / "config/user_parameters.schema.yaml"
 AUDIT_REPORT = ROOT / "reports/synth/A19_HARDCODED_PARAMETER_INJECTION_AUDIT_20261208.json"
 OUT = ROOT / "status/validation_registry.v1.json"
-PYTEST_RESULT = ROOT / "reports/validation/a22_s5_clean_full_pytest/result.json"
+PYTEST_RESULT = ROOT / "reports/validation/A22_CLEAN_FULL_PYTEST_20261214.json"
 A21_AUDIT_REPORT = ROOT / "reports/validation/A21_U5_STRUCTURE_AUDIT_20261212.json"
 
 
@@ -132,6 +132,12 @@ def main() -> None:
             "S5.s5_profit_ratio_full_scale", "S5.s5_profit_ratio_reduced_scale",
             "S5.s5_trailing_scale_full", "S5.s5_trailing_scale_reduced",
             "S5.s5_option_close_min_open_ticks",
+            "S7.PER_LEG_STOP_MULTIPLE", "S7.PER_LEG_TRAILING_ACTIVATION_MULTIPLE",
+            "S7.s7_call_followup_timeout_minutes", "S7.s7_entry_cutoff_time",
+            "S7.s7_entry_cutoff_time_second", "S7.s7_expiry_close_time",
+            "S7.s7_volatility_entry_multiplier", "S7.TRAILING_DRAWDOWN__manifest",
+            "S8.s8_per_leg_stop_ratio", "S8.s8_trailing_activation_multiple",
+            "S8.s8_retry_limit", "S8.s8_retry_confirmation_timeout",
         ]
     ))
     connected_sensitivity_tests = sorted(set(
@@ -148,6 +154,10 @@ def main() -> None:
             "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_full_trailing_scale_increases_required_reversal",
             "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_reduced_trailing_scale_increases_required_reversal",
             "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_option_close_min_open_ticks_delays_option_close",
+            "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_per_leg_stop_ratio_triggers_stop_at_higher_mark",
+            "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_trailing_activation_multiple_delays_trailing_arm",
+            "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_retry_limit_allows_one_more_retry",
+            "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_retry_confirmation_timeout_delays_retry_eligibility",
         ]
     ))
 
@@ -287,16 +297,16 @@ def main() -> None:
             },
             "a22_p2": {
                 "B_total": 81,
-                "B_connected": 12,
-                "B_file_only": 69,
+                "B_connected": 23,
+                "B_file_only": 58,
                 "strategy_counts": {
                     "S6": {"CONNECTED": 3, "FILE_ONLY": 2},
                     "S1": {"CONNECTED": 0, "FILE_ONLY": 0},
                     "S2": {"CONNECTED": 1, "FILE_ONLY": 2},
                     "S3": {"CONNECTED": 2, "FILE_ONLY": 23},
                     "S5": {"CONNECTED": 7, "FILE_ONLY": 4},
-                    "S7": {"CONNECTED": 0, "FILE_ONLY": 7},
-                    "S8": {"CONNECTED": 0, "FILE_ONLY": 4},
+                    "S7": {"CONNECTED": 7, "FILE_ONLY": 0},
+                    "S8": {"CONNECTED": 4, "FILE_ONLY": 0},
                     "S9": {"CONNECTED": 0, "FILE_ONLY": 0},
                     "COMMON_EXECUTION": {"CONNECTED": 0, "FILE_ONLY": 20},
                     "S4_OUTSIDE_ORDER": {"CONNECTED": 0, "FILE_ONLY": 9},
@@ -358,11 +368,13 @@ def main() -> None:
              "code_usage_traced_without_sensitivity_test": max(0, 45 - len(connected_parameter_ids)),
             "code_impact_unverified": 171,
             "blocked_behavior_change": int(audit.get("total_blockers", 114)),
-             "structure_change_required": max(0, int(audit.get("classification", {}).get("structure_change_required", 83)) - 10),
+             "structure_change_required": max(0, int(audit.get("classification", {}).get("structure_change_required", 83)) - 21),
             "behavior_change_user_decision": int(audit.get("classification", {}).get("behavior_change_required_hold", 23)),
              "connected_parameter_ids": connected_parameter_ids,
-            "connected_sensitivity_test_count": 13,
+            "connected_sensitivity_test_count": 25,
             "connected_sensitivity_tests": connected_sensitivity_tests,
+            "outside_scope_reason": "OUTSIDE_A22_TARGET_SCOPE: A22 P2 is limited to risk/funding and entry/exit time/threshold B items for S6, S1, S2, S3, S5, S7, S8, and S9; remaining parameters stay FILE_ONLY without changing their current values.",
+            "file_only_reason_source": "Item-specific A22 P2 dispositions for in-scope B items; OUTSIDE_A22_TARGET_SCOPE for values outside that target.",
             "sensitivity_test_mappings": [
                 {"parameter": "S6.s6_take_profit_activation_multiple", "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_take_profit_activation_multiple_delays_trailing_activation", "expected_direction": "higher multiple delays trailing activation"},
                 {"parameter": "S6.s6_trailing_retain_ratio", "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_trailing_retain_ratio_triggers_close_at_a_smaller_pullback", "expected_direction": "higher retain ratio closes after a smaller pullback"},
@@ -377,8 +389,20 @@ def main() -> None:
                 {"parameter": "S5.s5_trailing_scale_full", "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_full_trailing_scale_increases_required_reversal", "expected_direction": "higher full trailing scale increases required reversal"},
                 {"parameter": "S5.s5_trailing_scale_reduced", "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_reduced_trailing_scale_increases_required_reversal", "expected_direction": "higher reduced trailing scale increases required reversal"},
                 {"parameter": "S5.s5_option_close_min_open_ticks", "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_option_close_min_open_ticks_delays_option_close", "expected_direction": "higher minimum open ticks delays second-leg option close"},
+            {"parameter": "S7.PER_LEG_STOP_MULTIPLE", "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_per_leg_stop_multiple_triggers_stop_at_higher_mark", "expected_direction": "higher stop multiple raises stop trigger price and causes earlier stop"},
+            {"parameter": "S7.PER_LEG_TRAILING_ACTIVATION_MULTIPLE", "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_trailing_activation_multiple_delays_trailing_arm", "expected_direction": "higher multiple delays trailing activation"},
+            {"parameter": "S7.s7_call_followup_timeout_minutes", "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_call_followup_timeout_minutes_delays_timeout", "expected_direction": "higher timeout delays CALL follow-up timeout"},
+            {"parameter": "S7.s7_entry_cutoff_time", "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_entry_cutoff_time_delays_lifecycle_cutoff", "expected_direction": "later cutoff delays lifecycle entry cutoff"},
+            {"parameter": "S7.s7_entry_cutoff_time_second", "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_entry_cutoff_time_second_alias_delays_followup_entry", "expected_direction": "later canonical cutoff delays sequential CALL follow-up entry"},
+            {"parameter": "S7.s7_expiry_close_time", "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_expiry_close_time_delays_expiry_close", "expected_direction": "later HHMM value delays expiry close"},
+            {"parameter": "S7.s7_volatility_entry_multiplier", "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_volatility_entry_multiplier_reduces_entry_admission", "expected_direction": "higher volatility multiplier reduces entry admission"},
+            {"parameter": "S7.TRAILING_DRAWDOWN__manifest", "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_manifest_trailing_drawdown_delays_trailing_exit", "expected_direction": "higher manifest trailing drawdown delays per-leg trailing exit; code default 0.10 remains distinct"},
+            {"parameter": "S8.s8_per_leg_stop_ratio", "test": "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_per_leg_stop_ratio_triggers_stop_at_higher_mark", "expected_direction": "higher stop ratio raises the stop trigger mark and causes earlier stop"},
+            {"parameter": "S8.s8_trailing_activation_multiple", "test": "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_trailing_activation_multiple_delays_trailing_arm", "expected_direction": "higher activation multiple delays trailing arm"},
+            {"parameter": "S8.s8_retry_limit", "test": "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_retry_limit_allows_one_more_retry", "expected_direction": "higher retry limit permits one additional retry before blocking"},
+            {"parameter": "S8.s8_retry_confirmation_timeout", "test": "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_retry_confirmation_timeout_delays_retry_eligibility", "expected_direction": "higher confirmation timeout delays retry eligibility"},
             ],
-             "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. S2 volume Z-score, S3 normal/stop cooldowns, and seven S5 existing-position exit controls are manifest-injected from USER_PARAMETERS at unchanged defaults. Four S5 entry-only controls remain FILE_ONLY while CURRENT_EXECUTION_POLICY_APPROVED is false; no entry policy or operating value was changed. Sync group counts are reported separately."
+             "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. Connected items: S6 two pre-existing values plus canonical insurance quantity, S2 volume Z-score, S3 two cooldowns, seven S5 existing-position exit controls, seven S7 parameters, and four S8 stop/trailing/retry controls. FILE_ONLY items within the A22 target scope retain item-specific reasons in the A22 disposition report; all other FILE_ONLY items are OUTSIDE_A22_TARGET_SCOPE. Four S5 entry-only controls remain FILE_ONLY while CURRENT_EXECUTION_POLICY_APPROVED is false. No operating value or entry policy was changed; sync-group counts are separate from parameter counts."
         },
         "parameter_injection_audit": audit,
         "safety": {"live": False, "real_vts": False, "orders": False, "authentication": False, "scheduler": False, "strategy_activation_controls": False, "panic_controls": False},

@@ -56,11 +56,17 @@ class Track8MacroRegimeMonthlyStrangle:
     MACRO_HEDGE_MARGIN_LIMIT = Decimal("0.85")
     EXPIRY_HOLD_DTE_CUTOFF = Decimal("4")
     MACRO_HEDGE_SCALE_MULTIPLIER = Decimal("1.5")
+    s8_per_leg_stop_ratio = Decimal("0.50")
+    s8_trailing_activation_multiple = Decimal("2.0")
+    s8_retry_limit = 3
+    s8_retry_confirmation_timeout = 600
     CONFIGURABLE_PARAMETERS = (
         "DTE_ENTRY", "MIN_BUDGET", "BASE_CALL_QTY", "HIGH_VOL_PUT_QTY_MULTIPLIER",
         "NORMAL_PUT_QTY_MULTIPLIER", "TAKE_PROFIT_RETAIN_RATIO",
         "MACRO_HEDGE_MARGIN_LIMIT", "EXPIRY_HOLD_DTE_CUTOFF",
         "MACRO_HEDGE_SCALE_MULTIPLIER",
+        "s8_per_leg_stop_ratio", "s8_trailing_activation_multiple",
+        "s8_retry_limit", "s8_retry_confirmation_timeout",
     )
 
     def __init__(
@@ -202,9 +208,9 @@ class Track8MacroRegimeMonthlyStrangle:
             else:
                 self.state = replace(self.state, put_peak_mark=high)
             reason = None
-            if mark <= entry_fill * Decimal("0.50"):
+            if mark <= entry_fill * self.s8_per_leg_stop_ratio:
                 reason = f"{option_type}_LEG_50PCT_ENTRY_FILL_STOP"
-            elif high >= entry_fill * Decimal("2.0") and mark <= high * Decimal("0.90"):
+            elif high >= entry_fill * self.s8_trailing_activation_multiple and mark <= high * Decimal("0.90"):
                 reason = f"{option_type}_LEG_2X_ARMED_10PCT_DRAWDOWN"
             if reason:
                 self._exit_pending = True
@@ -525,15 +531,15 @@ class Track8MacroRegimeMonthlyStrangle:
             retry_count = self.state.call_retry_count if leg_id == "call" else self.state.put_retry_count
             if not window_open:
                 reason = "TRACK8_RETRY_WINDOW_CLOSED_OR_UNVERIFIED"
-            elif retry_count >= 3:
+            elif retry_count >= self.s8_retry_limit:
                 reason = f"TRACK8_{leg_id.upper()}_RETRY_LIMIT_REACHED"
-            elif observed_at < submitted_at + timedelta(seconds=600):
+            elif observed_at < submitted_at + timedelta(seconds=self.s8_retry_confirmation_timeout):
                 reason = "TRACK8_TIMEOUT_BEFORE_10M_CONFIRMATION"
             else:
                 self.state = replace(
                     self.state, entry_stage="RETRY_WAIT",
                     retry_window_started_at=window_started_at,
-                    retry_due_at=submitted_at + timedelta(seconds=600),
+                    retry_due_at=submitted_at + timedelta(seconds=self.s8_retry_confirmation_timeout),
                     retry_leg=leg_id, entry_block_reason=None,
                 )
                 return

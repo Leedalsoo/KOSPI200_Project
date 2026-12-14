@@ -19664,18 +19664,18 @@ items:
 - id: S7-PER-LEG-STOP-MULTIPLE
   strategy: S7
   description_ko: S7 개별 옵션 손절 가격 배수
-  current_value: Decimal('0.50')
+  current_value: '0.50'
   unit: 배수
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track7_volatility_skew_weekly_insurance.py
-  source_key: PER_LEG_STOP_MULTIPLE
-  location: core/strategy/track7_volatility_skew_weekly_insurance.py:67 HARDCODED
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track7_volatility_skew_weekly_insurance.parameters.PER_LEG_STOP_MULTIPLE
+  location: config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.PER_LEG_STOP_MULTIPLE
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: Decimal('0.50')
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -19686,18 +19686,18 @@ items:
 - id: S7-PER-LEG-TRAILING-ACTIVATION-MULTIPLE
   strategy: S7
   description_ko: S7 개별 옵션 이익보호 시작 배수
-  current_value: Decimal('2.0')
+  current_value: '2.0'
   unit: 배수
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track7_volatility_skew_weekly_insurance.py
-  source_key: PER_LEG_TRAILING_ACTIVATION_MULTIPLE
-  location: core/strategy/track7_volatility_skew_weekly_insurance.py:68 HARDCODED
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track7_volatility_skew_weekly_insurance.parameters.PER_LEG_TRAILING_ACTIVATION_MULTIPLE
+  location: config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.PER_LEG_TRAILING_ACTIVATION_MULTIPLE
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: Decimal('2.0')
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20789,15 +20789,15 @@ items:
   current_value: '10'
   unit: 분
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track7_volatility_skew_weekly_insurance.py
-  source_key: s7_call_followup_timeout_minutes
-  location: core/strategy/track7_volatility_skew_weekly_insurance.py:325 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track7_volatility_skew_weekly_insurance.parameters.s7_call_followup_timeout_minutes
+  location: config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.s7_call_followup_timeout_minutes
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '10'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20811,15 +20811,15 @@ items:
   current_value: '15:00:00'
   unit: KST
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track7_volatility_skew_weekly_insurance.py
-  source_key: s7_entry_cutoff_time
-  location: core/strategy/track7_volatility_skew_weekly_insurance.py:321 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track7_volatility_skew_weekly_insurance.parameters.s7_entry_cutoff_time
+  location: config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.s7_entry_cutoff_time
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '15:00:00'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20833,15 +20833,15 @@ items:
   current_value: '15:00:00'
   unit: KST
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track7_volatility_skew_weekly_insurance.py
-  source_key: s7_entry_cutoff_time_second
-  location: core/strategy/track7_volatility_skew_weekly_insurance.py:351 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track7_volatility_skew_weekly_insurance.parameters.s7_entry_cutoff_time
+  location: config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.s7_entry_cutoff_time
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Alias of the canonical manifest entry cutoff; direction test verifies delayed sequential CALL follow-up entry.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '15:00:00'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20855,15 +20855,15 @@ items:
   current_value: '1510'
   unit: HHMM
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track7_volatility_skew_weekly_insurance.py
-  source_key: s7_expiry_close_time
-  location: core/strategy/track7_volatility_skew_weekly_insurance.py:386 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track7_volatility_skew_weekly_insurance.parameters.s7_expiry_close_time
+  location: config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.s7_expiry_close_time
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '1510'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20874,18 +20874,18 @@ items:
 - id: S7-VOLATILITY-ENTRY-MULTIPLIER
   strategy: S7
   description_ko: 주간 보험 진입 변동성 배수
-  current_value: Decimal('1.3')
+  current_value: '1.3'
   unit: 배수
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track7_volatility_skew_weekly_insurance.py
-  source_key: s7_volatility_entry_multiplier
-  location: core/strategy/track7_volatility_skew_weekly_insurance.py:414 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track7_volatility_skew_weekly_insurance.parameters.s7_volatility_entry_multiplier
+  location: config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.s7_volatility_entry_multiplier
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: Decimal('1.3')
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20896,18 +20896,18 @@ items:
 - id: S8-PER-LEG-STOP-RATIO
   strategy: S8
   description_ko: 개별 옵션 손절 비율
-  current_value: Decimal('0.50')
+  current_value: '0.50'
   unit: 비율
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track8_macro_regime_monthly_strangle.py
-  source_key: s8_per_leg_stop_ratio
-  location: core/strategy/track8_macro_regime_monthly_strangle.py:205 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track8_macro_regime_monthly_strangle.parameters.s8_per_leg_stop_ratio
+  location: config/strategies/strategy-manifest.v1.json:strategies.track8_macro_regime_monthly_strangle.parameters.s8_per_leg_stop_ratio
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: Decimal('0.50')
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20918,18 +20918,18 @@ items:
 - id: S8-TRAILING-ACTIVATION-MULTIPLE
   strategy: S8
   description_ko: 개별 옵션 이익 보호 시작 배수
-  current_value: Decimal('2.0')
+  current_value: '2.0'
   unit: 배수
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track8_macro_regime_monthly_strangle.py
-  source_key: s8_trailing_activation_multiple
-  location: core/strategy/track8_macro_regime_monthly_strangle.py:207 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track8_macro_regime_monthly_strangle.parameters.s8_trailing_activation_multiple
+  location: config/strategies/strategy-manifest.v1.json:strategies.track8_macro_regime_monthly_strangle.parameters.s8_trailing_activation_multiple
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: Decimal('2.0')
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20943,15 +20943,15 @@ items:
   current_value: '3'
   unit: 회
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track8_macro_regime_monthly_strangle.py
-  source_key: s8_retry_limit
-  location: core/strategy/track8_macro_regime_monthly_strangle.py:528 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track8_macro_regime_monthly_strangle.parameters.s8_retry_limit
+  location: config/strategies/strategy-manifest.v1.json:strategies.track8_macro_regime_monthly_strangle.parameters.s8_retry_limit
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '3'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20965,15 +20965,15 @@ items:
   current_value: '600'
   unit: 초
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track8_macro_regime_monthly_strangle.py
-  source_key: s8_retry_confirmation_timeout
-  location: core/strategy/track8_macro_regime_monthly_strangle.py:530 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track8_macro_regime_monthly_strangle.parameters.s8_retry_confirmation_timeout
+  location: config/strategies/strategy-manifest.v1.json:strategies.track8_macro_regime_monthly_strangle.parameters.s8_retry_confirmation_timeout
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '600'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION

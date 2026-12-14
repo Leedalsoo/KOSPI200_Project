@@ -162,7 +162,7 @@ def test_user_parameters_modal_render_contract_and_no_safety_controls() -> None:
     assert "Sensitivity: " in js
     assert "decision_cards_total" in js and "decision_cards_pending" in js and "open_mismatches" in js
     assert "Cards 25" in html and "3 unresolved mismatches" in html
-    assert "CONNECTED 3" in html and "FILE_ONLY 217" in html
+    assert "CONNECTED 25" in html and "FILE_ONLY 195" in html
     assert all(not any(token in str(attrs).lower() for token in ("live", "real_vts", "scheduler", "auth", "entry_enabled", "exit_enabled")) for attrs in parser.dialog_inputs)
     assert 'id="btn-panic-halt"' in html and 'disabled aria-disabled="true"' in html
     app_js = (PROJECT_ROOT / "interfaces" / "control_tower" / "web" / "app.js").read_text(encoding="utf-8")

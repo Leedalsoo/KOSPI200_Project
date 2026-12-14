@@ -60,14 +60,14 @@ def test_registry_document_and_evidence_paths_are_consistent() -> None:
     assert "item.synthetic_stage2" in (ROOT / "interfaces/control_tower/web/app.js").read_text(encoding="utf-8")
     connectivity = registry["parameter_connectivity"]
     assert connectivity["parameter_count"] == 220
-    assert connectivity["CONNECTED"] == 13
-    assert connectivity["FILE_ONLY"] == 207
+    assert connectivity["CONNECTED"] == 25
+    assert connectivity["FILE_ONLY"] == 195
     assert connectivity["LOCAL_ONLY"] == 0
-    assert connectivity["connected_sensitivity_test_count"] == 13
-    assert len(connectivity["connected_parameter_ids"]) == 13
-    assert len(connectivity["sensitivity_test_mappings"]) == 13
+    assert connectivity["connected_sensitivity_test_count"] == 25
+    assert len(connectivity["connected_parameter_ids"]) == 25
+    assert len(connectivity["sensitivity_test_mappings"]) == 25
     assert all((ROOT / path.split("::", 1)[0]).is_file() for path in connectivity["connected_sensitivity_tests"])
-    assert "CONNECTED 13 / FILE_ONLY 207" in document
+    assert "CONNECTED 25 / FILE_ONLY 195" in document
     assert "A21 R1 structure baseline: A 2 / B 81 / C 0" in document
     assert "25 unique / 1 applied / 21 pending / 3 unresolved mismatches" in document
 

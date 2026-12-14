@@ -2,10 +2,10 @@
 
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
 
-- Registry HEAD: `ab7552a0b3a22397a1e9f789972140930144f63d`
-- Working HEAD: `ab7552a0b3a22397a1e9f789972140930144f63d`
+- Registry HEAD: `80ca4380287b73661d9cb5deb269c66d1f348284`
+- Working HEAD: `80ca4380287b73661d9cb5deb269c66d1f348284`
 - HEAD relation: **MATCH**
-- Generated UTC: 2026-12-14T08:19:04.934441+00:00
+- Generated UTC: 2026-12-14T13:42:31.357371+00:00
 
 ## Strategy validation evidence
 
@@ -54,17 +54,17 @@
 - Independent review: DEFERRED_BY_USER
 - Account capital: None / new entries: 0
 - Operational risk values: null_fail_closed / operational config mutated: False
-- Clean-checkout pytest: 2208 passed / 0 failed / 5 skipped
-- Pytest HEAD: `c1ee20c150a9fd12df1c970274dbdf2669f25224`; environment: fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies
+- Clean-checkout pytest: 2220 passed / 0 failed / 5 skipped
+- Pytest HEAD: `80ca4380287b73661d9cb5deb269c66d1f348284`; environment: fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies
 - Fixtures: 103/103 copied; absent=0; SHA mismatch=0
 - Skip audit: [reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md](../reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md)
 - Shared natural-signal runtime: PLUMBING_ONLY (0/8); market-day soak=BLOCKED_DATA_INSUFFICIENT
 - U7 analysis: [report](../reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md)
 - A22 P2 parameter connectivity: [report](../reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md)
-- A21 R1 structure baseline: A 2 / B 81 / C 0; A22 P2 B items: 12 CONNECTED / 69 FILE_ONLY: [item dispositions](../reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md)
-- A22 sensitivity tests: 13 passed: [report](../reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md)
+- A21 R1 structure baseline: A 2 / B 81 / C 0; A22 P2 B items: 23 CONNECTED / 58 FILE_ONLY: [item dispositions](../reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md)
+- A22 sensitivity tests: 25 passed: [report](../reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md)
 - User decision cards: 25 unique / 1 applied / 21 pending / 3 unresolved mismatches: [decision cards](../docs/USER_DECISION_CARDS_20261212.md)
-- USER_PARAMETERS: CONNECTED 13 / FILE_ONLY 207 / LOCAL_ONLY 0 (total 220)
+- USER_PARAMETERS: CONNECTED 25 / FILE_ONLY 195 / LOCAL_ONLY 0 (total 220)
 - Registry SHA-256: SIDECAR
 
 ## Fixed safety boundary

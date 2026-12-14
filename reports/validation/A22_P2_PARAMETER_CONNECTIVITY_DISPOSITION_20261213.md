@@ -10,8 +10,8 @@ No parameter is promoted without a passing direction-of-change sensitivity test.
 | S2 | 1 | 2 | 0 | s2_volume_zscore_max is USER_PARAMETERS-synchronized through the manifest at unchanged 3.0; higher threshold 4.0 in a test reduces admission at Z=3.5. U16 retry count/deadline remain FILE_ONLY because U16RepairInput/virtual bridge has no USER_PARAMETERS injection path. |
 | S3 | 2 | 23 | 0 | s3_cooldown_normal_exit and s3_cooldown_stop_exit are CONNECTED through manifest injection and direction tests. The other 23 S3 B values remain FILE_ONLY because they share entry/exit/trailing branches; OM-03 remains OPEN_MISMATCH. |
 | S5 | 7 | 4 | 0 | Seven existing-position exit parameters are manifest-injected at unchanged defaults with direction tests; four entry-only values remain FILE_ONLY while CURRENT_EXECUTION_POLICY_APPROVED is false. The entry-contract 2 vs manifest 1 mismatch remains unchanged. |
-| S7 | 0 | 7 | 0 | Two entry cutoffs and HHMM/string time formats coexist; trailing mismatch remains open. Unified regression is required before injection. |
-| S8 | 0 | 4 | 0 | Stop/trailing values and retry timeout/count are coupled to exit/order lifecycle; parameter-level direction tests are absent. |
+| S7 | 7 | 0 | 0 | All seven B items are manifest-injected with unchanged defaults and direction tests. The separate trailing-drawdown code default 0.10 vs manifest 0.20 remains OPEN_MISMATCH; a sensitivity test verifies the manifest path without merging values. |
+| S8 | 4 | 0 | 0 | Four B parameters (per-leg stop ratio, trailing activation multiple, retry count, retry confirmation timeout) are manifest-injected at unchanged defaults; each has a direction test. Existing S8 lifecycle/partial-fill/retry regressions pass. |
 | S4 | 0 | 9 | 0 | Not in the prescribed A22 strategy order; isolated synthetic scope retained. |
 
 ## A22 strategy-order disposition
@@ -23,13 +23,13 @@ No parameter is promoted without a passing direction-of-change sensitivity test.
 | S2 | 1 | 2 | 0 | s2_volume_zscore_max CONNECTED with test_s2_higher_volume_zscore_threshold_reduces_entry_admission; U16 retry count/deadline FILE_ONLY because the USER_PARAMETERS values are not passed into U16RepairInput or the virtual bridge. |
 | S3 | 2 | 23 | 0 | Two cooldown values CONNECTED with direction tests; remaining 23 values are FILE_ONLY due shared entry/exit/trailing branches; OM-03 remains OPEN_MISMATCH. |
 | S5 | 7 | 4 | 0 | Seven existing-position exit parameters CONNECTED with direction tests; four entry-only values remain FILE_ONLY because evaluate_gap returns before candidate evaluation while CURRENT_EXECUTION_POLICY_APPROVED is false. Contract-count mismatch remains unchanged. |
-| S7 | 0 | 7 | 0 | Entry cutoffs use multiple time formats and trailing mismatch remains open; no unified direction tests. |
-| S8 | 0 | 4 | 0 | Stop/trailing and retry settings are coupled to exit/order lifecycle; no parameter-direction tests. |
+| S7 | 7 | 0 | 0 | Seven B parameters CONNECTED with direction tests; the separate 0.10 code fallback / 0.20 manifest drawdown mismatch remains open. The two entry-cutoff USER_PARAMETERS keys share one canonical manifest cutoff. |
+| S8 | 4 | 0 | 0 | Four B parameters (per-leg stop ratio, trailing activation multiple, retry count, retry confirmation timeout) are manifest-injected at unchanged defaults; each has a direction test. Existing S8 lifecycle/partial-fill/retry regressions pass. |
 | S9 | 0 | 0 | 0 | No A22 B item in the A21 83-item audit; the 15:00 user decision remains aligned. |
 | Common execution | 0 | 20 | 0 | Session and market-sensor constants are shared across callers; individual injection would split common policy. |
 | S4 (outside requested sequence) | 0 | 9 | 0 | Isolated synthetic-only strategy; A22 did not expand its validation scope. |
 
-The 81 B items comprise S6 2 + S2 3 + S3 25 + S5 11 + S7 7 + S8 4 + common execution 20 + S4 9. S1/S9 have no B item. Twelve of the 81 B items are now CONNECTED after unchanged-default equivalence and passing direction tests: S2.s2_volume_zscore_max, S3.s3_cooldown_normal_exit, S3.s3_cooldown_stop_exit, and seven S5 existing-position exit parameters. The remaining 69 B items are FILE_ONLY with item-specific reasons. The two pre-existing CONNECTED S6 parameters and the canonical lowercase S6.insurance_qty connection are additional to these 81. The A21 audit item S6.INSURANCE_QTY is the uppercase legacy alias and remains FILE_ONLY/read-only; its duplicate engine default now references the canonical strategy constant. The separate candidate-only suppression time remains FILE_ONLY because it is not used by the active standard registry.
+The 81 B items comprise S6 2 + S2 3 + S3 25 + S5 11 + S7 7 + S8 4 + common execution 20 + S4 9. S1/S9 have no B item. Twenty-three of the 81 B items are now CONNECTED after unchanged-default equivalence and passing direction tests: S2 1, S3 2, S5 7, S7 7, and S8 4. The remaining 58 B items are FILE_ONLY with item-specific reasons. The two pre-existing CONNECTED S6 parameters and the canonical lowercase S6.insurance_qty connection are additional to these 81. The A21 audit item S6.INSURANCE_QTY is the uppercase legacy alias and remains FILE_ONLY/read-only; its duplicate engine default now references the canonical strategy constant. The separate candidate-only suppression time remains FILE_ONLY because it is not used by the active standard registry.
 
 ## S2 volume Z-score connection evidence
 
@@ -51,7 +51,7 @@ The 81 B items comprise S6 2 + S2 3 + S3 25 + S5 11 + S7 7 + S8 4 + common execu
 
 ## Individual dispositions for all 81 B items
 
-Each row preserves the concrete reason and code location from the A21 structural audit. The two existing A21 S6 CONNECTED parameters and canonical lowercase S6.insurance_qty remain CONNECTED. Of the 81 structural B audit items, S2.s2_volume_zscore_max, the two S3 cooldown values, and seven S5 exit parameters are CONNECTED; the remaining 69 have item-specific FILE_ONLY reasons (including the uppercase S6 legacy alias).
+Each row preserves the concrete reason and code location from the A21 structural audit. The two existing A21 S6 CONNECTED parameters and canonical lowercase S6.insurance_qty remain CONNECTED. Of the 81 structural B audit items, S2.s2_volume_zscore_max, the two S3 cooldown values, seven S5 exit parameters, seven S7 parameters, and four S8 stop/trailing/retry parameters are CONNECTED; the remaining 58 have item-specific FILE_ONLY reasons (including the uppercase S6 legacy alias).
 
 | Strategy | Parameter | Current value | Code location | Specific reason |
 |---|---|---:|---|---|
@@ -125,17 +125,17 @@ Each row preserves the concrete reason and code location from the A21 structural
 | S5 | `s5_trailing_target_floor` | 현재값: 0.3 | `location: config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.s5_trailing_target_floor` | CONNECTED: manifest-injected; higher target floor raises trailing activation threshold and delays activation. |
 | S6 | `INSURANCE_QTY` | 현재값: 1 | `위치: core/strategy/track6_daily_tail_insurance.py:89 HARDCODED; core/strategy/engine/s6_engine.py:19 HARDCODED` | S6 보험 계약 수다. 전략 모듈과 core/strategy/engine/s6_engine.py에 기본값이 중복되어 한쪽만 연결하면 수량 산정이 달라질 수 있다. 두 경로를 canonical 설정으로 통합하고 수량 산출 회귀가 필요하다. |
 | S6 | `take_profit_suppression_time` | 현재값: '15:12:00' | `위치: core/strategy/engine/s6_rules.py:20 HARDCODED_LITERAL` | S6 이익보호 억제 시각이다. S6Rules/S6CandidatePlugin 경로에서만 쓰이고 active standard registry에는 연결되지 않는다. 후보 플러그인 적용 범위와 시각 경계 회귀를 확인하기 전에는 FILE_ONLY로 둔다. |
-| S7 | `PER_LEG_STOP_MULTIPLE` | 현재값: 0.5 | `위치: core/strategy/track7_volatility_skew_weekly_insurance.py:67 HARDCODED` | 옵션 다리별 손절 가격 배수다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다. |
-| S7 | `PER_LEG_TRAILING_ACTIVATION_MULTIPLE` | 현재값: 2 | `위치: core/strategy/track7_volatility_skew_weekly_insurance.py:68 HARDCODED` | 옵션 다리별 이익보호 시작 배수다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다. |
-| S7 | `s7_call_followup_timeout_minutes` | 현재값: 10 | `위치: core/strategy/track7_volatility_skew_weekly_insurance.py:325 HARDCODED_LITERAL` | 풋 체결 후 콜 후속 진입 제한 시간(분)다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다. |
-| S7 | `s7_entry_cutoff_time` | 현재값: '15:00:00' | `위치: core/strategy/track7_volatility_skew_weekly_insurance.py:321 HARDCODED_LITERAL` | S7 신규 진입 마감 시각다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다. |
-| S7 | `s7_entry_cutoff_time_second` | 현재값: '15:00:00' | `위치: core/strategy/track7_volatility_skew_weekly_insurance.py:351 HARDCODED_LITERAL` | S7 후속 진입 경로 마감 시각다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다. |
-| S7 | `s7_expiry_close_time` | 현재값: 1510 | `위치: core/strategy/track7_volatility_skew_weekly_insurance.py:386 HARDCODED_LITERAL` | 만기 청산 시각(HHMM 정수 형식)다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. HHMM 정수 형식과 KST 시각 문자열을 함께 사용하므로 단위 정규화가 필요하다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다. |
-| S7 | `s7_volatility_entry_multiplier` | 현재값: 1.3 | `위치: core/strategy/track7_volatility_skew_weekly_insurance.py:414 HARDCODED_LITERAL` | 변동성 진입 조건 배수다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다. |
-| S8 | `s8_per_leg_stop_ratio` | 현재값: 0.5 | `위치: core/strategy/track8_macro_regime_monthly_strangle.py:205 HARDCODED_LITERAL` | 옵션 다리별 손절 비율다. S8 월물 양매도 전략에서 직접 읽힌다. 손절과 trailing 경계는 포지션 청산 시점을 직접 바꾼다. 표준 registry 주입 후 해당 청산/재시도 회귀를 함께 확인해야 한다. |
-| S8 | `s8_retry_confirmation_timeout` | 현재값: 600 | `위치: core/strategy/track8_macro_regime_monthly_strangle.py:530 HARDCODED_LITERAL` | 재시도 확인 대기 제한 시간(초)다. S8 월물 양매도 전략에서 직접 읽힌다. 재시도 제한 시간과 횟수는 주문 생명주기 상태 전이에 함께 작동한다. 표준 registry 주입 후 해당 청산/재시도 회귀를 함께 확인해야 한다. |
-| S8 | `s8_retry_limit` | 현재값: 3 | `위치: core/strategy/track8_macro_regime_monthly_strangle.py:528 HARDCODED_LITERAL` | 재시도 최대 횟수다. S8 월물 양매도 전략에서 직접 읽힌다. 재시도 제한 시간과 횟수는 주문 생명주기 상태 전이에 함께 작동한다. 표준 registry 주입 후 해당 청산/재시도 회귀를 함께 확인해야 한다. |
-| S8 | `s8_trailing_activation_multiple` | 현재값: 2 | `위치: core/strategy/track8_macro_regime_monthly_strangle.py:207 HARDCODED_LITERAL` | 이익 추적 시작 배수다. S8 월물 양매도 전략에서 직접 읽힌다. 손절과 trailing 경계는 포지션 청산 시점을 직접 바꾼다. 표준 registry 주입 후 해당 청산/재시도 회귀를 함께 확인해야 한다. |
+| S7 | `PER_LEG_STOP_MULTIPLE` | 현재값: 0.5 | `location: config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.PER_LEG_STOP_MULTIPLE` | CONNECTED: manifest-injected; higher stop multiple raises the stop trigger price and causes an earlier stop. |
+| S7 | `PER_LEG_TRAILING_ACTIVATION_MULTIPLE` | 현재값: 2 | `location: config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.PER_LEG_TRAILING_ACTIVATION_MULTIPLE` | CONNECTED: manifest-injected; higher activation multiple delays trailing arm. |
+| S7 | `s7_call_followup_timeout_minutes` | 현재값: 10 | `location: config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.s7_call_followup_timeout_minutes` | CONNECTED: manifest-injected; higher timeout delays CALL follow-up timeout. |
+| S7 | `s7_entry_cutoff_time` | 현재값: '15:00:00' | `location: config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.s7_entry_cutoff_time` | CONNECTED: manifest-injected canonical cutoff; later cutoff delays lifecycle cutoff. |
+| S7 | `s7_entry_cutoff_time_second` | 현재값: '15:00:00' | `location: config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.s7_entry_cutoff_time` | CONNECTED: alias to the same canonical manifest cutoff; later cutoff delays sequential CALL follow-up entry. |
+| S7 | `s7_expiry_close_time` | 현재값: 1510 | `location: config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.s7_expiry_close_time` | CONNECTED: manifest-injected; later HHMM value delays expiry close. |
+| S7 | `s7_volatility_entry_multiplier` | 현재값: 1.3 | `location: config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.s7_volatility_entry_multiplier` | CONNECTED: manifest-injected; higher multiplier reduces entry admission. |
+| S8 | `s8_per_leg_stop_ratio` | 현재값: 0.5 | location: config/strategies/strategy-manifest.v1.json:strategies.track8_macro_regime_monthly_strangle.parameters.s8_per_leg_stop_ratio | CONNECTED: manifest-injected at unchanged 0.50; higher test-only ratio raises the stop trigger mark and causes an earlier stop. Test: tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_per_leg_stop_ratio_triggers_stop_at_higher_mark. |
+| S8 | `s8_retry_confirmation_timeout` | 현재값: 600 | location: config/strategies/strategy-manifest.v1.json:strategies.track8_macro_regime_monthly_strangle.parameters.s8_retry_confirmation_timeout | CONNECTED: manifest-injected at unchanged 600 seconds; higher test-only timeout delays retry eligibility. Test: tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_retry_confirmation_timeout_delays_retry_eligibility. |
+| S8 | `s8_retry_limit` | 현재값: 3 | location: config/strategies/strategy-manifest.v1.json:strategies.track8_macro_regime_monthly_strangle.parameters.s8_retry_limit | CONNECTED: manifest-injected at unchanged 3 retries; higher test-only limit permits one additional retry before blocking. Test: tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_retry_limit_allows_one_more_retry. |
+| S8 | `s8_trailing_activation_multiple` | 현재값: 2 | location: config/strategies/strategy-manifest.v1.json:strategies.track8_macro_regime_monthly_strangle.parameters.s8_trailing_activation_multiple | CONNECTED: manifest-injected at unchanged 2.0; higher test-only multiple delays trailing activation. Test: tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_trailing_activation_multiple_delays_trailing_arm. |
 
 ## Summary
 
@@ -159,3 +159,23 @@ All seven parameters below use the unchanged USER_PARAMETERS baseline and a test
 - `s5_option_close_min_open_ticks`: `test_s5_higher_option_close_min_open_ticks_delays_option_close` ? second-leg option close is delayed.
 
 The four entry-only parameters remain `FILE_ONLY`: `s5_intraday_gap_window`, `s5_minimum_gap_points`, `s5_expected_move_multiplier`, and `s5_maximum_abs_z_score`. The active `evaluate_gap` path returns `TRACK5_CURRENT_EXECUTION_POLICY_UNAPPROVED` before candidate evaluation while `CURRENT_EXECUTION_POLICY_APPROVED` is false.
+
+| S7 | `TRAILING_DRAWDOWN__manifest` | current: 0.20 | `location: config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.TRAILING_DRAWDOWN` | CONNECTED: higher manifest drawdown delays per-leg trailing exit. The separate code fallback 0.10 remains unchanged; OPEN_MISMATCH is retained. |
+
+## S7 direction tests
+
+- `test_s7_higher_per_leg_stop_multiple_triggers_stop_at_higher_mark` ? higher stop multiple triggers at a higher mark.
+- `test_s7_higher_trailing_activation_multiple_delays_trailing_arm` ? higher activation multiple delays trailing arm.
+- `test_s7_higher_call_followup_timeout_minutes_delays_timeout` ? higher timeout delays timeout.
+- `test_s7_higher_entry_cutoff_time_delays_lifecycle_cutoff` ? later cutoff delays lifecycle cutoff.
+- `test_s7_higher_entry_cutoff_time_second_alias_delays_followup_entry` ? the second USER_PARAMETERS key uses the same canonical cutoff and delays follow-up entry.
+- `test_s7_higher_expiry_close_time_delays_expiry_close` ? later HHMM value delays expiry close.
+- `test_s7_higher_volatility_entry_multiplier_reduces_entry_admission` ? higher multiplier reduces admission.
+- `test_s7_higher_manifest_trailing_drawdown_delays_trailing_exit` ? higher manifest drawdown delays exit; code fallback 0.10 is not merged with manifest 0.20.
+
+## S8 direction tests
+
+- `test_s8_higher_per_leg_stop_ratio_triggers_stop_at_higher_mark` ? higher stop ratio raises the stop trigger mark and causes earlier stop.
+- `test_s8_higher_trailing_activation_multiple_delays_trailing_arm` ? higher activation multiple delays trailing arm.
+- `test_s8_higher_retry_limit_allows_one_more_retry` ? higher retry limit permits one additional retry before blocking.
+- `test_s8_higher_retry_confirmation_timeout_delays_retry_eligibility` ? higher confirmation timeout delays retry eligibility.

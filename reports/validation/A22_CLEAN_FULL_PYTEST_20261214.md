@@ -2,41 +2,39 @@
 
 ## Result
 
-- Base HEAD: `c1ee20c150a9fd12df1c970274dbdf2669f25224` (`Project200`).
-- Environment: fresh local clone at recorded HEAD with 60 SHA-verified working-tree overlay files and 103 SHA-verified preserved fixtures.
-- Pytest: **2,208 passed / 0 failed / 5 skipped**.
-- Duration: 656.93 seconds (10:56).
+- Base HEAD: 80ca4380287b73661d9cb5deb269c66d1f348284 (Project200).
+- Environment: fresh local clone at recorded HEAD with 66 SHA-verified working-tree overlay files and 103 SHA-verified preserved fixtures.
+- Pytest: 2,220 passed / 0 failed / 5 skipped.
+- Duration: 422.81 seconds (7:02); exit code 0.
 - Fixture copy: 103/103; absent: 0; SHA mismatch: 0.
-- Exit code: 0.
-- Working-tree overlay SHA-256: `031027833c4eb2c6d8194e47f6b0c706816484b85d05d3fcab0a3c1729c37bc5`.
-- Code overlay SHA-256: `e8fe7a4bcc4ae7c9e912ec49d966fec7269db1a91615e4a550fe52aebeb91009`.
-- Result JSON: `reports/validation/a22_s5_clean_full_pytest/result.json`.
-- JUnit XML: `reports/validation/a22_s5_clean_full_pytest/junit.xml`.
-- Skip audit: `reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md`.
-
-## Environment handling
-
-The run used `D:\Temp` for TEMP/TMP/LOCALAPPDATA and a D:-resident source clone. Six existing evidence files were copied byte-for-byte from the working tree into the source clone to avoid line-ending normalization changing their SHA-256 values. No project source data, fixtures, or user untracked files were deleted.
+- Working-tree overlay SHA-256: 770fe5c4571403335c2a4883144d74db85075deb2918f943e1ffd0e387609038.
+- Code overlay SHA-256: ed9ecb501ed11af42ee8e4821cc392886061ba6c97cbe1d40dcaa5449096eb23.
+- Result JSON: reports/validation/A22_CLEAN_FULL_PYTEST_20261214.json.
+- JUnit XML: reports/validation/A22_CLEAN_FULL_PYTEST_20261214.xml.
+- Skip audit: reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md.
 
 ## Preserved skips
 
-1. `test_validation_only_s2_source_evidence_providers.py:275` ? original read-only KIS source fixture is not mounted.
-2. `test_validation_only_s2_x2_latch_persistence.py:89` ? original KIS source inventory is not mounted.
-3. `test_validation_only_s2_x2_latch_persistence.py:154` ? original KIS source inventory is not mounted.
-4. `test_validation_only_s2_x2_latch_persistence.py:170` ? original KIS source inventory is not mounted.
-5. `test_validation_only_s2_x2_latch_persistence.py:193` ? original KIS source inventory is not mounted.
+1. test_validation_only_s2_source_evidence_providers.py:275 ? original read-only KIS source fixture is not mounted.
+2. test_validation_only_s2_x2_latch_persistence.py:89 ? original KIS source inventory is not mounted.
+3. test_validation_only_s2_x2_latch_persistence.py:154 ? original KIS source inventory is not mounted.
+4. test_validation_only_s2_x2_latch_persistence.py:170 ? original KIS source inventory is not mounted.
+5. test_validation_only_s2_x2_latch_persistence.py:193 ? original KIS source inventory is not mounted.
 
-## S3 and S5 verification
+All five are the existing fixture-availability skips; no new skip reason was introduced.
 
-- S3 strategy regression: 59 passed; S3 direction tests: 2 passed.
-- S5 strategy regression/config/register/sensitivity: 45 passed; S5 direction tests: 7 passed.
-- Control Tower UI/registry contract tests: 10 passed.
-- User-parameter schema/register tests: 24 passed.
-- `scripts/sync_user_parameters.py --dry-run`: `sync diff=0`.
-- `compileall`: PASS.
-- Node syntax check: PASS.
-- `git diff --check`: PASS.
+## A22 verification
 
-Seven S5 existing-position exit parameters are manifest-injected at unchanged defaults. Four S5 entry-only values remain FILE_ONLY because the current strategy entry policy is fail-closed (`CURRENT_EXECUTION_POLICY_APPROVED=False`). The entry-contract quantity conflict (code 2 vs manifest 1) remains unchanged and open for user decision.
+- S7 focused strategy regression: 104 passed; S7 direction tests included in the clean full suite.
+- S8 focused strategy/config/register regression: 121 passed.
+- Control Tower UI/registry contracts: 16 passed.
+- USER_PARAMETERS schema/register checks: 24 passed.
+- scripts/sync_user_parameters.py --dry-run: sync diff=0.
+- compileall, Node syntax checks (app.js, user_parameters.js), and git diff --check: PASS.
+- USER_PARAMETERS connectivity: 25 CONNECTED / 195 FILE_ONLY; P2 structural B items: 23 CONNECTED / 58 FILE_ONLY.
 
-The run verifies synthetic/virtual plumbing only. It does not establish parameter suitability, profitability, broker behavior, or live readiness. Status remains `SYNTHETIC / NOT_READY_FOR_LIVE`.
+## Safety and interpretation
+
+No USER_PARAMETERS operating value was changed. No KIS/KRX API, credentials/tokens, new collection, REAL_VTS, live account, order, scheduler, capital/risk input, source-data mutation, or safety-switch UI action was used.
+
+Connectivity and sensitivity tests establish only that a test-only parameter change moves program behavior in the expected direction. They do not establish parameter suitability or profitability. Synthetic/virtual results are plumbing validation only. Live readiness remains SYNTHETIC / NOT_READY_FOR_LIVE.

@@ -66,7 +66,15 @@ class Track7VolatilitySkewWeeklyInsurance:
     TRAILING_DRAWDOWN = Decimal("0.10")
     PER_LEG_STOP_MULTIPLE = Decimal("0.50")
     PER_LEG_TRAILING_ACTIVATION_MULTIPLE = Decimal("2.0")
-    CONFIGURABLE_PARAMETERS = ("STRIKE_OFFSET", "TRAILING_DRAWDOWN")
+    s7_call_followup_timeout_minutes = 10
+    s7_entry_cutoff_time = "15:00:00"
+    s7_expiry_close_time = 1510
+    s7_volatility_entry_multiplier = Decimal("1.3")
+    CONFIGURABLE_PARAMETERS = (
+        "STRIKE_OFFSET", "TRAILING_DRAWDOWN", "PER_LEG_STOP_MULTIPLE",
+        "PER_LEG_TRAILING_ACTIVATION_MULTIPLE", "s7_call_followup_timeout_minutes",
+        "s7_entry_cutoff_time", "s7_expiry_close_time", "s7_volatility_entry_multiplier",
+    )
 
     def __init__(
         self,
@@ -85,6 +93,30 @@ class Track7VolatilitySkewWeeklyInsurance:
         self._group_expiry: dict[str, str] = {}
         self._legacy_exit_pending = False
         self._exit_pending_expiries: set[str] = set()
+
+    def _entry_cutoff_reached(self, value: datetime) -> bool:
+        return value.strftime("%H:%M:%S") >= self.s7_entry_cutoff_time
+
+    def _call_followup_timeout_reached(self, put_entry_filled_at: datetime | None, now_kst: datetime) -> bool:
+        if put_entry_filled_at is None or put_entry_filled_at.tzinfo is None:
+            return False
+        kst = __import__("zoneinfo").ZoneInfo("Asia/Seoul")
+        return now_kst >= put_entry_filled_at.astimezone(kst) + timedelta(minutes=self.s7_call_followup_timeout_minutes)
+
+    def _expiry_close_reached(self, value: datetime) -> bool:
+        return value.hour * 100 + value.minute >= self.s7_expiry_close_time
+
+    def _volatility_entry_allowed(self, active_vol: Decimal, base_vol: Decimal) -> bool:
+        return base_vol > 0 and active_vol >= base_vol * self.s7_volatility_entry_multiplier
+
+    def _per_leg_stop_reached(self, mark: Decimal, entry_fill: Decimal) -> bool:
+        return mark <= entry_fill * self.PER_LEG_STOP_MULTIPLE
+
+    def _per_leg_trailing_triggered(self, entry_fill: Decimal, peak: Decimal, mark: Decimal) -> bool:
+        return (
+            peak >= entry_fill * self.PER_LEG_TRAILING_ACTIVATION_MULTIPLE
+            and mark <= peak * (Decimal("1") - self.TRAILING_DRAWDOWN)
+        )
 
     @property
     def state(self) -> Track7State:
@@ -318,11 +350,9 @@ class Track7VolatilitySkewWeeklyInsurance:
         if not isinstance(now, datetime) or now.tzinfo is None:
             return None
         kst = now.astimezone(__import__("zoneinfo").ZoneInfo("Asia/Seoul"))
-        if kst.strftime("%H:%M:%S") >= "15:00:00":
+        if self._entry_cutoff_reached(kst):
             reason = "15:00_CUTOFF"
-        elif (state.put_entry_filled_at is not None
-              and state.put_entry_filled_at.tzinfo is not None
-              and kst >= state.put_entry_filled_at.astimezone(__import__("zoneinfo").ZoneInfo("Asia/Seoul")) + timedelta(minutes=10)):
+        elif self._call_followup_timeout_reached(state.put_entry_filled_at, kst):
             reason = "TIMEOUT_10M"
         else:
             return None
@@ -348,14 +378,14 @@ class Track7VolatilitySkewWeeklyInsurance:
             self.state = replace(self.state, entry_stage="BLOCKED_U16", entry_block_reason="TRACK7_PUT_FILL_OR_RUNTIME_TIMESTAMP_UNAVAILABLE")
             return ()
         kst_as_of = as_of.astimezone(__import__("zoneinfo").ZoneInfo("Asia/Seoul"))
-        if kst_as_of.strftime("%H:%M:%S") >= "15:00:00":
+        if self._entry_cutoff_reached(kst_as_of):
             self.state = replace(self.state, entry_stage="BLOCKED_U17", entry_block_reason="TRACK7_CALL_FOLLOWUP_AFTER_1500_CUTOFF_UNRESOLVED")
             return ()
         put_filled_at = self.state.put_entry_filled_at
         if put_filled_at is None or put_filled_at.tzinfo is None:
             self.state = replace(self.state, entry_stage="BLOCKED_U16", entry_block_reason="TRACK7_PUT_FILL_TIMESTAMP_UNAVAILABLE")
             return ()
-        if kst_as_of >= put_filled_at.astimezone(__import__("zoneinfo").ZoneInfo("Asia/Seoul")) + timedelta(minutes=10):
+        if self._call_followup_timeout_reached(put_filled_at, kst_as_of):
             self.state = replace(self.state, entry_stage="BLOCKED_U16", entry_block_reason="TRACK7_CALL_FOLLOWUP_AFTER_PUT_FILL_10M_TIMEOUT")
             return ()
         return (Signal(self.strategy_id, "BUY_WEEKLY_INSURANCE_CALL", 1.0, "SEQUENTIAL_ENTRY_PUT_FILLED",
@@ -383,35 +413,35 @@ class Track7VolatilitySkewWeeklyInsurance:
             kst_as_of = (as_of.astimezone(__import__("zoneinfo").ZoneInfo("Asia/Seoul"))
                          if as_of.tzinfo is not None else as_of)
             if (self.state.expiry == kst_as_of.strftime("%Y%m%d")
-                    and kst_as_of.hour * 100 + kst_as_of.minute >= 1510):
+                    and self._expiry_close_reached(kst_as_of)):
                 return (self._close_signal("WEEKLY_EXACT_EXPIRY_15:10"),)
             put_mark = self._metric(context.analytics, "options.track7_put_mark_price")
             call_mark = self._metric(context.analytics, "options.track7_call_mark_price")
             if isinstance(put_mark, Decimal) and self.state.put_open and self.state.put_entry_fill_price is not None:
                 peak = max(self.state.put_peak_mark, put_mark)
                 self.state = replace(self.state, put_peak_mark=peak)
-                if put_mark <= self.state.put_entry_fill_price * self.PER_LEG_STOP_MULTIPLE:
+                if self._per_leg_stop_reached(put_mark, self.state.put_entry_fill_price):
                     return (self._close_signal("PUT_LEG_50PCT_STOP", option_type="PUT"),)
-                if peak >= self.state.put_entry_fill_price * self.PER_LEG_TRAILING_ACTIVATION_MULTIPLE and put_mark <= peak * (Decimal("1") - self.TRAILING_DRAWDOWN):
+                if self._per_leg_trailing_triggered(self.state.put_entry_fill_price, peak, put_mark):
                     return (self._close_signal("PUT_LEG_2X_ARMED_10PCT_DRAWDOWN", option_type="PUT"),)
             if isinstance(call_mark, Decimal) and self.state.call_open and self.state.call_entry_fill_price is not None:
                 peak = max(self.state.call_peak_mark, call_mark)
                 self.state = replace(self.state, call_peak_mark=peak)
-                if call_mark <= self.state.call_entry_fill_price * self.PER_LEG_STOP_MULTIPLE:
+                if self._per_leg_stop_reached(call_mark, self.state.call_entry_fill_price):
                     return (self._close_signal("CALL_LEG_50PCT_STOP", option_type="CALL"),)
-                if peak >= self.state.call_entry_fill_price * self.PER_LEG_TRAILING_ACTIVATION_MULTIPLE and call_mark <= peak * (Decimal("1") - self.TRAILING_DRAWDOWN):
+                if self._per_leg_trailing_triggered(self.state.call_entry_fill_price, peak, call_mark):
                     return (self._close_signal("CALL_LEG_2X_ARMED_10PCT_DRAWDOWN", option_type="CALL"),)
             return ()
         if not self.runtime_config_verified or not self.risk_limits_available:
             return ()
         # Approved spec: no new entry/retry at or after the group-start day's 15:00 cutoff.
-        if context.analytics.as_of.strftime("%H:%M:%S") >= "15:00:00":
+        if self._entry_cutoff_reached(context.analytics.as_of):
             return ()
         if self._metric(context.analytics, "calendar.is_new_week_start") is not True:
             return ()
         active_vol = self._metric(context.analytics, "volatility.active")
         base_vol = self._metric(context.analytics, "volatility.base")
-        if not isinstance(active_vol, Decimal) or not isinstance(base_vol, Decimal) or base_vol <= 0 or active_vol < base_vol * Decimal("1.3"):
+        if not isinstance(active_vol, Decimal) or not isinstance(base_vol, Decimal) or not self._volatility_entry_allowed(active_vol, base_vol):
             return ()
         contract = self._execution_input(context)
         if contract is None or contract.contract_multiplier <= 0:

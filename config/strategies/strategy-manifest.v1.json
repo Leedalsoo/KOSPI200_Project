@@ -260,7 +260,13 @@
       "parameters": {
         "insurance_qty": 1,
         "STRIKE_OFFSET": "12.5",
-        "TRAILING_DRAWDOWN": "0.20"
+        "TRAILING_DRAWDOWN": "0.20",
+        "PER_LEG_STOP_MULTIPLE": "0.50",
+        "PER_LEG_TRAILING_ACTIVATION_MULTIPLE": "2.0",
+        "s7_call_followup_timeout_minutes": 10,
+        "s7_entry_cutoff_time": "15:00:00",
+        "s7_expiry_close_time": 1510,
+        "s7_volatility_entry_multiplier": "1.3"
       }
     },
     {
@@ -315,7 +321,11 @@
         "TAKE_PROFIT_RETAIN_RATIO": "0.85",
         "MACRO_HEDGE_MARGIN_LIMIT": "0.85",
         "EXPIRY_HOLD_DTE_CUTOFF": "4",
-        "MACRO_HEDGE_SCALE_MULTIPLIER": "1.5"
+        "MACRO_HEDGE_SCALE_MULTIPLIER": "1.5",
+        "s8_per_leg_stop_ratio": "0.50",
+        "s8_trailing_activation_multiple": "2.0",
+        "s8_retry_limit": 3,
+        "s8_retry_confirmation_timeout": 600
       }
     },
     {
