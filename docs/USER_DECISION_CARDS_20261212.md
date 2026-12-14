@@ -1,11 +1,11 @@
 # A21 R3 — 사용자 결정 카드 (2026-12-12)
 
-동작 변경 후보 23건과 mismatch 3건을 정리했다. OM-01(S9 진입 평가 시각)은 2026-12-13 사용자 결정으로 15:00 KST 반영 완료했고, OM-02·OM-03 두 건은 미해결이다. 고유 카드는 24장이며, 나머지 제안은 사용자 결정 전까지 적용하지 않는다.
+동작 변경 후보 23건과 mismatch 3건을 정리했다. OM-01(S9 진입 평가 시각)은 2026-12-13 사용자 결정으로 15:00 KST 반영 완료했고, OM-02·OM-03·OM-04 세 건은 미해결이다. 고유 카드는 25장이며, 나머지 제안은 사용자 결정 전까지 적용하지 않는다.
 
 | 구분 | 건수 |
 |---|---:|
 | 동작 변경 후보 | 23 |
-| OPEN_MISMATCH (미해결) | 2 |
+| OPEN_MISMATCH (unresolved) | 3 |
 | RESOLVED_MISMATCH | 1 |
 | 실제 적용 결정 | 1 |
 | 고유 결정 카드 | 24 |
@@ -21,7 +21,8 @@
 - 결정 내용: 전체 증거금 중 사용할 수 있는 비율
 - 선택에 따른 변화: 현재 0.85 유지 / 0.50으로 낮추면 증거금 여유가 커지고 동시 진입이 줄 수 있다.
 - ChatGPT 추천: 0.50 권고: 초기 단계에서 증거금 사용률을 낮게 제한하는 보수적 기준이다.
-- 현재값: 현재 0.85; 코드 기본 0.50
+- Current values: code/S8 path 0.85; code default and global risk-config baseline 0.50; A17 delegated margin_utilization_cap_ratio decision 0.30.
+- The 0.50 recommendation is based on the code default/global risk-config baseline as a conservative validation reference. A17's 0.30 is a separate delegated documentation decision, not an applied operating value; do not merge the three values.
 - 사용자 입력: `추천대로 / 현재값 유지 / 직접 입력`
 
 ## 3. GLOBAL-03 — 계좌 자본
@@ -157,12 +158,12 @@
 - 현재값: 코드 null; manifest 200,000원
 - 사용자 입력: `추천대로 / 현재값 유지 / 직접 입력`
 
-## 22. S9-01 ? S9 entry evaluation time
+## 22. S9-01 — S9 entry evaluation time
 - Decision: time when S9 evaluates a new entry.
 - Selected value: **15:00 KST confirmed**; manifest aligned with the existing executable policy.
 - Rationale: explicit user decision on 2026-12-13; retain the existing 15:00 execution rule.
 - Current value: code 15:00 / manifest 15:00 (mismatch resolved).
-- User input: `confirmed 15:00` ? applied (time alignment only; no operational activation).
+- User input: `confirmed 15:00` — applied (time alignment only; no operational activation).
 
 ## 23. S9-02 — S9 시초 변동 기준
 - 결정 내용: 시초 가격 움직임이 어느 수준일 때 진입을 허용할지
@@ -185,3 +186,13 @@
 4. 레지스트리 갱신 → 영향 전략 회귀 → 전체 검증 → 변경 이력 기록 → Project200 non-force fast-forward push 순서로 처리한다.
 
 **이번 A21 결정 적용 건수: 1건 (S9 진입 평가 시각 15:00 KST).** 나머지 추천은 승인이나 운영 설정 변경이 아니다.
+## 25. OM-04 — Global margin-utilization source mismatch
+- Decision: the global config file is 0.50, the code default is 0.85, and A17 records 0.30 as a delegated policy value.
+- Effect: leaving paths separate preserves different admission caps; unifying them could change entry allow/deny outcomes.
+- ChatGPT recommendation: do not merge the three values now; 0.30 is documentation-only delegated policy, not operating approval.
+- Current values: `config/risk/option-hedge-risk.v1.json` 0.50 / `core/risk/risk_config.py` 0.85 / A17 delegated policy 0.30.
+- User response: recommended / keep current / enter directly: ___
+## A22 ADDENDUM — 2026-12-13
+
+- OM-04 added: global margin utilization appears as 0.50 in risk config, 0.85 in the code/S8 path, and 0.30 in the separate A17 delegated documentation policy. These values are not merged.
+- Current decision-card inventory: 25 total; 1 applied (card 22), 21 awaiting response, 3 unresolved mismatches (OM-02/03/04).

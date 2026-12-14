@@ -18952,7 +18952,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/engine/s6_engine.py
   source_key: INSURANCE_QTY
-  location: core/strategy/engine/s6_engine.py:19 HARDCODED
+  location: core/strategy/engine/s6_engine.py:19 ALIAS_TO_CANONICAL_DEFAULT
   classification: A
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S6 고정 매트릭스 및 S6 관련 회귀 + 전체 pytest
@@ -19711,15 +19711,15 @@ items:
   current_value: '3.0'
   unit: Z-score
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track2_asymmetric_trap.py
-  source_key: s2_volume_zscore_max
-  location: core/strategy/track2_asymmetric_trap.py:326 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.track2_asymmetric_trap.parameters.s2_volume_zscore_max
+  location: config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.s2_volume_zscore_max
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S2 고정 매트릭스 및 S2 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected USER_PARAMETERS value; baseline 3.0 preserved; direction test added.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: '3.0'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION

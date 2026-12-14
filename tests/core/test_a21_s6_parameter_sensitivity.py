@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
+from contracts.analytics import AnalyticsStatus
 from core.strategy.standard_registry import build_standard_strategy_registry
 from core.strategy.track6_daily_tail_insurance import (
     Track6DailyTailInsurance, Track6ExecutionInput, Track6OptionMark, Track6State,
@@ -105,3 +106,44 @@ def test_s6_standard_registry_reads_existing_parameter_defaults_and_new_rule_val
     assert strategy.insurance_qty == 1
     assert strategy.s6_take_profit_activation_multiple == Decimal("2.0")
     assert strategy.s6_trailing_retain_ratio == Decimal("0.90")
+
+
+def test_s6_higher_insurance_qty_increases_entry_proposal_quantity(tmp_path):
+    as_of = datetime(2026, 12, 12, 10, 0, tzinfo=KST)
+    marks = (
+        _mark(PUT_ID, "PUT", "487.5", "1.00", as_of),
+        _mark(CALL_ID, "CALL", "512.5", "1.00", as_of),
+    )
+    payload = Track6ExecutionInput(
+        strategy_id="track6_daily_tail_insurance", date_str="20261212",
+        time_str="10:00:00", listed_put_strike=Decimal("487.5"),
+        listed_call_strike=Decimal("512.5"), contract_multiplier=Decimal("250000"),
+        listed_put_instrument_id=PUT_ID, listed_call_instrument_id=CALL_ID,
+        expiry="20261212", option_marks=marks,
+    )
+    values = {
+        "price.last": Decimal("500"),
+        "volatility.active": Decimal("30"),
+        "volatility.base": Decimal("20"),
+    }
+    analytics = SimpleNamespace(
+        as_of=as_of,
+        get=lambda key: SimpleNamespace(
+            status=AnalyticsStatus.AVAILABLE, value=values.get(key),
+        ),
+    )
+    context = SimpleNamespace(analytics=analytics, input=SimpleNamespace(payload=payload))
+
+    baseline = _strategy_from_manifest_copy(tmp_path, "insurance_qty", "1")
+    configured = _strategy_from_manifest_copy(tmp_path, "insurance_qty", "2")
+    for strategy in (baseline, configured):
+        strategy.runtime_config_verified = True
+        strategy.risk_limits_available = True
+
+    baseline_signals = baseline.evaluate_buy(context)
+    configured_signals = configured.evaluate_buy(context)
+
+    assert len(baseline_signals) == len(configured_signals) == 1
+    assert baseline_signals[0].execution_proposal.proposed_quantity == 1
+    assert configured_signals[0].execution_proposal.proposed_quantity == 2
+    assert configured_signals[0].execution_proposal.proposed_quantity > baseline_signals[0].execution_proposal.proposed_quantity

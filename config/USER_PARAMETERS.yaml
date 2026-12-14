@@ -630,7 +630,7 @@ S2:
   # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
   # [단위/범위] Z-score / 최소 -1000000000, 최대 1000000000
   # [출처] USER_DELEGATED_QUANT_CONVENTION
-  # [연결] core/strategy/track2_asymmetric_trap.py:s2_volume_zscore_max
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.s2_volume_zscore_max
   s2_volume_zscore_max: 3
   # [의미] 손절 비율.
   # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.

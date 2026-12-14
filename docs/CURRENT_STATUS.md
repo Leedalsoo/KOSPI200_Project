@@ -2,10 +2,10 @@
 
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
 
-- Registry HEAD: `3eb2c826c3ba3160daba3409701d8af90a23ed7e`
-- Working HEAD: `0841f9b85fd0550b593da0aaa23ccb57d46b854b`
-- HEAD relation: **CODE_OVERLAY_VERIFIED**
-- Generated UTC: 2026-12-13T02:00:03.252360+00:00
+- Registry HEAD: `30b64f9a7b634808a7c7f5d827b4502d12258928`
+- Working HEAD: `30b64f9a7b634808a7c7f5d827b4502d12258928`
+- HEAD relation: **MATCH**
+- Generated UTC: 2026-12-14T03:16:12.782215+00:00
 
 ## Strategy validation evidence
 
@@ -41,6 +41,7 @@
 
 - **OM-02 S7 TRAILING_DRAWDOWN** values: 0.20 vs 0.10; PENDING.
 - **OM-03 S3 TIMESTAMP_SOURCE** values: conflicting timestamps; PENDING.
+- **OM-04 GLOBAL/S8 MARGIN_UTILIZATION_CAP** values: 0.50 global config vs 0.85 code/S8 path vs 0.30 A17 delegated documentation policy; PENDING.
 
 ## Resolved by user decision
 
@@ -53,17 +54,17 @@
 - Independent review: DEFERRED_BY_USER
 - Account capital: None / new entries: 0
 - Operational risk values: null_fail_closed / operational config mutated: False
-- Clean-checkout pytest: 2197 passed / 0 failed / 5 skipped
-- Pytest HEAD: `3eb2c826c3ba3160daba3409701d8af90a23ed7e`; environment: fresh local clone at recorded HEAD + SHA-verified A21 working-tree source overlay + SHA-verified preserved fixture copies
+- Clean-checkout pytest: 2199 passed / 0 failed / 5 skipped
+- Pytest HEAD: `30b64f9a7b634808a7c7f5d827b4502d12258928`; environment: fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:
 - Fixtures: 103/103 copied; absent=0; SHA mismatch=0
-- Skip audit: [reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md](../reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md)
+- Skip audit: [reports/validation/a22_s2_clean_full_pytest/skip_audit.md](../reports/validation/a22_s2_clean_full_pytest/skip_audit.md)
 - Shared natural-signal runtime: PLUMBING_ONLY (0/8); market-day soak=BLOCKED_DATA_INSUFFICIENT
 - U7 analysis: [report](../reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md)
-- U4/U5 connectivity: [report](../reports/validation/A21_U5_PARAMETER_CONNECTIVITY_20261212.md)
-- A21 R1 structure classification: A 2 / B 81 / C 0: [item reasons](../reports/validation/A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md)
-- A21 R2 sensitivity tests: 2 passed: [report](../reports/validation/A21_R2_S6_S9_PARAMETER_SENSITIVITY_20261212.md)
-- A21 R3 user decisions: behavior changes 23 / OPEN_MISMATCH 2 / unique cards 24 / applied 1: [decision cards](../docs/USER_DECISION_CARDS_20261212.md)
-- USER_PARAMETERS: CONNECTED 2 / FILE_ONLY 218 / LOCAL_ONLY 0 (total 220)
+- A22 P2 parameter connectivity: [report](../reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md)
+- A21 R1 structure baseline: A 2 / B 81 / C 0; A22 P2 B items: 1 CONNECTED / 80 FILE_ONLY: [item dispositions](../reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md)
+- A22 sensitivity tests: 4 passed: [report](../reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md)
+- User decision cards: 25 unique / 1 applied / 21 pending / 3 unresolved mismatches: [decision cards](../docs/USER_DECISION_CARDS_20261212.md)
+- USER_PARAMETERS: CONNECTED 4 / FILE_ONLY 216 / LOCAL_ONLY 0 (total 220)
 - Registry SHA-256: SIDECAR
 
 ## Fixed safety boundary

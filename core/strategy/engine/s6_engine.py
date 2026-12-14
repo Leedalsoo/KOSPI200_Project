@@ -10,13 +10,13 @@ from contracts.types import MultiLegExecutionPlan
 from core.strategy.contracts import NonExecutionEvent, Signal, SignalKind, StrategyContext
 from core.strategy.multi_leg_plan import build_pair_plan
 from core.strategy.strategy_execution_proposal import StrategyExecutionProposal
-from core.strategy.track6_daily_tail_insurance import Track6ExecutionInput, Track6State
+from core.strategy.track6_daily_tail_insurance import Track6DailyTailInsurance, Track6ExecutionInput, Track6State
 from core.strategy.engine.phase_clock import at_or_after, in_window
 from core.strategy.engine.s6_rules import S6_RULES, S6Rules
 
 STRATEGY_ID = "track6_daily_tail_insurance"
 STRATEGY_VERSION = "1.0"
-INSURANCE_QTY = 1
+INSURANCE_QTY = Track6DailyTailInsurance.INSURANCE_QTY
 
 @dataclass(frozen=True)
 class S6Decision:

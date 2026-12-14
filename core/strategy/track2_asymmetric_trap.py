@@ -40,6 +40,7 @@ class Track2AsymmetricTrap:
     OBI_NEUTRAL_THRESHOLD = Decimal("0.5")
     BASIS_MIN_THRESHOLD = Decimal("0.3")
     POC_DISTANCE_THRESHOLD = Decimal("1.0")
+    s2_volume_zscore_max: float = 3.0
     CONFIGURABLE_PARAMETERS = (
         "ENTRY_QUANTITY", "MAX_DAILY_ENTRIES", "COOLDOWN", "STOP_LOSS_RATIO",
         "LOW_VOL_THRESHOLD_RATIO", "WIDE_SHORT_OFFSET", "WIDE_LONG_OFFSET",
@@ -47,6 +48,7 @@ class Track2AsymmetricTrap:
         "TRAILING_TIER_MID", "TRAILING_TIER_HIGH", "TRAILING_PULLBACK_RATIO", "TRAILING_RETAIN_LOW_PNL",
         "TRAILING_RETAIN_MID_PNL", "TRAILING_RETAIN_HIGH_PNL",
         "OBI_NEUTRAL_THRESHOLD", "BASIS_MIN_THRESHOLD", "POC_DISTANCE_THRESHOLD",
+        "s2_volume_zscore_max",
     )
 
     def __init__(
@@ -73,6 +75,9 @@ class Track2AsymmetricTrap:
         self._short_switched = False
         self._group_pnl_snapshot = None
         self._group_pnl_status = "GROUP_PNL_SNAPSHOT_UNAVAILABLE"
+
+    def _volume_zscore_is_sufficient(self, value: object) -> bool:
+        return float(value) > float(self.s2_volume_zscore_max)
 
     def initialize(self, context: StrategyContext) -> None:
         self.reset()
@@ -323,7 +328,7 @@ class Track2AsymmetricTrap:
             return self.evaluate_trap(tick.price, now)
         if self._last_loss_at is not None and now - self._last_loss_at < self.COOLDOWN:
             return ()
-        if not bool(values["volatility.bbw"]) or float(values["volume.z_score"]) <= 3.0:
+        if not bool(values["volatility.bbw"]) or not self._volume_zscore_is_sufficient(values["volume.z_score"]):
             return ()
         obi = Decimal(str(values["microstructure.obi"]))
         basis = Decimal(str(values["futures.basis"]))

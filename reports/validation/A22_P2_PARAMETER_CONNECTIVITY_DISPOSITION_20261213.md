@@ -1,0 +1,139 @@
+# A22 P2 ? Parameter connectivity disposition (2026-12-13)
+
+No parameter is promoted without a passing direction-of-change sensitivity test. Existing defaults and operating configuration remain unchanged.
+
+## Strategy disposition
+
+| Scope | CONNECTED | FILE_ONLY | BLOCKED | Note |
+|---|---:|---:|---:|---|
+| S6 | 3 | 2 | 0 | Canonical lowercase S6.insurance_qty is now CONNECTED; uppercase legacy alias remains read-only FILE_ONLY; candidate-only suppression time remains FILE_ONLY. |
+| S2 | 1 | 2 | 0 | s2_volume_zscore_max is USER_PARAMETERS-synchronized through the manifest at unchanged 3.0; higher threshold 4.0 in a test reduces admission at Z=3.5. U16 retry count/deadline remain FILE_ONLY because U16RepairInput/virtual bridge has no USER_PARAMETERS injection path. |
+| S3 | 0 | 25 | 0 | Entry, exit, cooldown, and trailing thresholds are co-used in the same branches; OM-03 timestamp/exit mismatch remains open. Parameter-level direction tests are absent. |
+| S5 | 0 | 11 | 0 | Gap-entry filters and trailing-exit values interact; S5 contract-quantity decision card remains pending. Parameter-level direction tests are absent. |
+| S7 | 0 | 7 | 0 | Two entry cutoffs and HHMM/string time formats coexist; trailing mismatch remains open. Unified regression is required before injection. |
+| S8 | 0 | 4 | 0 | Stop/trailing values and retry timeout/count are coupled to exit/order lifecycle; parameter-level direction tests are absent. |
+| S4 | 0 | 9 | 0 | Not in the prescribed A22 strategy order; isolated synthetic scope retained. |
+
+## A22 strategy-order disposition
+
+| Strategy/scope | CONNECTED | FILE_ONLY | BLOCKED | Explanation |
+|---|---:|---:|---:|---|
+| S6 | 3 | 2 | 0 | Two A21 sensitivity-tested values plus canonical S6.insurance_qty are CONNECTED; engine default now references Track6DailyTailInsurance.INSURANCE_QTY; uppercase alias and candidate-only suppression time remain FILE_ONLY. |
+| S1 | 0 | 0 | 0 | No A22 B item in the A21 83-item audit. |
+| S2 | 1 | 2 | 0 | s2_volume_zscore_max CONNECTED with test_s2_higher_volume_zscore_threshold_reduces_entry_admission; U16 retry count/deadline FILE_ONLY because the USER_PARAMETERS values are not passed into U16RepairInput or the virtual bridge. |
+| S3 | 0 | 25 | 0 | Entry/exit/cooldown/trailing thresholds share branches; OM-03 execution-vs-synthetic model mismatch remains open; no parameter-direction tests. |
+| S5 | 0 | 11 | 0 | Gap filters and trailing exits interact; contract-count decision remains pending; no parameter-direction tests. |
+| S7 | 0 | 7 | 0 | Entry cutoffs use multiple time formats and trailing mismatch remains open; no unified direction tests. |
+| S8 | 0 | 4 | 0 | Stop/trailing and retry settings are coupled to exit/order lifecycle; no parameter-direction tests. |
+| S9 | 0 | 0 | 0 | No A22 B item in the A21 83-item audit; the 15:00 user decision remains aligned. |
+| Common execution | 0 | 20 | 0 | Session and market-sensor constants are shared across callers; individual injection would split common policy. |
+| S4 (outside requested sequence) | 0 | 9 | 0 | Isolated synthetic-only strategy; A22 did not expand its validation scope. |
+
+The 81 B items comprise S6 2 + S2 3 + S3 25 + S5 11 + S7 7 + S8 4 + common execution 20 + S4 9. S1/S9 have no B item. One of the 81 B items (S2.s2_volume_zscore_max) is now CONNECTED after unchanged-default equivalence and a passing direction test; 80 B items remain FILE_ONLY with item-specific reasons. The two pre-existing CONNECTED S6 parameters and the canonical lowercase S6.insurance_qty connection are additional to these 81. The A21 audit item S6.INSURANCE_QTY is the uppercase legacy alias and remains FILE_ONLY/read-only; its duplicate engine default now references the canonical strategy constant. The separate candidate-only suppression time remains FILE_ONLY because it is not used by the active standard registry.
+
+## S2 volume Z-score connection evidence
+
+- Source: config/USER_PARAMETERS.yaml:S2.s2_volume_zscore_max = 3.
+- Sync target: config/strategies/strategy-manifest.v1.json:strategies.track2_asymmetric_trap.parameters.s2_volume_zscore_max = 3.0; scripts/sync_user_parameters.py --dry-run reports 73 targets aligned and diff=0.
+- Runtime: Track2AsymmetricTrap.s2_volume_zscore_max is injected by standard_registry._instantiate_strategy through CONFIGURABLE_PARAMETERS.
+- Baseline equivalence: default remains 3.0 and the original admission condition remains strict Z > threshold.
+- Sensitivity: tests/core/test_a22_s2_parameter_sensitivity.py::test_s2_higher_volume_zscore_threshold_reduces_entry_admission; test-only 3.0 to 4.0 causes Z=3.5 to change from admitted to rejected.
+- Focused S2 validation: 31 passed in parameter/config tests; 101 passed / 2 skipped in S2 composition and runtime regressions.
+
+## Individual dispositions for all 81 B items
+
+Each row preserves the concrete reason and code location from the A21 structural audit. The two existing A21 S6 CONNECTED parameters and canonical lowercase S6.insurance_qty remain CONNECTED. Of the 81 structural B audit items, S2.s2_volume_zscore_max is now CONNECTED; the remaining 80 have item-specific FILE_ONLY reasons (including the uppercase S6 legacy alias).
+
+| Strategy | Parameter | Current value | Code location | Specific reason |
+|---|---|---:|---|---|
+| 공통_실행 | `GLOBAL.global_market_return_window` | 현재값: 60 | `위치: core/sensor/market_condition_sensor.py:33 HARDCODED_LITERAL` | 시장 수익률 관측 구간다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.global_market_baseline_window` | 현재값: 240 | `위치: core/sensor/market_condition_sensor.py:33 HARDCODED_LITERAL` | 시장 기준값 비교 구간다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.global_market_minimum_return_window` | 현재값: 10 | `위치: core/sensor/market_condition_sensor.py:34 HARDCODED_LITERAL` | 시장 수익률 판정 최소 관측 구간다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.global_market_circuit_breaker_move` | 현재값: 0.08 | `위치: core/sensor/market_condition_sensor.py:54 HARDCODED_LITERAL` | 시장 급변 차단 변동 폭다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.global_market_crash_move` | 현재값: 0.02 | `위치: core/sensor/market_condition_sensor.py:56 HARDCODED_LITERAL` | 급락 국면 판정 가격 변동 폭다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.global_market_crash_vol_ratio` | 현재값: 2.5 | `위치: core/sensor/market_condition_sensor.py:56 HARDCODED_LITERAL` | 급락 판정 거래량 배수다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.global_market_high_vol_ratio` | 현재값: 1.4 | `위치: core/sensor/market_condition_sensor.py:58 HARDCODED_LITERAL` | 고변동 국면 판정 거래량 배수다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.global_market_flash_move_ratio` | 현재값: 0.005 | `위치: core/sensor/market_condition_sensor.py:89 HARDCODED_LITERAL` | 단기 급변 감지 비율다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.global_market_stress_vol_scale` | 현재값: 2 | `위치: core/sensor/market_condition_sensor.py:93 HARDCODED_LITERAL` | 스트레스 점수 변동성 배율다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.global_market_stress_vol_weight` | 현재값: 0.65 | `위치: core/sensor/market_condition_sensor.py:93 HARDCODED_LITERAL` | 스트레스 점수 변동성 가중치다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.global_market_stress_dd_scale` | 현재값: 0.1 | `위치: core/sensor/market_condition_sensor.py:93 HARDCODED_LITERAL` | 스트레스 점수 낙폭 환산 기준다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.global_market_stress_dd_weight` | 현재값: 0.25 | `위치: core/sensor/market_condition_sensor.py:93 HARDCODED_LITERAL` | 스트레스 점수 낙폭 가중치다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.global_market_stress_flash_weight` | 현재값: 0.1 | `위치: core/sensor/market_condition_sensor.py:93 HARDCODED_LITERAL` | 스트레스 점수 급변 신호 가중치다. 같은 센서의 급락·고변동·스트레스 판정에서 다른 창 길이·임계값·가중치와 함께 쓰인다. 한 값만 분리 주입하면 판정 기준이 섞이므로 센서 설정 묶음과 시장상태 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.OPEN` | 현재값: '09:00:00' | `위치: core/market/session_policy.py:8 HARDCODED` | 정규장 시작 시각다. 공통 세션 상수이며 진입·주문 제한·취소·마감 처리의 여러 호출부가 공유한다. 단일 값만 설정화하면 호출부 간 시각이 어긋날 수 있어 공통 SessionPolicy 주입과 세션/주문 생명주기 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.STABILIZATION_END` | 현재값: '09:05:00' | `위치: core/market/session_policy.py:9 HARDCODED` | 시초 안정화 종료 시각다. 공통 세션 상수이며 진입·주문 제한·취소·마감 처리의 여러 호출부가 공유한다. 단일 값만 설정화하면 호출부 간 시각이 어긋날 수 있어 공통 SessionPolicy 주입과 세션/주문 생명주기 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.ENTRY_WINDOW_END` | 현재값: '09:30:00' | `위치: core/market/session_policy.py:10 HARDCODED` | 일반 신규 진입 종료 시각다. 공통 세션 상수이며 진입·주문 제한·취소·마감 처리의 여러 호출부가 공유한다. 단일 값만 설정화하면 호출부 간 시각이 어긋날 수 있어 공통 SessionPolicy 주입과 세션/주문 생명주기 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.LIMIT_CUTOFF` | 현재값: '15:00:00' | `위치: core/market/session_policy.py:11 HARDCODED` | 지정가 주문 제한 시각다. 공통 세션 상수이며 진입·주문 제한·취소·마감 처리의 여러 호출부가 공유한다. 단일 값만 설정화하면 호출부 간 시각이 어긋날 수 있어 공통 SessionPolicy 주입과 세션/주문 생명주기 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.MARKET_CUTOFF` | 현재값: '15:15:00' | `위치: core/market/session_policy.py:12 HARDCODED` | 시장가 주문 제한 시각다. 공통 세션 상수이며 진입·주문 제한·취소·마감 처리의 여러 호출부가 공유한다. 단일 값만 설정화하면 호출부 간 시각이 어긋날 수 있어 공통 SessionPolicy 주입과 세션/주문 생명주기 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.PENDING_CANCEL_END` | 현재값: '15:20:00' | `위치: core/market/session_policy.py:13 HARDCODED` | 미체결 주문 취소 종료 시각다. 공통 세션 상수이며 진입·주문 제한·취소·마감 처리의 여러 호출부가 공유한다. 단일 값만 설정화하면 호출부 간 시각이 어긋날 수 있어 공통 SessionPolicy 주입과 세션/주문 생명주기 회귀가 필요하다. |
+| 공통_실행 | `GLOBAL.CLOSE` | 현재값: '15:30:00' | `위치: core/market/session_policy.py:14 HARDCODED` | 정규장 종료 시각다. 공통 세션 상수이며 진입·주문 제한·취소·마감 처리의 여러 호출부가 공유한다. 단일 값만 설정화하면 호출부 간 시각이 어긋날 수 있어 공통 SessionPolicy 주입과 세션/주문 생명주기 회귀가 필요하다. |
+| S2 | `s2_u16_additional_retry_limit` | 현재값: 3 | `위치: core/strategy/track2_u16_repair_lifecycle.py:116 HARDCODED_LITERAL` | U16 추가 재시도 최대 횟수다. U16 주문 복구 상태 전이와 재시도/만료 계산에 직접 연결된다. 설정 주입 시 재시도 소진·복구 종료 시점이 달라질 수 있어 lifecycle 설정과 fake-clock 회귀가 필요하다. |
+| S2 | `s2_u16_repair_deadline` | 현재값: 120 | `위치: core/strategy/track2_u16_repair_lifecycle.py:161 HARDCODED_LITERAL` | U16 주문 복구 제한 시간(초)다. U16 주문 복구 상태 전이와 재시도/만료 계산에 직접 연결된다. 설정 주입 시 재시도 소진·복구 종료 시점이 달라질 수 있어 lifecycle 설정과 fake-clock 회귀가 필요하다. |
+| S2 | `s2_volume_zscore_max` | Current value: 3 | core/strategy/track2_asymmetric_trap.py:43, 51, 79-80, 331; standard_registry._instantiate_strategy | CONNECTED. USER_PARAMETERS to manifest injection; baseline 3.0 unchanged. Higher threshold 4.0 rejects Z=3.5 in tests/core/test_a22_s2_parameter_sensitivity.py::test_s2_higher_volume_zscore_threshold_reduces_entry_admission. |
+| S3 | `s3_cooldown_normal_exit` | 현재값: 20 | `위치: core/strategy/track3_statistical_arbitrage.py:296 HARDCODED_LITERAL` | 일반 청산 후 재진입 대기 평가 횟수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_cooldown_stop_exit` | 현재값: 40 | `위치: core/strategy/track3_statistical_arbitrage.py:310 HARDCODED_LITERAL` | 손절 후 재진입 대기 평가 횟수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_extreme_move_block_sentinel` | 현재값: 999 | `위치: core/strategy/track3_statistical_arbitrage.py:243 HARDCODED_LITERAL` | 극단 변동 진입 차단 센티널다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_extreme_move_min_profit_multiplier` | 현재값: 3 | `위치: core/strategy/track3_statistical_arbitrage.py:244 HARDCODED_LITERAL` | 극단 변동 구간 최소 이익 배수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_gap_entry_z_floor` | 현재값: 2 | `위치: core/strategy/track3_statistical_arbitrage.py:247 HARDCODED_LITERAL` | 갭 구간 진입 Z-score 하한다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_gap_entry_z_multiplier` | 현재값: 1.1 | `위치: core/strategy/track3_statistical_arbitrage.py:247 HARDCODED_LITERAL` | 갭 구간 진입 Z-score 배수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_gap_min_profit_multiplier` | 현재값: 1.3 | `위치: core/strategy/track3_statistical_arbitrage.py:248 HARDCODED_LITERAL` | 갭 구간 최소 이익 배수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_gap_profit_bypass_krw` | 현재값: 5000 | `위치: core/strategy/track3_statistical_arbitrage.py:323 HARDCODED_LITERAL` | 갭 구간 조기 청산 허용 이익 금액다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_gross_profit_capture_ratio` | 현재값: 0.8 | `위치: core/strategy/track3_statistical_arbitrage.py:268 HARDCODED_LITERAL` | 예상 총이익 중 실현 가능 이익 반영 비율다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_high_vol_entry_z_floor` | 현재값: 2.2 | `위치: core/strategy/track3_statistical_arbitrage.py:239 HARDCODED_LITERAL` | 고변동 구간 진입 Z-score 하한다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_high_vol_entry_z_multiplier` | 현재값: 1.2 | `위치: core/strategy/track3_statistical_arbitrage.py:239 HARDCODED_LITERAL` | 고변동 구간 진입 Z-score 배수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_high_vol_min_profit_multiplier` | 현재값: 1.5 | `위치: core/strategy/track3_statistical_arbitrage.py:240 HARDCODED_LITERAL` | 고변동 구간 최소 이익 배수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_high_vol_profit_bypass_krw` | 현재값: 10000 | `위치: core/strategy/track3_statistical_arbitrage.py:321 HARDCODED_LITERAL` | 고변동 구간 조기 청산 허용 이익 금액다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_minimum_net_exit_krw` | 현재값: -5000 | `위치: core/strategy/track3_statistical_arbitrage.py:320 HARDCODED_LITERAL` | 청산 허용 최소 순손익다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_minimum_spread_history_observations` | 현재값: 10 | `위치: core/analytics/track3.py:22 HARDCODED_LITERAL` | S3 분석 모듈의 최소 표본 수다. 전략 클래스가 아닌 공통 분석 모듈의 기본값이므로 분석기 생성 경로까지 설정을 전달해야 한다. 표본 부족 구간 회귀 없이 연결하면 통계 결과와 진입 판정이 달라질 수 있다. |
+| S3 | `s3_normal_entry_z_floor` | 현재값: 1.5 | `위치: core/strategy/track3_statistical_arbitrage.py:251 HARDCODED_LITERAL` | 일반 구간 진입 Z-score 하한다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_reentry_z_distance_block` | 현재값: 0.8 | `위치: core/strategy/track3_statistical_arbitrage.py:262 HARDCODED_LITERAL` | 재진입 신호 최소 Z-score 거리다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_size_up_quantity` | 현재값: 2 | `위치: core/strategy/track3_statistical_arbitrage.py:253 HARDCODED_LITERAL` | 강한 신호에서 추가하는 계약 수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_size_up_z_threshold` | 현재값: 2.5 | `위치: core/strategy/track3_statistical_arbitrage.py:253 HARDCODED_LITERAL` | 추가 계약 수 허용 Z-score 기준다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_trailing_profit_activation_krw` | 현재값: 30000 | `위치: core/strategy/track3_statistical_arbitrage.py:300 HARDCODED_LITERAL` | 이익 추적 시작 금액다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_trailing_ratio_1_3x_threshold` | 현재값: 1.3 | `위치: core/strategy/track3_statistical_arbitrage.py:302 HARDCODED_LITERAL` | 1.3배 이익 구간 경계다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_trailing_ratio_2x_threshold` | 현재값: 2 | `위치: core/strategy/track3_statistical_arbitrage.py:302 HARDCODED_LITERAL` | 2배 이익 구간 경계다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_trailing_retain_1_3x` | 현재값: 0.88 | `위치: core/strategy/track3_statistical_arbitrage.py:302 HARDCODED_LITERAL` | 1.3배 구간 이익 보존 비율다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_trailing_retain_2x` | 현재값: 0.9 | `위치: core/strategy/track3_statistical_arbitrage.py:302 HARDCODED_LITERAL` | 2배 구간 이익 보존 비율다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_trailing_retain_base` | 현재값: 0.85 | `위치: core/strategy/track3_statistical_arbitrage.py:302 HARDCODED_LITERAL` | 기본 구간 이익 보존 비율다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S4 | `s4_basecamp_high_vol_ratio` | 현재값: 1.3 | `위치: core/strategy/track4_gamma_scalping.py:106 HARDCODED_LITERAL` | 고변동 베이스캠프 선택 비율다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다. |
+| S4 | `s4_basecamp_low_vol_ratio` | 현재값: 0.85 | `위치: core/strategy/track4_gamma_scalping.py:103 HARDCODED_LITERAL` | 저변동 베이스캠프 선택 비율다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다. |
+| S4 | `s4_basecamp_strike_offset` | 현재값: 2.5 | `위치: core/strategy/track4_gamma_scalping.py:105 HARDCODED_LITERAL` | 베이스캠프 옵션 행사가 간격다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다. |
+| S4 | `s4_trailing_profit_activation_krw` | 현재값: 30000 | `위치: core/strategy/track4_gamma_scalping.py:165 HARDCODED_LITERAL` | 이익 추적 시작 금액다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다. |
+| S4 | `s4_trailing_ratio_1_3x_threshold` | 현재값: 1.3 | `위치: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL` | 1.3배 이익 구간 경계다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다. |
+| S4 | `s4_trailing_ratio_2x_threshold` | 현재값: 2 | `위치: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL` | 2배 이익 구간 경계다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다. |
+| S4 | `s4_trailing_retain_1_3x` | 현재값: 0.88 | `위치: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL` | 1.3배 구간 이익 보존 비율다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다. |
+| S4 | `s4_trailing_retain_2x` | 현재값: 0.9 | `위치: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL` | 2배 구간 이익 보존 비율다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다. |
+| S4 | `s4_trailing_retain_base` | 현재값: 0.85 | `위치: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL` | 기본 구간 이익 보존 비율다. S4 gamma-scalping 내부 literal이며 베이스캠프 선택과 trailing 청산 조건이 연동된다. S4는 격리 합성 검증 범위만 허용되므로 shared/default runtime과 분리된 profile 주입 및 S4 합성 회귀가 필요하다. |
+| S5 | `s5_expected_move_multiplier` | 현재값: 1.1 | `위치: core/strategy/track5_gap_divergence.py:147 HARDCODED_LITERAL` | 예상 변동폭 반영 배수다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
+| S5 | `s5_intraday_gap_window` | 현재값: 30 | `위치: core/strategy/track5_gap_divergence.py:144 HARDCODED_LITERAL` | 갭 진입 허용 장중 시간(분)다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
+| S5 | `s5_maximum_abs_z_score` | 현재값: 4 | `위치: core/strategy/track5_gap_divergence.py:151 HARDCODED_LITERAL` | 진입 차단 최대 절대 Z-score다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
+| S5 | `s5_minimum_gap_points` | 현재값: 1 | `위치: core/strategy/track5_gap_divergence.py:147 HARDCODED_LITERAL` | 진입 최소 갭 포인트다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
+| S5 | `s5_option_close_min_open_ticks` | 현재값: 1 | `위치: core/strategy/track5_gap_divergence.py:409 HARDCODED_LITERAL` | 옵션 청산 전 최소 평가 틱 수다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
+| S5 | `s5_profit_ratio_full_scale` | 현재값: 1 | `위치: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL` | 전체 추적 배율 적용 이익 경계다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
+| S5 | `s5_profit_ratio_reduced_scale` | 현재값: 0.3 | `위치: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL` | 축소 추적 배율 적용 이익 경계다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
+| S5 | `s5_trailing_reversal_floor` | 현재값: 0.1 | `위치: core/strategy/track5_gap_divergence.py:393 HARDCODED_LITERAL` | 추적 청산 최소 반전 폭다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
+| S5 | `s5_trailing_scale_full` | 현재값: 0.67 | `위치: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL` | 전체 추적 목표 배율다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
+| S5 | `s5_trailing_scale_reduced` | 현재값: 0.8 | `위치: core/strategy/track5_gap_divergence.py:395 HARDCODED_LITERAL` | 축소 추적 목표 배율다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
+| S5 | `s5_trailing_target_floor` | 현재값: 0.3 | `위치: core/strategy/track5_gap_divergence.py:392 HARDCODED_LITERAL` | 추적 청산 목표 최소 폭다. S5 갭 진입·옵션 청산·이익 추적 계산에 직접 연결되고 일부 값은 같은 분기에서 함께 사용된다. S5 설정 묶음으로 모으고 갭 필터 및 청산 경계 회귀를 함께 추가해야 한다. |
+| S6 | `INSURANCE_QTY` | 현재값: 1 | `위치: core/strategy/track6_daily_tail_insurance.py:89 HARDCODED; core/strategy/engine/s6_engine.py:19 HARDCODED` | S6 보험 계약 수다. 전략 모듈과 core/strategy/engine/s6_engine.py에 기본값이 중복되어 한쪽만 연결하면 수량 산정이 달라질 수 있다. 두 경로를 canonical 설정으로 통합하고 수량 산출 회귀가 필요하다. |
+| S6 | `take_profit_suppression_time` | 현재값: '15:12:00' | `위치: core/strategy/engine/s6_rules.py:20 HARDCODED_LITERAL` | S6 이익보호 억제 시각이다. S6Rules/S6CandidatePlugin 경로에서만 쓰이고 active standard registry에는 연결되지 않는다. 후보 플러그인 적용 범위와 시각 경계 회귀를 확인하기 전에는 FILE_ONLY로 둔다. |
+| S7 | `PER_LEG_STOP_MULTIPLE` | 현재값: 0.5 | `위치: core/strategy/track7_volatility_skew_weekly_insurance.py:67 HARDCODED` | 옵션 다리별 손절 가격 배수다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다. |
+| S7 | `PER_LEG_TRAILING_ACTIVATION_MULTIPLE` | 현재값: 2 | `위치: core/strategy/track7_volatility_skew_weekly_insurance.py:68 HARDCODED` | 옵션 다리별 이익보호 시작 배수다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다. |
+| S7 | `s7_call_followup_timeout_minutes` | 현재값: 10 | `위치: core/strategy/track7_volatility_skew_weekly_insurance.py:325 HARDCODED_LITERAL` | 풋 체결 후 콜 후속 진입 제한 시간(분)다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다. |
+| S7 | `s7_entry_cutoff_time` | 현재값: '15:00:00' | `위치: core/strategy/track7_volatility_skew_weekly_insurance.py:321 HARDCODED_LITERAL` | S7 신규 진입 마감 시각다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다. |
+| S7 | `s7_entry_cutoff_time_second` | 현재값: '15:00:00' | `위치: core/strategy/track7_volatility_skew_weekly_insurance.py:351 HARDCODED_LITERAL` | S7 후속 진입 경로 마감 시각다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다. |
+| S7 | `s7_expiry_close_time` | 현재값: 1510 | `위치: core/strategy/track7_volatility_skew_weekly_insurance.py:386 HARDCODED_LITERAL` | 만기 청산 시각(HHMM 정수 형식)다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. HHMM 정수 형식과 KST 시각 문자열을 함께 사용하므로 단위 정규화가 필요하다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다. |
+| S7 | `s7_volatility_entry_multiplier` | 현재값: 1.3 | `위치: core/strategy/track7_volatility_skew_weekly_insurance.py:414 HARDCODED_LITERAL` | 변동성 진입 조건 배수다. S7 진입·후속 진입·개별 옵션 다리 손절/추적 경로에서 읽힌다. 모든 호출부에 같은 설정을 주입하고 각 경계 회귀를 묶어야 한다. |
+| S8 | `s8_per_leg_stop_ratio` | 현재값: 0.5 | `위치: core/strategy/track8_macro_regime_monthly_strangle.py:205 HARDCODED_LITERAL` | 옵션 다리별 손절 비율다. S8 월물 양매도 전략에서 직접 읽힌다. 손절과 trailing 경계는 포지션 청산 시점을 직접 바꾼다. 표준 registry 주입 후 해당 청산/재시도 회귀를 함께 확인해야 한다. |
+| S8 | `s8_retry_confirmation_timeout` | 현재값: 600 | `위치: core/strategy/track8_macro_regime_monthly_strangle.py:530 HARDCODED_LITERAL` | 재시도 확인 대기 제한 시간(초)다. S8 월물 양매도 전략에서 직접 읽힌다. 재시도 제한 시간과 횟수는 주문 생명주기 상태 전이에 함께 작동한다. 표준 registry 주입 후 해당 청산/재시도 회귀를 함께 확인해야 한다. |
+| S8 | `s8_retry_limit` | 현재값: 3 | `위치: core/strategy/track8_macro_regime_monthly_strangle.py:528 HARDCODED_LITERAL` | 재시도 최대 횟수다. S8 월물 양매도 전략에서 직접 읽힌다. 재시도 제한 시간과 횟수는 주문 생명주기 상태 전이에 함께 작동한다. 표준 registry 주입 후 해당 청산/재시도 회귀를 함께 확인해야 한다. |
+| S8 | `s8_trailing_activation_multiple` | 현재값: 2 | `위치: core/strategy/track8_macro_regime_monthly_strangle.py:207 HARDCODED_LITERAL` | 이익 추적 시작 배수다. S8 월물 양매도 전략에서 직접 읽힌다. 손절과 trailing 경계는 포지션 청산 시점을 직접 바꾼다. 표준 registry 주입 후 해당 청산/재시도 회귀를 함께 확인해야 한다. |
+
+## Summary
+
+- S6: 3 CONNECTED (including canonical S6.insurance_qty) / 2 FILE_ONLY (uppercase legacy alias and candidate-only suppression time).
+- S1: 0 items in the A21 B audit. S9: 0 items in the A21 B audit.
+- S2: 3 FILE_ONLY; S3: 25 FILE_ONLY; S5: 11 FILE_ONLY; S7: 7 FILE_ONLY; S8: 4 FILE_ONLY.
+- S4: 9 FILE_ONLY; common execution: 20 FILE_ONLY (outside the ordered strategy pass / shared-caller integration required).
+- New sensitivity tests: 1. New CONNECTED promotions: 1 (canonical S6.insurance_qty; the uppercase legacy alias remains read-only). Operating values changed: 0.
+- USER_PARAMETERS remains 220 total; CONNECTED 3 / FILE_ONLY 217 / LOCAL_ONLY 0.
+- The canonical S6 insurance quantity path is now connected and sensitivity-tested; all remaining B audit rows are conservatively FILE_ONLY with item-specific reasons. `NOT_READY_FOR_LIVE` remains.

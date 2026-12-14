@@ -147,6 +147,8 @@ def test_sync_modes_block_unverified_runtime_paths_and_keep_capital_local_only()
     schema = yaml.safe_load(SCHEMA.read_text(encoding="utf-8"))
     assert schema["parameters"]["S1.SHORT_STEP_POINTS"]["sync_mode"] == "mapped"
     assert schema["parameters"]["S9.ENTRY_TIME"]["sync_mode"] == "blocked"
+    assert schema["parameters"]["S6.insurance_qty"]["sync_mode"] == "mapped"
+    assert schema["parameters"]["S6.insurance_qty"]["runtime_configurable"] is True
     assert schema["parameters"]["공통_계좌_위험.계좌자본_원"]["sync_mode"] == "local_only"
     assert schema["parameters"]["공통_계좌_위험.pair_max_loss_ratio"]["sync_mode"] == "local_only"
 
@@ -156,10 +158,10 @@ def test_schema_marks_hardcoded_and_operational_risk_paths_as_blocked():
     entries = list(schema["parameters"].values())
     hardcoded = [entry for entry in entries if entry.get("hardcoded_locations")]
     assert len(hardcoded) == schema["t4_hardcoded_total_parameters"] == 131
-    assert schema["t4_hardcoded_complete_count"] == 27
-    assert schema["t4_hardcoded_blocked_count"] == 104
-    assert sum(entry.get("t4_status") == "COMPLETED_EXISTING_MANIFEST_INJECTION" for entry in hardcoded) == 27
-    assert sum(entry.get("t4_status") == "BLOCKED_BEHAVIOR_CHANGE" for entry in hardcoded) == 104
+    assert schema["t4_hardcoded_complete_count"] == 28
+    assert schema["t4_hardcoded_blocked_count"] == 103
+    assert sum(entry.get("t4_status") == "COMPLETED_EXISTING_MANIFEST_INJECTION" for entry in hardcoded) == 28
+    assert sum(entry.get("t4_status") == "BLOCKED_BEHAVIOR_CHANGE" for entry in hardcoded) == 103
     assert all(entry.get("t4_status") in {"COMPLETED_EXISTING_MANIFEST_INJECTION", "BLOCKED_BEHAVIOR_CHANGE"} for entry in hardcoded)
     assert any(entry.get("blocked_targets") for entry in entries)
     for entry in entries:
@@ -178,6 +180,7 @@ def test_a19_safe_manifest_injection_candidates_match_user_baselines():
         "S3.z_stop_loss_threshold",
         "S4.equity_threshold",
         "S5.z_threshold",
+        "S6.insurance_qty",
     )
     for path in candidates:
         spec = schema["parameters"][path]
@@ -213,6 +216,9 @@ def test_a19_safe_manifest_injection_candidates_match_user_baselines():
     s5 = strategy("track5_gap_divergence")
     assert str(s5.z_threshold) == "1.5"
     assert s5.CURRENT_EXECUTION_POLICY_APPROVED is False
+
+    s6 = strategy("track6_daily_tail_insurance")
+    assert s6.insurance_qty == 1
 
     s7 = strategy("track7_volatility_skew_weekly_insurance")
     assert s7.insurance_qty == 1

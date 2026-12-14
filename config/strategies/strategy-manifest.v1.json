@@ -72,7 +72,8 @@
         "TRAILING_RETAIN_HIGH_PNL": "0.90",
         "OBI_NEUTRAL_THRESHOLD": "0.5",
         "BASIS_MIN_THRESHOLD": "0.3",
-        "POC_DISTANCE_THRESHOLD": "1.0"
+        "POC_DISTANCE_THRESHOLD": "1.0",
+        "s2_volume_zscore_max": "3.0"
       }
     },
     {

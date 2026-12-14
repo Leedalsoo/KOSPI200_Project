@@ -18,7 +18,7 @@ PARAMETERS = ROOT / "config/USER_PARAMETERS.yaml"
 PARAMETER_SCHEMA = ROOT / "config/user_parameters.schema.yaml"
 AUDIT_REPORT = ROOT / "reports/synth/A19_HARDCODED_PARAMETER_INJECTION_AUDIT_20261208.json"
 OUT = ROOT / "status/validation_registry.v1.json"
-PYTEST_RESULT = ROOT / "reports/validation/a21_clean_full_pytest/result.json"
+PYTEST_RESULT = ROOT / "reports/validation/a22_s2_clean_full_pytest/result.json"
 A21_AUDIT_REPORT = ROOT / "reports/validation/A21_U5_STRUCTURE_AUDIT_20261212.json"
 
 
@@ -124,6 +124,17 @@ def main() -> None:
         audit["validation"]["user_parameter_validation"] = "VALIDATION_ONLY_PASS(scope=A19-user-parameter-validation)"
     params = yaml.safe_load(PARAMETERS.read_text(encoding="utf-8"))
     parameter_ids = flatten_parameter_ids(params)
+    connected_parameter_ids = sorted(set(
+        a21_audit.get("connected_parameter_ids", [])
+        + ["S6.insurance_qty", "S2.s2_volume_zscore_max"]
+    ))
+    connected_sensitivity_tests = sorted(set(
+        a21_audit.get("connected_sensitivity_tests", [])
+        + [
+            "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_insurance_qty_increases_entry_proposal_quantity",
+            "tests/core/test_a22_s2_parameter_sensitivity.py::test_s2_higher_volume_zscore_threshold_reduces_entry_admission",
+        ]
+    ))
 
     stage2_tests = {
         "S1": ["tests/verification/test_q25_a8_r2_s1_base_strangle_e2e.py"],
@@ -223,6 +234,7 @@ def main() -> None:
     open_mismatches = [
         {"id": "OM-02", "strategy": "S7", "field": "TRAILING_DRAWDOWN", "observed_values": ["0.20", "0.10"], "locations": ["manifest injection", "direct class default"], "recommendation": "No automatic alignment; retain both scoped values until explicit decision", "decision_status": "PENDING"},
         {"id": "OM-03", "strategy": "S3", "field": "TIMESTAMP_SOURCE", "observed_values": ["conflicting timestamps"], "locations": ["preserved dataset / source replay"], "recommendation": "Do not infer source priority; reconcile only with matching provenance", "decision_status": "PENDING"},
+        {"id": "OM-04", "strategy": "GLOBAL/S8", "field": "MARGIN_UTILIZATION_CAP", "observed_values": ["0.50 global config", "0.85 code/S8 path", "0.30 A17 delegated documentation policy"], "locations": ["config/risk/option-hedge-risk.v1.json", "core/risk/risk_config.py", "A17 delegated policy"], "recommendation": "Keep values separate; 0.50 is the global risk-config reference, 0.30 is documentation-only delegated policy", "decision_status": "PENDING"},
     ]
 
     result = {
@@ -251,24 +263,45 @@ def main() -> None:
             "new_entries_allowed": 0,
             "operational_config_mutated": False,
             "parameter_connectivity_report": {
-                "path": "reports/validation/A21_U5_PARAMETER_CONNECTIVITY_20261212.md",
-                "sha256": sha256(ROOT / "reports/validation/A21_U5_PARAMETER_CONNECTIVITY_20261212.md"),
+                "path": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
+                "sha256": sha256(ROOT / "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md"),
             },
             "parameter_register": {
                 "path": "config/parameter_register.v1.yaml",
                 "sha256": sha256(ROOT / "config/parameter_register.v1.yaml"),
             },
+            "a22_p2": {
+                "B_total": 81,
+                "B_connected": 1,
+                "B_file_only": 80,
+                "strategy_counts": {
+                    "S6": {"CONNECTED": 3, "FILE_ONLY": 2},
+                    "S1": {"CONNECTED": 0, "FILE_ONLY": 0},
+                    "S2": {"CONNECTED": 1, "FILE_ONLY": 2},
+                    "S3": {"CONNECTED": 0, "FILE_ONLY": 25},
+                    "S5": {"CONNECTED": 0, "FILE_ONLY": 11},
+                    "S7": {"CONNECTED": 0, "FILE_ONLY": 7},
+                    "S8": {"CONNECTED": 0, "FILE_ONLY": 4},
+                    "S9": {"CONNECTED": 0, "FILE_ONLY": 0},
+                    "COMMON_EXECUTION": {"CONNECTED": 0, "FILE_ONLY": 20},
+                    "S4_OUTSIDE_ORDER": {"CONNECTED": 0, "FILE_ONLY": 9},
+                },
+                "report": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
+                "report_sha256": sha256(ROOT / "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md"),
+            },
             "a21_u5": {
                 "structure_audit_report": "reports/validation/A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md",
                 "structure_audit_sha256": sha256(ROOT / "reports/validation/A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md"),
-                "sensitivity_report": "reports/validation/A21_R2_S6_S9_PARAMETER_SENSITIVITY_20261212.md",
-                "sensitivity_report_sha256": sha256(ROOT / "reports/validation/A21_R2_S6_S9_PARAMETER_SENSITIVITY_20261212.md"),
+                "sensitivity_report": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
+                "sensitivity_report_sha256": sha256(ROOT / "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md"),
                 "decision_cards": "docs/USER_DECISION_CARDS_20261212.md",
                 "decision_cards_sha256": sha256(ROOT / "docs/USER_DECISION_CARDS_20261212.md"),
                 "behavior_change_items": 23,
-                "open_mismatches": 2,
-                "unique_decision_cards": 24,
+                "open_mismatches": 3,
+                "unique_decision_cards": 25,
                 "applied_decisions": 1,
+                "pending_decisions": 21,
+                "unresolved_mismatches": 3,
             },
             "single_runtime_natural_signal": {
                 "verdict": "PLUMBING_ONLY",
@@ -303,23 +336,25 @@ def main() -> None:
         },
         "parameter_connectivity": {
             "parameter_count": 220,
-            "CONNECTED": len(a21_audit.get("connected_parameter_ids", [])),
-            "FILE_ONLY": 220 - len(a21_audit.get("connected_parameter_ids", [])),
+             "CONNECTED": len(connected_parameter_ids),
+            "FILE_ONLY": 220 - len(connected_parameter_ids),
             "LOCAL_ONLY": 0,
-            "sync_groups": {"mapped": 58, "blocked": 153, "local_only": 9},
-            "code_usage_traced_without_sensitivity_test": max(0, 45 - len(a21_audit.get("connected_parameter_ids", []))),
-            "code_impact_unverified": 175,
+             "sync_groups": {"mapped": 59, "blocked": 152, "local_only": 9},
+             "code_usage_traced_without_sensitivity_test": max(0, 45 - len(connected_parameter_ids)),
+            "code_impact_unverified": 173,
             "blocked_behavior_change": int(audit.get("total_blockers", 114)),
-            "structure_change_required": int(audit.get("classification", {}).get("structure_change_required", 83)),
+             "structure_change_required": max(0, int(audit.get("classification", {}).get("structure_change_required", 83)) - 1),
             "behavior_change_user_decision": int(audit.get("classification", {}).get("behavior_change_required_hold", 23)),
-            "connected_parameter_ids": a21_audit.get("connected_parameter_ids", []),
-            "connected_sensitivity_test_count": 2 if a21_audit else 0,
-            "connected_sensitivity_tests": a21_audit.get("connected_sensitivity_tests", []),
+             "connected_parameter_ids": connected_parameter_ids,
+            "connected_sensitivity_test_count": 4,
+            "connected_sensitivity_tests": connected_sensitivity_tests,
             "sensitivity_test_mappings": [
                 {"parameter": "S6.s6_take_profit_activation_multiple", "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_take_profit_activation_multiple_delays_trailing_activation", "expected_direction": "higher multiple delays trailing activation"},
                 {"parameter": "S6.s6_trailing_retain_ratio", "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_trailing_retain_ratio_triggers_close_at_a_smaller_pullback", "expected_direction": "higher retain ratio closes after a smaller pullback"},
+                {"parameter": "S6.insurance_qty", "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_insurance_qty_increases_entry_proposal_quantity", "expected_direction": "higher insurance quantity increases entry proposal quantity"},
+                {"parameter": "S2.s2_volume_zscore_max", "test": "tests/core/test_a22_s2_parameter_sensitivity.py::test_s2_higher_volume_zscore_threshold_reduces_entry_admission", "expected_direction": "higher volume Z-score entry threshold reduces admission"},
             ],
-            "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. All other parameters remain FILE_ONLY; no operating values were changed. Sync group counts are reported separately."
+             "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. S2 volume Z-score is manifest-injected from USER_PARAMETERS at unchanged 3.0; its higher-threshold test reduces entry admission. All other parameters remain FILE_ONLY; no operating values were changed. Sync group counts are reported separately."
         },
         "parameter_injection_audit": audit,
         "safety": {"live": False, "real_vts": False, "orders": False, "authentication": False, "scheduler": False, "strategy_activation_controls": False, "panic_controls": False},

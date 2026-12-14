@@ -1,12 +1,4 @@
-# A21 clean-checkout pytest and skip audit (2026-12-13)
-
-- HEAD: `3eb2c826c3ba3160daba3409701d8af90a23ed7e` (`Project200`)
-- Result: **2,197 passed / 0 failed / 5 skipped** in 502.06s.
-- Clean checkout: fresh local clone with SHA-verified A21 source overlay.
-- Preserved fixtures: **103/103 copied**, 0 absent, 0 SHA mismatch.
-- All five skips have explicit reasons; no reasonless skip.
-
-
+# A20 U0 — pytest skip audit
 
 | Test | Line | Reason |
 |---|---:|---|

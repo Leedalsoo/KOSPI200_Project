@@ -52,8 +52,12 @@
     $("up-head-status").textContent = last.status === "NO_PARAMETER_VALUE_CHANGES" ? "No value changes" : (last.status || "Unavailable");
     $("up-head-hash").textContent = last.head ? "HEAD " + last.head : "";
     const connectivity = validationRegistry?.parameter_connectivity || {};
+    const decisionStatus = validationRegistry?.global_facts?.a22 || validationRegistry?.global_facts?.a21_u5 || {};
+    const decisionTotal = decisionStatus.decision_cards_total ?? decisionStatus.unique_decision_cards ?? "?";
+    const decisionApplied = decisionStatus.decision_cards_applied ?? decisionStatus.applied_decisions ?? 0;
+    const decisionPending = decisionStatus.decision_cards_pending ?? Math.max(0, Number(decisionTotal === "?" ? 0 : decisionTotal) - decisionApplied - (decisionStatus.open_mismatches ?? 0));
     $("up-connectivity-status").textContent = validationRegistry
-      ? `CONNECTED ${connectivity.CONNECTED ?? "?"} · FILE_ONLY ${connectivity.FILE_ONLY ?? "?"} · LOCAL_ONLY ${connectivity.sync_groups?.local_only ?? "?"} sync groups · code impact unverified ${connectivity.code_impact_unverified ?? "?"}/220 · ${validationRegistry.parameter_revalidation_status || "CURRENT"}`
+      ? `CONNECTED ${connectivity.CONNECTED ?? "?"} ? FILE_ONLY ${connectivity.FILE_ONLY ?? "?"} ? LOCAL_ONLY ${connectivity.sync_groups?.local_only ?? "?"} sync groups ? Cards ${decisionTotal}: ${decisionApplied} applied / ${decisionPending} pending / ${decisionStatus.open_mismatches ?? 0} unresolved mismatches ? ${validationRegistry.parameter_revalidation_status || "CURRENT"}`
       : "Parameter-to-validation mapping: NOT_PROVIDED";
     if (!validation.valid) setFeedback(validation.errors.join(" | "), "error");
     else if (validation.warnings?.length) setFeedback(validation.warnings.join(" | "), "error");
@@ -102,6 +106,7 @@
     let html = "";
     let lastGroup = null;
     const connectedParameterIds = new Set(validationRegistry?.parameter_connectivity?.connected_parameter_ids || []);
+    const sensitivityMappings = validationRegistry?.parameter_connectivity?.sensitivity_test_mappings || [];
     for (const item of rows) {
       const group = item.strategy || "Common";
       if (group !== lastGroup) {
@@ -116,6 +121,8 @@
         item.impact_down ? "<div>Down: " + escapeHtml(item.impact_down) + "</div>" : ""
       ].filter(Boolean).join("");
       const connectivityState = connectedParameterIds.has(item.path) ? "CONNECTED" : (item.sync_mode === "local_only" ? "LOCAL_ONLY" : "FILE_ONLY");
+      const sensitivity = sensitivityMappings.find((mapping) => mapping.parameter === item.path);
+      const sensitivityLabel = sensitivity ? (sensitivity.test + " ? " + sensitivity.expected_direction) : "No passing sensitivity test mapped";
       const connection = Array.isArray(item.connection) ? item.connection.map((v) => {
         if (typeof v === "string") return v;
         return v.path ? (v.path + (v.key ? ":" + v.key : "")) : JSON.stringify(v);
@@ -130,7 +137,7 @@
         '<td>' + escapeHtml(item.unit || "—") + '<div class="up-meta">' + escapeHtml(range) + '</div></td>' +
         '<td><div class="up-meta">' + impacts + '</div></td>' +
         '<td><div class="up-meta">' + escapeHtml(item.source || "—") + '</div><div class="up-meta">' + escapeHtml(connection || "—") + '</div></td>' +
-        '<td>' + state + '<div class="up-meta">' + escapeHtml(item.validation_status || "") + '</div><div class="up-meta">' + escapeHtml(item.read_only_reason || "") + '</div></td>' +
+        '<td>' + state + '<div class="up-meta">' + escapeHtml(item.validation_status || "") + '</div><div class="up-meta">Sensitivity: ' + escapeHtml(sensitivityLabel) + '</div><div class="up-meta">' + escapeHtml(item.read_only_reason || "") + '</div></td>' +
         "</tr>";
     }
     $("up-parameters-body").innerHTML = html || '<tr><td colspan="6">No matching parameters.</td></tr>';
