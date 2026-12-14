@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-14T03:19:44.294309+00:00",
-  "generated_head": "51937e44a9ad10d69fe2728d20e3968dae710644",
-  "current_head": "51937e44a9ad10d69fe2728d20e3968dae710644",
+  "generated_at_utc": "2026-12-14T07:49:21.327011+00:00",
+  "generated_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+  "current_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
   "authority": "origin/Project200",
-  "parameter_file_sha256": "df0de670e17d01661f5ef14482a0768b9498a345e6000ef129b4e20456eb630d",
-  "parameter_schema_sha256": "ba57e61c35be6a2abd320db2a44318c71b8cc18585e30ed8bd7e486c594c2003",
+  "parameter_file_sha256": "2368df74e86fdd150a01aa1f375788adccc03445e184612bce87f2fa23b62412",
+  "parameter_schema_sha256": "f7d948245ce59c30ef8f671a015c77a41e0c6df8c0d90f6471453ffe726785a7",
   "parameter_snapshot": {
     "공통_계좌_위험.계좌자본_원": "null",
     "공통_계좌_위험.pair_max_loss_ratio": "0.005",
@@ -970,8 +970,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "3583d22eb2021f5203fbc07a3baabf57639e3c311c0fbd89d99455e7b7f31f5c",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -1002,8 +1002,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -1237,8 +1237,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "40c8f0ba3b728f09d914014b0dc488c8ee023317aff6f353f5a10943e9d417b6",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
             "stage3": {
@@ -1269,8 +1269,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "2f251acc98f748fef4eb92e943db5619657377a91abfea67ee81a5d1e6810740",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
             "stage3": {
@@ -1301,8 +1301,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
             "stage3": {
@@ -1536,8 +1536,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "ec0a4f10d58be95cf5f6d10df11a3f37b1d0ac4cfa4f6b1fae9aea4d1d60caf7",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
             "stage3": {
@@ -1568,8 +1568,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "a263546c0ad7d68e75035a5d3bc24d6ae31d67ee2be067f0a2d9edb6614404d9",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
             "stage3": {
@@ -1803,8 +1803,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "923c08d5e88ef4cafd441d5a6b1c211ee65d92487803a07ffd689c8228115e60",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
             "stage3": {
@@ -1835,8 +1835,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "923c08d5e88ef4cafd441d5a6b1c211ee65d92487803a07ffd689c8228115e60",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
             "stage3": {
@@ -2070,8 +2070,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "0b5aa99931b69b3e48812f3b08fd2203d8e58ed7ebadc3d9130722ae3e531a73",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
             "stage3": {
@@ -2102,8 +2102,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "0b5aa99931b69b3e48812f3b08fd2203d8e58ed7ebadc3d9130722ae3e531a73",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
             "stage3": {
@@ -2337,8 +2337,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "a3b9b0117247f352a5b05ca5833c05138d04e43070323c7bd48b3d87be94cd79",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -2369,8 +2369,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "062734f517c77d8a04855f8a9c796185ccf89add2ff63dd4a35aee846a6bf2e2",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -2604,8 +2604,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "d8ab9549e09e4869dd9925b9ff4a766d77164718258fbdcfa9a97bacaf7b72cb",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -2636,8 +2636,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -2871,8 +2871,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "f3954899e6acc7606f7633a6bc8f282a57a57ffdc1d66f691fba3b8485160ee5",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -2903,8 +2903,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -3138,8 +3138,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "1f1f4e276ceb371188f0bc4119213d5e20bc2a6621ad87c4a6c8a1d1907274ae",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -3170,8 +3170,8 @@
           "kind": "test",
           "exists": true,
           "sha256": "062734f517c77d8a04855f8a9c796185ccf89add2ff63dd4a35aee846a6bf2e2",
-          "run_head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
+          "run_head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+          "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
             "stage3": {
@@ -3744,16 +3744,16 @@
     "operational_config_mutated": false,
     "parameter_connectivity_report": {
       "path": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
-      "sha256": "88f8f679a3a96ecf910e35c9e88c40d6cf11b5f3bd88ca73a8422ce1d015267f"
+      "sha256": "ee123636b1697d716040434d30b649f3ab38d8cb09f72f7245bd08211a99f960"
     },
     "parameter_register": {
       "path": "config/parameter_register.v1.yaml",
-      "sha256": "fa4bb94120679b1e2e607af84fea6781b88582363a8ce929333289039c83ece8"
+      "sha256": "355201afda1f4b08ca8f2e9035ce4d08b28262e9ae66b6cb29ed47fedcd294a6"
     },
     "a22_p2": {
       "B_total": 81,
-      "B_connected": 1,
-      "B_file_only": 80,
+      "B_connected": 3,
+      "B_file_only": 78,
       "strategy_counts": {
         "S6": {
           "CONNECTED": 3,
@@ -3768,8 +3768,8 @@
           "FILE_ONLY": 2
         },
         "S3": {
-          "CONNECTED": 0,
-          "FILE_ONLY": 25
+          "CONNECTED": 2,
+          "FILE_ONLY": 23
         },
         "S5": {
           "CONNECTED": 0,
@@ -3797,13 +3797,13 @@
         }
       },
       "report": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
-      "report_sha256": "88f8f679a3a96ecf910e35c9e88c40d6cf11b5f3bd88ca73a8422ce1d015267f"
+      "report_sha256": "ee123636b1697d716040434d30b649f3ab38d8cb09f72f7245bd08211a99f960"
     },
     "a21_u5": {
       "structure_audit_report": "reports/validation/A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md",
       "structure_audit_sha256": "fcb9b78b7ae0c98a25159ac164e78dc90bcfa3ed6471bc00b680cf911a1518b8",
       "sensitivity_report": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
-      "sensitivity_report_sha256": "88f8f679a3a96ecf910e35c9e88c40d6cf11b5f3bd88ca73a8422ce1d015267f",
+      "sensitivity_report_sha256": "ee123636b1697d716040434d30b649f3ab38d8cb09f72f7245bd08211a99f960",
       "decision_cards": "docs/USER_DECISION_CARDS_20261212.md",
       "decision_cards_sha256": "52ef69465aa41b6064c4421c0075c51d85840cb04263cc1daf046561b43bbf8c",
       "behavior_change_items": 23,
@@ -3833,19 +3833,19 @@
       "final_flat": true
     },
     "last_full_pytest": {
-      "head": "30b64f9a7b634808a7c7f5d827b4502d12258928",
-      "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies; TEMP/TMP/LOCALAPPDATA isolated on D:",
-      "passed": 2199,
+      "head": "bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df",
+      "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
+      "passed": 2201,
       "failed": 0,
       "skipped": 5,
       "fixture_expected": 103,
       "fixture_copied": 103,
       "fixture_absent": [],
       "fixture_sha_mismatch": [],
-      "summary": "2199 passed, 5 skipped in 665.48s (0:11:05)",
-      "report_path": "reports/validation/a22_s2_clean_full_pytest/result.json",
-      "report_sha256": "1d367ea1d588d44985b24616329d5c444f6b0a2378cbfee1f58bc3651d19b27c",
-      "skip_audit_report": "reports/validation/a22_s2_clean_full_pytest/skip_audit.md",
+      "summary": "2201 passed, 5 skipped in 646.60s (0:10:46)",
+      "report_path": "reports/validation/a22_s3_clean_full_pytest/result.json",
+      "report_sha256": "62f3ac927958265a72bf8106c5c2d9f14846f32fe1eee2b23df914f9d07330e8",
+      "skip_audit_report": "reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md",
       "skip_audit_sha256": "aee62cc7dfd820d1db993e0e7974209ef155b9204245b0a990715f3d0e145f92",
       "skip_details": [
         "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_source_evidence_providers.py:275: original read-only KIS source fixture is not mounted",
@@ -3854,16 +3854,16 @@
         "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:170: original KIS source inventory is not mounted",
         "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:193: original KIS source inventory is not mounted"
       ],
-      "overlay_file_count": 57,
-      "overlay_sha256": "c70f207d14ca1f0f7b1aa109231aa3c4e04de29be66663853cc21ad5055a24bc",
+      "overlay_file_count": 58,
+      "overlay_sha256": "d740b608a031dd2b6b319f81398379df8c615fff4ee4c96a970f484ef09fb36e",
       "code_overlay_files": [
         {
           "path": "application/validation_registry_read_model.py",
-          "sha256": "b2e7077e88ac25814e3b9edec92ec997a28cb86153efc85211a2ac0aefb8ef82"
+          "sha256": "2c44d99a73659f761788bc49eee40e2f9e6571942072ba1bc30c9e9139fa989e"
         },
         {
           "path": "interfaces/control_tower/web/app.js",
-          "sha256": "586a3e0a11a91c58144a19ee693ede5f82cf508d00182dc7893ff7cb394b0525"
+          "sha256": "55b7128861eea5d537697fc64cdcf4f8ef0d3dd7b93acc1634048d3383d87aee"
         },
         {
           "path": "interfaces/control_tower/web/index.html",
@@ -3875,15 +3875,15 @@
         },
         {
           "path": "scripts/build_validation_registry.py",
-          "sha256": "41c2f5d73adcc36c7e98c3b7be6f9cd91680149a3873490d3492c89cc5539a2a"
+          "sha256": "a9b9a68081c70bfdd6323b48028316b031dfbed22bb24cd9bd8321569338a1bc"
         },
         {
           "path": "scripts/render_status_from_registry.py",
-          "sha256": "e724df9e5a166d06bd7c720c2a00fadfeba119a90cba58eed9a6522917df2390"
+          "sha256": "03c29b8bbe77c90999a900da970e8fc12df3a4a0e59b35539936f68d079f81e0"
         },
         {
           "path": "scripts/run_clean_full_pytest.py",
-          "sha256": "f3c722b59bc853b8780f165b3e84641e3cdf4851aac2bf92e926ba3a6afadfdc"
+          "sha256": "7eae61d4167bb6da4164e29e44ac1f096b30d5c109cd8dfea024a5df831b653a"
         },
         {
           "path": "tests/application/composition/test_s9_fee_inclusive_natural_runtime_e2e.py",
@@ -3895,7 +3895,7 @@
         },
         {
           "path": "tests/application/test_validation_registry_read_model.py",
-          "sha256": "c577735fdad7ecd1fb2d348bf84e93fec4261b77b99eeecd41abebe027ffff4f"
+          "sha256": "de639c0b6f9b60f2e488987254dcd8448e24d37bdc9929b285e44d3b35f12908"
         },
         {
           "path": "tests/config/test_parameter_register_consistency.py",
@@ -3903,7 +3903,7 @@
         },
         {
           "path": "tests/config/test_user_parameters.py",
-          "sha256": "5ea4bee7137dbed336b53b59a4c73a38be6d2bac4aab05aa90302e905796a192"
+          "sha256": "8c61ae7f2852bd359d5275a25d10954e27c02aabfd319a9ab13934b22511ae82"
         },
         {
           "path": "tests/core/test_a21_s6_parameter_sensitivity.py",
@@ -3911,7 +3911,11 @@
         },
         {
           "path": "tests/core/test_a22_s2_parameter_sensitivity.py",
-          "sha256": "0fd6c4b3aa09f1f4447ad78976add9bbde8cf394597affe751beb75b41e195bb"
+          "sha256": "3215c1964c214ad252a47dcb571665ba8205abd230400a3efd9899eb60d9d67f"
+        },
+        {
+          "path": "tests/core/test_a22_s3_parameter_sensitivity.py",
+          "sha256": "c9142290545f730274b014d5a7fb3a4caf4792fb3b6c01e81209fc3a873371b1"
         },
         {
           "path": "tests/core/test_standard_strategy_registry_selection.py",
@@ -3934,12 +3938,8 @@
           "sha256": "f3954899e6acc7606f7633a6bc8f282a57a57ffdc1d66f691fba3b8485160ee5"
         },
         {
-          "path": "tests/interfaces/control_tower/test_user_parameters_ui.py",
-          "sha256": "4f4cf7f63f053bc0f89bcaf6606c027e4c714bfd9048bb21a88f4a756941b488"
-        },
-        {
           "path": "tests/interfaces/control_tower/test_validation_evidence_ui_contract.py",
-          "sha256": "4e02b751a69653e365ab772603a7fea9e4bb4093993c9f3247da97b23530bc2b"
+          "sha256": "71c7ed7f63148f7053209196a5ef6c2970fa021ab11950e5817aad110c4a1888"
         },
         {
           "path": "tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py",
@@ -3970,38 +3970,42 @@
           "sha256": "40c8f0ba3b728f09d914014b0dc488c8ee023317aff6f353f5a10943e9d417b6"
         }
       ],
-      "code_overlay_sha256": "16606e7cb926c7295ccfb104e0aa87e2193e3269344764d6bf3b19967827d784",
+      "code_overlay_sha256": "88f9b946e8390fa8c3c1cfc048c55adb16dad5c53d7bfda1f457ac3468554a20",
       "status": "PASSED"
     }
   },
   "parameter_connectivity": {
     "parameter_count": 220,
-    "CONNECTED": 4,
-    "FILE_ONLY": 216,
+    "CONNECTED": 6,
+    "FILE_ONLY": 214,
     "LOCAL_ONLY": 0,
     "sync_groups": {
-      "mapped": 59,
-      "blocked": 152,
+      "mapped": 61,
+      "blocked": 150,
       "local_only": 9
     },
-    "code_usage_traced_without_sensitivity_test": 41,
-    "code_impact_unverified": 173,
+    "code_usage_traced_without_sensitivity_test": 39,
+    "code_impact_unverified": 171,
     "blocked_behavior_change": 112,
-    "structure_change_required": 80,
+    "structure_change_required": 78,
     "behavior_change_user_decision": 23,
     "connected_parameter_ids": [
       "S2.s2_volume_zscore_max",
+      "S3.s3_cooldown_normal_exit",
+      "S3.s3_cooldown_stop_exit",
       "S6.insurance_qty",
       "S6.s6_take_profit_activation_multiple",
       "S6.s6_trailing_retain_ratio"
     ],
-    "connected_sensitivity_test_count": 4,
+    "connected_sensitivity_test_count": 6,
     "connected_sensitivity_tests": [
       "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_insurance_qty_increases_entry_proposal_quantity",
       "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_take_profit_activation_multiple_delays_trailing_activation",
       "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_trailing_retain_ratio_triggers_close_at_a_smaller_pullback",
       "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_parameter_defaults_match_existing_literals_exactly",
       "tests/core/test_a22_s2_parameter_sensitivity.py::test_s2_higher_volume_zscore_threshold_reduces_entry_admission",
+      "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_normal_exit_cooldown_increases_post_close_cooldown_ticks",
+      "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_stop_exit_cooldown_increases_post_close_cooldown_ticks",
       "tests/core/test_standard_strategy_registry_selection.py::test_registry_injects_s6_thresholds_from_manifest_with_original_values"
     ],
     "sensitivity_test_mappings": [
@@ -4024,9 +4028,19 @@
         "parameter": "S2.s2_volume_zscore_max",
         "test": "tests/core/test_a22_s2_parameter_sensitivity.py::test_s2_higher_volume_zscore_threshold_reduces_entry_admission",
         "expected_direction": "higher volume Z-score entry threshold reduces admission"
+      },
+      {
+        "parameter": "S3.s3_cooldown_normal_exit",
+        "test": "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_normal_exit_cooldown_increases_post_close_cooldown_ticks",
+        "expected_direction": "higher normal-exit cooldown increases post-close cooldown ticks"
+      },
+      {
+        "parameter": "S3.s3_cooldown_stop_exit",
+        "test": "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_stop_exit_cooldown_increases_post_close_cooldown_ticks",
+        "expected_direction": "higher stop-exit cooldown increases post-close cooldown ticks"
       }
     ],
-    "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. S2 volume Z-score is manifest-injected from USER_PARAMETERS at unchanged 3.0; its higher-threshold test reduces entry admission. All other parameters remain FILE_ONLY; no operating values were changed. Sync group counts are reported separately."
+    "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. S2 volume Z-score and S3 normal/stop cooldowns are manifest-injected from USER_PARAMETERS at unchanged defaults; each has a direction-of-change test. All other parameters remain FILE_ONLY; no operating values were changed. Sync group counts are reported separately."
   },
   "parameter_injection_audit": {
     "schema_version": "a19-hardcoded-injection-audit-v1",

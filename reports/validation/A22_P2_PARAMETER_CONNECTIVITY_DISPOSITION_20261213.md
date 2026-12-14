@@ -8,7 +8,7 @@ No parameter is promoted without a passing direction-of-change sensitivity test.
 |---|---:|---:|---:|---|
 | S6 | 3 | 2 | 0 | Canonical lowercase S6.insurance_qty is now CONNECTED; uppercase legacy alias remains read-only FILE_ONLY; candidate-only suppression time remains FILE_ONLY. |
 | S2 | 1 | 2 | 0 | s2_volume_zscore_max is USER_PARAMETERS-synchronized through the manifest at unchanged 3.0; higher threshold 4.0 in a test reduces admission at Z=3.5. U16 retry count/deadline remain FILE_ONLY because U16RepairInput/virtual bridge has no USER_PARAMETERS injection path. |
-| S3 | 0 | 25 | 0 | Entry, exit, cooldown, and trailing thresholds are co-used in the same branches; OM-03 timestamp/exit mismatch remains open. Parameter-level direction tests are absent. |
+| S3 | 2 | 23 | 0 | s3_cooldown_normal_exit and s3_cooldown_stop_exit are CONNECTED through manifest injection and direction tests. The other 23 S3 B values remain FILE_ONLY because they share entry/exit/trailing branches; OM-03 remains OPEN_MISMATCH. |
 | S5 | 0 | 11 | 0 | Gap-entry filters and trailing-exit values interact; S5 contract-quantity decision card remains pending. Parameter-level direction tests are absent. |
 | S7 | 0 | 7 | 0 | Two entry cutoffs and HHMM/string time formats coexist; trailing mismatch remains open. Unified regression is required before injection. |
 | S8 | 0 | 4 | 0 | Stop/trailing values and retry timeout/count are coupled to exit/order lifecycle; parameter-level direction tests are absent. |
@@ -21,7 +21,7 @@ No parameter is promoted without a passing direction-of-change sensitivity test.
 | S6 | 3 | 2 | 0 | Two A21 sensitivity-tested values plus canonical S6.insurance_qty are CONNECTED; engine default now references Track6DailyTailInsurance.INSURANCE_QTY; uppercase alias and candidate-only suppression time remain FILE_ONLY. |
 | S1 | 0 | 0 | 0 | No A22 B item in the A21 83-item audit. |
 | S2 | 1 | 2 | 0 | s2_volume_zscore_max CONNECTED with test_s2_higher_volume_zscore_threshold_reduces_entry_admission; U16 retry count/deadline FILE_ONLY because the USER_PARAMETERS values are not passed into U16RepairInput or the virtual bridge. |
-| S3 | 0 | 25 | 0 | Entry/exit/cooldown/trailing thresholds share branches; OM-03 execution-vs-synthetic model mismatch remains open; no parameter-direction tests. |
+| S3 | 2 | 23 | 0 | Two cooldown values CONNECTED with direction tests; remaining 23 values are FILE_ONLY due shared entry/exit/trailing branches; OM-03 remains OPEN_MISMATCH. |
 | S5 | 0 | 11 | 0 | Gap filters and trailing exits interact; contract-count decision remains pending; no parameter-direction tests. |
 | S7 | 0 | 7 | 0 | Entry cutoffs use multiple time formats and trailing mismatch remains open; no unified direction tests. |
 | S8 | 0 | 4 | 0 | Stop/trailing and retry settings are coupled to exit/order lifecycle; no parameter-direction tests. |
@@ -29,7 +29,7 @@ No parameter is promoted without a passing direction-of-change sensitivity test.
 | Common execution | 0 | 20 | 0 | Session and market-sensor constants are shared across callers; individual injection would split common policy. |
 | S4 (outside requested sequence) | 0 | 9 | 0 | Isolated synthetic-only strategy; A22 did not expand its validation scope. |
 
-The 81 B items comprise S6 2 + S2 3 + S3 25 + S5 11 + S7 7 + S8 4 + common execution 20 + S4 9. S1/S9 have no B item. One of the 81 B items (S2.s2_volume_zscore_max) is now CONNECTED after unchanged-default equivalence and a passing direction test; 80 B items remain FILE_ONLY with item-specific reasons. The two pre-existing CONNECTED S6 parameters and the canonical lowercase S6.insurance_qty connection are additional to these 81. The A21 audit item S6.INSURANCE_QTY is the uppercase legacy alias and remains FILE_ONLY/read-only; its duplicate engine default now references the canonical strategy constant. The separate candidate-only suppression time remains FILE_ONLY because it is not used by the active standard registry.
+The 81 B items comprise S6 2 + S2 3 + S3 25 + S5 11 + S7 7 + S8 4 + common execution 20 + S4 9. S1/S9 have no B item. Three of the 81 B items are now CONNECTED after unchanged-default equivalence and passing direction tests: S2.s2_volume_zscore_max, S3.s3_cooldown_normal_exit, and S3.s3_cooldown_stop_exit. The remaining 78 B items are FILE_ONLY with item-specific reasons. The two pre-existing CONNECTED S6 parameters and the canonical lowercase S6.insurance_qty connection are additional to these 81. The A21 audit item S6.INSURANCE_QTY is the uppercase legacy alias and remains FILE_ONLY/read-only; its duplicate engine default now references the canonical strategy constant. The separate candidate-only suppression time remains FILE_ONLY because it is not used by the active standard registry.
 
 ## S2 volume Z-score connection evidence
 
@@ -40,9 +40,18 @@ The 81 B items comprise S6 2 + S2 3 + S3 25 + S5 11 + S7 7 + S8 4 + common execu
 - Sensitivity: tests/core/test_a22_s2_parameter_sensitivity.py::test_s2_higher_volume_zscore_threshold_reduces_entry_admission; test-only 3.0 to 4.0 causes Z=3.5 to change from admitted to rejected.
 - Focused S2 validation: 31 passed in parameter/config tests; 101 passed / 2 skipped in S2 composition and runtime regressions.
 
+## S3 cooldown connection evidence
+
+- Source values remain S3.s3_cooldown_normal_exit = 20 and S3.s3_cooldown_stop_exit = 40.
+- Sync targets: Strategy_3_StatArb manifest parameters with the same values; standard_registry._instantiate_strategy passes them into the Track3StatisticalArbitrage dataclass constructor.
+- Runtime branches: normal exits (market close, trailing profit lock, timeout, convergence close) call _normal_exit_cooldown(); stop-loss calls _stop_exit_cooldown().
+- Baseline equivalence: default values remain 20 and 40; exit reason and all other strategy outputs are unchanged.
+- Sensitivity: tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_normal_exit_cooldown_increases_post_close_cooldown_ticks and test_s3_higher_stop_exit_cooldown_increases_post_close_cooldown_ticks. Test-only 20?21 and 40?41 increase post-close cooldown_ticks by one.
+- Focused S3 verification: 59 passed in S3 runtime/synthetic regressions; combined S3 + parameter-register/config tests: 83 passed; sync dry-run diff=0, 75 targets aligned.
+
 ## Individual dispositions for all 81 B items
 
-Each row preserves the concrete reason and code location from the A21 structural audit. The two existing A21 S6 CONNECTED parameters and canonical lowercase S6.insurance_qty remain CONNECTED. Of the 81 structural B audit items, S2.s2_volume_zscore_max is now CONNECTED; the remaining 80 have item-specific FILE_ONLY reasons (including the uppercase S6 legacy alias).
+Each row preserves the concrete reason and code location from the A21 structural audit. The two existing A21 S6 CONNECTED parameters and canonical lowercase S6.insurance_qty remain CONNECTED. Of the 81 structural B audit items, S2.s2_volume_zscore_max and the two S3 cooldown values are CONNECTED; the remaining 78 have item-specific FILE_ONLY reasons (including the uppercase S6 legacy alias).
 
 | Strategy | Parameter | Current value | Code location | Specific reason |
 |---|---|---:|---|---|
@@ -69,8 +78,8 @@ Each row preserves the concrete reason and code location from the A21 structural
 | S2 | `s2_u16_additional_retry_limit` | 현재값: 3 | `위치: core/strategy/track2_u16_repair_lifecycle.py:116 HARDCODED_LITERAL` | U16 추가 재시도 최대 횟수다. U16 주문 복구 상태 전이와 재시도/만료 계산에 직접 연결된다. 설정 주입 시 재시도 소진·복구 종료 시점이 달라질 수 있어 lifecycle 설정과 fake-clock 회귀가 필요하다. |
 | S2 | `s2_u16_repair_deadline` | 현재값: 120 | `위치: core/strategy/track2_u16_repair_lifecycle.py:161 HARDCODED_LITERAL` | U16 주문 복구 제한 시간(초)다. U16 주문 복구 상태 전이와 재시도/만료 계산에 직접 연결된다. 설정 주입 시 재시도 소진·복구 종료 시점이 달라질 수 있어 lifecycle 설정과 fake-clock 회귀가 필요하다. |
 | S2 | `s2_volume_zscore_max` | Current value: 3 | core/strategy/track2_asymmetric_trap.py:43, 51, 79-80, 331; standard_registry._instantiate_strategy | CONNECTED. USER_PARAMETERS to manifest injection; baseline 3.0 unchanged. Higher threshold 4.0 rejects Z=3.5 in tests/core/test_a22_s2_parameter_sensitivity.py::test_s2_higher_volume_zscore_threshold_reduces_entry_admission. |
-| S3 | `s3_cooldown_normal_exit` | 현재값: 20 | `위치: core/strategy/track3_statistical_arbitrage.py:296 HARDCODED_LITERAL` | 일반 청산 후 재진입 대기 평가 횟수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
-| S3 | `s3_cooldown_stop_exit` | 현재값: 40 | `위치: core/strategy/track3_statistical_arbitrage.py:310 HARDCODED_LITERAL` | 손절 후 재진입 대기 평가 횟수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
+| S3 | `s3_cooldown_normal_exit` | Current value: 20 | config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.s3_cooldown_normal_exit | CONNECTED. Manifest-injected dataclass field; higher test-only value 21 increases post-close cooldown_ticks. Test: tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_normal_exit_cooldown_increases_post_close_cooldown_ticks. |
+| S3 | `s3_cooldown_stop_exit` | Current value: 40 | config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.s3_cooldown_stop_exit | CONNECTED. Manifest-injected dataclass field; higher test-only value 41 increases post-close cooldown_ticks. Test: tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_stop_exit_cooldown_increases_post_close_cooldown_ticks. |
 | S3 | `s3_extreme_move_block_sentinel` | 현재값: 999 | `위치: core/strategy/track3_statistical_arbitrage.py:243 HARDCODED_LITERAL` | 극단 변동 진입 차단 센티널다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
 | S3 | `s3_extreme_move_min_profit_multiplier` | 현재값: 3 | `위치: core/strategy/track3_statistical_arbitrage.py:244 HARDCODED_LITERAL` | 극단 변동 구간 최소 이익 배수다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |
 | S3 | `s3_gap_entry_z_floor` | 현재값: 2 | `위치: core/strategy/track3_statistical_arbitrage.py:247 HARDCODED_LITERAL` | 갭 구간 진입 Z-score 하한다. S3 진입·청산·재진입 분기 안에서 다른 Z-score 경계와 이익/손절 계산이 함께 작동한다. 생성자/manifest 주입 후 해당 분기별 회귀가 없으면 진입 횟수와 청산 시점에 연쇄 영향이 생길 수 있어 S3 설정 묶음으로 정리해야 한다. |

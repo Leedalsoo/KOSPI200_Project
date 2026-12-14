@@ -718,14 +718,14 @@ S3:
   # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
   # [단위/범위] 틱 / 최소 -1000000000, 최대 1000000000
   # [출처] USER_DELEGATED_QUANT_CONVENTION
-  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_cooldown_normal_exit
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.s3_cooldown_normal_exit
   s3_cooldown_normal_exit: 20
   # [의미] 손절 후 재진입 대기 평가 횟수.
   # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
   # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
   # [단위/범위] 틱 / 최소 -1000000000, 최대 1000000000
   # [출처] USER_DELEGATED_QUANT_CONVENTION
-  # [연결] core/strategy/track3_statistical_arbitrage.py:s3_cooldown_stop_exit
+  # [연결] config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.s3_cooldown_stop_exit
   s3_cooldown_stop_exit: 40
   # [의미] 극단 변동 구간 진입 차단 센티널.
   # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.

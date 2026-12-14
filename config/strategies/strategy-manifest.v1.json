@@ -116,7 +116,9 @@
         "max_holding_ticks": 300,
         "min_required_profit": 15000,
         "base_round_trip_cost": 10000,
-        "cooldown_ticks": 0
+        "cooldown_ticks": 0,
+        "s3_cooldown_normal_exit": "20",
+        "s3_cooldown_stop_exit": "40"
       }
     },
     {

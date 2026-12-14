@@ -63,6 +63,8 @@ class Track3StatisticalArbitrage:
     z_stop_loss_threshold: float = 3.5
     max_holding_ticks: int = 300
     min_required_profit: float = 15_000.0
+    s3_cooldown_normal_exit: int = 20
+    s3_cooldown_stop_exit: int = 40
     base_round_trip_cost: float = 10_000.0
     active_position: str | None = None
     active_group_id: str | None = None
@@ -77,6 +79,12 @@ class Track3StatisticalArbitrage:
     _exit_pending: bool = False
     _pending_exit_cooldown: int = 0
     _pending_exit_z_score: float | None = None
+
+    def _normal_exit_cooldown(self) -> int:
+        return int(self.s3_cooldown_normal_exit)
+
+    def _stop_exit_cooldown(self) -> int:
+        return int(self.s3_cooldown_stop_exit)
 
     def initialize(self, context: StrategyContext) -> None:
         self.reset()
@@ -293,7 +301,7 @@ class Track3StatisticalArbitrage:
         action_type = "CLOSE_SHORT_SPREAD" if self.active_position == "SHORT_SPREAD" else "CLOSE_LONG_SPREAD"
         if data.time_str >= MarketSessionPolicy.text(MarketSessionPolicy.MARKET_CUTOFF):
             signals.append(self._signal("CLOSE_STAT_ARB", action_type, "15:15 atomic position-group close", group_id=self.active_group_id, qty=1))
-            return self._close("MARKET_CLOSE_FLATTEN", z_score, tuple(signals), cooldown=20)
+            return self._close("MARKET_CLOSE_FLATTEN", z_score, tuple(signals), cooldown=self._normal_exit_cooldown())
 
         self._arb_high_pnl = max(self._arb_high_pnl, effective_pnl)
         spent = max(1.0, premium_spent)
@@ -302,15 +310,15 @@ class Track3StatisticalArbitrage:
             trailing = 0.90 if ratio >= 2.0 else 0.88 if ratio >= 1.3 else 0.85
             if effective_pnl <= self._arb_high_pnl * trailing:
                 signals.append(self._signal("CLOSE_STAT_ARB", action_type, "high-watermark trailing profit lock", group_id=self.active_group_id, qty=1))
-                return self._close("TRAILING_PROFIT_LOCK", z_score, tuple(signals), cooldown=20)
+                return self._close("TRAILING_PROFIT_LOCK", z_score, tuple(signals), cooldown=self._normal_exit_cooldown())
 
         stop = (self.active_position == "SHORT_SPREAD" and z_score >= self.z_stop_loss_threshold) or (self.active_position == "LONG_SPREAD" and z_score <= -self.z_stop_loss_threshold)
         if stop:
             signals.append(self._signal("CLOSE_STAT_ARB", action_type, "extreme Z-score stop loss", group_id=self.active_group_id, qty=1))
-            return self._close("STOP_LOSS", z_score, tuple(signals), cooldown=40)
+            return self._close("STOP_LOSS", z_score, tuple(signals), cooldown=self._stop_exit_cooldown())
         if self.holding_ticks >= self.max_holding_ticks:
             signals.append(self._signal("CLOSE_STAT_ARB", action_type, "maximum holding time reached", group_id=self.active_group_id, qty=1))
-            return self._close("TIMEOUT_EXIT", z_score, tuple(signals), cooldown=20)
+            return self._close("TIMEOUT_EXIT", z_score, tuple(signals), cooldown=self._normal_exit_cooldown())
 
         converged = (self.active_position == "SHORT_SPREAD" and z_score <= self.z_exit_threshold) or (self.active_position == "LONG_SPREAD" and z_score >= -self.z_exit_threshold)
         cost = self.estimate_round_trip_cost(
@@ -324,7 +332,7 @@ class Track3StatisticalArbitrage:
             profitable = True
         if converged and profitable and self.group_integrity:
             signals.append(self._signal("CLOSE_STAT_ARB", action_type, "convergence + profitability + integrity", group_id=self.active_group_id, expected_net_pnl=net_exit, qty=1))
-            return self._close("CLOSED", z_score, tuple(signals), cooldown=20)
+            return self._close("CLOSED", z_score, tuple(signals), cooldown=self._normal_exit_cooldown())
         return Track3Result("HOLD", regime, z_score)
 
     def _close(self, status: str, z_score: float, signals: tuple[Signal, ...], cooldown: int) -> Track3Result:

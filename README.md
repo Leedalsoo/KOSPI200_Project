@@ -2,23 +2,23 @@
 # Project200 Current Status
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
-- Clean-checkout pytest: 2199 passed / 0 failed / 5 skipped.
+- Clean-checkout pytest: 2201 passed / 0 failed / 5 skipped.
 - Fixtures: 103/103 copied; absent 0; SHA mismatch 0.
 - Account capital/risk: null/fail-closed; new entries: 0; operational config mutated: False.
-- USER_PARAMETERS: 220 total; CONNECTED 4 / FILE_ONLY 216 / LOCAL_ONLY 0.
-- A21 structure baseline: A 2 / B 81 / C 0; A22 P2 B: CONNECTED 1 / FILE_ONLY 80.
+- USER_PARAMETERS: 220 total; CONNECTED 6 / FILE_ONLY 214 / LOCAL_ONLY 0.
+- A21 structure baseline: A 2 / B 81 / C 0; A22 P2 B: CONNECTED 3 / FILE_ONLY 78.
 - Decision cards: 25 unique; 1 applied; 21 pending; 3 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Local HEAD: b0c3b664961f2795c37cb9915e023d71e654f492 / origin branch baseline: 51937e44a9ad10d69fe2728d20e3968dae710644 / relation: CODE_OVERLAY_VERIFIED.
+- Local HEAD: bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df / origin branch baseline: bdbf6d63dc8a70a38ab6f2b53d80a9038c6c08df / relation: MATCH.
 <!-- PROJECT200_STATUS:END -->
 
 # A22 CURRENT GOVERNING RULES ? 2026-12-14
 
 - Authority: A22 user directive (2026-12-13), inherited A12?A21 safety and repository rules, and current Project200 branch HEAD.
 - Parameter connection: preserve every operating value; promote to CONNECTED only after unchanged-default equivalence and a direction-of-change sensitivity test. Keep conflicting decision-card values OPEN_MISMATCH.
-- Current A22 P2 progress: S6 3 CONNECTED / 2 FILE_ONLY; S1 0 items; S2 1 CONNECTED / 2 FILE_ONLY. S3/S5/S7/S8 remain under review; S9 has no B item. Overall USER_PARAMETERS 4 CONNECTED / 216 FILE_ONLY.
+- Current A22 P2 progress: S6 3 CONNECTED / 2 FILE_ONLY; S1 0 items; S2 1 CONNECTED / 2 FILE_ONLY; S3 2 CONNECTED / 23 FILE_ONLY. S5 11, S7 7, and S8 4 remain FILE_ONLY with item-level reasons; S9 has no B item. Overall USER_PARAMETERS 6 CONNECTED / 214 FILE_ONLY.
 - User decisions: 25 cards; 1 applied (S9 15:00); 21 pending; 3 unresolved mismatches. Apply only explicit user responses; capital/loss limits remain null unless the user directly enters amounts.
-- Validation: latest clean-checkout pytest 2,199 passed / 0 failed / 5 skipped; 103/103 fixture copies SHA-verified. Synthetic/virtual results are plumbing evidence only.
+- Validation: latest clean-checkout pytest 2,201 passed / 0 failed / 5 skipped; 103/103 fixture copies SHA-verified. Synthetic/virtual results are plumbing evidence only.
 - Hard stops: no KIS/KRX API/auth/token/.env, new collection, REAL_VTS, live account/order, scheduler, operational capital/risk mutation, raw-source edits, safety-switch control UI, delete, reset/rebase, or force push.
 - Git: work only on Project200; preserve all untracked files; commit intended files only; push origin/Project200 non-force fast-forward; if diverged, stop. Keep local/remote HEAD aligned.
 - Status remains SYNTHETIC / NOT_READY_FOR_LIVE.

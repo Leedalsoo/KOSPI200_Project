@@ -18,7 +18,7 @@ PARAMETERS = ROOT / "config/USER_PARAMETERS.yaml"
 PARAMETER_SCHEMA = ROOT / "config/user_parameters.schema.yaml"
 AUDIT_REPORT = ROOT / "reports/synth/A19_HARDCODED_PARAMETER_INJECTION_AUDIT_20261208.json"
 OUT = ROOT / "status/validation_registry.v1.json"
-PYTEST_RESULT = ROOT / "reports/validation/a22_s2_clean_full_pytest/result.json"
+PYTEST_RESULT = ROOT / "reports/validation/a22_s3_clean_full_pytest/result.json"
 A21_AUDIT_REPORT = ROOT / "reports/validation/A21_U5_STRUCTURE_AUDIT_20261212.json"
 
 
@@ -126,13 +126,15 @@ def main() -> None:
     parameter_ids = flatten_parameter_ids(params)
     connected_parameter_ids = sorted(set(
         a21_audit.get("connected_parameter_ids", [])
-        + ["S6.insurance_qty", "S2.s2_volume_zscore_max"]
+        + ["S6.insurance_qty", "S2.s2_volume_zscore_max", "S3.s3_cooldown_normal_exit", "S3.s3_cooldown_stop_exit"]
     ))
     connected_sensitivity_tests = sorted(set(
         a21_audit.get("connected_sensitivity_tests", [])
         + [
             "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_insurance_qty_increases_entry_proposal_quantity",
             "tests/core/test_a22_s2_parameter_sensitivity.py::test_s2_higher_volume_zscore_threshold_reduces_entry_admission",
+            "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_normal_exit_cooldown_increases_post_close_cooldown_ticks",
+            "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_stop_exit_cooldown_increases_post_close_cooldown_ticks",
         ]
     ))
 
@@ -272,13 +274,13 @@ def main() -> None:
             },
             "a22_p2": {
                 "B_total": 81,
-                "B_connected": 1,
-                "B_file_only": 80,
+                "B_connected": 3,
+                "B_file_only": 78,
                 "strategy_counts": {
                     "S6": {"CONNECTED": 3, "FILE_ONLY": 2},
                     "S1": {"CONNECTED": 0, "FILE_ONLY": 0},
                     "S2": {"CONNECTED": 1, "FILE_ONLY": 2},
-                    "S3": {"CONNECTED": 0, "FILE_ONLY": 25},
+                    "S3": {"CONNECTED": 2, "FILE_ONLY": 23},
                     "S5": {"CONNECTED": 0, "FILE_ONLY": 11},
                     "S7": {"CONNECTED": 0, "FILE_ONLY": 7},
                     "S8": {"CONNECTED": 0, "FILE_ONLY": 4},
@@ -339,22 +341,24 @@ def main() -> None:
              "CONNECTED": len(connected_parameter_ids),
             "FILE_ONLY": 220 - len(connected_parameter_ids),
             "LOCAL_ONLY": 0,
-             "sync_groups": {"mapped": 59, "blocked": 152, "local_only": 9},
+             "sync_groups": {"mapped": 61, "blocked": 150, "local_only": 9},
              "code_usage_traced_without_sensitivity_test": max(0, 45 - len(connected_parameter_ids)),
-            "code_impact_unverified": 173,
+            "code_impact_unverified": 171,
             "blocked_behavior_change": int(audit.get("total_blockers", 114)),
-             "structure_change_required": max(0, int(audit.get("classification", {}).get("structure_change_required", 83)) - 1),
+             "structure_change_required": max(0, int(audit.get("classification", {}).get("structure_change_required", 83)) - 3),
             "behavior_change_user_decision": int(audit.get("classification", {}).get("behavior_change_required_hold", 23)),
              "connected_parameter_ids": connected_parameter_ids,
-            "connected_sensitivity_test_count": 4,
+            "connected_sensitivity_test_count": 6,
             "connected_sensitivity_tests": connected_sensitivity_tests,
             "sensitivity_test_mappings": [
                 {"parameter": "S6.s6_take_profit_activation_multiple", "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_take_profit_activation_multiple_delays_trailing_activation", "expected_direction": "higher multiple delays trailing activation"},
                 {"parameter": "S6.s6_trailing_retain_ratio", "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_trailing_retain_ratio_triggers_close_at_a_smaller_pullback", "expected_direction": "higher retain ratio closes after a smaller pullback"},
                 {"parameter": "S6.insurance_qty", "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_insurance_qty_increases_entry_proposal_quantity", "expected_direction": "higher insurance quantity increases entry proposal quantity"},
                 {"parameter": "S2.s2_volume_zscore_max", "test": "tests/core/test_a22_s2_parameter_sensitivity.py::test_s2_higher_volume_zscore_threshold_reduces_entry_admission", "expected_direction": "higher volume Z-score entry threshold reduces admission"},
+                {"parameter": "S3.s3_cooldown_normal_exit", "test": "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_normal_exit_cooldown_increases_post_close_cooldown_ticks", "expected_direction": "higher normal-exit cooldown increases post-close cooldown ticks"},
+                {"parameter": "S3.s3_cooldown_stop_exit", "test": "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_stop_exit_cooldown_increases_post_close_cooldown_ticks", "expected_direction": "higher stop-exit cooldown increases post-close cooldown ticks"},
             ],
-             "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. S2 volume Z-score is manifest-injected from USER_PARAMETERS at unchanged 3.0; its higher-threshold test reduces entry admission. All other parameters remain FILE_ONLY; no operating values were changed. Sync group counts are reported separately."
+             "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. S2 volume Z-score and S3 normal/stop cooldowns are manifest-injected from USER_PARAMETERS at unchanged defaults; each has a direction-of-change test. All other parameters remain FILE_ONLY; no operating values were changed. Sync group counts are reported separately."
         },
         "parameter_injection_audit": audit,
         "safety": {"live": False, "real_vts": False, "orders": False, "authentication": False, "scheduler": False, "strategy_activation_controls": False, "panic_controls": False},

@@ -19569,7 +19569,7 @@ items:
   source: MEASURED_LATER
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: base_round_trip_cost
-  location: core/strategy/track3_statistical_arbitrage.py:66 HARDCODED
+  location: core/strategy/track3_statistical_arbitrage.py:68 HARDCODED
   classification: C
   operational_impact: 합성 소스/측정 가정
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -19779,7 +19779,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_high_vol_entry_z_floor
-  location: core/strategy/track3_statistical_arbitrage.py:239 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:247 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -19801,7 +19801,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_high_vol_entry_z_multiplier
-  location: core/strategy/track3_statistical_arbitrage.py:239 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:247 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -19823,7 +19823,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_high_vol_min_profit_multiplier
-  location: core/strategy/track3_statistical_arbitrage.py:240 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:248 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -19845,7 +19845,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_extreme_move_block_sentinel
-  location: core/strategy/track3_statistical_arbitrage.py:243 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:251 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -19867,7 +19867,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_extreme_move_min_profit_multiplier
-  location: core/strategy/track3_statistical_arbitrage.py:244 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:252 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -19889,7 +19889,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_gap_entry_z_floor
-  location: core/strategy/track3_statistical_arbitrage.py:247 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:255 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -19911,7 +19911,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_gap_entry_z_multiplier
-  location: core/strategy/track3_statistical_arbitrage.py:247 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:255 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -19933,7 +19933,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_gap_min_profit_multiplier
-  location: core/strategy/track3_statistical_arbitrage.py:248 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:256 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -19955,7 +19955,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_normal_entry_z_floor
-  location: core/strategy/track3_statistical_arbitrage.py:251 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:259 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -19977,7 +19977,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_size_up_quantity
-  location: core/strategy/track3_statistical_arbitrage.py:253 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:261 HARDCODED_LITERAL
   classification: A
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -19999,7 +19999,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_size_up_z_threshold
-  location: core/strategy/track3_statistical_arbitrage.py:253 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:261 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -20021,7 +20021,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_reentry_z_distance_block
-  location: core/strategy/track3_statistical_arbitrage.py:262 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:270 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -20043,7 +20043,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_gross_profit_capture_ratio
-  location: core/strategy/track3_statistical_arbitrage.py:268 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:276 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -20065,7 +20065,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_trailing_profit_activation_krw
-  location: core/strategy/track3_statistical_arbitrage.py:300 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:308 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -20087,7 +20087,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_trailing_ratio_2x_threshold
-  location: core/strategy/track3_statistical_arbitrage.py:302 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:310 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -20109,7 +20109,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_trailing_ratio_1_3x_threshold
-  location: core/strategy/track3_statistical_arbitrage.py:302 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:310 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -20131,7 +20131,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_trailing_retain_2x
-  location: core/strategy/track3_statistical_arbitrage.py:302 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:310 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -20153,7 +20153,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_trailing_retain_1_3x
-  location: core/strategy/track3_statistical_arbitrage.py:302 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:310 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -20175,7 +20175,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_trailing_retain_base
-  location: core/strategy/track3_statistical_arbitrage.py:302 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:310 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -20195,15 +20195,15 @@ items:
   current_value: '20'
   unit: 틱
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track3_statistical_arbitrage.py
-  source_key: s3_cooldown_normal_exit
-  location: core/strategy/track3_statistical_arbitrage.py:296 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.Strategy_3_StatArb.parameters.s3_cooldown_normal_exit
+  location: config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.s3_cooldown_normal_exit
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected USER_PARAMETERS value; baseline 20 preserved; direction test added.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '20'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20217,15 +20217,15 @@ items:
   current_value: '40'
   unit: 틱
   source: CHATGPT_DEFAULT
-  source_path: core/strategy/track3_statistical_arbitrage.py
-  source_key: s3_cooldown_stop_exit
-  location: core/strategy/track3_statistical_arbitrage.py:310 HARDCODED_LITERAL
+  source_path: config/strategies/strategy-manifest.v1.json
+  source_key: strategies.Strategy_3_StatArb.parameters.s3_cooldown_stop_exit
+  location: config/strategies/strategy-manifest.v1.json:strategies.Strategy_3_StatArb.parameters.s3_cooldown_stop_exit
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: AST numeric-literal candidate; code-path reviewed
+  notes: Manifest-injected USER_PARAMETERS value; baseline 40 preserved; direction test added.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '40'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20241,7 +20241,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_minimum_net_exit_krw
-  location: core/strategy/track3_statistical_arbitrage.py:320 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:328 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -20263,7 +20263,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_high_vol_profit_bypass_krw
-  location: core/strategy/track3_statistical_arbitrage.py:321 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:329 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -20285,7 +20285,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_gap_profit_bypass_krw
-  location: core/strategy/track3_statistical_arbitrage.py:323 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:331 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
