@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-14T08:17:37.761967+00:00",
-  "generated_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
-  "current_head": "c1ee20c150a9fd12df1c970274dbdf2669f25224",
+  "generated_at_utc": "2026-12-14T08:19:04.750885+00:00",
+  "generated_head": "ab7552a0b3a22397a1e9f789972140930144f63d",
+  "current_head": "ab7552a0b3a22397a1e9f789972140930144f63d",
   "authority": "origin/Project200",
   "parameter_file_sha256": "2368df74e86fdd150a01aa1f375788adccc03445e184612bce87f2fa23b62412",
   "parameter_schema_sha256": "0f55e4b2dd0d63929f8592f54983b1d49def635bbb568323c13ebbdbe1cdc68a",
@@ -3744,7 +3744,7 @@
     "operational_config_mutated": false,
     "parameter_connectivity_report": {
       "path": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
-      "sha256": "a12486540b5dd86bb307352f81f78b6063fac2f478f5cfac82a8d4b53cc90d00"
+      "sha256": "ac3f7a13d8eb559ed7d8d2bde41c3c0f132f0712284f74fe1040b347acf972ae"
     },
     "parameter_register": {
       "path": "config/parameter_register.v1.yaml",
@@ -3797,13 +3797,13 @@
         }
       },
       "report": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
-      "report_sha256": "a12486540b5dd86bb307352f81f78b6063fac2f478f5cfac82a8d4b53cc90d00"
+      "report_sha256": "ac3f7a13d8eb559ed7d8d2bde41c3c0f132f0712284f74fe1040b347acf972ae"
     },
     "a21_u5": {
       "structure_audit_report": "reports/validation/A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md",
       "structure_audit_sha256": "fcb9b78b7ae0c98a25159ac164e78dc90bcfa3ed6471bc00b680cf911a1518b8",
       "sensitivity_report": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
-      "sensitivity_report_sha256": "a12486540b5dd86bb307352f81f78b6063fac2f478f5cfac82a8d4b53cc90d00",
+      "sensitivity_report_sha256": "ac3f7a13d8eb559ed7d8d2bde41c3c0f132f0712284f74fe1040b347acf972ae",
       "decision_cards": "docs/USER_DECISION_CARDS_20261212.md",
       "decision_cards_sha256": "52ef69465aa41b6064c4421c0075c51d85840cb04263cc1daf046561b43bbf8c",
       "behavior_change_items": 23,

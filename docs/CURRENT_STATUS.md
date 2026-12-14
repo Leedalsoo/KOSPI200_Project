@@ -2,10 +2,10 @@
 
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
 
-- Registry HEAD: `c1ee20c150a9fd12df1c970274dbdf2669f25224`
-- Working HEAD: `c1ee20c150a9fd12df1c970274dbdf2669f25224`
+- Registry HEAD: `ab7552a0b3a22397a1e9f789972140930144f63d`
+- Working HEAD: `ab7552a0b3a22397a1e9f789972140930144f63d`
 - HEAD relation: **MATCH**
-- Generated UTC: 2026-12-14T08:17:37.945741+00:00
+- Generated UTC: 2026-12-14T08:19:04.934441+00:00
 
 ## Strategy validation evidence
 

@@ -9,7 +9,7 @@
 - A21 structure baseline: A 2 / B 81 / C 0; A22 P2 B: CONNECTED 12 / FILE_ONLY 69.
 - Decision cards: 25 unique; 1 applied; 21 pending; 3 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Local HEAD: c1ee20c150a9fd12df1c970274dbdf2669f25224 / origin branch baseline: c1ee20c150a9fd12df1c970274dbdf2669f25224 / relation: MATCH.
+- Local HEAD: ab7552a0b3a22397a1e9f789972140930144f63d / origin branch baseline: ab7552a0b3a22397a1e9f789972140930144f63d / relation: MATCH.
 <!-- PROJECT200_STATUS:END -->
 
 # A22 CURRENT GOVERNING RULES ? 2026-12-14
