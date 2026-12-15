@@ -260,7 +260,7 @@
       "parameters": {
         "insurance_qty": 1,
         "STRIKE_OFFSET": "12.5",
-        "TRAILING_DRAWDOWN": "0.20",
+        "TRAILING_DRAWDOWN": "0.10",
         "PER_LEG_STOP_MULTIPLE": "0.50",
         "PER_LEG_TRAILING_ACTIVATION_MULTIPLE": "2.0",
         "s7_call_followup_timeout_minutes": 10,

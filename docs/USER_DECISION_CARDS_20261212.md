@@ -1,3 +1,9 @@
+## Response update (2026-12-15)
+
+- USER response: `Recommended` received for all 24 pending cards.
+- Current inventory: 25 total; 2 applied (card 22 S9 15:00, card 19 S7 0.10); 0 pending; 1 blocked (card 1 GLOBAL max_order_qty=1, `BLOCKED_NO_SAFE_MAPPING`, runtime remains 50); 2 acknowledged technical mismatches preserved (OM-03/OM-04).
+- OM-02 resolved: S7 manifest `TRAILING_DRAWDOWN` 0.20 -> 0.10; code fallback was already 0.10.
+
 # A21 R3 — 사용자 결정 카드 (2026-12-12)
 
 동작 변경 후보 23건과 mismatch 3건을 정리했다. OM-01(S9 진입 평가 시각)은 2026-12-13 사용자 결정으로 15:00 KST 반영 완료했고, OM-02·OM-03·OM-04 세 건은 미해결이다. 고유 카드는 25장이며, 나머지 제안은 사용자 결정 전까지 적용하지 않는다.
@@ -195,4 +201,4 @@
 ## A22 ADDENDUM — 2026-12-13
 
 - OM-04 added: global margin utilization appears as 0.50 in risk config, 0.85 in the code/S8 path, and 0.30 in the separate A17 delegated documentation policy. These values are not merged.
-- Current decision-card inventory: 25 total; 1 applied (card 22), 21 awaiting response, 3 unresolved mismatches (OM-02/03/04).
+- Historical initial inventory: 25 total; 1 applied (card 22), 21 awaiting response, 3 unresolved mismatches (OM-02/03/04). Current state is in the response update at the top of this document.

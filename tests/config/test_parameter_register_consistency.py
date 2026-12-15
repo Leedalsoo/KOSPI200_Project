@@ -146,7 +146,7 @@ def test_s2_manifest_policy_is_injected_while_bare_class_defaults_remain_fail_cl
     from core.strategy.track7_volatility_skew_weekly_insurance import Track7VolatilitySkewWeeklyInsurance
     s7_definition = load_strategy_manifest(MANIFEST).by_id()["track7_volatility_skew_weekly_insurance"]
     configured_s7 = _instantiate_strategy(Track7VolatilitySkewWeeklyInsurance, s7_definition)
-    assert str(configured_s7.TRAILING_DRAWDOWN) == "0.20"
+    assert str(configured_s7.TRAILING_DRAWDOWN) == "0.10"
     assert str(Track7VolatilitySkewWeeklyInsurance().TRAILING_DRAWDOWN) == "0.10"
 
     from core.strategy.track3_statistical_arbitrage import Track3StatisticalArbitrage

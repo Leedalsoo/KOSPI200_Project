@@ -425,15 +425,15 @@ summary:
   - strategy: S7
     parameter: trailing_drawdown
     values:
-    - '0.20'
+    - '0.10'
     - Decimal('0.10')
     normalized_values:
     - '0.1'
-    - '0.2'
+    - '0.1'
     locations:
     - config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.TRAILING_DRAWDOWN
     - core/strategy/track7_volatility_skew_weekly_insurance.py:66 HARDCODED
-    status: OPEN_MISMATCH
+    status: RESOLVED_BY_USER_DECISION
   - strategy: S8
     parameter: enabled
     values:
@@ -2103,16 +2103,13 @@ summary:
       Notion No.1764
     behavior_preserving: true
   - id: S7-TRAILING-DRAWDOWN-CODE
-    status: OPEN_MISMATCH
-    values: manifest `TRAILING_DRAWDOWN=0.20` (registry-injected runtime instance)
-      vs bare class default `Decimal(0.10)`; `CONFIGURABLE_PARAMETERS` includes TRAILING_DRAWDOWN
-      so standard registry instance reads 0.20, direct construction reads 0.10
-    resolution: NO_AUTOMATIC_ALIGNMENT — No.1234 records 20% as a draft/unapproved
-      policy; changing class default would change direct-instantiation behavior. Keep
-      both values and request user decision before alignment.
+    status: RESOLVED_BY_USER_DECISION
+    values: manifest `TRAILING_DRAWDOWN=0.10` (registry-injected runtime instance)
+      and bare class default `Decimal(0.10)`; both construction paths now use 0.10.
+    resolution: USER_DECISION_2026-12-15 - apply the recommended 0.10 manifest value
+      to match the existing code fallback; no other S7 values or execution gates changed.
     evidence: config/strategies/strategy-manifest.v1.json; core/strategy/track7_volatility_skew_weekly_insurance.py:66,
-      CONFIGURABLE_PARAMETERS; core/strategy/standard_registry.py:64-85; tests A16
-      registry injection check; Notion No.1234 (2026-11-24; draft/unapproved)
+      CONFIGURABLE_PARAMETERS; core/strategy/standard_registry.py:64-85; S7 focused regression 104 passed.
     behavior_preserving: true
   - id: S3-ENABLED-GATE-SCOPE
     status: SCOPE_DIFFERENT
@@ -3152,7 +3149,7 @@ items:
 - id: S7-TRAILING-DRAWDOWN
   strategy: S7
   description_ko: TRAILING_DRAWDOWN 설정값
-  current_value: '0.20'
+  current_value: '0.10'
   unit: 값
   source: CHATGPT_DEFAULT
   source_path: config/strategies/strategy-manifest.v1.json
@@ -3168,7 +3165,7 @@ items:
   adopted_value_delegated: 0.1
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
   decision_rationale_ko: 이익 활성화 후 되돌림 허용폭은 manifest 주입값 20%보다 작은 10%를 권고해 이익 반환을 줄인다.
-  decision_limitation_ko: 10%는 조기 청산·노이즈 청산을 늘릴 수 있으며 manifest 20%와 불일치는 그대로 남긴다.
+  decision_limitation_ko: After the USER response, the manifest is aligned to the existing 0.10 code fallback.
   current_vs_adopted: CHANGED_CANDIDATE
   delegated_decider: CHATGPT_DELEGATED
 - id: S8-ENABLED
@@ -19658,7 +19655,7 @@ items:
   adopted_value_delegated: '0.10'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
   decision_rationale_ko: 코드 기본 0.10은 보수적 되돌림 제한으로 유지한다.
-  decision_limitation_ko: manifest 주입값 0.20과의 불일치는 해결된 것이 아니다.
+  decision_limitation_ko: The manifest and code fallback are aligned at 0.10 by the USER decision.
   current_vs_adopted: SAME
   delegated_decider: CHATGPT_DELEGATED
 - id: S7-PER-LEG-STOP-MULTIPLE

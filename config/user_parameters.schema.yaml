@@ -4697,7 +4697,7 @@ parameters:
     unit: 값
     minimum: -1000000000
     maximum: 1000000000
-    baseline_value: 0.2
+    baseline_value: 0.1
     classification: B
     source_label: USER_DELEGATED_QUANT_CONVENTION
     meaning: TRAILING_DRAWDOWN 설정값

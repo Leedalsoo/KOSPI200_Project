@@ -1291,7 +1291,7 @@ S7:
   # [출처] USER_DELEGATED_QUANT_CONVENTION
   # [연결] config/strategies/strategy-manifest.v1.json:strategies.track7_volatility_skew_weekly_insurance.parameters.TRAILING_DRAWDOWN
   # [불일치] A16 OPEN_MISMATCH: manifest 0.20 vs bare class default 0.10. A17 권고 0.10은 미적용; 현재값 보존.
-  TRAILING_DRAWDOWN__manifest: 0.2
+  TRAILING_DRAWDOWN__manifest: 0.1
   # [의미] 보험 계약 수.
   # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
   # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.

@@ -18,7 +18,7 @@ PARAMETERS = ROOT / "config/USER_PARAMETERS.yaml"
 PARAMETER_SCHEMA = ROOT / "config/user_parameters.schema.yaml"
 AUDIT_REPORT = ROOT / "reports/synth/A19_HARDCODED_PARAMETER_INJECTION_AUDIT_20261208.json"
 OUT = ROOT / "status/validation_registry.v1.json"
-PYTEST_RESULT = ROOT / "reports/validation/A22_CLEAN_FULL_PYTEST_20261214.json"
+PYTEST_RESULT = ROOT / "reports/validation/A22_USER_DECISION_FULL_PYTEST_20261215.json"
 A21_AUDIT_REPORT = ROOT / "reports/validation/A21_U5_STRUCTURE_AUDIT_20261212.json"
 
 
@@ -228,10 +228,10 @@ def main() -> None:
             "synthetic_stage4": {"verdict": stage4, "source_label": "SYNTHETIC_ACCOUNT", "scope": "shared-ledger" if sid != "S4" else "isolated-only"},
             "real_preserved": {"verdict": real, "source_label": "REAL_PRESERVED", "evidence_status": "UNVERIFIED"},
             "pnl_sample": {"source_label": "SYNTHETIC", "completed_round_trips": completed_rt, "target_round_trips": 30, "verdict": "PSB_UNVERIFIED", "profitability_claim": False},
-            "user_decision_status": {"S4": "ISOLATED_SYNTHETIC_VALIDATION_ONLY", "S5": "D2_D8_SYNTHETIC_POLICY_APPROVED_ONLY", "S9": "OPERATIONAL_POLICY_DECISION_PENDING"}.get(sid, "NO_NEW_DECISION_RECORDED"),
+            "user_decision_status": {"S4": "ISOLATED_SYNTHETIC_VALIDATION_ONLY", "S5": "RECOMMENDED_VALUE_ACCEPTED_ENTRY_POLICY_DISABLED", "S7": "USER_RECOMMENDED_TRAILING_DRAWDOWN_0.10_APPLIED", "S9": "USER_CONFIRMED_ENTRY_TIME_15_00"}.get(sid, "NO_NEW_DECISION_RECORDED"),
             "parameter_ids": parameter_ids.get(sid, []),
             "evidence": evidence(stage2_tests[sid] + stage3_tests[sid], report_paths, {"stage2": stage2_value, "stage3": stage["stage3"], "stage4": stage["stage4"]}, run_metadata, junit_modules),
-            "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation.",
+            "parameter_revalidation": ("RE-VERIFY_PASSED: user-selected S7 manifest TRAILING_DRAWDOWN=0.10; full T1-T8 regression completed." if sid == "S7" and run_metadata.get("pytest_exit_code") == 0 else ("RE-VERIFY_REQUIRED: S7 user-selected manifest value changed; full regression not passed." if sid == "S7" else "No parameter change for this strategy in this user-response pass.")),
         }
 
     defect_rows = []
@@ -255,11 +255,11 @@ def main() -> None:
 
     resolved_mismatches = [
         {"id": "OM-01", "strategy": "S9", "field": "ENTRY_TIME", "observed_values": ["15:00", "15:00"], "selected_value": "15:00 KST", "locations": ["manifest ENTRY_TIME", "Track9EventOvernightInsurance ENTRY_EVALUATION_TIME"], "decision_status": "RESOLVED_BY_USER_DECISION", "decision_date": "2026-12-13", "decision_source": "USER_EXPLICIT_DECISION", "behavior_preserving": True},
+        {"id": "OM-02", "strategy": "S7", "field": "TRAILING_DRAWDOWN", "observed_values": ["0.20", "0.10"], "selected_value": "0.10", "locations": ["manifest injection", "direct class default"], "decision_status": "RESOLVED_BY_USER_DECISION", "decision_date": "2026-12-15", "decision_source": "USER_RECOMMENDED", "behavior_preserving": False, "revalidation": "S7 regression 104 passed; full T1-T8 pytest required"},
     ]
     open_mismatches = [
-        {"id": "OM-02", "strategy": "S7", "field": "TRAILING_DRAWDOWN", "observed_values": ["0.20", "0.10"], "locations": ["manifest injection", "direct class default"], "recommendation": "No automatic alignment; retain both scoped values until explicit decision", "decision_status": "PENDING"},
-        {"id": "OM-03", "strategy": "S3", "field": "TIMESTAMP_SOURCE", "observed_values": ["conflicting timestamps"], "locations": ["preserved dataset / source replay"], "recommendation": "Do not infer source priority; reconcile only with matching provenance", "decision_status": "PENDING"},
-        {"id": "OM-04", "strategy": "GLOBAL/S8", "field": "MARGIN_UTILIZATION_CAP", "observed_values": ["0.50 global config", "0.85 code/S8 path", "0.30 A17 delegated documentation policy"], "locations": ["config/risk/option-hedge-risk.v1.json", "core/risk/risk_config.py", "A17 delegated policy"], "recommendation": "Keep values separate; 0.50 is the global risk-config reference, 0.30 is documentation-only delegated policy", "decision_status": "PENDING"},
+        {"id": "OM-03", "strategy": "S3", "field": "TIMESTAMP_SOURCE", "observed_values": ["conflicting timestamps"], "locations": ["preserved dataset / source replay"], "recommendation": "Do not infer source priority; reconcile only with matching provenance", "decision_status": "ACKNOWLEDGED_PRESERVED_BY_USER"},
+        {"id": "OM-04", "strategy": "GLOBAL/S8", "field": "MARGIN_UTILIZATION_CAP", "observed_values": ["0.50 global config", "0.85 code/S8 path", "0.30 A17 delegated documentation policy"], "locations": ["config/risk/option-hedge-risk.v1.json", "core/risk/risk_config.py", "A17 delegated policy"], "recommendation": "Keep values separate; 0.50 is the global risk-config reference, 0.30 is documentation-only delegated policy", "decision_status": "ACKNOWLEDGED_PRESERVED_BY_USER"},
     ]
 
     result = {
@@ -295,6 +295,17 @@ def main() -> None:
                 "path": "config/parameter_register.v1.yaml",
                 "sha256": sha256(ROOT / "config/parameter_register.v1.yaml"),
             },
+            "a22_user_decision_application": {
+                "total_cards": 25,
+                "responded_cards": 24,
+                "pending_cards": 0,
+                "applied_decisions": 2,
+                "blocked_decisions": 1,
+                "unresolved_mismatches": 2,
+                "blocked_items": [{"card": 1, "parameter": "GLOBAL.max_order_qty", "selected_value": 1, "runtime_value": 50, "status": "BLOCKED_NO_SAFE_MAPPING"}],
+                "applied_items": [{"card": 19, "parameter": "S7.TRAILING_DRAWDOWN__manifest", "previous_value": 0.20, "new_value": 0.10}],
+                "preserved_items": ["GLOBAL-02: 0.50 / 0.85 / 0.30 remain source-separated", "S5 entry: manifest 1 retained; retired code fallback 2 unchanged", "OM-03: timestamp provenance mismatch preserved"],
+            },
             "a22_p2": {
                 "B_total": 81,
                 "B_connected": 23,
@@ -322,11 +333,13 @@ def main() -> None:
                 "decision_cards": "docs/USER_DECISION_CARDS_20261212.md",
                 "decision_cards_sha256": sha256(ROOT / "docs/USER_DECISION_CARDS_20261212.md"),
                 "behavior_change_items": 23,
-                "open_mismatches": 3,
+                "open_mismatches": 2,
                 "unique_decision_cards": 25,
-                "applied_decisions": 1,
-                "pending_decisions": 21,
-                "unresolved_mismatches": 3,
+                "applied_decisions": 2,
+                "pending_decisions": 0,
+                "unresolved_mismatches": 2,
+                "responded_decisions": 24,
+                "blocked_decisions": 1,
             },
             "single_runtime_natural_signal": {
                 "verdict": "PLUMBING_ONLY",
@@ -396,13 +409,13 @@ def main() -> None:
             {"parameter": "S7.s7_entry_cutoff_time_second", "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_entry_cutoff_time_second_alias_delays_followup_entry", "expected_direction": "later canonical cutoff delays sequential CALL follow-up entry"},
             {"parameter": "S7.s7_expiry_close_time", "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_expiry_close_time_delays_expiry_close", "expected_direction": "later HHMM value delays expiry close"},
             {"parameter": "S7.s7_volatility_entry_multiplier", "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_volatility_entry_multiplier_reduces_entry_admission", "expected_direction": "higher volatility multiplier reduces entry admission"},
-            {"parameter": "S7.TRAILING_DRAWDOWN__manifest", "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_manifest_trailing_drawdown_delays_trailing_exit", "expected_direction": "higher manifest trailing drawdown delays per-leg trailing exit; code default 0.10 remains distinct"},
+            {"parameter": "S7.TRAILING_DRAWDOWN__manifest", "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_manifest_trailing_drawdown_delays_trailing_exit", "expected_direction": "higher manifest trailing drawdown delays per-leg trailing exit; baseline manifest and code fallback both 0.10"},
             {"parameter": "S8.s8_per_leg_stop_ratio", "test": "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_per_leg_stop_ratio_triggers_stop_at_higher_mark", "expected_direction": "higher stop ratio raises the stop trigger mark and causes earlier stop"},
             {"parameter": "S8.s8_trailing_activation_multiple", "test": "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_trailing_activation_multiple_delays_trailing_arm", "expected_direction": "higher activation multiple delays trailing arm"},
             {"parameter": "S8.s8_retry_limit", "test": "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_retry_limit_allows_one_more_retry", "expected_direction": "higher retry limit permits one additional retry before blocking"},
             {"parameter": "S8.s8_retry_confirmation_timeout", "test": "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_retry_confirmation_timeout_delays_retry_eligibility", "expected_direction": "higher confirmation timeout delays retry eligibility"},
             ],
-             "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. Connected items: S6 two pre-existing values plus canonical insurance quantity, S2 volume Z-score, S3 two cooldowns, seven S5 existing-position exit controls, seven S7 parameters, and four S8 stop/trailing/retry controls. FILE_ONLY items within the A22 target scope retain item-specific reasons in the A22 disposition report; all other FILE_ONLY items are OUTSIDE_A22_TARGET_SCOPE. Four S5 entry-only controls remain FILE_ONLY while CURRENT_EXECUTION_POLICY_APPROVED is false. No operating value or entry policy was changed; sync-group counts are separate from parameter counts."
+             "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. Connected items: S6 two pre-existing values plus canonical insurance quantity, S2 volume Z-score, S3 two cooldowns, seven S5 existing-position exit controls, seven S7 parameters, and four S8 stop/trailing/retry controls. FILE_ONLY items within the A22 target scope retain item-specific reasons in the A22 disposition report; all other FILE_ONLY items are OUTSIDE_A22_TARGET_SCOPE. Four S5 entry-only controls remain FILE_ONLY while CURRENT_EXECUTION_POLICY_APPROVED is false. One user-approved synthetic manifest parameter (S7 trailing drawdown 0.20 -> 0.10) was applied after response; no real-account or operational capital/risk configuration changed. GLOBAL max_order_qty=1 was accepted but BLOCKED_NO_SAFE_MAPPING; runtime remains 50. Sync-group counts are separate from parameter counts."
         },
         "parameter_injection_audit": audit,
         "safety": {"live": False, "real_vts": False, "orders": False, "authentication": False, "scheduler": False, "strategy_activation_controls": False, "panic_controls": False},

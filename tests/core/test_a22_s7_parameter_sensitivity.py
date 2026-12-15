@@ -112,11 +112,11 @@ def test_s7_higher_volatility_entry_multiplier_reduces_entry_admission(tmp_path)
 
 def test_s7_higher_manifest_trailing_drawdown_delays_trailing_exit(tmp_path):
     baseline = _baseline()
-    raised = _strategy_with_manifest_override(tmp_path, "TRAILING_DRAWDOWN", "0.21")
+    raised = _strategy_with_manifest_override(tmp_path, "TRAILING_DRAWDOWN", "0.11")
     bare_default = Track7VolatilitySkewWeeklyInsurance()
 
     assert bare_default.TRAILING_DRAWDOWN == Decimal("0.10")
-    assert baseline.TRAILING_DRAWDOWN == Decimal("0.20")
-    assert raised.TRAILING_DRAWDOWN == Decimal("0.21")
-    assert baseline._per_leg_trailing_triggered(Decimal("100"), Decimal("220"), Decimal("175")) is True
-    assert raised._per_leg_trailing_triggered(Decimal("100"), Decimal("220"), Decimal("175")) is False
+    assert baseline.TRAILING_DRAWDOWN == Decimal("0.10")
+    assert raised.TRAILING_DRAWDOWN == Decimal("0.11")
+    assert baseline._per_leg_trailing_triggered(Decimal("100"), Decimal("220"), Decimal("197")) is True
+    assert raised._per_leg_trailing_triggered(Decimal("100"), Decimal("220"), Decimal("197")) is False

@@ -7,9 +7,9 @@
 - Account capital/risk: null/fail-closed; new entries: 0; operational config mutated: False.
 - USER_PARAMETERS: 220 total; CONNECTED 25 / FILE_ONLY 195 / LOCAL_ONLY 0.
 - A21 structure baseline: A 2 / B 81 / C 0; A22 P2 B: CONNECTED 23 / FILE_ONLY 58.
-- Decision cards: 25 unique; 1 applied; 21 pending; 3 unresolved mismatches.
+- Decision cards: 25 unique; 2 applied; 0 pending; 1 blocked; 2 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Local HEAD: 987f9e3fd20af0827ce66b7e5c91bea2c2c7e205 / origin branch baseline: 987f9e3fd20af0827ce66b7e5c91bea2c2c7e205 / relation: MATCH.
+- Local HEAD: 6ac2b91f3f59d41791c4f0e21f33b5248de64b4c / origin branch baseline: 6ac2b91f3f59d41791c4f0e21f33b5248de64b4c / relation: MATCH.
 <!-- PROJECT200_STATUS:END -->
 
 # A22 CURRENT GOVERNING RULES ? 2026-12-14

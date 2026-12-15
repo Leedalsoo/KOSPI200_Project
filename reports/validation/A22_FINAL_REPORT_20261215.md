@@ -56,3 +56,16 @@
 - The clean-checkout run used the exact local branch HEAD and SHA-verified fixtures; the repository's pre-existing untracked files were preserved.
 
 > Connectivity and sensitivity tests establish only that changing a value changes program behavior in the expected direction; they do not establish that a value is appropriate or profitable. Synthetic/virtual results are plumbing validation only. Live readiness: `NOT_READY_FOR_LIVE`.
+
+## User response application addendum (2026-12-15)
+
+This addendum supersedes the original P3 waiting-state and the original S7 `OPEN_MISMATCH` status above.
+
+- User response: `Recommended` received for all 24 previously pending cards; pending 0.
+- Applied decisions: 2 total ? card 22 S9 entry time 15:00 KST (previously applied), and card 19 S7 `TRAILING_DRAWDOWN` manifest 0.20 -> 0.10. The code fallback was already 0.10; OM-02 is resolved.
+- Blocked decision: card 1 `GLOBAL.max_order_qty` recommended 1. Three sync dry-run attempts confirmed `BLOCKED_NO_SAFE_MAPPING`; no safe USER_PARAMETERS/manifest injection path exists. Runtime default remains 50; no order was submitted.
+- Accepted without merging: GLOBAL-02 keeps 0.50 global risk-config, 0.85 code/S8, and 0.30 A17 documentation policy as distinct sources. S5 manifest entry quantity 1 remains; retired code fallback 2 is unchanged because the S5 entry policy is disabled.
+- Preserved technical mismatches: OM-03 timestamp provenance and OM-04 margin-utilization source differences remain acknowledged and source-separated. Account capital, loss limit, and daily/weekly risk amounts remain null/fail-closed.
+- Card status: 25 total / 2 applied / 0 pending / 1 blocked / 2 acknowledged mismatches preserved.
+- S7 focused regression: 104 passed. Clean-checkout full T1-T8 pytest: **2,220 passed / 0 failed / 5 skipped** in 658.00s. Fixtures: 103/103 copied, absent 0, SHA mismatch 0. Existing five skip reasons retained.
+- `compileall`, Node syntax checks, and `git diff --check`: PASS. Registry and generated current status reflect the updated response state. No KIS/KRX API, auth/token, `.env`, new data collection, REAL_VTS, real account, orders, scheduler, capital/risk auto-entry, safety-switch UI, deletion, force push, or `work/*` changes.

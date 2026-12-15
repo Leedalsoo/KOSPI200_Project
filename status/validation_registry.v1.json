@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-15T02:16:56.368238+00:00",
-  "generated_head": "987f9e3fd20af0827ce66b7e5c91bea2c2c7e205",
-  "current_head": "987f9e3fd20af0827ce66b7e5c91bea2c2c7e205",
+  "generated_at_utc": "2026-12-15T03:34:44.182031+00:00",
+  "generated_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
+  "current_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
   "authority": "origin/Project200",
-  "parameter_file_sha256": "2368df74e86fdd150a01aa1f375788adccc03445e184612bce87f2fa23b62412",
-  "parameter_schema_sha256": "87ac547132e4b29bb42d8ef8f27cc390278c2e7616e27457478d831c832c0406",
+  "parameter_file_sha256": "0ccfd1830c4c512b5a24ec0a5408141446cd58f20dea3a732e8bd7972694b115",
+  "parameter_schema_sha256": "c848bf97c5be5b71bb001bf41a02d407e7033e54da0821229268451997c76fb2",
   "parameter_snapshot": {
     "공통_계좌_위험.계좌자본_원": "null",
     "공통_계좌_위험.pair_max_loss_ratio": "0.005",
@@ -185,7 +185,7 @@
     "S7.PER_LEG_TRAILING_ACTIVATION_MULTIPLE": "2",
     "S7.STRIKE_OFFSET": "12.5",
     "S7.TRAILING_DRAWDOWN__code": "0.1",
-    "S7.TRAILING_DRAWDOWN__manifest": "0.2",
+    "S7.TRAILING_DRAWDOWN__manifest": "0.1",
     "S7.insurance_qty": "1",
     "S7.max_concurrent_positions": "1",
     "S7.max_gross_premium_outlay_krw": "250000",
@@ -970,7 +970,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "3583d22eb2021f5203fbc07a3baabf57639e3c311c0fbd89d99455e7b7f31f5c",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -1002,7 +1002,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -1158,7 +1158,7 @@
           "verification": "FILE_HASH_ONLY"
         }
       ],
-      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+      "parameter_revalidation": "No parameter change for this strategy in this user-response pass."
     },
     "S2": {
       "synthetic_stage2": {
@@ -1237,7 +1237,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "40c8f0ba3b728f09d914014b0dc488c8ee023317aff6f353f5a10943e9d417b6",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
@@ -1269,7 +1269,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "2f251acc98f748fef4eb92e943db5619657377a91abfea67ee81a5d1e6810740",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
@@ -1301,7 +1301,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_U17_1_OF_30_COMPLETED_RT",
@@ -1457,7 +1457,7 @@
           "verification": "FILE_HASH_ONLY"
         }
       ],
-      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+      "parameter_revalidation": "No parameter change for this strategy in this user-response pass."
     },
     "S3": {
       "synthetic_stage2": {
@@ -1536,7 +1536,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "ec0a4f10d58be95cf5f6d10df11a3f37b1d0ac4cfa4f6b1fae9aea4d1d60caf7",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
@@ -1568,7 +1568,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "a263546c0ad7d68e75035a5d3bc24d6ae31d67ee2be067f0a2d9edb6614404d9",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_DATASET_TIMESTAMP_CONFLICT",
@@ -1724,7 +1724,7 @@
           "verification": "FILE_HASH_ONLY"
         }
       ],
-      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+      "parameter_revalidation": "No parameter change for this strategy in this user-response pass."
     },
     "S4": {
       "synthetic_stage2": {
@@ -1803,7 +1803,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "923c08d5e88ef4cafd441d5a6b1c211ee65d92487803a07ffd689c8228115e60",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
@@ -1835,7 +1835,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "923c08d5e88ef4cafd441d5a6b1c211ee65d92487803a07ffd689c8228115e60",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "PARTIAL_ISOLATED_GREEKS_ONLY",
@@ -1991,7 +1991,7 @@
           "verification": "FILE_HASH_ONLY"
         }
       ],
-      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+      "parameter_revalidation": "No parameter change for this strategy in this user-response pass."
     },
     "S5": {
       "synthetic_stage2": {
@@ -2023,7 +2023,7 @@
         "verdict": "PSB_UNVERIFIED",
         "profitability_claim": false
       },
-      "user_decision_status": "D2_D8_SYNTHETIC_POLICY_APPROVED_ONLY",
+      "user_decision_status": "RECOMMENDED_VALUE_ACCEPTED_ENTRY_POLICY_DISABLED",
       "parameter_ids": [
         "GLOBAL.CLOSE",
         "GLOBAL.ENTRY_WINDOW_END",
@@ -2070,7 +2070,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "0b5aa99931b69b3e48812f3b08fd2203d8e58ed7ebadc3d9130722ae3e531a73",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
@@ -2102,7 +2102,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "0b5aa99931b69b3e48812f3b08fd2203d8e58ed7ebadc3d9130722ae3e531a73",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "BLOCKED_POLICY_RUNTIME_NOT_APPROVED",
@@ -2258,7 +2258,7 @@
           "verification": "FILE_HASH_ONLY"
         }
       ],
-      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+      "parameter_revalidation": "No parameter change for this strategy in this user-response pass."
     },
     "S6": {
       "synthetic_stage2": {
@@ -2337,7 +2337,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "a3b9b0117247f352a5b05ca5833c05138d04e43070323c7bd48b3d87be94cd79",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -2369,7 +2369,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "062734f517c77d8a04855f8a9c796185ccf89add2ff63dd4a35aee846a6bf2e2",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -2525,7 +2525,7 @@
           "verification": "FILE_HASH_ONLY"
         }
       ],
-      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+      "parameter_revalidation": "No parameter change for this strategy in this user-response pass."
     },
     "S7": {
       "synthetic_stage2": {
@@ -2557,7 +2557,7 @@
         "verdict": "PSB_UNVERIFIED",
         "profitability_claim": false
       },
-      "user_decision_status": "NO_NEW_DECISION_RECORDED",
+      "user_decision_status": "USER_RECOMMENDED_TRAILING_DRAWDOWN_0.10_APPLIED",
       "parameter_ids": [
         "GLOBAL.CLOSE",
         "GLOBAL.ENTRY_WINDOW_END",
@@ -2604,7 +2604,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "d8ab9549e09e4869dd9925b9ff4a766d77164718258fbdcfa9a97bacaf7b72cb",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -2636,7 +2636,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -2792,7 +2792,7 @@
           "verification": "FILE_HASH_ONLY"
         }
       ],
-      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+      "parameter_revalidation": "RE-VERIFY_PASSED: user-selected S7 manifest TRAILING_DRAWDOWN=0.10; full T1-T8 regression completed."
     },
     "S8": {
       "synthetic_stage2": {
@@ -2871,7 +2871,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "f3954899e6acc7606f7633a6bc8f282a57a57ffdc1d66f691fba3b8485160ee5",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -2903,7 +2903,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "3a2f3f69bd3a6f6f7d23d2b64c3059f97220e73fb91d2e95209957f7da13780f",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -3059,7 +3059,7 @@
           "verification": "FILE_HASH_ONLY"
         }
       ],
-      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+      "parameter_revalidation": "No parameter change for this strategy in this user-response pass."
     },
     "S9": {
       "synthetic_stage2": {
@@ -3091,7 +3091,7 @@
         "verdict": "PSB_UNVERIFIED",
         "profitability_claim": false
       },
-      "user_decision_status": "OPERATIONAL_POLICY_DECISION_PENDING",
+      "user_decision_status": "USER_CONFIRMED_ENTRY_TIME_15_00",
       "parameter_ids": [
         "GLOBAL.CLOSE",
         "GLOBAL.ENTRY_WINDOW_END",
@@ -3138,7 +3138,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "1f1f4e276ceb371188f0bc4119213d5e20bc2a6621ad87c4a6c8a1d1907274ae",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -3170,7 +3170,7 @@
           "kind": "test",
           "exists": true,
           "sha256": "062734f517c77d8a04855f8a9c796185ccf89add2ff63dd4a35aee846a6bf2e2",
-          "run_head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+          "run_head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
           "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
           "results": {
             "stage2": "EXISTING_PASS_REUSED_30RT_NOT_MET",
@@ -3326,7 +3326,7 @@
           "verification": "FILE_HASH_ONLY"
         }
       ],
-      "parameter_revalidation": "RE-VERIFY_REQUIRED only after an actual parameter edit; no edit recorded at registry generation."
+      "parameter_revalidation": "No parameter change for this strategy in this user-response pass."
     }
   },
   "defects": [
@@ -3656,21 +3656,6 @@
   ],
   "open_mismatches": [
     {
-      "id": "OM-02",
-      "strategy": "S7",
-      "field": "TRAILING_DRAWDOWN",
-      "observed_values": [
-        "0.20",
-        "0.10"
-      ],
-      "locations": [
-        "manifest injection",
-        "direct class default"
-      ],
-      "recommendation": "No automatic alignment; retain both scoped values until explicit decision",
-      "decision_status": "PENDING"
-    },
-    {
       "id": "OM-03",
       "strategy": "S3",
       "field": "TIMESTAMP_SOURCE",
@@ -3681,7 +3666,7 @@
         "preserved dataset / source replay"
       ],
       "recommendation": "Do not infer source priority; reconcile only with matching provenance",
-      "decision_status": "PENDING"
+      "decision_status": "ACKNOWLEDGED_PRESERVED_BY_USER"
     },
     {
       "id": "OM-04",
@@ -3698,7 +3683,7 @@
         "A17 delegated policy"
       ],
       "recommendation": "Keep values separate; 0.50 is the global risk-config reference, 0.30 is documentation-only delegated policy",
-      "decision_status": "PENDING"
+      "decision_status": "ACKNOWLEDGED_PRESERVED_BY_USER"
     }
   ],
   "resolved_mismatches": [
@@ -3719,6 +3704,25 @@
       "decision_date": "2026-12-13",
       "decision_source": "USER_EXPLICIT_DECISION",
       "behavior_preserving": true
+    },
+    {
+      "id": "OM-02",
+      "strategy": "S7",
+      "field": "TRAILING_DRAWDOWN",
+      "observed_values": [
+        "0.20",
+        "0.10"
+      ],
+      "selected_value": "0.10",
+      "locations": [
+        "manifest injection",
+        "direct class default"
+      ],
+      "decision_status": "RESOLVED_BY_USER_DECISION",
+      "decision_date": "2026-12-15",
+      "decision_source": "USER_RECOMMENDED",
+      "behavior_preserving": false,
+      "revalidation": "S7 regression 104 passed; full T1-T8 pytest required"
     }
   ],
   "gates": {
@@ -3748,7 +3752,37 @@
     },
     "parameter_register": {
       "path": "config/parameter_register.v1.yaml",
-      "sha256": "63d65956bfa20a84e9f34310bd0e0c43a774fab620dddd00aeacd08ae9ece42b"
+      "sha256": "47c3c99f762abc704131f14c4f9773319e683819c5034a53a727b06c29c3817e"
+    },
+    "a22_user_decision_application": {
+      "total_cards": 25,
+      "responded_cards": 24,
+      "pending_cards": 0,
+      "applied_decisions": 2,
+      "blocked_decisions": 1,
+      "unresolved_mismatches": 2,
+      "blocked_items": [
+        {
+          "card": 1,
+          "parameter": "GLOBAL.max_order_qty",
+          "selected_value": 1,
+          "runtime_value": 50,
+          "status": "BLOCKED_NO_SAFE_MAPPING"
+        }
+      ],
+      "applied_items": [
+        {
+          "card": 19,
+          "parameter": "S7.TRAILING_DRAWDOWN__manifest",
+          "previous_value": 0.2,
+          "new_value": 0.1
+        }
+      ],
+      "preserved_items": [
+        "GLOBAL-02: 0.50 / 0.85 / 0.30 remain source-separated",
+        "S5 entry: manifest 1 retained; retired code fallback 2 unchanged",
+        "OM-03: timestamp provenance mismatch preserved"
+      ]
     },
     "a22_p2": {
       "B_total": 81,
@@ -3805,13 +3839,15 @@
       "sensitivity_report": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
       "sensitivity_report_sha256": "e722d066a82deaf08bd8bc39849209c5474825c0fcd6c6b961d2b0124a16544a",
       "decision_cards": "docs/USER_DECISION_CARDS_20261212.md",
-      "decision_cards_sha256": "52ef69465aa41b6064c4421c0075c51d85840cb04263cc1daf046561b43bbf8c",
+      "decision_cards_sha256": "a89490299c50ab6dfe48087c8450239346d522d163cd9c72d4c1835372d330fb",
       "behavior_change_items": 23,
-      "open_mismatches": 3,
+      "open_mismatches": 2,
       "unique_decision_cards": 25,
-      "applied_decisions": 1,
-      "pending_decisions": 21,
-      "unresolved_mismatches": 3
+      "applied_decisions": 2,
+      "pending_decisions": 0,
+      "unresolved_mismatches": 2,
+      "responded_decisions": 24,
+      "blocked_decisions": 1
     },
     "single_runtime_natural_signal": {
       "verdict": "PLUMBING_ONLY",
@@ -3833,7 +3869,7 @@
       "final_flat": true
     },
     "last_full_pytest": {
-      "head": "80ca4380287b73661d9cb5deb269c66d1f348284",
+      "head": "6ac2b91f3f59d41791c4f0e21f33b5248de64b4c",
       "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
       "passed": 2220,
       "failed": 0,
@@ -3842,9 +3878,9 @@
       "fixture_copied": 103,
       "fixture_absent": [],
       "fixture_sha_mismatch": [],
-      "summary": "2220 passed, 5 skipped in 422.81s (0:07:02)",
-      "report_path": "reports/validation/A22_CLEAN_FULL_PYTEST_20261214.json",
-      "report_sha256": "32ad395ca2469fa36a62479f30b8d527d55ac604132528152e065f29c922f1da",
+      "summary": "2220 passed, 5 skipped in 658.00s (0:10:57)",
+      "report_path": "reports/validation/A22_USER_DECISION_FULL_PYTEST_20261215.json",
+      "report_sha256": "c5a813b9f6fb32e8d88c9c6a5ada204b57f56cc96aad44247f10057bc794ec54",
       "skip_audit_report": "reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md",
       "skip_audit_sha256": "aee62cc7dfd820d1db993e0e7974209ef155b9204245b0a990715f3d0e145f92",
       "skip_details": [
@@ -3855,35 +3891,35 @@
         "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:193: original KIS source inventory is not mounted"
       ],
       "overlay_file_count": 66,
-      "overlay_sha256": "770fe5c4571403335c2a4883144d74db85075deb2918f943e1ffd0e387609038",
+      "overlay_sha256": "ccfd2dcc4a4e13ce5ff2cd08d6bf0632217872f330b4fa742d41f1dd9a36d0cb",
       "code_overlay_files": [
         {
           "path": "application/validation_registry_read_model.py",
-          "sha256": "2c44d99a73659f761788bc49eee40e2f9e6571942072ba1bc30c9e9139fa989e"
+          "sha256": "b2e7077e88ac25814e3b9edec92ec997a28cb86153efc85211a2ac0aefb8ef82"
         },
         {
           "path": "interfaces/control_tower/web/app.js",
-          "sha256": "55b7128861eea5d537697fc64cdcf4f8ef0d3dd7b93acc1634048d3383d87aee"
+          "sha256": "586a3e0a11a91c58144a19ee693ede5f82cf508d00182dc7893ff7cb394b0525"
         },
         {
           "path": "interfaces/control_tower/web/index.html",
-          "sha256": "0b0ad951beea9e5fbe91433ce272da582f28c52b60ffe4cf54ced95999464db1"
+          "sha256": "a510b516cb5464ef9965365c0e7f38c16e122593de5a3a1054917bdb6d0b2383"
         },
         {
           "path": "interfaces/control_tower/web/user_parameters.js",
-          "sha256": "e1fdae226fd51fbd54cde73004876127b57e6f6cfcea8ea16ab845b10772e0da"
+          "sha256": "ca3dc820cd15ad3ba8f10bce6971c71f25c6fd2ee2db9cf31ebe912f7aa5059b"
         },
         {
           "path": "scripts/build_validation_registry.py",
-          "sha256": "4df00091103f8d4f596f54e6f026bc61bbdf1bc5faf874138283c26a20ec19df"
+          "sha256": "1d46c3cf362847843faa61d6e7ecb6dc339dd87b8b11aee992e807fd6e231db7"
         },
         {
           "path": "scripts/render_status_from_registry.py",
-          "sha256": "03c29b8bbe77c90999a900da970e8fc12df3a4a0e59b35539936f68d079f81e0"
+          "sha256": "a4916f9437cc98fe2b4999da9c3365ff4d1840e13da903942906284c0bfa061f"
         },
         {
           "path": "scripts/run_clean_full_pytest.py",
-          "sha256": "580f931a467f2427642460e2100d60ad131becdb6eb820c2e83515195cd553af"
+          "sha256": "127fde5d3a115bfa30e573da5cf84e6ab052701f65a00e023f6de3cea2ce99d1"
         },
         {
           "path": "tests/application/composition/test_s9_fee_inclusive_natural_runtime_e2e.py",
@@ -3895,15 +3931,11 @@
         },
         {
           "path": "tests/application/test_validation_registry_read_model.py",
-          "sha256": "de639c0b6f9b60f2e488987254dcd8448e24d37bdc9929b285e44d3b35f12908"
+          "sha256": "c577735fdad7ecd1fb2d348bf84e93fec4261b77b99eeecd41abebe027ffff4f"
         },
         {
           "path": "tests/config/test_parameter_register_consistency.py",
-          "sha256": "f82957e2c318510f75a63f342d861b12636c9363d23b52aed59b22c700df3a77"
-        },
-        {
-          "path": "tests/config/test_user_parameters.py",
-          "sha256": "34bbdece3010e55c33eef16c886ee1d9c5d64160672c36c3329ee3df7315fffd"
+          "sha256": "67ff53168b5ee6627b70027fb1d39901548bc5d0fa8cb64e186c6986d3445078"
         },
         {
           "path": "tests/core/test_a21_s6_parameter_sensitivity.py",
@@ -3911,23 +3943,23 @@
         },
         {
           "path": "tests/core/test_a22_s2_parameter_sensitivity.py",
-          "sha256": "3215c1964c214ad252a47dcb571665ba8205abd230400a3efd9899eb60d9d67f"
+          "sha256": "0fd6c4b3aa09f1f4447ad78976add9bbde8cf394597affe751beb75b41e195bb"
         },
         {
           "path": "tests/core/test_a22_s3_parameter_sensitivity.py",
-          "sha256": "57481a85721dc02ff87859445dc70edc4949b844ea8643b56d1ac005590a4515"
+          "sha256": "c9142290545f730274b014d5a7fb3a4caf4792fb3b6c01e81209fc3a873371b1"
         },
         {
           "path": "tests/core/test_a22_s5_parameter_sensitivity.py",
-          "sha256": "6572003fa47236f9b93e4407b91999e2d3afbdb9bf85e2d6d9588a8ca1f5b13b"
+          "sha256": "3b9c0ad066b93269d8d7be415ad3235d0b74cce33847af6fe9c0793e91342081"
         },
         {
           "path": "tests/core/test_a22_s7_parameter_sensitivity.py",
-          "sha256": "9b1f546ccd976d19931ce2559a4e174eb91bb3f8b89f8b7cf849ba379cdcb7e4"
+          "sha256": "e30780a58cd22ffe23d4c6d6798e10a5b824b605af459a9af98eafdac873cb2d"
         },
         {
           "path": "tests/core/test_a22_s8_parameter_sensitivity.py",
-          "sha256": "f3dff95d81a5727ab62a7b7356cc27dfa42fcf3e804e10fd58d32545a7f51f0b"
+          "sha256": "96937e8d0db543d5e7a99d72460595d9a5cb7d10de868e3bd40c91b583341080"
         },
         {
           "path": "tests/core/test_standard_strategy_registry_selection.py",
@@ -3951,11 +3983,11 @@
         },
         {
           "path": "tests/interfaces/control_tower/test_user_parameters_ui.py",
-          "sha256": "b0235f0426c73614443d7016c2f27e9a4e9fe08f1f3492c5e91d7935363a3173"
+          "sha256": "40b804404932fdb3aacc23596ab663537af60eae090b17ad348ea9b711fd6e31"
         },
         {
           "path": "tests/interfaces/control_tower/test_validation_evidence_ui_contract.py",
-          "sha256": "0ecd0038bd5ec35986c41f89a2e0881d2588d5accfa4a14873f9022ea9615337"
+          "sha256": "6baf863889d672cdf2358b2964ebf8a260d9fbf5e5d72c72381b35814adefeff"
         },
         {
           "path": "tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py",
@@ -3986,7 +4018,7 @@
           "sha256": "40c8f0ba3b728f09d914014b0dc488c8ee023317aff6f353f5a10943e9d417b6"
         }
       ],
-      "code_overlay_sha256": "ed9ecb501ed11af42ee8e4821cc392886061ba6c97cbe1d40dcaa5449096eb23",
+      "code_overlay_sha256": "18b4bf39823e0e4a09196f71b22a05445b557f3b5167ccc04433494587319de0",
       "status": "PASSED"
     }
   },
@@ -4160,7 +4192,7 @@
       {
         "parameter": "S7.TRAILING_DRAWDOWN__manifest",
         "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_manifest_trailing_drawdown_delays_trailing_exit",
-        "expected_direction": "higher manifest trailing drawdown delays per-leg trailing exit; code default 0.10 remains distinct"
+        "expected_direction": "higher manifest trailing drawdown delays per-leg trailing exit; baseline manifest and code fallback both 0.10"
       },
       {
         "parameter": "S8.s8_per_leg_stop_ratio",
@@ -4183,7 +4215,7 @@
         "expected_direction": "higher confirmation timeout delays retry eligibility"
       }
     ],
-    "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. Connected items: S6 two pre-existing values plus canonical insurance quantity, S2 volume Z-score, S3 two cooldowns, seven S5 existing-position exit controls, seven S7 parameters, and four S8 stop/trailing/retry controls. FILE_ONLY items within the A22 target scope retain item-specific reasons in the A22 disposition report; all other FILE_ONLY items are OUTSIDE_A22_TARGET_SCOPE. Four S5 entry-only controls remain FILE_ONLY while CURRENT_EXECUTION_POLICY_APPROVED is false. No operating value or entry policy was changed; sync-group counts are separate from parameter counts."
+    "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. Connected items: S6 two pre-existing values plus canonical insurance quantity, S2 volume Z-score, S3 two cooldowns, seven S5 existing-position exit controls, seven S7 parameters, and four S8 stop/trailing/retry controls. FILE_ONLY items within the A22 target scope retain item-specific reasons in the A22 disposition report; all other FILE_ONLY items are OUTSIDE_A22_TARGET_SCOPE. Four S5 entry-only controls remain FILE_ONLY while CURRENT_EXECUTION_POLICY_APPROVED is false. One user-approved synthetic manifest parameter (S7 trailing drawdown 0.20 -> 0.10) was applied after response; no real-account or operational capital/risk configuration changed. GLOBAL max_order_qty=1 was accepted but BLOCKED_NO_SAFE_MAPPING; runtime remains 50. Sync-group counts are separate from parameter counts."
   },
   "parameter_injection_audit": {
     "schema_version": "a19-hardcoded-injection-audit-v1",

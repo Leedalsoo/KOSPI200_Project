@@ -2,10 +2,10 @@
 
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
 
-- Registry HEAD: `987f9e3fd20af0827ce66b7e5c91bea2c2c7e205`
-- Working HEAD: `987f9e3fd20af0827ce66b7e5c91bea2c2c7e205`
+- Registry HEAD: `6ac2b91f3f59d41791c4f0e21f33b5248de64b4c`
+- Working HEAD: `6ac2b91f3f59d41791c4f0e21f33b5248de64b4c`
 - HEAD relation: **MATCH**
-- Generated UTC: 2026-12-15T02:16:56.558465+00:00
+- Generated UTC: 2026-12-15T03:34:44.379451+00:00
 
 ## Strategy validation evidence
 
@@ -39,13 +39,13 @@
 
 ## OPEN_MISMATCH
 
-- **OM-02 S7 TRAILING_DRAWDOWN** values: 0.20 vs 0.10; PENDING.
-- **OM-03 S3 TIMESTAMP_SOURCE** values: conflicting timestamps; PENDING.
-- **OM-04 GLOBAL/S8 MARGIN_UTILIZATION_CAP** values: 0.50 global config vs 0.85 code/S8 path vs 0.30 A17 delegated documentation policy; PENDING.
+- **OM-03 S3 TIMESTAMP_SOURCE** values: conflicting timestamps; ACKNOWLEDGED_PRESERVED_BY_USER.
+- **OM-04 GLOBAL/S8 MARGIN_UTILIZATION_CAP** values: 0.50 global config vs 0.85 code/S8 path vs 0.30 A17 delegated documentation policy; ACKNOWLEDGED_PRESERVED_BY_USER.
 
 ## Resolved by user decision
 
 - **OM-01 S9 ENTRY_TIME** selected: 15:00 KST; RESOLVED_BY_USER_DECISION (2026-12-13).
+- **OM-02 S7 TRAILING_DRAWDOWN** selected: 0.10; RESOLVED_BY_USER_DECISION (2026-12-15).
 
 ## Gates and validation
 
@@ -55,7 +55,7 @@
 - Account capital: None / new entries: 0
 - Operational risk values: null_fail_closed / operational config mutated: False
 - Clean-checkout pytest: 2220 passed / 0 failed / 5 skipped
-- Pytest HEAD: `80ca4380287b73661d9cb5deb269c66d1f348284`; environment: fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies
+- Pytest HEAD: `6ac2b91f3f59d41791c4f0e21f33b5248de64b4c`; environment: fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies
 - Fixtures: 103/103 copied; absent=0; SHA mismatch=0
 - Skip audit: [reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md](../reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md)
 - Shared natural-signal runtime: PLUMBING_ONLY (0/8); market-day soak=BLOCKED_DATA_INSUFFICIENT
@@ -63,7 +63,7 @@
 - A22 P2 parameter connectivity: [report](../reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md)
 - A21 R1 structure baseline: A 2 / B 81 / C 0; A22 P2 B items: 23 CONNECTED / 58 FILE_ONLY: [item dispositions](../reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md)
 - A22 sensitivity tests: 25 passed: [report](../reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md)
-- User decision cards: 25 unique / 1 applied / 21 pending / 3 unresolved mismatches: [decision cards](../docs/USER_DECISION_CARDS_20261212.md)
+- User decision cards: 25 unique / 2 applied / 0 pending / 1 blocked / 2 unresolved mismatches: [decision cards](../docs/USER_DECISION_CARDS_20261212.md)
 - USER_PARAMETERS: CONNECTED 25 / FILE_ONLY 195 / LOCAL_ONLY 0 (total 220)
 - Registry SHA-256: SIDECAR
 

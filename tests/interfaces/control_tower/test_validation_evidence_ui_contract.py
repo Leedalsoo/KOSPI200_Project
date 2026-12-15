@@ -69,7 +69,7 @@ def test_registry_document_and_evidence_paths_are_consistent() -> None:
     assert all((ROOT / path.split("::", 1)[0]).is_file() for path in connectivity["connected_sensitivity_tests"])
     assert "CONNECTED 25 / FILE_ONLY 195" in document
     assert "A21 R1 structure baseline: A 2 / B 81 / C 0" in document
-    assert "25 unique / 1 applied / 21 pending / 3 unresolved mismatches" in document
+    assert "25 unique / 2 applied / 0 pending / 1 blocked / 2 unresolved mismatches" in document
 
 
 

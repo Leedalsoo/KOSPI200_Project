@@ -3,6 +3,15 @@
 날짜 | ID | 이전값 → 새값 | 사유 | 결정자(USER/CHATGPT) | 재검증 결과
 --- | --- | --- | --- | --- | ---
 
+## 2026-12-15 - USER decision response: recommended
+
+- Decision maker: USER. `Recommended` selected for all pending cards.
+- `S7.TRAILING_DRAWDOWN__manifest`: 0.20 -> 0.10. Applied through USER_PARAMETERS -> manifest sync; matches code fallback 0.10. OM-02 resolved. S7 focused strategy regression: 104 passed; clean-checkout full T1-T8 pytest: 2,220 passed / 0 failed / 5 skipped in 658.00s; fixtures 103/103.
+- `GLOBAL.max_order_qty`: user selected 1 instead of current 50; it was not written to USER_PARAMETERS. `RiskConfig.max_order_qty` is hardcoded in `core/risk/risk_config.py`; no allowed manifest/USER_PARAMETERS injection path exists. Three dry-run attempts confirmed `BLOCKED_NO_SAFE_MAPPING`; runtime and USER_PARAMETERS remain 50.
+- `S5.ENTRY_QUANTITY`: recommended value 1 is already present in the manifest. `CURRENT_EXECUTION_POLICY_APPROVED=False`; entry path is disabled and code constant 2 is a retired compatibility fallback, so it remains unchanged.
+- GLOBAL-02 keeps 0.50 as the global risk-config reference without merging code/S8 0.85 or A17 documentation policy 0.30. Account capital/loss/daily/weekly risk amounts remain null/fail-closed. OM-03/OM-04 source values remain separate by accepted recommendation.
+- Revalidation: S7 T1-T8-related regression 104 passed; `validate_user_parameters.py` PASS. The selected GLOBAL max_order_qty was deliberately not staged after three `BLOCKED_NO_SAFE_MAPPING` dry-run attempts; final `validate_user_parameters.py` PASS and `sync_user_parameters.py --dry-run` diff=0 (93 targets aligned). Full pytest PASS; `compileall`, Node syntax checks, and `git diff --check` PASS. Non-force commit/push pending.
+
 ## 2026-12-07 — A17 delegated candidates (NOT APPLIED)
 - 결정자: CHATGPT_DELEGATED; 출처 라벨: USER_DELEGATED_QUANT_CONVENTION.
 - 변경 후보 41개. 이전값→제안값이며 운영 설정에 적용하지 않았다.

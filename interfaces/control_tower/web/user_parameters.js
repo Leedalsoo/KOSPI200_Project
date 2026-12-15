@@ -55,9 +55,9 @@
     const decisionStatus = validationRegistry?.global_facts?.a22 || validationRegistry?.global_facts?.a21_u5 || {};
     const decisionTotal = decisionStatus.decision_cards_total ?? decisionStatus.unique_decision_cards ?? "?";
     const decisionApplied = decisionStatus.decision_cards_applied ?? decisionStatus.applied_decisions ?? 0;
-    const decisionPending = decisionStatus.decision_cards_pending ?? Math.max(0, Number(decisionTotal === "?" ? 0 : decisionTotal) - decisionApplied - (decisionStatus.open_mismatches ?? 0));
+    const decisionPending = decisionStatus.decision_cards_pending ?? decisionStatus.pending_decisions ?? Math.max(0, Number(decisionTotal === "?" ? 0 : decisionTotal) - decisionApplied - (decisionStatus.open_mismatches ?? 0));
     $("up-connectivity-status").textContent = validationRegistry
-      ? `CONNECTED ${connectivity.CONNECTED ?? "?"} / FILE_ONLY ${connectivity.FILE_ONLY ?? "?"} / LOCAL_ONLY ${connectivity.sync_groups?.local_only ?? "?"} sync groups | Cards ${decisionTotal}: ${decisionApplied} applied / ${decisionPending} pending / ${decisionStatus.open_mismatches ?? 0} unresolved mismatches | ${validationRegistry.parameter_revalidation_status || "CURRENT"}`
+      ? `CONNECTED ${connectivity.CONNECTED ?? "?"} / FILE_ONLY ${connectivity.FILE_ONLY ?? "?"} / LOCAL_ONLY ${connectivity.sync_groups?.local_only ?? "?"} sync groups | Cards ${decisionTotal}: ${decisionApplied} applied / ${decisionPending} pending / ${decisionBlocked} blocked / ${decisionStatus.open_mismatches ?? 0} unresolved mismatches | ${validationRegistry.parameter_revalidation_status || "CURRENT"}`
       : "Parameter-to-validation mapping: NOT_PROVIDED";
     if (!validation.valid) setFeedback(validation.errors.join(" | "), "error");
     else if (validation.warnings?.length) setFeedback(validation.warnings.join(" | "), "error");
