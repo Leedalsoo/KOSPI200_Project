@@ -5,6 +5,8 @@ import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import pytest
+
 from contracts.market_data_freshness import (
     FreshnessEvidence,
     FreshnessPolicy,
@@ -12,25 +14,33 @@ from contracts.market_data_freshness import (
     evaluate_freshness,
 )
 
-from verification.generate_q25_a5_s15b_option_quote_supplement import (
-    DATASET,
-    MANIFEST,
-    SOURCE,
-    build,
-)
+from verification import generate_q25_a5_s15b_option_quote_supplement as quote_generator
+
+SOURCE = quote_generator.SOURCE
+build = quote_generator.build
+
+
+@pytest.fixture(autouse=True)
+def isolate_generated_outputs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    output = tmp_path / "s15b_quote_supplement"
+    output.mkdir()
+    monkeypatch.setattr(quote_generator, "OUT", output)
+    monkeypatch.setattr(quote_generator, "DATASET", output / "events.jsonl")
+    monkeypatch.setattr(quote_generator, "MANIFEST", tmp_path / "manifest.json")
+    monkeypatch.setattr(quote_generator, "REPORT", tmp_path / "report.json")
 
 
 def test_s15b_quote_supplement_is_deterministic_and_manifest_bound():
     first = build()
-    first_bytes = DATASET.read_bytes()
+    first_bytes = quote_generator.DATASET.read_bytes()
     second = build()
-    second_bytes = DATASET.read_bytes()
+    second_bytes = quote_generator.DATASET.read_bytes()
 
     assert first_bytes == second_bytes
     assert first["manifest"]["dataset_sha256"] == second["manifest"]["dataset_sha256"]
     assert hashlib.sha256(second_bytes).hexdigest() == second["manifest"]["dataset_sha256"]
 
-    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    manifest = json.loads(quote_generator.MANIFEST.read_text(encoding="utf-8"))
     rows = [json.loads(line) for line in second_bytes.decode("utf-8").splitlines()]
     assert len(rows) == manifest["event_count"] == 17
     assert manifest["observed_anchor_count"] == 2
@@ -45,7 +55,7 @@ def test_s15b_quote_supplement_is_deterministic_and_manifest_bound():
 
 def test_synthetic_fresh_quotes_are_anchored_and_never_observed():
     build()
-    rows = [json.loads(line) for line in DATASET.read_text(encoding="utf-8").splitlines()]
+    rows = [json.loads(line) for line in quote_generator.DATASET.read_text(encoding="utf-8").splitlines()]
     fresh = [row for row in rows if row.get("scenario_id") == "fresh_two_sided"]
 
     assert len(fresh) == 2
@@ -60,7 +70,7 @@ def test_synthetic_fresh_quotes_are_anchored_and_never_observed():
 
 def test_missing_contract_quotes_remain_unavailable_not_fabricated():
     build()
-    rows = [json.loads(line) for line in DATASET.read_text(encoding="utf-8").splitlines()]
+    rows = [json.loads(line) for line in quote_generator.DATASET.read_text(encoding="utf-8").splitlines()]
     gaps = [row for row in rows if row["record_type"] == "OBSERVATION_GAP"]
 
     assert {row["symbol"] for row in gaps} == {"C01611880", "C01611882", "B01611880"}
@@ -80,7 +90,7 @@ def test_source_probe_and_s15a_input_are_not_modified():
 
 def test_synthetic_quote_freshness_scenarios_evaluate_fail_closed():
     build()
-    rows = [json.loads(line) for line in DATASET.read_text(encoding="utf-8").splitlines()]
+    rows = [json.loads(line) for line in quote_generator.DATASET.read_text(encoding="utf-8").splitlines()]
     policy = FreshnessPolicy(
         version="S15B_SYNTHETIC_VALIDATION_ONLY",
         source_age_enabled=True,

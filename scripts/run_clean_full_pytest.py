@@ -93,12 +93,15 @@ def overlay_working_tree(repo: Path, clone_path: Path, output_dir: Path) -> list
     paths = set(A20_OVERLAY_FILES)
     paths.update(path for path in tracked_paths if path.startswith(allowed_roots))
     registry_path = repo / "status" / "validation_registry.v1.json"
+    evidence_hashes: dict[str, str] = {}
     if registry_path.is_file():
         registry = json.loads(registry_path.read_text(encoding="utf-8"))
         for group in [*registry.get("strategies", {}).values(), *registry.get("defects", [])]:
             for evidence in group.get("evidence", []):
                 if evidence.get("path"):
-                    paths.add(evidence["path"])
+                    evidence_path = evidence["path"]
+                    evidence_hashes[evidence_path] = evidence["sha256"].lower()
+                    paths.add(evidence_path)
     overlay = []
     for raw in sorted(paths):
         source = (repo / raw).resolve()
@@ -110,9 +113,16 @@ def overlay_working_tree(repo: Path, clone_path: Path, output_dir: Path) -> list
             continue
         if not source.is_file():
             continue
+        if raw in evidence_hashes and sha256(source) != evidence_hashes[raw]:
+            if target.is_file() and sha256(target) == evidence_hashes[raw]:
+                continue
+            raise RuntimeError(f"EVIDENCE_OVERLAY_SHA_MISMATCH: {raw}; expected={evidence_hashes[raw]}; source={sha256(source)}; clean_checkout={sha256(target) if target.is_file() else 'MISSING'}")
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
-        overlay.append({"path": raw, "sha256": sha256(target)})
+        target_sha = sha256(target)
+        if raw in evidence_hashes and target_sha != evidence_hashes[raw]:
+            raise RuntimeError(f"EVIDENCE_OVERLAY_COPY_SHA_MISMATCH: {raw}; expected={evidence_hashes[raw]}; actual={target_sha}")
+        overlay.append({"path": raw, "sha256": target_sha})
     manifest = output_dir / "working_tree_overlay.json"
     manifest.write_text(json.dumps({"source_head": run(["git", "rev-parse", "HEAD"], repo).stdout.strip(), "files": overlay}, indent=2) + "\n", encoding="utf-8")
     print(f"WORKING_TREE_OVERLAY_FILES={len(overlay)}")
@@ -156,10 +166,18 @@ def main() -> int:
     print(f"BASE_HEAD={local_head}")
     print(f"FIXTURE_SOURCE={fixture_source}")
 
-    cloned = run(["git", "clone", "--no-hardlinks", "--branch", "Project200", str(repo), str(clone_path)])
+    cloned = run(["git", "clone", "--no-checkout", "--no-hardlinks", "--branch", "Project200", str(repo), str(clone_path)])
     if cloned.returncode:
         print(cloned.stderr)
         return cloned.returncode
+    configured = run(["git", "config", "core.autocrlf", "false"], clone_path)
+    if configured.returncode:
+        print(configured.stderr)
+        return configured.returncode
+    checked_out = run(["git", "checkout", "Project200"], clone_path)
+    if checked_out.returncode:
+        print(checked_out.stderr)
+        return checked_out.returncode
     checked_head = run(["git", "rev-parse", "HEAD"], clone_path).stdout.strip()
     if checked_head != local_head:
         print(f"CLEAN_HEAD_MISMATCH expected={local_head} actual={checked_head}")
