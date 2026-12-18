@@ -10,7 +10,7 @@
 - FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
 - Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Local HEAD: fcfa0de4516a05f6bc7d49f412487a13e9628ce2 / origin branch baseline: 5704c38c57489347ae0bf17821a5f7715bf4cd46 / relation: CODE_OVERLAY_VERIFIED.
+- Tested code HEAD: 5704c38c57489347ae0bf17821a5f7715bf4cd46; docs/evidence-only synchronization is recorded in the latest A23 Notion entry.
 <!-- PROJECT200_STATUS:END -->
 
 # A23 CURRENT GOVERNING RULES — 2026-12-16

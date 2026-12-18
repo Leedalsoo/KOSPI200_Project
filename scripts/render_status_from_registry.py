@@ -53,10 +53,7 @@ def render(r,head):
 
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
 
-- Registry HEAD: `{r.get('generated_head','NOT_PROVIDED')}`
-- Working HEAD: `{head}`
-- HEAD relation: **{relation}**
-- Generated UTC: {datetime.now(timezone.utc).isoformat()}
+- Tested code HEAD: `{pytest.get('head', r.get('generated_head','NOT_PROVIDED'))}`\n- Generated UTC: {datetime.now(timezone.utc).isoformat()}
 
 ## Strategy validation evidence
 
@@ -125,7 +122,7 @@ def main():
         f"- FILE_ONLY 195 new user facts required: {triage.get('requires_new_user_input_count','NOT_PROVIDED')} ({', '.join(triage.get('requires_new_user_input',[]))}).",
         f"- Decision cards: {u5.get('unique_decision_cards','NOT_PROVIDED')} unique; {u5.get('applied_decisions',0)} applied; {u5.get('pending_decisions','NOT_PROVIDED')} pending; {u5.get('blocked_decisions',0)} blocked; {u5.get('unresolved_mismatches','NOT_PROVIDED')} unresolved mismatches.",
         f"- Stage 5: {gates.get('stage5',{}).get('status','NOT_PROVIDED')} / Stage 7: {gates.get('stage7',{}).get('status','NOT_PROVIDED')} / independent review: {gates.get('independent_review',{}).get('status','NOT_PROVIDED')}.",
-        f"- Local HEAD: {head} / origin branch baseline: {r.get('generated_head','NOT_PROVIDED')} / relation: {relation}.",
+        f"- Tested code HEAD: {pytest.get('head', r.get('generated_head','NOT_PROVIDED'))}; docs/evidence-only synchronization is recorded in the latest A23 Notion entry.",
     ])
     for name in ['README.md','AGENTS.md']: update_summary(ROOT/name,summary)
     print(f'GENERATED={OUTPUT.relative_to(ROOT)}'); print(f'HEAD={head} REGISTRY_HEAD={r.get("generated_head")} RELATION={relation}')
