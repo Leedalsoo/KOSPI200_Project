@@ -1,5 +1,5 @@
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import Any
 from core.position.position_aggregate import PositionAggregateSource
@@ -36,7 +36,10 @@ def route_from_runtime_authoritative_sources(command: CanonicalOrderCommand, *, 
         or freshness_verdict.symbol != command.symbol
     ):
         return ReferenceExecutionResult(False, "DENY", False, None, "MARKET_DATA_FRESHNESS_COMMAND_IDENTITY_MISMATCH")
-    adapted = CanonicalRiskCommandAdapter.from_command(command)
+    adapted = replace(
+        CanonicalRiskCommandAdapter.from_command(command),
+        allow_quantity_split=bool(getattr(context.broker_command, "allow_quantity_split", False)),
+    )
     approved, token, rejection_reason = risk_gate.admit_order(adapted, account_snapshot_to_risk_input(context.account_snapshot), position_manager_to_risk_input(context.position_source), sensor_snapshot, allow_reduction)
     result = risk_gate.last_evaluation_result
     if not approved or result is None:

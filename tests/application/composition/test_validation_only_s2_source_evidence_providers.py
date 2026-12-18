@@ -54,13 +54,15 @@ def _source_fixture(tmp_path: Path, *, source_capability_verified: bool = False)
     raw_root = tmp_path / "original" / "20261012"
     raw_root.mkdir(parents=True)
     raw_file = raw_root / "kis_vts_websocket_raw.jsonl"
-    raw_file.write_bytes(b"read-only source fixture\n")
+    raw_file.write_text(json.dumps({"fixture_class": "SYNTHETIC", "source_adapter": "KIS_VTS_WEBSOCKET_RAW_SCHEMA_COMPAT", "source_origin": "GENERATED_TEST_FIXTURE_NOT_KIS_CAPTURE", "trading_date": "20261012", "observed_at": TICK.timestamp, "underlying_price": str(TICK.underlying_price)}) + "\n", encoding="utf-8")
     raw_digest = hashlib.sha256(raw_file.read_bytes()).hexdigest()
     (raw_root / "kis_vts_websocket_raw.jsonl.manifest.json").write_text(
         json.dumps({
             "trading_date": "20261012",
             "source": "KIS_VTS_WEBSOCKET_RAW",
             "record_count": 1,
+            "fixture_class": "SYNTHETIC",
+            "source_origin": "GENERATED_TEST_FIXTURE_NOT_KIS_CAPTURE",
             "file_sha256": raw_digest,
         }),
         encoding="utf-8",
@@ -86,12 +88,24 @@ def _source_fixture(tmp_path: Path, *, source_capability_verified: bool = False)
     ]
     for row in rows:
         row["scenario_metadata"]["source_raw_sha256"] = raw_digest
+        row["scenario_metadata"].update(
+            {
+                "fixture_class": "SYNTHETIC",
+                "source_capability_status": "SYNTHETIC_UNVERIFIED",
+                "source_environment": "SYNTHETIC",
+                "source_environment_status": "UNVERIFIED",
+                "source_timestamp_absolute": "false",
+                "source_timestamp_timezone": "UNVERIFIED",
+                "source_timestamp_date_resolution": "UNVERIFIED",
+                "source_time_semantics_verified": "false",
+            }
+        )
         if source_capability_verified:
             row["scenario_metadata"].update(
                 {
-                    "source_capability_status": "VERIFIED_KIS_REAL",
-                    "source_environment": "KIS_REAL",
-                    "source_environment_status": "VERIFIED",
+                    "source_capability_status": "VERIFIED_SYNTHETIC_SIMULATION",
+                    "source_environment": "SYNTHETIC_SIMULATION",
+                    "source_environment_status": "SIMULATED",
                     "source_timestamp_absolute": "true",
                     "source_timestamp_timezone": "Asia/Seoul",
                     "source_timestamp_date_resolution": "TRADING_DATE",
@@ -270,10 +284,7 @@ def test_t9_supervisor_runs_primary_then_source_reconciliation_then_synthetic_fa
 def test_t10_builder_creates_complete_isolated_pre_entry_provider_chain(tmp_path):
     import pytest
 
-    original = ROOT.parent / "KOSPI200_Project" / "data" / "kis_market_data_restart"
-    if not original.is_dir():
-        pytest.skip("original read-only KIS source fixture is not mounted")
-    project = ROOT
+    project, original = _source_fixture(tmp_path / "synthetic-kis-fixture")
     alternative = _pre_entry_alternative("SYNTHETIC:T10:PRE_ENTRY")
 
     class _StopSwitch:

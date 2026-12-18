@@ -148,9 +148,11 @@ class S8ValidationOnlyRuntimeAdapter:
                 or partial.get("manifest_sha256") != self.evidence.manifest_sha256
                 or partial.get("dataset_sha256") != self.evidence.dataset_sha256
                 or partial.get("risk_profile_sha256") != self.evidence.risk_profile_sha256
-                or quantity <= 1
+                or quantity != 1
                 or not schedule
-                or any(value <= 0 for value in schedule)
+                or schedule[0] != 1
+                or any(value < 0 for value in schedule)
+                or any(value > 0 for value in schedule[1:])
                 or sum(schedule) != quantity
             ):
                 raise ValueError("S8_VALIDATION_PARTIAL_FILL_PROFILE_INVALID")

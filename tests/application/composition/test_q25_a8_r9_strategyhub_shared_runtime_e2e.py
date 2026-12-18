@@ -435,7 +435,7 @@ def test_two_strategies_share_one_account_without_cross_strategy_position_close(
     s8_exit = scenario["s2_progress_tick_2"]
 
     sources = SyntheticRuntimeSources()
-    initial_capital = 250_000_000.0 if capital_mode == "standard" else 4_340_000.0
+    initial_capital = 250_000_000.0 if capital_mode == "standard" else 4_340_000.0 * 0.85 / 0.50
     bootstrap = create_virtual_runtime_bootstrap(
         option_master=option_master,
         initial_capital=initial_capital,
@@ -578,7 +578,7 @@ def test_two_strategies_share_one_account_without_cross_strategy_position_close(
                 account_snapshot = bootstrap.bundle.account.snapshot()
                 used_margin = Decimal(str(account_snapshot.balances["margin_used"]))
                 total_balance = Decimal(str(account_snapshot.balances["cash"]))
-                assert used_margin / total_balance <= Decimal("0.85")
+                assert used_margin / total_balance <= Decimal("0.50")
                 return
             assert result.routed == 2
             assert result.filled == 2
@@ -786,7 +786,7 @@ def _build_s6_s9_shared_runtime(scenario, *, capital_mode="standard", order="s6_
         + Decimal(str(s9_put.ask_price)) * Decimal(str(s9_put_identity.contract_multiplier))
     )
     if capital_mode == "limited":
-        initial_capital = float(max(s6_cost, s9_cost) / Decimal("0.85") + Decimal(1000))
+        initial_capital = float(max(s6_cost, s9_cost) / Decimal("0.50") + Decimal(1000))
     else:
         initial_capital = 250_000_000.0
 
@@ -948,9 +948,9 @@ def test_a10_s25_s6_s9_shared_account_margin_admission_is_ordered_and_bounded(_s
     assert len({lot.strategy_id for lot in lots}) == 1
     expected_winner = strategy_ids[0] if order == "s6_first" else strategy_ids[1]
     assert {lot.strategy_id for lot in lots} == {expected_winner}
-    assert s6_cost <= Decimal(str(bootstrap.bundle.account.snapshot().balances["cash"])) * Decimal("0.85") or expected_winner != strategy_ids[0]
-    assert s9_cost <= Decimal(str(bootstrap.bundle.account.snapshot().balances["cash"])) * Decimal("0.85") or expected_winner != strategy_ids[1]
-    assert Decimal(str(bootstrap.bundle.account.snapshot().balances["margin_used"])) / Decimal(str(bootstrap.bundle.account.snapshot().balances["cash"])) <= Decimal("0.85")
+    assert s6_cost <= Decimal(str(bootstrap.bundle.account.snapshot().balances["cash"])) * Decimal("0.50") or expected_winner != strategy_ids[0]
+    assert s9_cost <= Decimal(str(bootstrap.bundle.account.snapshot().balances["cash"])) * Decimal("0.50") or expected_winner != strategy_ids[1]
+    assert Decimal(str(bootstrap.bundle.account.snapshot().balances["margin_used"])) / Decimal(str(bootstrap.bundle.account.snapshot().balances["cash"])) <= Decimal("0.50")
 
 
 @pytest.mark.parametrize("close_order", ("s6_first", "s9_first"))

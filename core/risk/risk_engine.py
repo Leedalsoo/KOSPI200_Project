@@ -9,6 +9,7 @@ from typing import Any, Mapping, Optional, Protocol
 
 from contracts.risk import RiskApprovalToken, RiskEvaluationResult
 from contracts.risk_guard import RiskGuardStatusSource
+from contracts.order_quantity_limit import OrderQuantityLimitError, enforce_order_quantity_limit
 from core.risk.risk_config import RiskConfig
 from core.risk.risk_input import RiskAccountInput, RiskPositionInput
 from core.risk.risk_sensor import RiskSensor, RiskSensorSnapshot
@@ -40,7 +41,19 @@ def _replace_command_qty(command: RiskOrderCommand, qty: int) -> RiskOrderComman
 
 class RiskEngine:
     def __init__(self, config: Optional[RiskConfig] = None, margin_engine: Optional[MarginCalculator] = None, risk_sensor: Optional[RiskSensor] = None):
-        self.config = config or RiskConfig()
+        authoritative_limits = RiskConfig.from_user_parameters()
+        if config is None:
+            self.config = authoritative_limits
+        else:
+            # Explicit strategy/test configs may tighten, never loosen, the selected global limits.
+            self.config = dataclasses.replace(
+                config,
+                max_order_qty=min(config.max_order_qty, authoritative_limits.max_order_qty),
+                max_margin_utilization_ratio=min(
+                    config.max_margin_utilization_ratio,
+                    authoritative_limits.max_margin_utilization_ratio,
+                ),
+            )
         if margin_engine is None:
             raise ValueError("RISK_MARGIN_DEPENDENCY_REQUIRED")
         self.margin_engine = margin_engine
@@ -101,8 +114,15 @@ class RiskEngine:
             return RiskEvaluationResult(False, "DENY", original_qty, 0, "REJECTED_BY_KILL_SWITCH")
         if command.qty <= 0:
             return RiskEvaluationResult(False, "DENY", original_qty, 0, f"INVALID_ORDER_QTY: {command.qty}")
-        if command.qty > self.config.max_order_qty:
-            return RiskEvaluationResult(False, "DENY", original_qty, 0, f"EXCEEDED_MAX_ORDER_QTY: {command.qty} > {self.config.max_order_qty}")
+        if not bool(getattr(command, "allow_quantity_split", False)):
+            try:
+                enforce_order_quantity_limit(
+                    command,
+                    self.config.max_order_qty,
+                    boundary="RiskEngine.evaluate_order",
+                )
+            except OrderQuantityLimitError as exc:
+                return RiskEvaluationResult(False, "DENY", original_qty, 0, str(exc))
         realized_pnl = self._decimal(account.realized_pnl)
         total_loss = self._daily_realized_loss + abs(min(Decimal("0"), realized_pnl))
         max_daily_loss = self.config.max_daily_loss_krw

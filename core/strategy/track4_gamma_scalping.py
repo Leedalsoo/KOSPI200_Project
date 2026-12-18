@@ -9,6 +9,7 @@ from core.strategy.strategy_execution_proposal import StrategyExecutionProposal
 from core.instrument.strike_rules import round_to_strike_tick
 from core.market.session_policy import MarketSessionPolicy
 from core.risk.delta_hedge_quantity import delta_to_mini_futures_qty
+from contracts.order_quantity_limit import effective_max_order_qty
 
 
 @dataclass(frozen=True)
@@ -62,6 +63,7 @@ class Track4GammaScalping:
         self.risk_limits_available = risk_limits_available
         self.state = Track4State()
         self._exit_pending = False
+        self._hedge_exit_latched = False
 
     def initialize(self, context: StrategyContext) -> None:
         self.reset()
@@ -72,11 +74,18 @@ class Track4GammaScalping:
     def on_execution_result(self, purpose: str, result: object) -> None:
         if purpose not in {"UNWIND_FUT_HEDGE", "PROFIT_TAKEN_TRAILING_STOP"} or not self._exit_pending:
             return
-        if bool(getattr(result, "group_complete", False)) and bool(getattr(result, "position_flat", False)):
+        if not bool(getattr(result, "group_complete", False)) or int(getattr(result, "pending_legs", 0) or 0) > 0:
+            return
+        if bool(getattr(result, "position_flat", False)):
             self.state.active_hedge_qty = 0
             self.state.scalp_high_pnl = Decimal("0")
             self.state.is_active = False
-            self._exit_pending = False
+            self._hedge_exit_latched = False
+        else:
+            # Continue a confirmed multi-contract unwind with a new one-lot order
+            # only after the previous order is terminal and reconciled.
+            self._hedge_exit_latched = True
+        self._exit_pending = False
 
     def feature_requirements(self):
         return tuple(
@@ -121,59 +130,90 @@ class Track4GammaScalping:
     ) -> Sequence[Signal]:
         if self._exit_pending:
             return ()
-        self.state.is_active = equity >= self.equity_threshold
-        if not self.state.is_active:
-            if self.state.active_hedge_qty:
-                side = "SELL" if self.state.active_hedge_qty > 0 else "BUY"
-                qty = abs(self.state.active_hedge_qty)
-                self._exit_pending = True
-                return (Signal(self.strategy_id, side, 1.0, f"UNWIND_FUT_HEDGE qty={qty}", execution_proposal=StrategyExecutionProposal(proposed_quantity=qty, asset_type="FUTURES", requested_price=None, side=side, track_id=self.strategy_id, tag_id="UNWIND_FUT_HEDGE", option_type=None, strike=None)),)
-            return ()
-        if abs(delta) <= deadband:
-            return ()
-        if max_hedge_qty is None or max_hedge_qty <= 0:
-            return ()
         if (
             not isinstance(actual_hedge_qty, int) or isinstance(actual_hedge_qty, bool)
             or not isinstance(pending_hedge_qty, int) or isinstance(pending_hedge_qty, bool)
         ):
             return ()
+        if self._hedge_exit_latched or equity < self.equity_threshold:
+            self._hedge_exit_latched = True
+            self.state.active_hedge_qty = 0
+            if pending_hedge_qty != 0:
+                return ()
+            if actual_hedge_qty == 0:
+                self._hedge_exit_latched = False
+                self.state.is_active = False
+                return ()
+            side = "SELL" if actual_hedge_qty > 0 else "BUY"
+            qty = min(abs(actual_hedge_qty), effective_max_order_qty())
+            self._exit_pending = True
+            return (Signal(
+                self.strategy_id, side, 1.0,
+                f"UNWIND_FUT_HEDGE one_lot_step qty={qty} actual={actual_hedge_qty}",
+                execution_proposal=StrategyExecutionProposal(
+                    proposed_quantity=qty, asset_type="FUTURES", requested_price=None,
+                    side=side, track_id=self.strategy_id, tag_id="UNWIND_FUT_HEDGE",
+                    option_type=None, strike=None,
+                ),
+            ),)
+        self.state.is_active = True
+        if abs(delta) <= deadband or max_hedge_qty is None or max_hedge_qty <= 0:
+            return ()
         target_abs_qty = min(delta_to_mini_futures_qty(abs(delta)), max_hedge_qty)
         target_signed_qty = -target_abs_qty if delta > 0 else target_abs_qty
-        # active_hedge_qty is the desired target, never the actual-position baseline.
         self.state.active_hedge_qty = target_signed_qty
+        # Keep the target visible while an order is unresolved, but never stack
+        # another order until its terminal report has been reconciled.
+        if pending_hedge_qty != 0:
+            return ()
         projected_signed_qty = actual_hedge_qty + pending_hedge_qty
         adjustment = target_signed_qty - projected_signed_qty
         if adjustment == 0:
             return ()
         hedge_side = "BUY" if adjustment > 0 else "SELL"
-        qty = abs(adjustment)
+        # Preserve the full target; progress toward it one confirmed contract at a time.
+        qty = min(abs(adjustment), effective_max_order_qty())
         return (Signal(
             self.strategy_id,
             hedge_side,
             1.0,
-            f"GAMMA_REBALANCE target_qty={target_signed_qty} adjustment={adjustment} delta={delta} band={deadband}",
+            f"GAMMA_REBALANCE target_qty={target_signed_qty} adjustment={adjustment} order_qty={qty} delta={delta} band={deadband}",
             execution_proposal=StrategyExecutionProposal(
                 proposed_quantity=qty, asset_type="FUTURES", requested_price=None, side=hedge_side,
                 track_id=self.strategy_id, tag_id="GAMMA_REBALANCE", option_type=None, strike=None
             ),
         ),)
 
-    def evaluate_profit_trailing(self, data: Track4MarketInput, *, current_pnl: Decimal, premium_spent: Optional[Decimal]) -> Sequence[Signal]:
+    def evaluate_profit_trailing(
+        self, data: Track4MarketInput, *, current_pnl: Decimal, premium_spent: Optional[Decimal],
+        actual_hedge_qty: int | None = None, pending_hedge_qty: int | None = None,
+    ) -> Sequence[Signal]:
         self.state.scalp_high_pnl = max(self.state.scalp_high_pnl, current_pnl)
         high = self.state.scalp_high_pnl
         if high <= Decimal("30000") or premium_spent is None:
             return ()
         ratio = high / max(Decimal("1"), premium_spent)
         trailing = Decimal("0.90") if ratio >= Decimal("2.0") else Decimal("0.88") if ratio >= Decimal("1.3") else Decimal("0.85")
-        if current_pnl <= high * trailing:
-            qty = abs(self.state.active_hedge_qty)
-            side = "SELL" if self.state.active_hedge_qty > 0 else "BUY"
-            if qty > 0:
-                self._exit_pending = True
-                return (Signal(self.strategy_id, "CLOSE", 1.0, f"PROFIT_TAKEN_TRAILING_STOP high={high} ratio={trailing}", execution_proposal=StrategyExecutionProposal(proposed_quantity=qty, asset_type="FUTURES", requested_price=None, side=side, track_id=self.strategy_id, tag_id="PROFIT_TAKEN_TRAILING_STOP", option_type=None, strike=None)),)
-            return (Signal(self.strategy_id, "CLOSE", 1.0, f"PROFIT_TAKEN_TRAILING_STOP high={high} ratio={trailing}", kind="NON_EXECUTION", non_execution_event=NonExecutionEvent("TRACK4_PROFIT_TAKEN", "NO_ACTIVE_HEDGE_TO_CLOSE")),)
-        return ()
+        if current_pnl > high * trailing:
+            return ()
+        self._hedge_exit_latched = True
+        if (not isinstance(actual_hedge_qty, int) or isinstance(actual_hedge_qty, bool)
+                or not isinstance(pending_hedge_qty, int) or isinstance(pending_hedge_qty, bool)
+                or pending_hedge_qty != 0 or actual_hedge_qty == 0 or self._exit_pending):
+            return ()
+        side = "SELL" if actual_hedge_qty > 0 else "BUY"
+        qty = min(abs(actual_hedge_qty), effective_max_order_qty())
+        self.state.active_hedge_qty = 0
+        self._exit_pending = True
+        return (Signal(
+            self.strategy_id, "CLOSE", 1.0,
+            f"PROFIT_TAKEN_TRAILING_STOP high={high} ratio={trailing};ONE_LOT_STEP qty={qty}",
+            execution_proposal=StrategyExecutionProposal(
+                proposed_quantity=qty, asset_type="FUTURES", requested_price=None, side=side,
+                track_id=self.strategy_id, tag_id="PROFIT_TAKEN_TRAILING_STOP",
+                option_type=None, strike=None,
+            ),
+        ),)
 
     def evaluate(self, context: StrategyContext) -> Sequence[Signal]:
         # Approved S4 specification keeps the strategy disabled until a separate
@@ -197,20 +237,20 @@ class Track4GammaScalping:
         premium_metric = analytics.get("portfolio.premium_spent")
         premium_spent = None if premium_metric is None or premium_metric.value is None else Decimal(str(premium_metric.value))
         signals = list(self.evaluate_basecamp(data, active_vol=active_vol, base_vol=base_vol))
-        signals.extend(
-            self.evaluate_delta_hedge(
-                data,
-                delta=delta,
-                deadband=deadband,
-                equity=equity,
-                max_hedge_qty=data.max_hedge_qty,
-                actual_hedge_qty=data.actual_hedge_qty,
-                pending_hedge_qty=data.pending_hedge_qty,
-            )
+        trailing = self.evaluate_profit_trailing(
+            data, current_pnl=current_pnl, premium_spent=premium_spent,
+            actual_hedge_qty=data.actual_hedge_qty, pending_hedge_qty=data.pending_hedge_qty,
         )
-        signals.extend(self.evaluate_profit_trailing(data, current_pnl=current_pnl, premium_spent=premium_spent))
+        if trailing:
+            return tuple((*signals, *trailing))
+        signals.extend(self.evaluate_delta_hedge(
+            data, delta=delta, deadband=deadband, equity=equity,
+            max_hedge_qty=data.max_hedge_qty, actual_hedge_qty=data.actual_hedge_qty,
+            pending_hedge_qty=data.pending_hedge_qty,
+        ))
         return tuple(signals)
 
     def reset(self) -> None:
         self.state = Track4State()
         self._exit_pending = False
+        self._hedge_exit_latched = False

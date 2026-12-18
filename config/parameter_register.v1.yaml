@@ -2958,7 +2958,7 @@ items:
 - id: S5-ENTRY-QUANTITY
   strategy: S5
   description_ko: ENTRY_QUANTITY 설정값
-  current_value: '1'
+  current_value: 1
   unit: 계약
   source: MEASURED_LATER
   source_path: config/strategies/strategy-manifest.v1.json
@@ -2980,7 +2980,7 @@ items:
 - id: S5-MINI-FUTURES-QUANTITY
   strategy: S5
   description_ko: MINI_FUTURES_QUANTITY 설정값
-  current_value: '5'
+  current_value: 5
   unit: 계약
   source: MEASURED_LATER
   source_path: config/strategies/strategy-manifest.v1.json
@@ -2991,13 +2991,13 @@ items:
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: ''
+  notes: 'Logical strategy target=5; individual broker order cap=1; execution must split into one-contract child orders.'
   delegated_decision: DECIDE_NOW
-  adopted_value_delegated: 1
+  adopted_value_delegated: 5
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
   decision_rationale_ko: 초기 검증은 최소 주문 단위인 1계약으로 고정해 수량 증가에 따른 위험 확대를 제한한다.
   decision_limitation_ko: 1계약도 손실·증거금 부담이 작다는 뜻은 아니며 실제 자본 확인 전 운영 적용하지 않는다.
-  current_vs_adopted: CHANGED_CANDIDATE
+  current_vs_adopted: SAME
   delegated_decider: CHATGPT_DELEGATED
 - id: S5-MAX-OPEN-EVALUATIONS
   strategy: S5
@@ -3281,7 +3281,7 @@ items:
 - id: S8-HIGH-VOL-PUT-QTY-MULTIPLIER
   strategy: S8
   description_ko: HIGH_VOL_PUT_QTY_MULTIPLIER 설정값
-  current_value: '2'
+  current_value: 1
   unit: 계약
   source: MEASURED_LATER
   source_path: config/strategies/strategy-manifest.v1.json
@@ -3296,7 +3296,7 @@ items:
 - id: S8-NORMAL-PUT-QTY-MULTIPLIER
   strategy: S8
   description_ko: NORMAL_PUT_QTY_MULTIPLIER 설정값
-  current_value: '1.5'
+  current_value: 1
   unit: 계약
   source: MEASURED_LATER
   source_path: config/strategies/strategy-manifest.v1.json
@@ -3377,7 +3377,7 @@ items:
 - id: S8-MACRO-HEDGE-SCALE-MULTIPLIER
   strategy: S8
   description_ko: MACRO_HEDGE_SCALE_MULTIPLIER 설정값
-  current_value: '1.5'
+  current_value: 1
   unit: 승수
   source: MEASURED_LATER
   source_path: config/strategies/strategy-manifest.v1.json
@@ -14437,7 +14437,7 @@ items:
 - id: S8-ENTRY-QUANTITY-PER-LEG
   strategy: S8
   description_ko: entry_quantity_per_leg 설정값
-  current_value: '3'
+  current_value: "1"
   unit: 계약
   source: CHATGPT_DEFAULT
   source_path: config/validation_only/q25_s8_v3/normal/partial_fill_profile.json
@@ -17876,40 +17876,43 @@ items:
 - id: GLOBAL-MAX-ORDER-QTY
   strategy: GLOBAL
   description_ko: max_order_qty 설정값
-  current_value: '50'
+  current_value: '1'
   unit: 계약
   source: CHATGPT_DEFAULT
   source_path: core/risk/risk_config.py
   source_key: max_order_qty
-  location: core/risk/risk_config.py:21 HARDCODED
+  location: core/risk/risk_config.py:24 HARDCODED
   classification: A
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: 코드 기본값/상수; 값 이동은 별도 사용자 요청 전 금지
+  notes: A23 applied GLOBAL-01 max_order_qty=1 at runtime and all submit boundaries; 코드 기본값/상수; 값 이동은 별도 사용자 요청 전 금지
   delegated_decision: DECIDE_NOW
   adopted_value_delegated: 1
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
   decision_rationale_ko: 초기 검증은 최소 주문 단위인 1계약으로 고정해 수량 증가에 따른 위험 확대를 제한한다.
   decision_limitation_ko: 1계약도 손실·증거금 부담이 작다는 뜻은 아니며 실제 자본 확인 전 운영 적용하지 않는다.
-  current_vs_adopted: CHANGED_CANDIDATE
+  current_vs_adopted: SAME
   delegated_decider: CHATGPT_DELEGATED
+  a23_decision_card: GLOBAL-01
+  a23_applied_value: 1
+  a23_decision_status: APPLIED
 - id: GLOBAL-MAX-MARGIN-UTILIZATION-RATIO-RISK-CONFIG-966
   strategy: GLOBAL
   description_ko: 증거금 사용 한도
-  current_value: Decimal('0.85')
+  current_value: Decimal('0.50')
   unit: 비율
   source: CHATGPT_DEFAULT
   source_path: core/risk/risk_config.py
   source_key: max_margin_utilization_ratio
-  location: core/risk/risk_config.py:23 HARDCODED
+  location: core/risk/risk_config.py:26 HARDCODED
   classification: A
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: 코드 기본값/상수; 값 이동은 별도 사용자 요청 전 금지
+  notes: A23 applied GLOBAL-02 runtime cap=0.50; A17 delegated 0.30 remains documentation-only; 코드 기본값/상수; 값 이동은 별도 사용자 요청 전 금지
   delegated_decision: DECIDE_NOW
   adopted_value_delegated: 0.3
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -17917,6 +17920,10 @@ items:
   decision_limitation_ko: 코드 기본값은 변경하지 않고 후보로만 기록한다.
   current_vs_adopted: CHANGED_CANDIDATE
   delegated_decider: CHATGPT_DELEGATED
+  a23_decision_card: GLOBAL-02
+  a23_applied_value: 0.50
+  a23_decision_status: APPLIED
+  a17_documentation_value: 0.30
 - id: GLOBAL-VOL-SPIKE-THRESHOLD-MULTIPLIER
   strategy: GLOBAL
   description_ko: vol_spike_threshold_multiplier 설정값
@@ -17925,7 +17932,7 @@ items:
   source: MEASURED_LATER
   source_path: core/risk/risk_config.py
   source_key: vol_spike_threshold_multiplier
-  location: core/risk/risk_config.py:25 HARDCODED
+  location: core/risk/risk_config.py:28 HARDCODED
   classification: B
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest
@@ -18478,7 +18485,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: equity_threshold
-  location: core/strategy/track4_gamma_scalping.py:51 HARDCODED
+  location: core/strategy/track4_gamma_scalping.py:52 HARDCODED
   classification: B
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -18495,7 +18502,7 @@ items:
 - id: S5-ENTRY-QUANTITY-TRACK5-GAP-DIVERGENCE-995
   strategy: S5
   description_ko: ENTRY_QUANTITY 설정값
-  current_value: '2'
+  current_value: 1
   unit: 계약
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track5_gap_divergence.py
@@ -18517,7 +18524,7 @@ items:
 - id: S5-MINI-FUTURES-QUANTITY-TRACK5-GAP-DIVERGENCE-996
   strategy: S5
   description_ko: MINI_FUTURES_QUANTITY 설정값
-  current_value: '5'
+  current_value: 1
   unit: 계약
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track5_gap_divergence.py
@@ -18534,7 +18541,7 @@ items:
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
   decision_rationale_ko: 초기 검증은 최소 주문 단위인 1계약으로 고정해 수량 증가에 따른 위험 확대를 제한한다.
   decision_limitation_ko: 1계약도 손실·증거금 부담이 작다는 뜻은 아니며 실제 자본 확인 전 운영 적용하지 않는다.
-  current_vs_adopted: CHANGED_CANDIDATE
+  current_vs_adopted: SAME
   delegated_decider: CHATGPT_DELEGATED
 - id: S5-EXIT-PROPOSAL-QUANTITY
   strategy: S5
@@ -18669,7 +18676,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track7_volatility_skew_weekly_insurance.py
   source_key: INSURANCE_QTY
-  location: core/strategy/track7_volatility_skew_weekly_insurance.py:64 HARDCODED
+  location: core/strategy/track7_volatility_skew_weekly_insurance.py:67 HARDCODED
   classification: A
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
@@ -18691,7 +18698,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track7_volatility_skew_weekly_insurance.py
   source_key: STRIKE_OFFSET
-  location: core/strategy/track7_volatility_skew_weekly_insurance.py:65 HARDCODED
+  location: core/strategy/track7_volatility_skew_weekly_insurance.py:68 HARDCODED
   classification: B
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
@@ -18713,7 +18720,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track8_macro_regime_monthly_strangle.py
   source_key: MIN_BUDGET
-  location: core/strategy/track8_macro_regime_monthly_strangle.py:50 HARDCODED
+  location: core/strategy/track8_macro_regime_monthly_strangle.py:51 HARDCODED
   classification: A
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest
@@ -18730,12 +18737,12 @@ items:
 - id: S8-HIGH-VOL-PUT-QTY-MULTIPLIER-TRACK8-MACRO-REGIME-MONTHLY-STRANGLE-1006
   strategy: S8
   description_ko: HIGH_VOL_PUT_QTY_MULTIPLIER 설정값
-  current_value: '2'
+  current_value: 1
   unit: 계약
   source: MEASURED_LATER
   source_path: core/strategy/track8_macro_regime_monthly_strangle.py
   source_key: HIGH_VOL_PUT_QTY_MULTIPLIER
-  location: core/strategy/track8_macro_regime_monthly_strangle.py:53 HARDCODED
+  location: core/strategy/track8_macro_regime_monthly_strangle.py:54 HARDCODED
   classification: A
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest
@@ -18745,12 +18752,12 @@ items:
 - id: S8-NORMAL-PUT-QTY-MULTIPLIER-TRACK8-MACRO-REGIME-MONTHLY-STRANGLE-1007
   strategy: S8
   description_ko: NORMAL_PUT_QTY_MULTIPLIER 설정값
-  current_value: '1.5'
+  current_value: Decimal('1')
   unit: 계약
   source: MEASURED_LATER
   source_path: core/strategy/track8_macro_regime_monthly_strangle.py
   source_key: NORMAL_PUT_QTY_MULTIPLIER
-  location: core/strategy/track8_macro_regime_monthly_strangle.py:54 HARDCODED
+  location: core/strategy/track8_macro_regime_monthly_strangle.py:55 HARDCODED
   classification: A
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest
@@ -18765,7 +18772,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track8_macro_regime_monthly_strangle.py
   source_key: TAKE_PROFIT_RETAIN_RATIO
-  location: core/strategy/track8_macro_regime_monthly_strangle.py:55 HARDCODED
+  location: core/strategy/track8_macro_regime_monthly_strangle.py:56 HARDCODED
   classification: B
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest
@@ -18787,7 +18794,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track8_macro_regime_monthly_strangle.py
   source_key: MACRO_HEDGE_MARGIN_LIMIT
-  location: core/strategy/track8_macro_regime_monthly_strangle.py:56 HARDCODED
+  location: core/strategy/track8_macro_regime_monthly_strangle.py:57 HARDCODED
   classification: A
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest
@@ -18804,12 +18811,12 @@ items:
 - id: S8-MACRO-HEDGE-SCALE-MULTIPLIER-TRACK8-MACRO-REGIME-MONTHLY-STRANGLE-1010
   strategy: S8
   description_ko: MACRO_HEDGE_SCALE_MULTIPLIER 설정값
-  current_value: Decimal('1.5')
+  current_value: Decimal('1')
   unit: 승수
   source: MEASURED_LATER
   source_path: core/strategy/track8_macro_regime_monthly_strangle.py
   source_key: MACRO_HEDGE_SCALE_MULTIPLIER
-  location: core/strategy/track8_macro_regime_monthly_strangle.py:58 HARDCODED
+  location: core/strategy/track8_macro_regime_monthly_strangle.py:59 HARDCODED
   classification: A
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest
@@ -19644,7 +19651,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track7_volatility_skew_weekly_insurance.py
   source_key: TRAILING_DRAWDOWN
-  location: core/strategy/track7_volatility_skew_weekly_insurance.py:66 HARDCODED
+  location: core/strategy/track7_volatility_skew_weekly_insurance.py:69 HARDCODED
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
@@ -19969,7 +19976,7 @@ items:
 - id: S3-SIZE-UP-QUANTITY
   strategy: S3
   description_ko: 강한 신호 추가 진입 계약 수
-  current_value: '2'
+  current_value: 1
   unit: 계약
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
@@ -19996,7 +20003,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track3_statistical_arbitrage.py
   source_key: s3_size_up_z_threshold
-  location: core/strategy/track3_statistical_arbitrage.py:261 HARDCODED_LITERAL
+  location: core/strategy/track3_statistical_arbitrage.py:345 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
@@ -20304,7 +20311,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_basecamp_low_vol_ratio
-  location: core/strategy/track4_gamma_scalping.py:103 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:112 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20326,7 +20333,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_basecamp_high_vol_ratio
-  location: core/strategy/track4_gamma_scalping.py:106 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:115 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20348,7 +20355,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_basecamp_strike_offset
-  location: core/strategy/track4_gamma_scalping.py:105 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:114 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20370,7 +20377,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_profit_activation_krw
-  location: core/strategy/track4_gamma_scalping.py:165 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:193 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20392,7 +20399,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_ratio_2x_threshold
-  location: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:196 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20414,7 +20421,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_ratio_1_3x_threshold
-  location: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:196 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20436,7 +20443,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_retain_2x
-  location: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:196 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20458,7 +20465,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_retain_1_3x
-  location: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:196 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20480,7 +20487,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_retain_base
-  location: core/strategy/track4_gamma_scalping.py:168 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:196 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest

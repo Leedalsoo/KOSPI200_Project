@@ -20,9 +20,9 @@ from tests.application.composition.test_validation_only_s2_source_evidence_provi
     ROOT,
     TICK,
     _pre_entry_alternative,
+    _source_fixture,
 )
 
-ORIGINAL_ROOT = ROOT.parent / "KOSPI200_Project" / "data" / "kis_market_data_restart"
 
 
 
@@ -65,6 +65,7 @@ def _risk_guard_source():
 
 
 def _chain(run_id, tmp_path):
+    project_root, original_root = _source_fixture(tmp_path / "synthetic-kis-fixture")
     alternative = _pre_entry_alternative(run_id)
     stop = ValidationOnlyRuntimeAutoStopSwitch(
         risk_guard=RiskGuard(),
@@ -72,8 +73,8 @@ def _chain(run_id, tmp_path):
         state_store=SqliteRuntimeStopSwitchStateStore(tmp_path / "x2.sqlite3"),
     )
     chain = build_validation_only_s2_runtime_evidence_chain(
-        project_root=ROOT,
-        original_source_root=ORIGINAL_ROOT,
+        project_root=project_root,
+        original_source_root=original_root,
         run_id=run_id,
         bridge=alternative.vssf_adapter.bridge,
         vssf_runtime=alternative.vssf_adapter.vssf_runtime,
@@ -86,7 +87,6 @@ def _chain(run_id, tmp_path):
     return chain, stop
 
 
-@pytest.mark.skipif(not ORIGINAL_ROOT.is_dir(), reason="original KIS source inventory is not mounted")
 def test_t11_freshness_expiry_trips_durable_x2_and_new_run_recovers_without_reset(tmp_path):
     run_id = "SYNTHETIC:T11:FRESHNESS-LATCH"
     chain, stop = _chain(run_id, tmp_path / "old-run")
@@ -151,7 +151,6 @@ def _scoped_tick(timestamp, underlying_price=1034.62):
     )
 
 
-@pytest.mark.skipif(not ORIGINAL_ROOT.is_dir(), reason="original KIS source inventory is not mounted")
 def test_t12_exact_five_second_boundary_is_fresh_and_duplicate_tick_is_idempotent(tmp_path):
     chain, stop = _chain("SYNTHETIC:T12:BOUNDARY", tmp_path)
 
@@ -167,7 +166,6 @@ def test_t12_exact_five_second_boundary_is_fresh_and_duplicate_tick_is_idempoten
     assert stop.snapshot().persistence_confirmed is True
 
 
-@pytest.mark.skipif(not ORIGINAL_ROOT.is_dir(), reason="original KIS source inventory is not mounted")
 def test_t12_underlying_anchor_mismatch_and_time_reversal_trip_x2(tmp_path):
     chain, stop = _chain("SYNTHETIC:T12:INVALID-TICK", tmp_path)
 
@@ -190,7 +188,6 @@ def test_t12_underlying_anchor_mismatch_and_time_reversal_trip_x2(tmp_path):
     assert reverse_stop.snapshot().runtime_stop_requested is False
 
 
-@pytest.mark.skipif(not ORIGINAL_ROOT.is_dir(), reason="original KIS source inventory is not mounted")
 def test_t12_repeated_stale_tick_keeps_x2_tripped_without_duplicate_side_effects(tmp_path):
     chain, stop = _chain("SYNTHETIC:T12:REPEATED-STALE", tmp_path)
     stale_tick = _scoped_tick("2026-10-12T09:26:06+09:00")

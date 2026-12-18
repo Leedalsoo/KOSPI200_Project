@@ -157,7 +157,7 @@ def create_virtual_runtime_bootstrap(
     session.control_tower_hub.attach_run_hub(run_hub)
     return VirtualRuntimeBootstrap(
         bundle=session.bundle, runtime_controller=session.runtime_controller,
-        risk_engine=RiskEngine(config=RiskConfig(), margin_engine=session.bundle.execution._authoritative_execute.__self__.vssf_runtime.margin_engine),
+        risk_engine=RiskEngine(config=RiskConfig.from_user_parameters(), margin_engine=session.bundle.execution._authoritative_execute.__self__.vssf_runtime.margin_engine),
         ui_adapter=session.ui_adapter, automated_loop=session.runtime_hub.loop,
         strategy_hub=session.strategy_hub, runtime_hub=session.runtime_hub,
         run_context=context, control_tower_hub=session.control_tower_hub, run_hub=run_hub,

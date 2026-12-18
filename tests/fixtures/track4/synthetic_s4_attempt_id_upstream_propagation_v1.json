@@ -12,7 +12,7 @@
     "product_type": "MINI",
     "contract_multiplier": 50000,
     "side": "SELL",
-    "quantity": 2,
+    "quantity": 1,
     "tag_id": "GAMMA_REBALANCE",
     "first_tick_sequence": 101,
     "second_tick_sequence": 102,

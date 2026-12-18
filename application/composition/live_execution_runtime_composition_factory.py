@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from contracts.types import BrokerOrderCommand, BrokerOrderResponse
+from contracts.order_quantity_limit import enforce_order_quantity_limit
 from core.oms.oms_fsm import OrderStateMachine
 from environments.live.execution.kis_futures_execution_consumer import KISFuturesExecutionConsumer
 from environments.live.execution.kis_futures_execution_correlation_provider import KISFuturesExecutionCorrelationProvider
@@ -32,6 +33,7 @@ class OMSCommandRegisteringBroker:
     order_state_machine: OrderStateMachine
 
     def submit(self, command: BrokerOrderCommand, *args: Any, **kwargs: Any) -> BrokerOrderResponse:
+        enforce_order_quantity_limit(command, boundary="OMSCommandRegisteringBroker.submit")
         self.order_state_machine.register_broker_order_command(command)
         return self.broker.submit(command, *args, **kwargs)
 

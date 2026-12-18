@@ -17,6 +17,7 @@ from application.composition.track9_validation_only_contract_adapter import (
     Track9SyntheticContractProfile,
 )
 from contracts.market_data_freshness import FreshnessStatus, FreshnessVerdict
+from contracts.order_quantity_limit import require_order_quantity_within_selected_limit
 from core.strategy.track9_independent_policy import (
     Track9OpenLot,
     Track9RuntimeInput,
@@ -71,7 +72,7 @@ class Track9ValidationOnlyRuntimeAdapter:
             initial_capital_krw=int(self.risk_profile["initial_capital_krw"]),
             max_gross_premium_krw=int(limits["max_gross_premium_krw"]),
             max_loss_krw=int(limits["max_loss_krw"]),
-            max_quantity_per_leg=int(limits["max_quantity_per_leg"]),
+            max_quantity_per_leg=require_order_quantity_within_selected_limit(int(limits["max_quantity_per_leg"]), context="S9_MAX_QUANTITY_PER_LEG"),
             max_concurrent_groups=int(limits["max_concurrent_groups"]),
             max_quote_age_seconds=Decimal(str(limits["max_quote_age_seconds"])),
         )
@@ -318,7 +319,7 @@ class Track9ValidationOnlyRuntimeAdapter:
                                          if item.instrument_id == instrument_id)
                 if (not expected_type_lots
                         or any(item.instrument_id != instrument_id for item in expected_type_lots)
-                        or quantity != expected_quantity
+                        or quantity != min(expected_quantity, self.evidence.max_quantity_per_leg)
                         or multiplier != expected_type_lots[0].contract_multiplier):
                     raise ValueError("S9_VALIDATION_CLOSE_MUST_MATCH_OPEN_POSITION_LOT")
             seen.add(option_type)

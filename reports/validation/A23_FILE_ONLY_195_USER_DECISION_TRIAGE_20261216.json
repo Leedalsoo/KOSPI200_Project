@@ -1,0 +1,4178 @@
+{
+  "schema_version": "a23-file-only-user-decision-triage-v1",
+  "source_schema": "config/user_parameters.schema.yaml",
+  "registry_source": "status/validation_registry.v1.json",
+  "file_only_total": 195,
+  "registry_counts": {
+    "parameter_count": 220,
+    "CONNECTED": 25,
+    "FILE_ONLY": 195,
+    "LOCAL_ONLY": 0,
+    "sync_groups": {
+      "mapped": 61,
+      "blocked": 150,
+      "local_only": 9
+    },
+    "code_usage_traced_without_sensitivity_test": 20,
+    "code_impact_unverified": 171,
+    "blocked_behavior_change": 112,
+    "structure_change_required": 60,
+    "behavior_change_user_decision": 23,
+    "connected_parameter_ids": [
+      "S2.s2_volume_zscore_max",
+      "S3.s3_cooldown_normal_exit",
+      "S3.s3_cooldown_stop_exit",
+      "S5.s5_option_close_min_open_ticks",
+      "S5.s5_profit_ratio_full_scale",
+      "S5.s5_profit_ratio_reduced_scale",
+      "S5.s5_trailing_reversal_floor",
+      "S5.s5_trailing_scale_full",
+      "S5.s5_trailing_scale_reduced",
+      "S5.s5_trailing_target_floor",
+      "S6.insurance_qty",
+      "S6.s6_take_profit_activation_multiple",
+      "S6.s6_trailing_retain_ratio",
+      "S7.PER_LEG_STOP_MULTIPLE",
+      "S7.PER_LEG_TRAILING_ACTIVATION_MULTIPLE",
+      "S7.TRAILING_DRAWDOWN__manifest",
+      "S7.s7_call_followup_timeout_minutes",
+      "S7.s7_entry_cutoff_time",
+      "S7.s7_entry_cutoff_time_second",
+      "S7.s7_expiry_close_time",
+      "S7.s7_volatility_entry_multiplier",
+      "S8.s8_per_leg_stop_ratio",
+      "S8.s8_retry_confirmation_timeout",
+      "S8.s8_retry_limit",
+      "S8.s8_trailing_activation_multiple"
+    ],
+    "connected_sensitivity_test_count": 25,
+    "connected_sensitivity_tests": [
+      "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_insurance_qty_increases_entry_proposal_quantity",
+      "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_take_profit_activation_multiple_delays_trailing_activation",
+      "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_trailing_retain_ratio_triggers_close_at_a_smaller_pullback",
+      "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_parameter_defaults_match_existing_literals_exactly",
+      "tests/core/test_a22_s2_parameter_sensitivity.py::test_s2_higher_volume_zscore_threshold_reduces_entry_admission",
+      "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_normal_exit_cooldown_increases_post_close_cooldown_ticks",
+      "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_stop_exit_cooldown_increases_post_close_cooldown_ticks",
+      "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_full_scale_profit_ratio_threshold_delays_full_scale_trailing",
+      "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_full_trailing_scale_increases_required_reversal",
+      "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_option_close_min_open_ticks_delays_option_close",
+      "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_reduced_scale_profit_ratio_threshold_delays_reduced_scale_trailing",
+      "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_reduced_trailing_scale_increases_required_reversal",
+      "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_trailing_reversal_floor_delays_trailing_exit",
+      "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_trailing_target_floor_delays_trailing_activation",
+      "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_per_leg_stop_ratio_triggers_stop_at_higher_mark",
+      "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_retry_confirmation_timeout_delays_retry_eligibility",
+      "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_retry_limit_allows_one_more_retry",
+      "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_trailing_activation_multiple_delays_trailing_arm",
+      "tests/core/test_standard_strategy_registry_selection.py::test_registry_injects_s6_thresholds_from_manifest_with_original_values"
+    ],
+    "outside_scope_reason": "OUTSIDE_A22_TARGET_SCOPE: A22 P2 is limited to risk/funding and entry/exit time/threshold B items for S6, S1, S2, S3, S5, S7, S8, and S9; remaining parameters stay FILE_ONLY without changing their current values.",
+    "file_only_reason_source": "Item-specific A22 P2 dispositions for in-scope B items; OUTSIDE_A22_TARGET_SCOPE for values outside that target.",
+    "sensitivity_test_mappings": [
+      {
+        "parameter": "S6.s6_take_profit_activation_multiple",
+        "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_take_profit_activation_multiple_delays_trailing_activation",
+        "expected_direction": "higher multiple delays trailing activation"
+      },
+      {
+        "parameter": "S6.s6_trailing_retain_ratio",
+        "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_trailing_retain_ratio_triggers_close_at_a_smaller_pullback",
+        "expected_direction": "higher retain ratio closes after a smaller pullback"
+      },
+      {
+        "parameter": "S6.insurance_qty",
+        "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_insurance_qty_increases_entry_proposal_quantity",
+        "expected_direction": "higher insurance quantity increases entry proposal quantity"
+      },
+      {
+        "parameter": "S2.s2_volume_zscore_max",
+        "test": "tests/core/test_a22_s2_parameter_sensitivity.py::test_s2_higher_volume_zscore_threshold_reduces_entry_admission",
+        "expected_direction": "higher volume Z-score entry threshold reduces admission"
+      },
+      {
+        "parameter": "S3.s3_cooldown_normal_exit",
+        "test": "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_normal_exit_cooldown_increases_post_close_cooldown_ticks",
+        "expected_direction": "higher normal-exit cooldown increases post-close cooldown ticks"
+      },
+      {
+        "parameter": "S3.s3_cooldown_stop_exit",
+        "test": "tests/core/test_a22_s3_parameter_sensitivity.py::test_s3_higher_stop_exit_cooldown_increases_post_close_cooldown_ticks",
+        "expected_direction": "higher stop-exit cooldown increases post-close cooldown ticks"
+      },
+      {
+        "parameter": "S5.s5_trailing_target_floor",
+        "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_trailing_target_floor_delays_trailing_activation",
+        "expected_direction": "higher target floor raises trailing activation threshold and delays activation"
+      },
+      {
+        "parameter": "S5.s5_trailing_reversal_floor",
+        "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_trailing_reversal_floor_delays_trailing_exit",
+        "expected_direction": "higher reversal floor increases required pullback and delays exit"
+      },
+      {
+        "parameter": "S5.s5_profit_ratio_full_scale",
+        "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_full_scale_profit_ratio_threshold_delays_full_scale_trailing",
+        "expected_direction": "higher profit ratio delays full-scale trailing activation"
+      },
+      {
+        "parameter": "S5.s5_profit_ratio_reduced_scale",
+        "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_reduced_scale_profit_ratio_threshold_delays_reduced_scale_trailing",
+        "expected_direction": "higher profit ratio delays reduced-scale trailing activation"
+      },
+      {
+        "parameter": "S5.s5_trailing_scale_full",
+        "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_full_trailing_scale_increases_required_reversal",
+        "expected_direction": "higher full trailing scale increases required reversal"
+      },
+      {
+        "parameter": "S5.s5_trailing_scale_reduced",
+        "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_reduced_trailing_scale_increases_required_reversal",
+        "expected_direction": "higher reduced trailing scale increases required reversal"
+      },
+      {
+        "parameter": "S5.s5_option_close_min_open_ticks",
+        "test": "tests/core/test_a22_s5_parameter_sensitivity.py::test_s5_higher_option_close_min_open_ticks_delays_option_close",
+        "expected_direction": "higher minimum open ticks delays second-leg option close"
+      },
+      {
+        "parameter": "S7.PER_LEG_STOP_MULTIPLE",
+        "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_per_leg_stop_multiple_triggers_stop_at_higher_mark",
+        "expected_direction": "higher stop multiple raises stop trigger price and causes earlier stop"
+      },
+      {
+        "parameter": "S7.PER_LEG_TRAILING_ACTIVATION_MULTIPLE",
+        "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_trailing_activation_multiple_delays_trailing_arm",
+        "expected_direction": "higher multiple delays trailing activation"
+      },
+      {
+        "parameter": "S7.s7_call_followup_timeout_minutes",
+        "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_call_followup_timeout_minutes_delays_timeout",
+        "expected_direction": "higher timeout delays CALL follow-up timeout"
+      },
+      {
+        "parameter": "S7.s7_entry_cutoff_time",
+        "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_entry_cutoff_time_delays_lifecycle_cutoff",
+        "expected_direction": "later cutoff delays lifecycle entry cutoff"
+      },
+      {
+        "parameter": "S7.s7_entry_cutoff_time_second",
+        "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_entry_cutoff_time_second_alias_delays_followup_entry",
+        "expected_direction": "later canonical cutoff delays sequential CALL follow-up entry"
+      },
+      {
+        "parameter": "S7.s7_expiry_close_time",
+        "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_expiry_close_time_delays_expiry_close",
+        "expected_direction": "later HHMM value delays expiry close"
+      },
+      {
+        "parameter": "S7.s7_volatility_entry_multiplier",
+        "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_volatility_entry_multiplier_reduces_entry_admission",
+        "expected_direction": "higher volatility multiplier reduces entry admission"
+      },
+      {
+        "parameter": "S7.TRAILING_DRAWDOWN__manifest",
+        "test": "tests/core/test_a22_s7_parameter_sensitivity.py::test_s7_higher_manifest_trailing_drawdown_delays_trailing_exit",
+        "expected_direction": "higher manifest trailing drawdown delays per-leg trailing exit; baseline manifest and code fallback both 0.10"
+      },
+      {
+        "parameter": "S8.s8_per_leg_stop_ratio",
+        "test": "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_per_leg_stop_ratio_triggers_stop_at_higher_mark",
+        "expected_direction": "higher stop ratio raises the stop trigger mark and causes earlier stop"
+      },
+      {
+        "parameter": "S8.s8_trailing_activation_multiple",
+        "test": "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_trailing_activation_multiple_delays_trailing_arm",
+        "expected_direction": "higher activation multiple delays trailing arm"
+      },
+      {
+        "parameter": "S8.s8_retry_limit",
+        "test": "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_retry_limit_allows_one_more_retry",
+        "expected_direction": "higher retry limit permits one additional retry before blocking"
+      },
+      {
+        "parameter": "S8.s8_retry_confirmation_timeout",
+        "test": "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_retry_confirmation_timeout_delays_retry_eligibility",
+        "expected_direction": "higher confirmation timeout delays retry eligibility"
+      }
+    ],
+    "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. Connected items: S6 two pre-existing values plus canonical insurance quantity, S2 volume Z-score, S3 two cooldowns, seven S5 existing-position exit controls, seven S7 parameters, and four S8 stop/trailing/retry controls. FILE_ONLY items within the A22 target scope retain item-specific reasons in the A22 disposition report; all other FILE_ONLY items are OUTSIDE_A22_TARGET_SCOPE. Four S5 entry-only controls remain FILE_ONLY while CURRENT_EXECUTION_POLICY_APPROVED is false. One user-approved synthetic manifest parameter (S7 trailing drawdown 0.20 -> 0.10) was applied after response; no real-account or operational capital/risk configuration changed. GLOBAL max_order_qty=1 was accepted but BLOCKED_NO_SAFE_MAPPING; runtime remains 50. Sync-group counts are separate from parameter counts."
+  },
+  "triage_counts": {
+    "CHATGPT_DELEGATED_DECISION": 36,
+    "DELEGATED_KEEP_CURRENT": 81,
+    "USER_RESPONSE_RECORDED_KEEP_NULL": 2,
+    "DELEGATED_KEEP_SPEC": 60,
+    "NO_CONVENTION_KEEP_SPEC": 4,
+    "USER_FACT_PENDING": 2,
+    "USER_RESPONSE_RECORDED_KEEP_CURRENT": 1,
+    "A17_DOCUMENTATION_ONLY": 8,
+    "DUPLICATE_USER_FACT_REFERENCE": 1
+  },
+  "requires_new_user_input_count": 2,
+  "requires_new_user_input": [
+    "S3.base_round_trip_cost",
+    "S6.margin_included"
+  ],
+  "s3_priority": {
+    "file_only_total": 36,
+    "requires_new_user_input": [
+      "S3.base_round_trip_cost"
+    ],
+    "no_new_user_input_count": 35,
+    "note": "S3 has 36 FILE_ONLY values. Only S3.base_round_trip_cost is tagged NEEDS_USER_FACT; the other 35 are existing delegated values, structural/runtime mapping work, or preserved defaults. No S3 value was changed."
+  },
+  "decision_policy": "A22 has 24 responded cards and zero pending. A22 responses already cover GLOBAL-03 (capital remains null), S7-02 (timeout remains unmeasured/null), and S6-04 (timeout split remains current). Only two non-card facts remain pending: S3 round-trip cost evidence and S6 margin-inclusion fact. Do not invent values; keep existing settings and fail-closed behavior.",
+  "items": [
+    {
+      "id": "공통_실행.GLOBAL.max_gross_premium_outlay_krw__riskcfg",
+      "strategy": "GLOBAL",
+      "baseline_value": 2500000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 옵션 매수금액",
+      "item_ids": [
+        "GLOBAL-MAX-GROSS-PREMIUM-OUTLAY-KRW"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.max_total_loss_krw",
+      "strategy": "GLOBAL",
+      "baseline_value": 2500000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 손실 한도",
+      "item_ids": [
+        "GLOBAL-MAX-TOTAL-LOSS-KRW"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.max_margin_utilization_ratio__riskcfg",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "증거금 사용 한도",
+      "item_ids": [
+        "GLOBAL-MAX-MARGIN-UTILIZATION-RATIO"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.max_concurrent_risk_budget_krw",
+      "strategy": "GLOBAL",
+      "baseline_value": 2500000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "max_concurrent_risk_budget_krw 설정값",
+      "item_ids": [
+        "GLOBAL-MAX-CONCURRENT-RISK-BUDGET-KRW"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.max_gross_premium_outlay_krw__riskcfg__global_max_gross_premium_outlay_krw_option_hedge_risk_v1_69",
+      "strategy": "GLOBAL",
+      "baseline_value": 500000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 옵션 매수금액",
+      "item_ids": [
+        "GLOBAL-MAX-GROSS-PREMIUM-OUTLAY-KRW-OPTION-HEDGE-RISK-V1-69"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.max_loss_krw__riskcfg",
+      "strategy": "GLOBAL",
+      "baseline_value": 500000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 손실",
+      "item_ids": [
+        "GLOBAL-MAX-LOSS-KRW"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.max_concurrent_positions",
+      "strategy": "GLOBAL",
+      "baseline_value": 2,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "동시 보유 수",
+      "item_ids": [
+        "GLOBAL-MAX-CONCURRENT-POSITIONS"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.capital_krw",
+      "strategy": "GLOBAL",
+      "baseline_value": null,
+      "source_label": "NEEDS_USER_FACT",
+      "classification": "A",
+      "delegated_decisions": [
+        "NEEDS_USER_FACT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "USER_RESPONSE_RECORDED_KEEP_NULL",
+      "decision_card": "GLOBAL-03",
+      "requires_new_user_input": false,
+      "reason": "계좌 자본",
+      "item_ids": [
+        "GLOBAL-CAPITAL-KRW"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.max_loss_krw__a13",
+      "strategy": "GLOBAL",
+      "baseline_value": null,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 손실",
+      "item_ids": [
+        "GLOBAL-MAX-LOSS-KRW-A13-ASSUMPTIONS-20261206-118"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.daily_risk_krw",
+      "strategy": "GLOBAL",
+      "baseline_value": null,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "일일 위험 한도",
+      "item_ids": [
+        "GLOBAL-DAILY-RISK-KRW"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.weekly_risk_krw",
+      "strategy": "GLOBAL",
+      "baseline_value": null,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "주간 위험 한도",
+      "item_ids": [
+        "GLOBAL-WEEKLY-RISK-KRW"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.concurrent_risk_krw",
+      "strategy": "GLOBAL",
+      "baseline_value": null,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "동시 위험 한도",
+      "item_ids": [
+        "GLOBAL-CONCURRENT-RISK-KRW"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.max_order_qty",
+      "strategy": "GLOBAL",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_A23_RUNTIME_MAPPING",
+      "sync_mode": "mapped",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "RiskConfig.from_user_parameters loads max_order_qty; RiskEngine clamps explicit configs; virtual/live/OMS submit boundaries reject quantities above one. Evidence: tests/a23/test_order_quantity_limit.py.",
+      "item_ids": [
+        "GLOBAL-MAX-ORDER-QTY"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.max_margin_utilization_ratio__code",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_A23_RUNTIME_MAPPING",
+      "sync_mode": "mapped",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "Both global margin aliases must equal 0.50; RiskConfig.from_user_parameters and RiskEngine enforce the selected cap. Evidence: tests/a23/test_order_quantity_limit.py.",
+      "item_ids": [
+        "GLOBAL-MAX-MARGIN-UTILIZATION-RATIO-RISK-CONFIG-966"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.per_trade_risk_ratio",
+      "strategy": "GLOBAL",
+      "baseline_value": null,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-PER-TRADE-RISK-RATIO"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.daily_loss_limit_ratio",
+      "strategy": "GLOBAL",
+      "baseline_value": null,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-DAILY-LOSS-LIMIT-RATIO"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.weekly_loss_limit_ratio",
+      "strategy": "GLOBAL",
+      "baseline_value": null,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-WEEKLY-LOSS-LIMIT-RATIO"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.max_concurrent_risk_ratio",
+      "strategy": "GLOBAL",
+      "baseline_value": null,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-MAX-CONCURRENT-RISK-RATIO"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_return_window",
+      "strategy": "GLOBAL",
+      "baseline_value": 60,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-MARKET-RETURN-WINDOW"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_baseline_window",
+      "strategy": "GLOBAL",
+      "baseline_value": 240,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-MARKET-BASELINE-WINDOW"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_minimum_return_window",
+      "strategy": "GLOBAL",
+      "baseline_value": 10,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-MARKET-MINIMUM-RETURN-WINDOW"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_circuit_breaker_move",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.08,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-MARKET-CIRCUIT-BREAKER-MOVE"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_crash_move",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.02,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-MARKET-CRASH-MOVE"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_crash_vol_ratio",
+      "strategy": "GLOBAL",
+      "baseline_value": 2.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-MARKET-CRASH-VOL-RATIO"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_high_vol_ratio",
+      "strategy": "GLOBAL",
+      "baseline_value": 1.4,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-MARKET-HIGH-VOL-RATIO"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_flash_move_ratio",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.005,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-MARKET-FLASH-MOVE-RATIO"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_stress_vol_scale",
+      "strategy": "GLOBAL",
+      "baseline_value": 2,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-MARKET-STRESS-VOL-SCALE"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_stress_vol_weight",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.65,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-MARKET-STRESS-VOL-WEIGHT"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_stress_dd_scale",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-MARKET-STRESS-DD-SCALE"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_stress_dd_weight",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.25,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-MARKET-STRESS-DD-WEIGHT"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.global_market_stress_flash_weight",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-MARKET-STRESS-FLASH-WEIGHT"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.OPEN",
+      "strategy": "GLOBAL",
+      "baseline_value": "09:00:00",
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-SESSION-OPEN"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.STABILIZATION_END",
+      "strategy": "GLOBAL",
+      "baseline_value": "09:05:00",
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-SESSION-STABILIZATION-END"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.ENTRY_WINDOW_END",
+      "strategy": "GLOBAL",
+      "baseline_value": "09:30:00",
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-SESSION-ENTRY-WINDOW-END"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.LIMIT_CUTOFF",
+      "strategy": "GLOBAL",
+      "baseline_value": "15:00:00",
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-SESSION-LIMIT-CUTOFF"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.MARKET_CUTOFF",
+      "strategy": "GLOBAL",
+      "baseline_value": "15:15:00",
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-SESSION-MARKET-CUTOFF"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.PENDING_CANCEL_END",
+      "strategy": "GLOBAL",
+      "baseline_value": "15:20:00",
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-SESSION-PENDING-CANCEL-END"
+      ]
+    },
+    {
+      "id": "공통_실행.GLOBAL.CLOSE",
+      "strategy": "GLOBAL",
+      "baseline_value": "15:30:00",
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "GLOBAL-SESSION-CLOSE"
+      ]
+    },
+    {
+      "id": "S1.DTE_CUTOFF",
+      "strategy": "S1",
+      "baseline_value": 4,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "MANIFEST_INJECTION_PATH_CONFIRMED",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S1-DTE-CUTOFF"
+      ]
+    },
+    {
+      "id": "S1.MAX_OPEN_SHORT_CONTRACTS",
+      "strategy": "S1",
+      "baseline_value": 10,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "DECIDE_NOW",
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S1-MAX-OPEN-SHORT-CONTRACTS",
+        "S1-MAX-OPEN-SHORT-CONTRACTS-TRACK1-TAIL-DEFENSE-976"
+      ]
+    },
+    {
+      "id": "S1.SHORT_OFFSET_POINTS",
+      "strategy": "S1",
+      "baseline_value": 7.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC",
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S1-SHORT-OFFSET-POINTS",
+        "S1-SHORT-OFFSET-POINTS-TRACK1-TAIL-DEFENSE-975"
+      ]
+    },
+    {
+      "id": "S1.SHORT_QUANTITY_PER_CROSSING",
+      "strategy": "S1",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "MANIFEST_INJECTION_PATH_CONFIRMED",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S1-SHORT-QUANTITY-PER-CROSSING"
+      ]
+    },
+    {
+      "id": "S1.SHORT_STEP_POINTS",
+      "strategy": "S1",
+      "baseline_value": 2.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT",
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S1-SHORT-STEP-POINTS",
+        "S1-SHORT-STEP-POINTS-TRACK1-TAIL-DEFENSE-974"
+      ]
+    },
+    {
+      "id": "S1.hedge_trigger_distance_pt",
+      "strategy": "S1",
+      "baseline_value": null,
+      "source_label": "UNDECIDED_NO_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "NO_CONVENTION_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "hedge_trigger_distance_pt 설정값",
+      "item_ids": [
+        "S1-HEDGE-TRIGGER-DISTANCE-PT"
+      ]
+    },
+    {
+      "id": "S1.max_concurrent_positions",
+      "strategy": "S1",
+      "baseline_value": 2,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "동시 보유 수",
+      "item_ids": [
+        "S1-MAX-CONCURRENT-POSITIONS"
+      ]
+    },
+    {
+      "id": "S1.max_gross_premium_outlay_krw",
+      "strategy": "S1",
+      "baseline_value": 500000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 옵션 매수금액",
+      "item_ids": [
+        "S1-MAX-GROSS-PREMIUM-OUTLAY-KRW"
+      ]
+    },
+    {
+      "id": "S1.max_hedge_allowed",
+      "strategy": "S1",
+      "baseline_value": 20,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S1-MAX-HEDGE-ALLOWED"
+      ]
+    },
+    {
+      "id": "S1.max_loss_krw",
+      "strategy": "S1",
+      "baseline_value": 500000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 손실",
+      "item_ids": [
+        "S1-MAX-LOSS-KRW"
+      ]
+    },
+    {
+      "id": "S1.provisional_base_qty_per_leg",
+      "strategy": "S1",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "provisional_base_qty_per_leg 설정값",
+      "item_ids": [
+        "S1-PROVISIONAL-BASE-QTY-PER-LEG"
+      ]
+    },
+    {
+      "id": "S1.provisional_short_offset_pt",
+      "strategy": "S1",
+      "baseline_value": 7.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "provisional_short_offset_pt 설정값",
+      "item_ids": [
+        "S1-PROVISIONAL-SHORT-OFFSET-PT"
+      ]
+    },
+    {
+      "id": "S1.provisional_short_step_pt",
+      "strategy": "S1",
+      "baseline_value": 2.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "provisional_short_step_pt 설정값",
+      "item_ids": [
+        "S1-PROVISIONAL-SHORT-STEP-PT"
+      ]
+    },
+    {
+      "id": "S1.provisional_total_short_cap",
+      "strategy": "S1",
+      "baseline_value": 10,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "provisional_total_short_cap 설정값",
+      "item_ids": [
+        "S1-PROVISIONAL-TOTAL-SHORT-CAP"
+      ]
+    },
+    {
+      "id": "S2.BASIS_MIN_THRESHOLD",
+      "strategy": "S2",
+      "baseline_value": 0.3,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT",
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-BASIS-MIN-THRESHOLD",
+        "S2-BASIS-MIN-THRESHOLD-TRACK2-ASYMMETRIC-TRAP-989"
+      ]
+    },
+    {
+      "id": "S2.COOLDOWN",
+      "strategy": "S2",
+      "baseline_value": "PT15M",
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "MANIFEST_INJECTION_PATH_CONFIRMED",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-COOLDOWN"
+      ]
+    },
+    {
+      "id": "S2.ENTRY_QUANTITY",
+      "strategy": "S2",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT",
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-ENTRY-QUANTITY",
+        "S2-ENTRY-QUANTITY-TRACK2-ASYMMETRIC-TRAP-978"
+      ]
+    },
+    {
+      "id": "S2.LOW_VOL_THRESHOLD_RATIO",
+      "strategy": "S2",
+      "baseline_value": 0.85,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT",
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-LOW-VOL-THRESHOLD-RATIO",
+        "S2-LOW-VOL-THRESHOLD-RATIO-TRACK2-ASYMMETRIC-TRAP-981"
+      ]
+    },
+    {
+      "id": "S2.MAX_DAILY_ENTRIES",
+      "strategy": "S2",
+      "baseline_value": 2,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT",
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-MAX-DAILY-ENTRIES",
+        "S2-MAX-DAILY-ENTRIES-TRACK2-ASYMMETRIC-TRAP-979"
+      ]
+    },
+    {
+      "id": "S2.NARROW_LONG_OFFSET",
+      "strategy": "S2",
+      "baseline_value": 2.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC",
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-NARROW-LONG-OFFSET",
+        "S2-NARROW-LONG-OFFSET-TRACK2-ASYMMETRIC-TRAP-985"
+      ]
+    },
+    {
+      "id": "S2.NARROW_SHORT_OFFSET",
+      "strategy": "S2",
+      "baseline_value": 7.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC",
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-NARROW-SHORT-OFFSET",
+        "S2-NARROW-SHORT-OFFSET-TRACK2-ASYMMETRIC-TRAP-984"
+      ]
+    },
+    {
+      "id": "S2.OBI_NEUTRAL_THRESHOLD",
+      "strategy": "S2",
+      "baseline_value": 0.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT",
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-OBI-NEUTRAL-THRESHOLD",
+        "S2-OBI-NEUTRAL-THRESHOLD-TRACK2-ASYMMETRIC-TRAP-988"
+      ]
+    },
+    {
+      "id": "S2.POC_DISTANCE_THRESHOLD",
+      "strategy": "S2",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT",
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-POC-DISTANCE-THRESHOLD",
+        "S2-POC-DISTANCE-THRESHOLD-TRACK2-ASYMMETRIC-TRAP-990"
+      ]
+    },
+    {
+      "id": "S2.STOP_LOSS_RATIO__manifest",
+      "strategy": "S2",
+      "baseline_value": -0.3,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "MANIFEST_INJECTION_PATH_CONFIRMED",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-STOP-LOSS-RATIO"
+      ]
+    },
+    {
+      "id": "S2.STOP_LOSS_RATIO__code",
+      "strategy": "S2",
+      "baseline_value": null,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S2-STOP-LOSS-RATIO-TRACK2-ASYMMETRIC-TRAP-980"
+      ]
+    },
+    {
+      "id": "S2.TRAILING_PULLBACK_RATIO",
+      "strategy": "S2",
+      "baseline_value": null,
+      "source_label": "UNDECIDED_NO_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "NO_CONVENTION_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S2-TRAILING-PULLBACK-RATIO-TRACK2-ASYMMETRIC-TRAP-987"
+      ]
+    },
+    {
+      "id": "S2.TRAILING_RETAIN_HIGH_PNL",
+      "strategy": "S2",
+      "baseline_value": 0.9,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "MANIFEST_INJECTION_PATH_CONFIRMED",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-TRAILING-RETAIN-HIGH-PNL"
+      ]
+    },
+    {
+      "id": "S2.TRAILING_RETAIN_LOW_PNL",
+      "strategy": "S2",
+      "baseline_value": 0.85,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "MANIFEST_INJECTION_PATH_CONFIRMED",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-TRAILING-RETAIN-LOW-PNL"
+      ]
+    },
+    {
+      "id": "S2.TRAILING_RETAIN_MID_PNL",
+      "strategy": "S2",
+      "baseline_value": 0.88,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "MANIFEST_INJECTION_PATH_CONFIRMED",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-TRAILING-RETAIN-MID-PNL"
+      ]
+    },
+    {
+      "id": "S2.TRAILING_TIER_HIGH",
+      "strategy": "S2",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "MANIFEST_INJECTION_PATH_CONFIRMED",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-TRAILING-TIER-HIGH"
+      ]
+    },
+    {
+      "id": "S2.TRAILING_TIER_MID",
+      "strategy": "S2",
+      "baseline_value": 0.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "MANIFEST_INJECTION_PATH_CONFIRMED",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-TRAILING-TIER-MID"
+      ]
+    },
+    {
+      "id": "S2.WIDE_LONG_OFFSET",
+      "strategy": "S2",
+      "baseline_value": 5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC",
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-WIDE-LONG-OFFSET",
+        "S2-WIDE-LONG-OFFSET-TRACK2-ASYMMETRIC-TRAP-983"
+      ]
+    },
+    {
+      "id": "S2.WIDE_SHORT_OFFSET",
+      "strategy": "S2",
+      "baseline_value": 10,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC",
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S2-WIDE-SHORT-OFFSET",
+        "S2-WIDE-SHORT-OFFSET-TRACK2-ASYMMETRIC-TRAP-982"
+      ]
+    },
+    {
+      "id": "S2.max_concurrent_positions",
+      "strategy": "S2",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "동시 보유 수",
+      "item_ids": [
+        "S2-MAX-CONCURRENT-POSITIONS"
+      ]
+    },
+    {
+      "id": "S2.max_gross_premium_outlay_krw",
+      "strategy": "S2",
+      "baseline_value": 500000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 옵션 매수금액",
+      "item_ids": [
+        "S2-MAX-GROSS-PREMIUM-OUTLAY-KRW"
+      ]
+    },
+    {
+      "id": "S2.max_loss_krw",
+      "strategy": "S2",
+      "baseline_value": 500000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 손실",
+      "item_ids": [
+        "S2-MAX-LOSS-KRW"
+      ]
+    },
+    {
+      "id": "S2.retry_interval_seconds",
+      "strategy": "S2",
+      "baseline_value": null,
+      "source_label": "UNDECIDED_NO_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "NO_CONVENTION_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S2-RETRY-INTERVAL-SECONDS"
+      ]
+    },
+    {
+      "id": "S2.s2_u16_additional_retry_limit",
+      "strategy": "S2",
+      "baseline_value": 3,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S2-U16-ADDITIONAL-RETRY-LIMIT"
+      ]
+    },
+    {
+      "id": "S2.s2_u16_repair_deadline",
+      "strategy": "S2",
+      "baseline_value": 120,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S2-U16-REPAIR-DEADLINE"
+      ]
+    },
+    {
+      "id": "S2.stop_loss_ratio",
+      "strategy": "S2",
+      "baseline_value": null,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S2-STOP-LOSS-RATIO-TRACK2-U18-EXIT-POLICY-969"
+      ]
+    },
+    {
+      "id": "S2.trailing_pullback_ratio",
+      "strategy": "S2",
+      "baseline_value": null,
+      "source_label": "UNDECIDED_NO_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "NO_CONVENTION_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S2-TRAILING-PULLBACK-RATIO-TRACK2-U18-EXIT-POLICY-971"
+      ]
+    },
+    {
+      "id": "S3.base_round_trip_cost",
+      "strategy": "S3",
+      "baseline_value": 10000,
+      "source_label": "NEEDS_USER_FACT",
+      "classification": "B",
+      "delegated_decisions": [
+        "NEEDS_USER_FACT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "USER_FACT_PENDING",
+      "decision_card": null,
+      "requires_new_user_input": true,
+      "reason": "base_round_trip_cost 설정값",
+      "item_ids": [
+        "S3-BASE-ROUND-TRIP-COST"
+      ]
+    },
+    {
+      "id": "S3.convergence_exit_abs_z",
+      "strategy": "S3",
+      "baseline_value": 0.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "합성 모델의 평균 회귀 청산 기준",
+      "item_ids": [
+        "S3-VALIDATION-CONVERGENCE-EXIT-ABS-Z"
+      ]
+    },
+    {
+      "id": "S3.entry_abs_z",
+      "strategy": "S3",
+      "baseline_value": 2,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "진입 Z 기준",
+      "item_ids": [
+        "S3-ENTRY-ABS-Z"
+      ]
+    },
+    {
+      "id": "S3.max_concurrent_positions",
+      "strategy": "S3",
+      "baseline_value": 0,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "동시 보유 수",
+      "item_ids": [
+        "S3-MAX-CONCURRENT-POSITIONS"
+      ]
+    },
+    {
+      "id": "S3.max_gross_premium_outlay_krw",
+      "strategy": "S3",
+      "baseline_value": 0,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 옵션 매수금액",
+      "item_ids": [
+        "S3-MAX-GROSS-PREMIUM-OUTLAY-KRW"
+      ]
+    },
+    {
+      "id": "S3.max_hold_minutes",
+      "strategy": "S3",
+      "baseline_value": 60,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 보유 시간",
+      "item_ids": [
+        "S3-VALIDATION-MAX-HOLD-MINUTES"
+      ]
+    },
+    {
+      "id": "S3.max_holding_ticks",
+      "strategy": "S3",
+      "baseline_value": 300,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy injects values through constructor signatures; registry instance matches manifest baseline.",
+      "item_ids": [
+        "S3-MAX-HOLDING-TICKS-CODE"
+      ]
+    },
+    {
+      "id": "S3.max_loss_krw",
+      "strategy": "S3",
+      "baseline_value": 0,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 손실",
+      "item_ids": [
+        "S3-MAX-LOSS-KRW"
+      ]
+    },
+    {
+      "id": "S3.min_required_profit",
+      "strategy": "S3",
+      "baseline_value": 15000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC",
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy injects values through constructor signatures; registry instance matches manifest baseline.",
+      "item_ids": [
+        "S3-MIN-REQUIRED-PROFIT",
+        "S3-MIN-REQUIRED-PROFIT-CODE"
+      ]
+    },
+    {
+      "id": "S3.s3_extreme_move_block_sentinel",
+      "strategy": "S3",
+      "baseline_value": 999,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-EXTREME-MOVE-BLOCK-SENTINEL"
+      ]
+    },
+    {
+      "id": "S3.s3_extreme_move_min_profit_multiplier",
+      "strategy": "S3",
+      "baseline_value": 3,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-EXTREME-MOVE-MIN-PROFIT-MULTIPLIER"
+      ]
+    },
+    {
+      "id": "S3.s3_gap_entry_z_floor",
+      "strategy": "S3",
+      "baseline_value": 2,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-GAP-ENTRY-Z-FLOOR"
+      ]
+    },
+    {
+      "id": "S3.s3_gap_entry_z_multiplier",
+      "strategy": "S3",
+      "baseline_value": 1.1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-GAP-ENTRY-Z-MULTIPLIER"
+      ]
+    },
+    {
+      "id": "S3.s3_gap_min_profit_multiplier",
+      "strategy": "S3",
+      "baseline_value": 1.3,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-GAP-MIN-PROFIT-MULTIPLIER"
+      ]
+    },
+    {
+      "id": "S3.s3_gap_profit_bypass_krw",
+      "strategy": "S3",
+      "baseline_value": 5000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-GAP-PROFIT-BYPASS-KRW"
+      ]
+    },
+    {
+      "id": "S3.s3_gross_profit_capture_ratio",
+      "strategy": "S3",
+      "baseline_value": 0.8,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-GROSS-PROFIT-CAPTURE-RATIO"
+      ]
+    },
+    {
+      "id": "S3.s3_high_vol_entry_z_floor",
+      "strategy": "S3",
+      "baseline_value": 2.2,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-HIGH-VOL-ENTRY-Z-FLOOR"
+      ]
+    },
+    {
+      "id": "S3.s3_high_vol_entry_z_multiplier",
+      "strategy": "S3",
+      "baseline_value": 1.2,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-HIGH-VOL-ENTRY-Z-MULTIPLIER"
+      ]
+    },
+    {
+      "id": "S3.s3_high_vol_min_profit_multiplier",
+      "strategy": "S3",
+      "baseline_value": 1.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-HIGH-VOL-MIN-PROFIT-MULTIPLIER"
+      ]
+    },
+    {
+      "id": "S3.s3_high_vol_profit_bypass_krw",
+      "strategy": "S3",
+      "baseline_value": 10000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-HIGH-VOL-PROFIT-BYPASS-KRW"
+      ]
+    },
+    {
+      "id": "S3.s3_minimum_net_exit_krw",
+      "strategy": "S3",
+      "baseline_value": -5000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-MINIMUM-NET-EXIT-KRW"
+      ]
+    },
+    {
+      "id": "S3.s3_minimum_spread_history_observations",
+      "strategy": "S3",
+      "baseline_value": 10,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-MINIMUM-SPREAD-HISTORY-OBSERVATIONS"
+      ]
+    },
+    {
+      "id": "S3.s3_normal_entry_z_floor",
+      "strategy": "S3",
+      "baseline_value": 1.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-NORMAL-ENTRY-Z-FLOOR"
+      ]
+    },
+    {
+      "id": "S3.s3_reentry_z_distance_block",
+      "strategy": "S3",
+      "baseline_value": 0.8,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-REENTRY-Z-DISTANCE-BLOCK"
+      ]
+    },
+    {
+      "id": "S3.s3_size_up_quantity",
+      "strategy": "S3",
+      "baseline_value": 2,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-SIZE-UP-QUANTITY"
+      ]
+    },
+    {
+      "id": "S3.s3_size_up_z_threshold",
+      "strategy": "S3",
+      "baseline_value": 2.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-SIZE-UP-Z-THRESHOLD"
+      ]
+    },
+    {
+      "id": "S3.s3_trailing_profit_activation_krw",
+      "strategy": "S3",
+      "baseline_value": 30000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-TRAILING-PROFIT-ACTIVATION-KRW"
+      ]
+    },
+    {
+      "id": "S3.s3_trailing_ratio_1_3x_threshold",
+      "strategy": "S3",
+      "baseline_value": 1.3,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-TRAILING-RATIO-1-3X-THRESHOLD"
+      ]
+    },
+    {
+      "id": "S3.s3_trailing_ratio_2x_threshold",
+      "strategy": "S3",
+      "baseline_value": 2,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-TRAILING-RATIO-2X-THRESHOLD"
+      ]
+    },
+    {
+      "id": "S3.s3_trailing_retain_1_3x",
+      "strategy": "S3",
+      "baseline_value": 0.88,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-TRAILING-RETAIN-1-3X"
+      ]
+    },
+    {
+      "id": "S3.s3_trailing_retain_2x",
+      "strategy": "S3",
+      "baseline_value": 0.9,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-TRAILING-RETAIN-2X"
+      ]
+    },
+    {
+      "id": "S3.s3_trailing_retain_base",
+      "strategy": "S3",
+      "baseline_value": 0.85,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S3-TRAILING-RETAIN-BASE"
+      ]
+    },
+    {
+      "id": "S3.stop_abs_z",
+      "strategy": "S3",
+      "baseline_value": 3.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "손절 Z 기준",
+      "item_ids": [
+        "S3-STOP-ABS-Z"
+      ]
+    },
+    {
+      "id": "S3.z_entry_threshold",
+      "strategy": "S3",
+      "baseline_value": 2,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT",
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy injects values through constructor signatures; registry instance matches manifest baseline.",
+      "item_ids": [
+        "S3-Z-ENTRY-THRESHOLD",
+        "S3-Z-ENTRY-CODE"
+      ]
+    },
+    {
+      "id": "S3.z_exit_threshold",
+      "strategy": "S3",
+      "baseline_value": 0.2,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT",
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy injects values through constructor signatures; registry instance matches manifest baseline.",
+      "item_ids": [
+        "S3-RUNTIME-Z-EXIT-THRESHOLD",
+        "S3-Z-EXIT-CODE"
+      ]
+    },
+    {
+      "id": "S3.z_stop_loss_threshold",
+      "strategy": "S3",
+      "baseline_value": 3.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT",
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy injects values through constructor signatures; registry instance matches manifest baseline.",
+      "item_ids": [
+        "S3-Z-STOP-LOSS-THRESHOLD",
+        "S3-Z-STOP-CODE"
+      ]
+    },
+    {
+      "id": "S4.equity_threshold",
+      "strategy": "S4",
+      "baseline_value": 0,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT",
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy injects values through constructor signatures; registry instance matches manifest baseline.",
+      "item_ids": [
+        "S4-EQUITY-THRESHOLD",
+        "S4-EQUITY-THRESHOLD-TRACK4-GAMMA-SCALPING-994"
+      ]
+    },
+    {
+      "id": "S4.max_concurrent_positions",
+      "strategy": "S4",
+      "baseline_value": 0,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "동시 보유 수",
+      "item_ids": [
+        "S4-MAX-CONCURRENT-POSITIONS"
+      ]
+    },
+    {
+      "id": "S4.max_gross_premium_outlay_krw",
+      "strategy": "S4",
+      "baseline_value": 0,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 옵션 매수금액",
+      "item_ids": [
+        "S4-MAX-GROSS-PREMIUM-OUTLAY-KRW"
+      ]
+    },
+    {
+      "id": "S4.max_loss_krw",
+      "strategy": "S4",
+      "baseline_value": 0,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 손실",
+      "item_ids": [
+        "S4-MAX-LOSS-KRW"
+      ]
+    },
+    {
+      "id": "S4.s4_basecamp_high_vol_ratio",
+      "strategy": "S4",
+      "baseline_value": 1.3,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S4-BASECAMP-HIGH-VOL-RATIO"
+      ]
+    },
+    {
+      "id": "S4.s4_basecamp_low_vol_ratio",
+      "strategy": "S4",
+      "baseline_value": 0.85,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S4-BASECAMP-LOW-VOL-RATIO"
+      ]
+    },
+    {
+      "id": "S4.s4_basecamp_strike_offset",
+      "strategy": "S4",
+      "baseline_value": 2.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S4-BASECAMP-STRIKE-OFFSET"
+      ]
+    },
+    {
+      "id": "S4.s4_trailing_profit_activation_krw",
+      "strategy": "S4",
+      "baseline_value": 30000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S4-TRAILING-PROFIT-ACTIVATION-KRW"
+      ]
+    },
+    {
+      "id": "S4.s4_trailing_ratio_1_3x_threshold",
+      "strategy": "S4",
+      "baseline_value": 1.3,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S4-TRAILING-RATIO-1-3X-THRESHOLD"
+      ]
+    },
+    {
+      "id": "S4.s4_trailing_ratio_2x_threshold",
+      "strategy": "S4",
+      "baseline_value": 2,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S4-TRAILING-RATIO-2X-THRESHOLD"
+      ]
+    },
+    {
+      "id": "S4.s4_trailing_retain_1_3x",
+      "strategy": "S4",
+      "baseline_value": 0.88,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S4-TRAILING-RETAIN-1-3X"
+      ]
+    },
+    {
+      "id": "S4.s4_trailing_retain_2x",
+      "strategy": "S4",
+      "baseline_value": 0.9,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S4-TRAILING-RETAIN-2X"
+      ]
+    },
+    {
+      "id": "S4.s4_trailing_retain_base",
+      "strategy": "S4",
+      "baseline_value": 0.85,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S4-TRAILING-RETAIN-BASE"
+      ]
+    },
+    {
+      "id": "S5.ENTRY_QUANTITY__manifest",
+      "strategy": "S5",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "MANIFEST_INJECTION_PATH_CONFIRMED",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S5-ENTRY-QUANTITY"
+      ]
+    },
+    {
+      "id": "S5.ENTRY_QUANTITY__code",
+      "strategy": "S5",
+      "baseline_value": 2,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S5-ENTRY-QUANTITY-TRACK5-GAP-DIVERGENCE-995"
+      ]
+    },
+    {
+      "id": "S5.EXIT_PROPOSAL_QUANTITY",
+      "strategy": "S5",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S5-EXIT-PROPOSAL-QUANTITY"
+      ]
+    },
+    {
+      "id": "S5.MAX_OPEN_EVALUATIONS",
+      "strategy": "S5",
+      "baseline_value": 30,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "MANIFEST_INJECTION_PATH_CONFIRMED",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S5-MAX-OPEN-EVALUATIONS"
+      ]
+    },
+    {
+      "id": "S5.MINI_FUTURES_QUANTITY",
+      "strategy": "S5",
+      "baseline_value": 5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW",
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S5-MINI-FUTURES-QUANTITY",
+        "S5-MINI-FUTURES-QUANTITY-TRACK5-GAP-DIVERGENCE-996"
+      ]
+    },
+    {
+      "id": "S5.max_concurrent_positions",
+      "strategy": "S5",
+      "baseline_value": 0,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "동시 보유 수",
+      "item_ids": [
+        "S5-MAX-CONCURRENT-POSITIONS"
+      ]
+    },
+    {
+      "id": "S5.max_gross_premium_outlay_krw",
+      "strategy": "S5",
+      "baseline_value": 0,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 옵션 매수금액",
+      "item_ids": [
+        "S5-MAX-GROSS-PREMIUM-OUTLAY-KRW"
+      ]
+    },
+    {
+      "id": "S5.max_loss_krw",
+      "strategy": "S5",
+      "baseline_value": 0,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 손실",
+      "item_ids": [
+        "S5-MAX-LOSS-KRW"
+      ]
+    },
+    {
+      "id": "S5.s5_expected_move_multiplier",
+      "strategy": "S5",
+      "baseline_value": 1.1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S5-EXPECTED-MOVE-MULTIPLIER"
+      ]
+    },
+    {
+      "id": "S5.s5_intraday_gap_window",
+      "strategy": "S5",
+      "baseline_value": 30,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S5-INTRADAY-GAP-WINDOW"
+      ]
+    },
+    {
+      "id": "S5.s5_maximum_abs_z_score",
+      "strategy": "S5",
+      "baseline_value": 4,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S5-MAXIMUM-ABS-Z-SCORE"
+      ]
+    },
+    {
+      "id": "S5.s5_minimum_gap_points",
+      "strategy": "S5",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S5-MINIMUM-GAP-POINTS"
+      ]
+    },
+    {
+      "id": "S5.z_threshold",
+      "strategy": "S5",
+      "baseline_value": 1.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT",
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy injects values through constructor signatures; registry instance matches manifest baseline.",
+      "item_ids": [
+        "S5-Z-THRESHOLD",
+        "S5-Z-THRESHOLD-TRACK5-GAP-DIVERGENCE-998"
+      ]
+    },
+    {
+      "id": "S6.INSURANCE_QTY",
+      "strategy": "S6",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT",
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "The standard runtime uses canonical lowercase S6.insurance_qty through the manifest constructor. The candidate engine default now aliases Track6DailyTailInsurance.INSURANCE_QTY; this uppercase entry is a legacy read-only alias, not a second editable control.",
+      "item_ids": [
+        "S6-INSURANCE-QTY-TRACK6-DAILY-TAIL-INSURANCE-1000",
+        "S6-INSURANCE-QTY-S6-ENGINE-1018"
+      ]
+    },
+    {
+      "id": "S6.fallback_on_preflight_unavailable",
+      "strategy": "S6",
+      "baseline_value": true,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S6-FALLBACK-ON-PREFLIGHT-UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "S6.fallback_on_submitted_order_timeout",
+      "strategy": "S6",
+      "baseline_value": false,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S6-FALLBACK-ON-SUBMITTED-ORDER-TIMEOUT"
+      ]
+    },
+    {
+      "id": "S6.margin_included",
+      "strategy": "S6",
+      "baseline_value": false,
+      "source_label": "NEEDS_USER_FACT",
+      "classification": "A",
+      "delegated_decisions": [
+        "NEEDS_USER_FACT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "USER_FACT_PENDING",
+      "decision_card": null,
+      "requires_new_user_input": true,
+      "reason": "margin_included 설정값",
+      "item_ids": [
+        "S6-MARGIN-INCLUDED"
+      ]
+    },
+    {
+      "id": "S6.max_concurrent_positions",
+      "strategy": "S6",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "동시 보유 수",
+      "item_ids": [
+        "S6-MAX-CONCURRENT-POSITIONS"
+      ]
+    },
+    {
+      "id": "S6.max_gross_premium_outlay_krw",
+      "strategy": "S6",
+      "baseline_value": 250000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 옵션 매수금액",
+      "item_ids": [
+        "S6-MAX-GROSS-PREMIUM-OUTLAY-KRW"
+      ]
+    },
+    {
+      "id": "S6.max_loss_krw",
+      "strategy": "S6",
+      "baseline_value": 250000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 손실",
+      "item_ids": [
+        "S6-MAX-LOSS-KRW"
+      ]
+    },
+    {
+      "id": "S6.order_timeout_seconds",
+      "strategy": "S6",
+      "baseline_value": 600,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S6-ORDER-TIMEOUT-SECONDS"
+      ]
+    },
+    {
+      "id": "S6.take_profit_suppression_time",
+      "strategy": "S6",
+      "baseline_value": "15:12:00",
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "Consumed by module-level S6_RULES in opt-in S6CandidatePlugin; this plugin is not in STANDARD_STRATEGY_TYPES and has no USER_PARAMETERS-to-plugin runtime injection path.",
+      "item_ids": [
+        "S6-TAKE-PROFIT-SUPPRESSION-TIME"
+      ]
+    },
+    {
+      "id": "S6.timeout_split",
+      "strategy": "S6",
+      "baseline_value": null,
+      "source_label": "USER",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "USER_RESPONSE_RECORDED_KEEP_CURRENT",
+      "decision_card": "S6-04",
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S6-TIMEOUT-SPLIT"
+      ]
+    },
+    {
+      "id": "S7.INSURANCE_QTY",
+      "strategy": "S7",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "The canonical lowercase S7.insurance_qty parameter already injects the manifest constructor value; the legacy uppercase alias remains read-only to prevent duplicate editable controls.",
+      "item_ids": [
+        "S7-INSURANCE-QTY-TRACK7-VOLATILITY-SKEW-WEEKLY-INSURANCE-1003"
+      ]
+    },
+    {
+      "id": "S7.STRIKE_OFFSET",
+      "strategy": "S7",
+      "baseline_value": 12.5,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC",
+        "NO_CONVENTION_KEEP_SPEC",
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S7-STRIKE-OFFSET",
+        "S7-STRIKE-OFFSET-TRACK7-VOLATILITY-SKEW-WEEKLY-INSURANCE-1004",
+        "S7-STRIKE-OFFSET-TRACK7-OPTION-CONTRACT-SOURCE-1019"
+      ]
+    },
+    {
+      "id": "S7.TRAILING_DRAWDOWN__code",
+      "strategy": "S7",
+      "baseline_value": 0.1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S7-TRAILING-DRAWDOWN-CODE"
+      ]
+    },
+    {
+      "id": "S7.insurance_qty",
+      "strategy": "S7",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy injects insurance_qty through the constructor signature; registry instance matches manifest baseline.",
+      "item_ids": [
+        "S7-INSURANCE-QTY"
+      ]
+    },
+    {
+      "id": "S7.max_concurrent_positions",
+      "strategy": "S7",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "동시 보유 수",
+      "item_ids": [
+        "S7-MAX-CONCURRENT-POSITIONS"
+      ]
+    },
+    {
+      "id": "S7.max_gross_premium_outlay_krw",
+      "strategy": "S7",
+      "baseline_value": 250000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 옵션 매수금액",
+      "item_ids": [
+        "S7-MAX-GROSS-PREMIUM-OUTLAY-KRW"
+      ]
+    },
+    {
+      "id": "S7.max_loss_krw",
+      "strategy": "S7",
+      "baseline_value": 250000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 손실",
+      "item_ids": [
+        "S7-MAX-LOSS-KRW"
+      ]
+    },
+    {
+      "id": "S7.quantity_per_leg",
+      "strategy": "S7",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "quantity_per_leg 설정값",
+      "item_ids": [
+        "S7-QUANTITY-PER-LEG"
+      ]
+    },
+    {
+      "id": "S7.synthetic_budget_krw",
+      "strategy": "S7",
+      "baseline_value": 3300000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "synthetic_budget_krw 설정값",
+      "item_ids": [
+        "S7-SYNTHETIC-BUDGET-KRW"
+      ]
+    },
+    {
+      "id": "S7.track7_order_timeout_seconds",
+      "strategy": "S7",
+      "baseline_value": null,
+      "source_label": "NEEDS_USER_FACT",
+      "classification": "B",
+      "delegated_decisions": [
+        "NEEDS_USER_FACT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "USER_RESPONSE_RECORDED_KEEP_NULL",
+      "decision_card": "S7-02",
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S7-TRACK7-ORDER-TIMEOUT-SECONDS"
+      ]
+    },
+    {
+      "id": "S7.trailing_retain_ratio",
+      "strategy": "S7",
+      "baseline_value": 0.8,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "trailing_retain_ratio 설정값",
+      "item_ids": [
+        "S7-TRAILING-RETAIN-RATIO"
+      ]
+    },
+    {
+      "id": "S8.BASE_CALL_QTY",
+      "strategy": "S8",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "MANIFEST_INJECTION_PATH_CONFIRMED",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S8-BASE-CALL-QTY"
+      ]
+    },
+    {
+      "id": "S8.DTE_ENTRY",
+      "strategy": "S8",
+      "baseline_value": 15,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "MANIFEST_INJECTION_PATH_CONFIRMED",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S8-DTE-ENTRY"
+      ]
+    },
+    {
+      "id": "S8.EXPIRY_HOLD_DTE_CUTOFF",
+      "strategy": "S8",
+      "baseline_value": 4,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "MANIFEST_INJECTION_PATH_CONFIRMED",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S8-EXPIRY-HOLD-DTE-CUTOFF"
+      ]
+    },
+    {
+      "id": "S8.MACRO_HEDGE_MARGIN_LIMIT",
+      "strategy": "S8",
+      "baseline_value": 0.85,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW",
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S8-MACRO-HEDGE-MARGIN-LIMIT",
+        "S8-MACRO-HEDGE-MARGIN-LIMIT-TRACK8-MACRO-REGIME-MONTHLY-STRANGLE-1009"
+      ]
+    },
+    {
+      "id": "S8.MIN_BUDGET__manifest",
+      "strategy": "S8",
+      "baseline_value": 200000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "MANIFEST_INJECTION_PATH_CONFIRMED",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S8-MIN-BUDGET"
+      ]
+    },
+    {
+      "id": "S8.MIN_BUDGET__code",
+      "strategy": "S8",
+      "baseline_value": null,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S8-MIN-BUDGET-TRACK8-MACRO-REGIME-MONTHLY-STRANGLE-1005"
+      ]
+    },
+    {
+      "id": "S8.TAKE_PROFIT_RETAIN_RATIO",
+      "strategy": "S8",
+      "baseline_value": 0.85,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC",
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": true,
+      "t4_status": "COMPLETED_EXISTING_MANIFEST_INJECTION",
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "standard_registry._instantiate_strategy applies manifest values through the strategy CONFIGURABLE_PARAMETERS allowlist.",
+      "item_ids": [
+        "S8-TAKE-PROFIT-RETAIN-RATIO",
+        "S8-TAKE-PROFIT-RETAIN-RATIO-TRACK8-MACRO-REGIME-MONTHLY-STRANGLE-1008"
+      ]
+    },
+    {
+      "id": "S8.dte_entry_minimum",
+      "strategy": "S8",
+      "baseline_value": 10,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "dte_entry_minimum 설정값",
+      "item_ids": [
+        "S8-DTE-ENTRY-MINIMUM"
+      ]
+    },
+    {
+      "id": "S8.high_vol_call_qty",
+      "strategy": "S8",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "high_vol_call_qty 설정값",
+      "item_ids": [
+        "S8-HIGH-VOL-CALL-QTY"
+      ]
+    },
+    {
+      "id": "S8.high_vol_put_qty",
+      "strategy": "S8",
+      "baseline_value": 2,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "high_vol_put_qty 설정값",
+      "item_ids": [
+        "S8-HIGH-VOL-PUT-QTY"
+      ]
+    },
+    {
+      "id": "S8.max_concurrent_positions",
+      "strategy": "S8",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "동시 보유 수",
+      "item_ids": [
+        "S8-MAX-CONCURRENT-POSITIONS"
+      ]
+    },
+    {
+      "id": "S8.max_gross_premium_outlay_krw",
+      "strategy": "S8",
+      "baseline_value": 250000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 옵션 매수금액",
+      "item_ids": [
+        "S8-MAX-GROSS-PREMIUM-OUTLAY-KRW"
+      ]
+    },
+    {
+      "id": "S8.max_loss_krw",
+      "strategy": "S8",
+      "baseline_value": 250000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 손실",
+      "item_ids": [
+        "S8-MAX-LOSS-KRW"
+      ]
+    },
+    {
+      "id": "S8.normal_call_qty",
+      "strategy": "S8",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "normal_call_qty 설정값",
+      "item_ids": [
+        "S8-NORMAL-CALL-QTY"
+      ]
+    },
+    {
+      "id": "S8.normal_put_qty",
+      "strategy": "S8",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "normal_put_qty 설정값",
+      "item_ids": [
+        "S8-NORMAL-PUT-QTY"
+      ]
+    },
+    {
+      "id": "S8.profit_target",
+      "strategy": "S8",
+      "baseline_value": 300000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "profit_target 설정값",
+      "item_ids": [
+        "S8-PROFIT-TARGET"
+      ]
+    },
+    {
+      "id": "S8.synthetic_budget_krw",
+      "strategy": "S8",
+      "baseline_value": 2300000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "synthetic_budget_krw 설정값",
+      "item_ids": [
+        "S8-SYNTHETIC-BUDGET-KRW"
+      ]
+    },
+    {
+      "id": "S8.trailing_retain_ratio",
+      "strategy": "S8",
+      "baseline_value": 0.85,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "mapped",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "trailing_retain_ratio 설정값",
+      "item_ids": [
+        "S8-TRAILING-RETAIN-RATIO"
+      ]
+    },
+    {
+      "id": "S9.ENTRY_EVALUATION_TIME",
+      "strategy": "S9",
+      "baseline_value": "15:00:00",
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S9-ENTRY-EVALUATION-TIME"
+      ]
+    },
+    {
+      "id": "S9.ENTRY_TIME",
+      "strategy": "S9",
+      "baseline_value": "15:00",
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "진입을 평가하는 시각",
+      "item_ids": [
+        "S9-ENTRY-TIME"
+      ]
+    },
+    {
+      "id": "S9.OPENING_MOVE_THRESHOLD",
+      "strategy": "S9",
+      "baseline_value": 0.01,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "B",
+      "delegated_decisions": [
+        "NO_CONVENTION_KEEP_SPEC"
+      ],
+      "runtime_configurable": false,
+      "t4_status": "BLOCKED_BEHAVIOR_CHANGE",
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_SPEC",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.",
+      "item_ids": [
+        "S9-OPENING-MOVE-THRESHOLD-TRACK9-INDEPENDENT-POLICY-1014"
+      ]
+    },
+    {
+      "id": "S9.max_concurrent_positions",
+      "strategy": "S9",
+      "baseline_value": 1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "KEEP_CURRENT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "DELEGATED_KEEP_CURRENT",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "동시 보유 수",
+      "item_ids": [
+        "S9-MAX-CONCURRENT-POSITIONS"
+      ]
+    },
+    {
+      "id": "S9.max_gross_premium_outlay_krw",
+      "strategy": "S9",
+      "baseline_value": 250000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 옵션 매수금액",
+      "item_ids": [
+        "S9-MAX-GROSS-PREMIUM-OUTLAY-KRW"
+      ]
+    },
+    {
+      "id": "S9.max_loss_krw",
+      "strategy": "S9",
+      "baseline_value": 250000,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "DECIDE_NOW"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "blocked",
+      "triage": "CHATGPT_DELEGATED_DECISION",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 손실",
+      "item_ids": [
+        "S9-MAX-LOSS-KRW"
+      ]
+    },
+    {
+      "id": "공통_계좌_위험.pair_max_loss_ratio",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.005,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "A17_DOCUMENTATION_ONLY"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "local_only",
+      "triage": "A17_DOCUMENTATION_ONLY",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "pair 최대 손실률",
+      "item_ids": [
+        "A17-RISK-POLICY-PAIR_MAX_LOSS_RATIO"
+      ]
+    },
+    {
+      "id": "공통_계좌_위험.concurrent_total_risk_ratio",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.01,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "A17_DOCUMENTATION_ONLY"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "local_only",
+      "triage": "A17_DOCUMENTATION_ONLY",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "동시 총 위험률",
+      "item_ids": [
+        "A17-RISK-POLICY-CONCURRENT_TOTAL_RISK_RATIO"
+      ]
+    },
+    {
+      "id": "공통_계좌_위험.daily_loss_limit_ratio",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.015,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "A17_DOCUMENTATION_ONLY"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "local_only",
+      "triage": "A17_DOCUMENTATION_ONLY",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "일 손실 한도",
+      "item_ids": [
+        "A17-RISK-POLICY-DAILY_LOSS_LIMIT_RATIO"
+      ]
+    },
+    {
+      "id": "공통_계좌_위험.weekly_loss_limit_ratio",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.03,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "A17_DOCUMENTATION_ONLY"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "local_only",
+      "triage": "A17_DOCUMENTATION_ONLY",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "주 손실 한도",
+      "item_ids": [
+        "A17-RISK-POLICY-WEEKLY_LOSS_LIMIT_RATIO"
+      ]
+    },
+    {
+      "id": "공통_계좌_위험.max_drawdown_stop_ratio",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.1,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "A17_DOCUMENTATION_ONLY"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "local_only",
+      "triage": "A17_DOCUMENTATION_ONLY",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "최대 낙폭 중단률",
+      "item_ids": [
+        "A17-RISK-POLICY-MAX_DRAWDOWN_STOP_RATIO"
+      ]
+    },
+    {
+      "id": "공통_계좌_위험.margin_utilization_cap_ratio",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.3,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "A17_DOCUMENTATION_ONLY"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "local_only",
+      "triage": "A17_DOCUMENTATION_ONLY",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "증거금 사용률 상한",
+      "item_ids": [
+        "A17-RISK-POLICY-MARGIN_UTILIZATION_CAP_RATIO"
+      ]
+    },
+    {
+      "id": "공통_계좌_위험.option_premium_budget_per_strategy_ratio",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.005,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "A17_DOCUMENTATION_ONLY"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "local_only",
+      "triage": "A17_DOCUMENTATION_ONLY",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "전략별 옵션 프리미엄 예산",
+      "item_ids": [
+        "A17-RISK-POLICY-OPTION_PREMIUM_BUDGET_PER_STRATEGY_RATIO"
+      ]
+    },
+    {
+      "id": "공통_계좌_위험.aggregate_option_premium_budget_ratio",
+      "strategy": "GLOBAL",
+      "baseline_value": 0.01,
+      "source_label": "USER_DELEGATED_QUANT_CONVENTION",
+      "classification": "A",
+      "delegated_decisions": [
+        "A17_DOCUMENTATION_ONLY"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "local_only",
+      "triage": "A17_DOCUMENTATION_ONLY",
+      "decision_card": null,
+      "requires_new_user_input": false,
+      "reason": "전체 옵션 프리미엄 예산",
+      "item_ids": [
+        "A17-RISK-POLICY-AGGREGATE_OPTION_PREMIUM_BUDGET_RATIO"
+      ]
+    },
+    {
+      "id": "공통_계좌_위험.계좌자본_원",
+      "strategy": "GLOBAL",
+      "baseline_value": null,
+      "source_label": "USER",
+      "classification": "A",
+      "delegated_decisions": [
+        "NEEDS_USER_FACT"
+      ],
+      "runtime_configurable": false,
+      "t4_status": null,
+      "sync_mode": "local_only",
+      "triage": "DUPLICATE_USER_FACT_REFERENCE",
+      "decision_card": "GLOBAL-03",
+      "requires_new_user_input": false,
+      "reason": "사용자가 직접 입력하는 실제 계좌자본",
+      "item_ids": [
+        "GLOBAL-CAPITAL-KRW"
+      ]
+    }
+  ]
+}

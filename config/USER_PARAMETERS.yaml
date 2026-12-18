@@ -169,7 +169,7 @@
     # [단위/범위] 계약 / 최소 0, 최대 1000000
     # [출처] USER_DELEGATED_QUANT_CONVENTION
     # [연결] core/risk/risk_config.py:max_order_qty
-    max_order_qty: 50
+    max_order_qty: 1
     # [의미] 증거금 사용 한도.
     # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
     # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
@@ -177,7 +177,7 @@
     # [출처] USER_DELEGATED_QUANT_CONVENTION
     # [연결] core/risk/risk_config.py:max_margin_utilization_ratio
     # [불일치] A16 위치 간 현재값 불일치 또는 scope 차이. 임의 통합하지 않고 각 원본값을 별도 보존.
-    max_margin_utilization_ratio__code: 0.85
+    max_margin_utilization_ratio__code: 0.50
     # [의미] per_trade_risk_ratio 설정값.
     # [올리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.
     # [내리면] 영향 미확인 — 연결된 코드 비교 방향을 확인해야 합니다.

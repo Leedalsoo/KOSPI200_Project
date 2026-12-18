@@ -1,0 +1,21 @@
+﻿{
+    "runner_sha256":  "510d58438a6eda5eb01e611f56d1963fc34a01b8e89bafc4d8b89839d122cf6f",
+    "focused_test":  "1 passed",
+    "remote_head":  "5704c38c57489347ae0bf17821a5f7715bf4cd46",
+    "test_sha256":  "64fa9e0cda7ec553b9b75ff025ff9557d553f4c3150c158f9df528c4e153bd56",
+    "threshold_bytes":  {
+                            "D":  5368709120,
+                            "C":  524288000
+                        },
+    "a23_checkout":  "D:\\A23\\repo",
+    "sha_index":  "reports/evidence/A23/T0_SHA256SUMS.txt",
+    "workspace_c":  "C:\\Users\\white\\Desktop\\MovingProject\\KOSPI200_Project",
+    "free_bytes":  {
+                       "C":  261935104,
+                       "E":  264969146368,
+                       "D":  1384911716352
+                   },
+    "status":  "BLOCKED_DISK_SPACE",
+    "external_evidence":  "D:\\A23\\evidence\\T0_disk_preflight",
+    "base_head":  "5704c38c57489347ae0bf17821a5f7715bf4cd46"
+}

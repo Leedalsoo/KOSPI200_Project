@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-18T11:40:07.179988+00:00",
-  "generated_head": "cd6b761f7a59e3fac98298c33e154c6ab779bded",
-  "current_head": "cd6b761f7a59e3fac98298c33e154c6ab779bded",
+  "generated_at_utc": "2026-12-18T16:55:04.105825+00:00",
+  "generated_head": "d1c530aa1c9bfe706d76d34178473663af4b7532",
+  "current_head": "d1c530aa1c9bfe706d76d34178473663af4b7532",
   "authority": "origin/Project200",
   "parameter_file_sha256": "dcd24a18cc9377ea7216e313a62cb2f1e2c93337c83d808855e04e180c4fbb3d",
   "parameter_schema_sha256": "ea984d085dfa83f3c06fe454f1bf952f0275deafe6e44620498b155bb18a6926",
@@ -5060,29 +5060,23 @@
       "final_flat": true
     },
     "last_full_pytest": {
-      "head": "cd6b761f7a59e3fac98298c33e154c6ab779bded",
-      "environment": "D: clean checkout at Project200 HEAD + SHA-verified working-tree overlay (109 files; code overlay 57); D: sole pytest write/temp/cache/evidence volume; serial 252 per-test-file stages; 300-second stage timeout; short basetemp names; C: read-only fixture source only.",
-      "passed": 2229,
-      "failed": 13,
-      "skipped": 5,
+      "head": "d1c530aa1c9bfe706d76d34178473663af4b7532",
+      "environment": "D: clean clone at Project200 HEAD + SHA-verified working-tree overlay; all pytest temp/basetemp/cache/evidence writes on D:; C: original working folder/caches unchanged and used only as read-only preserved-fixture source plus installed Python runtime; serial per-test-file subprocesses; 300-second timeout per stage.",
+      "passed": 2247,
+      "failed": 0,
+      "skipped": 0,
       "fixture_expected": 103,
       "fixture_copied": 103,
       "fixture_absent": [],
       "fixture_sha_mismatch": [],
-      "summary": "2229 passed / 13 failed-or-error / 5 skipped / 2247 total",
-      "report_path": "reports/evidence/A23/staged_full_pytest_final_20261218.zip",
-      "report_sha256": "e0ab198a3d860b4d8191b2998e5e14d366547bf428f8f5daebda5aa52f16aee9",
-      "skip_audit_report": "reports/validation/A23_STAGED_FULL_PYTEST_D_DRIVE_20261218_SKIP_AUDIT.md",
-      "skip_audit_sha256": "df3d8c503255993757f7043bd4bd202f0c2c2e894b73bc32dc144ef3f3cd56dc",
-      "skip_details": [
-        "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_source_evidence_providers.py:275: original read-only KIS source fixture is not mounted",
-        "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:89: original KIS source inventory is not mounted",
-        "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:154: original KIS source inventory is not mounted",
-        "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:170: original KIS source inventory is not mounted",
-        "SKIPPED [1] tests\\application\\composition\\test_validation_only_s2_x2_latch_persistence.py:193: original KIS source inventory is not mounted"
-      ],
-      "overlay_file_count": 109,
-      "overlay_sha256": "e723b8cdd0c1bf3d160c668ddbe5adeb74ce9f0cf6a3f91b077b901ac757df75",
+      "summary": "2247 passed / 0 failed-or-error / 0 skipped / 2247 total",
+      "report_path": "reports/evidence/A23/staged_full_pytest_final_20261219.zip",
+      "report_sha256": "b8affc671cdbb096f1a31594a3ee60d2ed8865423c1f2ef5cd1784813578f4df",
+      "skip_audit_report": null,
+      "skip_audit_sha256": null,
+      "skip_details": [],
+      "overlay_file_count": 118,
+      "overlay_sha256": "3dbac1064270c297afff10516291e140e9ef7a07c527cbced19baa18c42e9c3b",
       "code_overlay_files": [
         {
           "path": "application/bootstrap.py",
@@ -5097,6 +5091,14 @@
           "sha256": "3ac474c7e230e6933969bdf62b0e49465e14ccd8f552980e915bec625ec64ca3"
         },
         {
+          "path": "application/composition/runtime_authoritative_risk_router_adapter.py",
+          "sha256": "725cc9fea8c7cda3adfcf06835c53c7217f658835dccc8191e65ccb4054232a8"
+        },
+        {
+          "path": "application/composition/s9_validation_only_projection_codec.py",
+          "sha256": "76dd0833d0e68c7ce291081b453f6641d2315e3bcf8921946928bb24c8ba2e07"
+        },
+        {
           "path": "application/composition/track9_validation_only_runtime_adapter.py",
           "sha256": "47ca685b9aeda3ccd88d7b0bfa7ae3ed295f5d81790f88063d9aacf627d05770"
         },
@@ -5106,7 +5108,7 @@
         },
         {
           "path": "application/composition/virtual_multi_leg_execution.py",
-          "sha256": "438838144507cf107a68903259a380f3199b8530a6dd8700ad299eabf2c4dc3a"
+          "sha256": "75da1e653abe2d26e47133f8fa687e6d2299a2d8a8c32440595f0bf0c7fe1a2d"
         },
         {
           "path": "application/run_hub/virtual_session_factory.py",
@@ -5134,11 +5136,11 @@
         },
         {
           "path": "scripts/render_status_from_registry.py",
-          "sha256": "d661e3bc7e03c47c05a5c3ccc6b43914a09e39756a7e037d6312771ac2d49976"
+          "sha256": "5b7109595ed88288df216f154c8418a3185c7d64a163a4ea1d35729475f175f7"
         },
         {
           "path": "scripts/run_clean_full_pytest.py",
-          "sha256": "bf8c9349608fac71cdc925387783176405e22c5a35f1b4b55b984307ff962e0e"
+          "sha256": "6ac58d5c2b01aade4ebdfb24a2ff1adb05ed5caf8007a9117d7410bf95d3818e"
         },
         {
           "path": "scripts/run_staged_clean_full_pytest.py",
@@ -5165,6 +5167,18 @@
           "sha256": "f27717ac75a7b76368922e0cedf39a23896483030a764af7110f54d9e44e6a77"
         },
         {
+          "path": "tests/application/composition/test_fresh31_bridge_vssf_u19_cross_validation.py",
+          "sha256": "63f2ebbd2b1150faf65a9decfb4383b6819084892e10e01883c00b2219ed9e59"
+        },
+        {
+          "path": "tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py",
+          "sha256": "e83c4a5270ab2ef2a01f79daf6f129d88247e1fa89220edbce577cdc65eedfc4"
+        },
+        {
+          "path": "tests/application/composition/test_r4_positive_multileg_runtime_lifecycle.py",
+          "sha256": "f8d6556f83951168780a4c4336d76f46716d206ded42fdbe186e4b8994bd47ab"
+        },
+        {
           "path": "tests/application/composition/test_s8_current_natural_multicontract_partial_fill_runtime_e2e.py",
           "sha256": "38d6dad42cbbd74b3fed0bb8cfbe66f1fd037d65c8d36a5e4c93252e55fbec46"
         },
@@ -5178,11 +5192,19 @@
         },
         {
           "path": "tests/application/composition/test_track4_mini_futures_runtime_identity.py",
-          "sha256": "cdb4bf3240627224f3b1cb88e4fba46b63992b5f3aaa4df6e3e04beccc0dd198"
+          "sha256": "d6bf58ee8707ab5e27515ffc56a98f07613b04b8d3dbba7c6125240cd3a7b172"
         },
         {
           "path": "tests/application/composition/test_validation_only_s2_quote_only_replay.py",
           "sha256": "1c08baa2b31fb9713ad06efa013ed582509cb92773d7f0931d5a9dacf2e5cded"
+        },
+        {
+          "path": "tests/application/composition/test_validation_only_s2_source_evidence_providers.py",
+          "sha256": "7342764c4a6eaa434dc25948612d8b0a56476f213e35d8b922ff76e9eff8f3a0"
+        },
+        {
+          "path": "tests/application/composition/test_validation_only_s2_x2_latch_persistence.py",
+          "sha256": "b4e456c2443616418070a9ae8aaf3873aa33a159360139d28c832633a65b0773"
         },
         {
           "path": "tests/application/test_q25_s3_s4_mini_futures_validation_profile.py",
@@ -5277,10 +5299,6 @@
           "sha256": "42873fe60a7d1a4b41851160c4a7a98bef4b50c89448b8eca4723b2233ad6e05"
         },
         {
-          "path": "tests/scripts/test_a23_disk_preflight.py",
-          "sha256": "3ed04e4cf3b79a27993e2d15e74aa430d1998eeaf6c4656a8d23656f3987c936"
-        },
-        {
           "path": "tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py",
           "sha256": "6437d03b1a3dda24d9c91138c0ef3194215839ff29266fe4775ae9092469fb63"
         },
@@ -5311,64 +5329,32 @@
         {
           "path": "tests/verification/test_q25_a8_r9_s2_u18_stop_close_runtime_e2e.py",
           "sha256": "4e29dd141c37f9eb75c66e6ae5b5d047e97f7cef59070dec43296a65ee5d212d"
+        },
+        {
+          "path": "tests/verification/test_q25_a8_r9_s2_u18_trailing_runtime_e2e.py",
+          "sha256": "8383055b3cdf17fad570438e67f523db5268ff239efc468d00ca4db426170428"
         }
       ],
-      "code_overlay_sha256": "7d5617136491f3bf7fe265d4242061d6acbed3dc05fa4e5c580ce8ec3c4fe00f",
-      "status": "FAILED",
-      "code_overlay_file_count": 57,
+      "code_overlay_sha256": "c9e423a85a0eacd1ec557d74cfec977e020bceeeee6ab4230d5ee2e48d951445",
+      "status": "PASSED",
+      "code_overlay_file_count": 64,
       "stage_count": 252,
       "stage_timeout_seconds": 300,
       "stage_timeouts": 0,
-      "execution_model": "serial per-test-file pytest subprocesses; 300-second timeout per stage; short D:/A23/Temp/pNNN basetemp",
-      "junit_report": "reports/evidence/A23/staged_full_pytest_final_20261218.zip::staged_full_pytest_final_20261218/junit.xml",
-      "junit_sha256": "308595666f99bc39e9ef85139a682056209564cee46e9949e0c63c4fdf84d87e",
-      "staged_report_path": "reports/validation/A23_STAGED_FULL_PYTEST_D_DRIVE_20261218.md",
-      "staged_report_sha256": "9504fc03ec4264ade915b46dcb8718190df9b8874a5bf9b68c98f8453fd61b00",
-      "failed_stage_groups": [
-        {
-          "path": "tests/application/composition/test_fresh31_bridge_vssf_u19_cross_validation.py",
-          "failed": 2,
-          "errors": 0
-        },
-        {
-          "path": "tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py",
-          "failed": 3,
-          "errors": 0
-        },
-        {
-          "path": "tests/application/composition/test_r4_positive_multileg_runtime_lifecycle.py",
-          "failed": 3,
-          "errors": 0
-        },
-        {
-          "path": "tests/application/composition/test_strategy_spec_alignment_close_lots.py",
-          "failed": 2,
-          "errors": 0
-        },
-        {
-          "path": "tests/config/test_user_parameters.py",
-          "failed": 1,
-          "errors": 0
-        },
-        {
-          "path": "tests/core/test_a21_s6_parameter_sensitivity.py",
-          "failed": 1,
-          "errors": 0
-        },
-        {
-          "path": "tests/validation_only/test_s4_pending_close_quantity_and_flat_confirmation.py",
-          "failed": 1,
-          "errors": 0
-        }
-      ],
+      "execution_model": "serial per-test-file pytest subprocesses; 300-second timeout per stage; short D:/A23/Temp/pNNN basetemp; node-id collection count equals partitioned count",
+      "junit_report": "reports/evidence/A23/staged_full_pytest_final_20261219.zip::A23_staged_final_20261219_v2/junit.xml",
+      "junit_sha256": "4a9606d1fd252fe281790aa1d2f1d3d2ed4426016370a17974ee65da56942eb1",
+      "staged_report_path": "reports/validation/A23_STAGED_FULL_PYTEST_D_DRIVE_20261219.md",
+      "staged_report_sha256": "818458b1039b9f7348aec8078cfc28ee2da024198d4dfebe6d5d102d72a5bfd7",
+      "failed_stage_groups": [],
       "post_run_runner_hardening": {
         "status": "FOCUSED_TESTED_AFTER_FULL_RUN",
         "details": "run_clean_full_pytest.py now forces D: clone/temp/output/evidence and D:-only 5GiB preflight; not part of recorded 109-file overlay",
         "focused_tests": "2 passed",
-        "py_compile": "PASS"
+        "py_compile": "SUCCESS"
       },
-      "evidence_bundle_path": "reports/evidence/A23/staged_full_pytest_final_20261218.zip",
-      "evidence_bundle_sha256": "e0ab198a3d860b4d8191b2998e5e14d366547bf428f8f5daebda5aa52f16aee9"
+      "evidence_bundle_path": "reports/evidence/A23/staged_full_pytest_final_20261219.zip",
+      "evidence_bundle_sha256": "b8affc671cdbb096f1a31594a3ee60d2ed8865423c1f2ef5cd1784813578f4df"
     }
   },
   "parameter_connectivity": {

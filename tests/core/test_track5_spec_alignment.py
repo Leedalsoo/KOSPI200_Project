@@ -14,7 +14,7 @@ def test_retired_s5_entry_policy_is_blocked_even_when_old_runtime_flags_are_true
     )
     assert strategy.CURRENT_EXECUTION_POLICY_APPROVED is False
     assert "MINI_FUTURES_QUANTITY" in strategy.CONFIGURABLE_PARAMETERS
-    assert strategy.MINI_FUTURES_QUANTITY == 5  # compatibility only, not close sizing
+    assert strategy.MINI_FUTURES_QUANTITY == 1  # one contract per order
     assert strategy.evaluate_gap(SimpleNamespace(), None) == ()
     assert strategy.last_block_reason == "TRACK5_CURRENT_EXECUTION_POLICY_UNAPPROVED"
 

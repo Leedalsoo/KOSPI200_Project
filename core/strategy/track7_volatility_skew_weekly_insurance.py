@@ -10,6 +10,9 @@ from core.strategy.contracts import Signal, StrategyContext, StrategyFeatureRequ
 from core.strategy.multi_leg_plan import ExecutionLeg
 from core.strategy.strategy_execution_proposal import StrategyExecutionProposal
 
+from contracts.order_quantity_limit import require_order_quantity_within_selected_limit
+
+
 @dataclass(frozen=True)
 class Track7ExecutionInput:
     strategy_id: str
@@ -86,7 +89,7 @@ class Track7VolatilitySkewWeeklyInsurance:
         # Rank selection, timeout split and aggregate risk remain provisional/null.
         self.runtime_config_verified = runtime_config_verified
         self.risk_limits_available = risk_limits_available
-        self.insurance_qty = insurance_qty
+        self.insurance_qty = require_order_quantity_within_selected_limit(insurance_qty, context="S7_INSURANCE_QTY")
         self._legacy_state = Track7State()
         self._active_expiry: str | None = None
         self._states_by_expiry: dict[str, Track7State] = {}

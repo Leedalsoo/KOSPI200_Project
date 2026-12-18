@@ -2,7 +2,7 @@
 # Project200 Current Status
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
-- Clean-checkout pytest: 2229 passed / 13 failed / 5 skipped.
+- Clean-checkout pytest: 2247 passed / 0 failed / 0 skipped.
 - Pytest stages: 252 serial file-level stages; timeout 300s/stage; timed out 0.
 - Fixtures: 103/103 copied; absent 0; SHA mismatch 0.
 - Applied runtime limits: max_order_qty=1; global margin=0.5; account capital/loss amounts null/fail-closed; new entries: 0; operational config mutated: True.
@@ -11,7 +11,7 @@
 - FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
 - Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Tested code HEAD: cd6b761f7a59e3fac98298c33e154c6ab779bded; docs/evidence-only synchronization is recorded in the latest A23 Notion entry.
+- Tested code HEAD: d1c530aa1c9bfe706d76d34178473663af4b7532; docs/evidence-only synchronization is recorded in the latest A23 Notion entry.
 <!-- PROJECT200_STATUS:END -->
 
 # A23 CURRENT GOVERNING RULES — 2026-12-16
@@ -4100,3 +4100,15 @@ See `reports/synth/A14_REMAINING_BLOCKERS_RESOLUTION_20261207.md`.
 - A16 isolation recheck (A17 work 0): clean baseline 2,055 passed / 50 failed / 29 skipped; A16-applied 2,061 passed / 50 failed / 29 skipped; identical 50 failures, new failures 0, new skips 0. The same missing derived-scenario manifests and S2 hash mismatch reproduce before and after A16. A16 may be committed/pushed under A17 §2; overall readiness remains NOT_READY_FOR_LIVE.
 
 A18: 사용자 수치 변경은 config/USER_PARAMETERS.yaml 한 곳에서만 수행한다. manifest·운영 risk config·코드 값을 직접 편집하지 말고 validate → sync 절차를 따른다.
+
+
+## A23 latest governing result ? 2026-12-19
+
+- This entry supersedes the 2026-12-18 A23 full-pytest failure counts below; retain older counts as historical records only.
+- Latest clean D-drive staged full pytest: **2,247 passed / 0 failed / 0 errors / 0 skipped**, exit 0; 252/252 serial per-test-file stages completed; 0 stage timeouts; node-id collection and partition counts both 2,247.
+- Tested base HEAD: d1c530aa1c9bfe706d76d34178473663af4b7532. The exact tested working-tree overlay is 118 files (64 code files); overlay SHA-256 3dbac1064270c297afff10516291e140e9ef7a07c527cbced19baa18c42e9c3b; code overlay SHA-256 c9e423a85a0eacd1ec557d74cfec977e020bceeeee6ab4230d5ee2e48d951445.
+- Evidence: reports/validation/A23_STAGED_FULL_PYTEST_D_DRIVE_20261219.md and reports/evidence/A23/staged_full_pytest_final_20261219.zip.
+- Use scripts/run_staged_clean_full_pytest.py for full regression. Run from D:\A23\repo; use D:\A23\Temp for TEMP/TMP/basetemp/cache and D:\A23\evidence for logs/JUnit/results. Run serially by test file with a 300-second per-stage timeout; do not use xdist or overlapping full-suite runners. Monitor stage_progress.json, runner PID and each stage log. A slow active stage is not a stopped run; do not launch a duplicate runner.
+- The original C: working folder and caches remain untouched. All pytest worktree, temp, cache and evidence writes stay on D:. C: is used only as a read-only preserved-fixture source and for the installed Python runtime.
+- Runtime invariant: each individual broker order is capped at one contract. Preserve the logical parent order/aggregate position quantity and split multi-contract intent into one-contract child orders; reconcile partial fills, fees, cancel/retry, restart recovery and pending closes without truncation. Global margin utilization remains 0.50.
+- Full pytest passing does not authorize Live. KIS/KRX official contract/quote/fill/account fee-margin evidence, account capital/loss limits and independent review remain separate gates. Keep NOT_READY_FOR_LIVE; no real order/API or REAL_VTS execution without explicit approval.

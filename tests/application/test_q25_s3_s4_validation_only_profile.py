@@ -86,7 +86,7 @@ def test_s3_market_anchored_basis_drives_strategy_entry_and_close_signal_lifecyc
 
     strategy.on_execution_result(
         "CLOSE_STAT_ARB",
-        SimpleNamespace(group_complete=True, position_flat=True),
+        SimpleNamespace(group_complete=True, position_flat=True, pending_legs=0),
     )
     assert strategy.active_position is None
     assert strategy.active_group_id is None
@@ -119,7 +119,7 @@ def test_s4_synthetic_greek_stress_exercises_basecamp_and_futures_hedge_close():
     assert basecamp_signals[0].execution_proposal is None
     assert len(hedge_signals) == 1
     assert hedge_signals[0].execution_proposal.asset_type == "FUTURES"
-    assert hedge_signals[0].execution_proposal.proposed_quantity == 2
+    assert hedge_signals[0].execution_proposal.proposed_quantity == 1
     assert strategy.state.active_hedge_qty == -2
 
     initial_profit = strategy.evaluate_profit_trailing(
@@ -127,14 +127,15 @@ def test_s4_synthetic_greek_stress_exercises_basecamp_and_futures_hedge_close():
     )
     assert initial_profit == ()
     exit_signals = strategy.evaluate_profit_trailing(
-        data, current_pnl=Decimal("40000"), premium_spent=data.premium_spent
+        data, current_pnl=Decimal("40000"), premium_spent=data.premium_spent,
+        actual_hedge_qty=-2, pending_hedge_qty=0,
     )
     assert len(exit_signals) == 1
     close = exit_signals[0]
     assert close.direction == "CLOSE"
     assert close.execution_proposal.tag_id == "PROFIT_TAKEN_TRAILING_STOP"
     assert close.execution_proposal.side == "BUY"
-    assert close.execution_proposal.proposed_quantity == 2
+    assert close.execution_proposal.proposed_quantity == 1
     assert strategy._exit_pending is True
 
     strategy.on_execution_result(

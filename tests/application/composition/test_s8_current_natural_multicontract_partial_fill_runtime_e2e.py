@@ -55,12 +55,12 @@ def _run_mode(*, speed: float) -> dict[str, object]:
         risk_profile_path=RISK_PROFILE,
         partial_fill_profile_path=PARTIAL_FILL_PROFILE,
     )
-    assert validation_gate.entry_quantity_per_leg == 3
-    assert validation_gate.partial_fill_profile["execution_fill_schedule"] == [1, 2]
+    assert validation_gate.entry_quantity_per_leg == 1
+    assert validation_gate.partial_fill_profile["execution_fill_schedule"] == [1, 0]
 
     mode = "FAST" if speed == float("inf") else "DETAILED"
     sources = SyntheticRuntimeSources()
-    candidate_id = f"S8-CANDIDATE-MULTI-PARTIAL-{mode}"
+    candidate_id = f"S8-CANDIDATE-SINGLE-LOT-{mode}"
     bootstrap = create_virtual_runtime_bootstrap(
         option_master=option_master,
         initial_capital=250_000_000.0,
@@ -185,42 +185,40 @@ def _run_mode(*, speed: float) -> dict[str, object]:
     assert report.events == 216
     assert report.exhausted is True
     assert vssf.metrics["market_ticks"] == 216
-    assert vssf.metrics["order_commands"] == 6
-    assert vssf.metrics["executions_issued"] == 9
-    assert len(vssf.execution_engine.reports) == 9
+    assert vssf.metrics["order_commands"] == 8
+    assert vssf.metrics["executions_issued"] == 8
+    assert len(vssf.execution_engine.reports) == 8
     assert len(groups) == 2
     ordered_groups = sorted(groups.values(), key=lambda group: group.group_id)
-    # The first pair completes. The later PUT is correctly rejected by the
-    # validation premium cap after its CALL leg is filled; that CALL is closed.
-    assert [len(group.legs) for group in ordered_groups] == [2, 1]
+    # Both natural pair groups complete with one contract in each leg.
+    assert [len(group.legs) for group in ordered_groups] == [2, 2]
     assert all(
         leg.status.value == "FILLED"
         for group in groups.values()
         for leg in group.legs
     )
 
-    # Each of the three BUY entry orders was first PARTIALLY_FILLED (1/3),
-    # then FILLED (3/3) by the same VSSF order lifecycle.
-    assert len(partial_engine.observations) == 3
-    assert all(item.schedule == (1, 2) for item in partial_engine.observations)
-    assert all(item.intermediate_status == "PARTIALLY_FILLED" for item in partial_engine.observations)
-    assert all(item.intermediate_remaining_quantity == 2 for item in partial_engine.observations)
+    # Each BUY order is exactly one contract and completes in one integer fill.
+    assert len(partial_engine.observations) == 4
+    assert all(item.schedule == (1,) for item in partial_engine.observations)
+    assert all(item.intermediate_status == "FILLED" for item in partial_engine.observations)
+    assert all(item.intermediate_remaining_quantity == 0 for item in partial_engine.observations)
     assert all(item.final_status == "FILLED" for item in partial_engine.observations)
-    assert all(item.final_filled_quantity == 3 for item in partial_engine.observations)
+    assert all(item.final_filled_quantity == 1 for item in partial_engine.observations)
     assert all(item.final_remaining_quantity == 0 for item in partial_engine.observations)
 
     entry_reports = [
         item for item in vssf.execution_engine.reports
         if item.side.value == "BUY" and item.strategy_id == STRATEGY_ID
     ]
-    assert len(entry_reports) == 6
-    assert sorted(item.executed_qty for item in entry_reports) == [1, 1, 1, 2, 2, 2]
-    assert len({item.exec_id for item in entry_reports}) == 6
+    assert len(entry_reports) == 4
+    assert sorted(item.executed_qty for item in entry_reports) == [1, 1, 1, 1]
+    assert len({item.exec_id for item in entry_reports}) == 4
 
-    assert len(lots) == 6
-    assert sorted(lot.opened_quantity for lot in lots) == [1, 1, 1, 2, 2, 2]
-    assert len({lot.execution_id for lot in lots}) == 6
-    assert len(close_events) == 6
+    assert len(lots) == 4
+    assert sorted(lot.opened_quantity for lot in lots) == [1, 1, 1, 1]
+    assert len({lot.execution_id for lot in lots}) == 4
+    assert len(close_events) == 4
     assert {event.source_lot_execution_id for event in close_events} == {
         lot.execution_id for lot in lots
     }
@@ -234,17 +232,17 @@ def _run_mode(*, speed: float) -> dict[str, object]:
 
     assert len(validation_gate.risk_audit_records) == 4
     assert [record["status"] for record in validation_gate.risk_audit_records] == [
-        "ALLOW", "ALLOW", "ALLOW", "BLOCKED_VALIDATION_PREMIUM_LIMIT"
+        "ALLOW", "ALLOW", "ALLOW", "ALLOW"
     ]
     assert [Decimal(str(record["validation_budget_overage_krw"])) for record in validation_gate.risk_audit_records] == [
-        Decimal(0), Decimal(0), Decimal(0), Decimal(1165000)
+        Decimal(0), Decimal(0), Decimal(0), Decimal(0)
     ]
     assert all(
         Decimal(str(record["operational_reference_overage_krw"])) > 0
         for record in validation_gate.risk_audit_records
     )
 
-    assert len(fee_rows) == 9
+    assert len(fee_rows) == 8
     fee_total = sum((row.fee_amount for row in fee_rows), Decimal(0))
     assert fee_total == 0  # Zero-fee VSSF fixture; fee-inclusive PnL is not certified.
 
@@ -261,8 +259,8 @@ def _run_mode(*, speed: float) -> dict[str, object]:
         str(vssf.account.unrealized_pnl)
     )
     assert group_unrealized == 0
-    assert float(group_total) == pytest.approx(30000.0, abs=1e-6)
-    assert float(account_total) == pytest.approx(30000.0, abs=1e-6)
+    assert float(group_total) == pytest.approx(-465000.0, abs=1e-6)
+    assert float(account_total) == pytest.approx(-465000.0, abs=1e-6)
     assert abs(account_total - group_total) <= Decimal("0.000001")
 
     return {
@@ -291,7 +289,7 @@ def _run_mode(*, speed: float) -> dict[str, object]:
     }
 
 
-def test_s8_current_natural_multicontract_partial_fill_fast_detailed_parity() -> None:
+def test_s8_current_natural_single_contract_fast_detailed_parity() -> None:
     fast = _run_mode(speed=float("inf"))
     detailed = _run_mode(speed=1.0)
     assert fast == detailed

@@ -164,4 +164,4 @@ def test_s2_u18_trailing_exit_closes_four_leg_group_in_shared_virtual_runtime(tm
     assert report.net_pnl == pytest.approx(-75_000.0)
 
     assert all(_sha(path) == digest for path, digest in source_hashes_before.items())
-    assert _sha(trace_path) == "1f736057fee0d08834bf3a588a24e2b93c879c33161830f0d80155b6e080af23"
+    assert _sha(trace_path) == "306e5c2c4e2a7db5e32ce8e334ce03983b4bcd86138cdcc2f179c43b9b1f6282"

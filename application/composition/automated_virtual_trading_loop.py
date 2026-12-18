@@ -24,6 +24,7 @@ from application.strategy_hub.contracts import StrategyHubPort
 from contracts.risk_guard import RiskGuardStatusSource
 from contracts.strategy_runtime_status import StrategyRuntimeStatus
 from contracts.track9_fee_ledger import Track9FeeLedger, Track9FeeRecord
+from contracts.order_quantity_limit import OrderQuantityLimitError, enforce_order_quantity_limit
 from contracts.types import (
     BrokerOrderCommand,
     BrokerOrderResponse,
@@ -88,6 +89,10 @@ class _VirtualBrokerAckAdapter:
         self.last_report = None
 
     def submit(self, command, **kwargs):
+        try:
+            enforce_order_quantity_limit(command, boundary="AutomatedVirtualTradingLoop.submit")
+        except OrderQuantityLimitError as exc:
+            return BrokerOrderResponse(command.client_order_id, False, broker_code="EXCEEDED_MAX_ORDER_QTY", message=str(exc))
         report = self.broker.submit(command)
         self.last_report = report
         if report is None:
@@ -168,7 +173,7 @@ class AutomatedVirtualTradingLoop:
         self.broker_adapter = _VirtualBrokerAckAdapter(bundle.broker)
         self.router = StandardOrderRouter(order_state_machine=self.fsm, broker_adapter=self.broker_adapter)
         vssf = bundle.execution._authoritative_execute.__self__.vssf_runtime
-        self.risk_engine = risk_engine or RiskEngine(risk_config or RiskConfig(), margin_engine=vssf.margin_engine)
+        self.risk_engine = risk_engine or RiskEngine(risk_config or RiskConfig.from_user_parameters(), margin_engine=vssf.margin_engine)
         self.runtime_stop_switch = runtime_stop_switch
         self.runtime_evidence_supervisor = runtime_evidence_supervisor
         self.last_runtime_evidence_supervision = None

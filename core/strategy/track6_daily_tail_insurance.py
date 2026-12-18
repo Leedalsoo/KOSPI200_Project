@@ -102,6 +102,10 @@ class Track6DailyTailInsurance:
         lifecycle_run_id: str | None = None,
     ) -> None:
         self.vol_trigger_multiplier = vol_trigger_multiplier
+        if isinstance(insurance_qty, bool) or not isinstance(insurance_qty, int) or insurance_qty <= 0:
+            raise ValueError("S6_INSURANCE_QTY_POSITIVE_INT_REQUIRED")
+        # Strategy quantity is a logical position target; the broker boundary
+        # enforces the per-order ceiling by splitting submissions into one-lot orders.
         self.insurance_qty = insurance_qty
         self.s6_take_profit_activation_multiple = Decimal(str(s6_take_profit_activation_multiple))
         self.s6_trailing_retain_ratio = Decimal(str(s6_trailing_retain_ratio))

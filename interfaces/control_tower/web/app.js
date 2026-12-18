@@ -202,8 +202,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = tabId === "validation_evidence"
         ? await apiFetch("/api/validation/evidence")
         : await apiFetch(`/api/environment/${encodeURIComponent(tabId)}`);
+      const userParameters = tabId === "validation_evidence"
+        ? await apiFetch("/api/user-parameters")
+        : null;
       setConnectionMessage(`panel-${tabId}`, "");
-      if (tabId === "validation_evidence") renderValidationEvidence(data);
+      if (tabId === "validation_evidence") renderValidationEvidence(data, userParameters);
       else if (tabId === "virtual_exchange") renderVirtualExchange(data);
       else if (tabId === "virtual_broker") renderVirtualBroker(data);
       else if (tabId === "option_program") {
@@ -228,7 +231,30 @@ document.addEventListener("DOMContentLoaded", () => {
     if (el) el.textContent = value;
   }
 
-  function renderValidationEvidence(data) {
+  function renderAppliedRiskLimits(readModel) {
+    const target = document.getElementById("ve-applied-limits");
+    if (!target) return;
+    const parameters = Array.isArray(readModel?.parameters) ? readModel.parameters : [];
+    const bySuffix = (suffix) => parameters.find((item) => String(item.path || "").endsWith(suffix));
+    const orderQty = bySuffix("GLOBAL.max_order_qty");
+    const marginRisk = bySuffix("GLOBAL.max_margin_utilization_ratio__riskcfg");
+    const marginCode = bySuffix("GLOBAL.max_margin_utilization_ratio__code");
+    const s8Margin = bySuffix("S8.MACRO_HEDGE_MARGIN_LIMIT");
+    const orderValue = orderQty?.value;
+    const riskMarginValue = Number(marginRisk?.value);
+    const codeMarginValue = Number(marginCode?.value);
+    const aliasesMatch = Number.isFinite(riskMarginValue) && riskMarginValue === codeMarginValue;
+    const applied = orderValue === 1 && riskMarginValue === 0.5 && codeMarginValue === 0.5 && aliasesMatch;
+    const row = (label, value, note) => `<div class="ve-list-row"><b>${escapeHtml(label)}</b><span>${escapeHtml(String(value ?? "NOT_PROVIDED"))}</span><small>${escapeHtml(note)}</small></div>`;
+    target.innerHTML = [
+      `<div class="ve-list-row"><b>GLOBAL RISK LIMITS</b><span class="status-badge ${applied ? "badge-neutral" : "badge-blocked"}">${applied ? "APPLIED" : "MISMATCH / NOT_PROVIDED"}</span><small>Read-only display from USER_PARAMETERS read model. No controls or write path.</small></div>`,
+      row("max_order_qty", orderValue == null ? "NOT_PROVIDED" : `${orderValue} per order`, `editable=${orderQty?.editable === true ? "true" : "false"}; source=${orderQty?.source || "NOT_PROVIDED"}`),
+      row("max_margin_utilization_ratio", Number.isFinite(riskMarginValue) ? riskMarginValue.toFixed(2) : "NOT_PROVIDED", `riskcfg=${marginRisk?.value ?? "?"}; code=${marginCode?.value ?? "?"}; aliases=${aliasesMatch ? "MATCH" : "MISMATCH"}`),
+      row("S8 strategy-local threshold (not global cap)", s8Margin?.value ?? "NOT_PROVIDED", "The global RiskEngine cap remains authoritative at 0.50."),
+    ].join("");
+  }
+
+  function renderValidationEvidence(data, userParameters = null) {
     const grid = document.getElementById("ve-strategy-grid");
     if (!grid) return;
     setText("ve-registry-integrity", data.registry_integrity || "NOT_PROVIDED");
@@ -240,6 +266,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setText("ve-capital-entry", `${facts.account_capital_krw == null ? "null" : numberText(facts.account_capital_krw, 0)} / ${facts.new_entries_allowed ?? 0}`);
     const connectivity = data.parameter_connectivity || {};
     setText("ve-param-connectivity", `CONNECTED ${connectivity.CONNECTED ?? "?"} · FILE_ONLY ${connectivity.FILE_ONLY ?? "?"} · LOCAL_ONLY ${connectivity.LOCAL_ONLY ?? "?"} parameters; sync groups mapped ${connectivity.sync_groups?.mapped ?? "?"}, blocked ${connectivity.sync_groups?.blocked ?? "?"}, local-only ${connectivity.sync_groups?.local_only ?? "?"}. Code usage traced without sensitivity tests: ${connectivity.code_usage_traced_without_sensitivity_test ?? "?"}; code impact unverified: ${connectivity.code_impact_unverified ?? "?"}; sensitivity tests mapped: ${connectivity.connected_sensitivity_test_count ?? 0}.`);
+    renderAppliedRiskLimits(userParameters);
     const stale = data.stale === true || data.status === "STALE" || data.status === "NOT_PROVIDED";
     const staleBadge = document.getElementById("ve-stale-badge");
     if (staleBadge) {

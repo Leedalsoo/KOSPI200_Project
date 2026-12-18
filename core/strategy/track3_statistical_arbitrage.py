@@ -258,7 +258,7 @@ class Track3StatisticalArbitrage:
         else:
             threshold = max(1.5, self.z_entry_threshold * vol_ratio)
             min_profit = self.min_required_profit
-            qty = 2 if abs(z_score) >= 2.5 and data.allow_size_up else 1
+            qty = 1  # A23: one-contract order sizing; no size-up branch
 
         signals: list[Signal] = []
 
@@ -340,3 +340,6 @@ class Track3StatisticalArbitrage:
         self._pending_exit_z_score = z_score
         self._pending_exit_cooldown = cooldown
         return Track3Result(status, "", z_score, signals)
+
+# Retired sizing threshold retained for registry traceability; it no longer increases order size.
+S3_SIZE_UP_Z_THRESHOLD_RETIRED = 2.5

@@ -109,6 +109,7 @@ class S9ValidationOnlyProjectionCodec:
             group_id=value.get("group_id"),
             leg_id=value.get("leg_id"),
             position_role=str(value.get("position_role") or "NONE"),
+            allow_quantity_split=bool(value.get("allow_quantity_split", False)),
         )
 
     @classmethod

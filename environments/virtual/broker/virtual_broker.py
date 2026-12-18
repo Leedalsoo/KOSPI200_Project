@@ -1,14 +1,19 @@
 from contracts.option_expiry import CanonicalOptionExpiryError, require_exact_option_expiry
 from contracts.broker import BrokerAdapter
 from contracts.types import BrokerOrderCommand, ExecutionReport
+from contracts.order_quantity_limit import (
+    OrderQuantityLimitError, effective_max_order_qty, enforce_order_quantity_limit,
+    rejected_execution_report,
+)
 from environments.virtual.execution.virtual_execution import VirtualExecutionEngine
 
 
 class VirtualBroker(BrokerAdapter):
     """KIS-like broker boundary fed by the Virtual Exchange market source."""
 
-    def __init__(self, execution_engine: VirtualExecutionEngine, *, market_data_handler=None):
+    def __init__(self, execution_engine: VirtualExecutionEngine, *, market_data_handler=None, max_order_qty: int | None = None):
         self.execution_engine = execution_engine
+        self.max_order_qty = effective_max_order_qty(max_order_qty)
         self._market_data_handler = market_data_handler
         self._last_market_tick = None
         self._option_quotes = {}
@@ -38,6 +43,10 @@ class VirtualBroker(BrokerAdapter):
         return self._option_quotes.get((option_type.upper(), float(strike), expiry))
 
     def submit(self, command: BrokerOrderCommand) -> ExecutionReport:
+        try:
+            enforce_order_quantity_limit(command, self.max_order_qty, boundary="VirtualBroker.submit")
+        except OrderQuantityLimitError as exc:
+            return rejected_execution_report(command, str(exc))
         return self.execution_engine.execute(command)
 
     def cancel(self, order_id: str, *, lifecycle_reason: str = "MANUAL") -> ExecutionReport:

@@ -19,7 +19,7 @@ class PartialFillObservation:
 
 
 class ValidationOnlyS8PartialFillEngine:
-    """Deterministic, instance-local VSSF partial-fill injector for S8 synthetic tests."""
+    """Deterministic, instance-local single-contract fill injector for S8 synthetic tests."""
 
     def __init__(self, profile: dict[str, Any]) -> None:
         if (
@@ -37,9 +37,14 @@ class ValidationOnlyS8PartialFillEngine:
         if Decimal(str(profile.get("fee_per_fill_krw", "-1"))) != 0:
             raise ValueError("S8_PARTIAL_FILL_ENGINE_FEE_UNSUPPORTED")
         self.quantity = int(profile["entry_quantity_per_leg"])
-        self.schedule = tuple(int(value) for value in profile["execution_fill_schedule"])
-        self.price_offsets = tuple(Decimal(str(value)) for value in profile["fill_price_offsets"])
-        if self.quantity <= 1 or not self.schedule or sum(self.schedule) != self.quantity:
+        schedule = tuple(int(value) for value in profile["execution_fill_schedule"])
+        offsets = tuple(Decimal(str(value)) for value in profile["fill_price_offsets"])
+        if len(schedule) != len(offsets):
+            raise ValueError("S8_PARTIAL_FILL_ENGINE_SCHEDULE_INVALID")
+        active = tuple((qty, offset) for qty, offset in zip(schedule, offsets) if qty > 0)
+        self.schedule = tuple(qty for qty, _ in active)
+        self.price_offsets = tuple(offset for _, offset in active)
+        if self.quantity != 1 or not self.schedule or sum(self.schedule) != self.quantity or len(self.schedule) != 1:
             raise ValueError("S8_PARTIAL_FILL_ENGINE_SCHEDULE_INVALID")
         if len(self.price_offsets) != len(self.schedule) or any(value < 0 for value in self.price_offsets):
             raise ValueError("S8_PARTIAL_FILL_ENGINE_PRICE_SCHEDULE_INVALID")

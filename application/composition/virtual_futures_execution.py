@@ -57,7 +57,7 @@ class VirtualFuturesExecutionBridge:
         self._ack = _AckAdapter(bundle.broker)
         self._router = StandardOrderRouter(order_state_machine=self._fsm, broker_adapter=self._ack)
         vssf = bundle.execution._authoritative_execute.__self__.vssf_runtime
-        self._risk_gate = RiskGate(RiskEngine(risk_config or RiskConfig(), margin_engine=vssf.margin_engine), risk_guard_status_source=risk_guard_status_source)
+        self._risk_gate = RiskGate(RiskEngine(risk_config or RiskConfig.from_user_parameters(), margin_engine=vssf.margin_engine), risk_guard_status_source=risk_guard_status_source)
         self._context = CanonicalVSSFCommandContextProvider()
         self.risk_approvals: list[Any] = []
 

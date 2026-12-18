@@ -48,7 +48,7 @@ def test_track4_strategy_state_records_hedge_target_before_any_fill() -> None:
     assert proposal is not None
     assert proposal.tag_id == "GAMMA_REBALANCE"
     assert proposal.side == "SELL"
-    assert proposal.proposed_quantity == 2
+    assert proposal.proposed_quantity == 1
 
     # The strategy records the target as active before an execution result exists.
     assert strategy.state.active_hedge_qty == -2
@@ -59,7 +59,7 @@ def test_track4_strategy_state_records_hedge_target_before_any_fill() -> None:
         SimpleNamespace(
             group_complete=False,
             position_flat=False,
-            filled_quantity=1,
+            filled_quantity=0,
             remaining_quantity=1,
             pending_legs=1,
         ),
@@ -73,7 +73,7 @@ def test_track4_strategy_state_records_hedge_target_before_any_fill() -> None:
             group_complete=False,
             position_flat=True,
             filled_quantity=0,
-            remaining_quantity=2,
+            remaining_quantity=1,
             pending_legs=0,
         ),
     )
@@ -106,18 +106,17 @@ def test_s4_group_callback_exposes_fill_events_but_not_order_side_or_instrument(
     observed_at = datetime(2026, 11, 25, 10, 1)
     fills = (
         ExecutionFill("SYNTH-FILL-001", 1, Decimal("1000"), observed_at, Decimal("0.1")),
-        ExecutionFill("SYNTH-FILL-002", 1, Decimal("1001"), observed_at, Decimal("0.1")),
     )
     report = ExecutionReport(
         client_order_id="SYNTH-S4-ORDER-001",
         broker_order_id="SYNTH-BROKER-001",
         execution_id=None,
-        status="PARTIALLY_FILLED",
-        filled_quantity=2,
-        remaining_quantity=1,
-        execution_price=Decimal("1000.5"),
+        status="FILLED",
+        filled_quantity=1,
+        remaining_quantity=0,
+        execution_price=Decimal("1000"),
         execution_timestamp=observed_at,
-        fee=Decimal("0.2"),
+        fee=Decimal("0.1"),
         group_id="SYNTH-S4-GROUP-001",
         leg_id="SYNTH-S4-HEDGE-LEG",
         execution_fills=fills,
@@ -128,28 +127,24 @@ def test_s4_group_callback_exposes_fill_events_but_not_order_side_or_instrument(
         planned_legs=1,
         approved_legs=1,
         routed_legs=1,
-        # Current implementation accumulates contract quantity in this field.
-        filled_legs=2,
+        filled_legs=1,
         reports=(report,),
-        group_complete=False,
-        pending_legs=1,
+        group_complete=True,
+        pending_legs=0,
         position_flat=False,
     )
 
     # The bridge expands one report into the individual fill rows for ledger work.
     expanded = VirtualMultiLegExecutionBridge._execution_fill_reports(report)
-    assert [item.execution_id for item in expanded] == [
-        "SYNTH-FILL-001",
-        "SYNTH-FILL-002",
-    ]
-    assert [item.filled_quantity for item in expanded] == [1, 1]
+    assert [item.execution_id for item in expanded] == ["SYNTH-FILL-001"]
+    assert [item.filled_quantity for item in expanded] == [1]
 
     # The strategy callback receives one group result containing one order report.
     assert len(result.reports) == 1
-    assert result.reports[0].filled_quantity == 2
-    assert len(result.reports[0].execution_fills) == 2
-    assert result.filled_legs == 2
-    assert result.pending_legs == 1
+    assert result.reports[0].filled_quantity == 1
+    assert len(result.reports[0].execution_fills) == 1
+    assert result.filled_legs == 1
+    assert result.pending_legs == 0
     assert not hasattr(result.reports[0], "side")
     assert not hasattr(result.reports[0], "instrument_id")
     assert not hasattr(result, "plan")
@@ -195,7 +190,7 @@ def test_s4_hedge_target_is_distinct_from_owned_lot_and_virtual_position_quantit
     )
     assert len(signals) == 1
     proposal = signals[0].execution_proposal
-    assert proposal is not None and proposal.proposed_quantity == 2
+    assert proposal is not None and proposal.proposed_quantity == 1
     assert strategy.state.active_hedge_qty == -2  # target, before any fill
 
     bridge = VirtualMultiLegExecutionBridge.__new__(VirtualMultiLegExecutionBridge)
@@ -296,8 +291,8 @@ def test_s4_hedge_target_is_distinct_from_owned_lot_and_virtual_position_quantit
     assert signed_from_aggregate() == -1
     assert strategy.state.active_hedge_qty == -2  # target state is not auto-reconciled
 
-def test_s4_vssf_account_matches_position_lot_and_virtual_aggregate_across_partial_fill_close_and_replay(monkeypatch) -> None:
-    """Compare all three synthetic Virtual projections without defining Production ownership policy."""
+def test_s4_vssf_account_matches_position_lot_and_virtual_aggregate_across_single_contract_fill_close_and_replay(monkeypatch) -> None:
+    """One-contract order lifecycle keeps account, lot and aggregate projections aligned."""
     from hashlib import sha256
     from application.bootstrap import create_virtual_runtime_bootstrap
     from application.composition.automated_virtual_runtime_factory import attach_standard_automated_loop
@@ -315,42 +310,32 @@ def test_s4_vssf_account_matches_position_lot_and_virtual_aggregate_across_parti
     if bootstrap.automated_loop is not None:
         bootstrap.bundle.market.unsubscribe(bootstrap.automated_loop.on_tick)
     loop = attach_standard_automated_loop(
-        bootstrap,
-        strategy_keys=(("track4_gamma_scalping", "1.0"),),
-        run_id="S4-VSSF-THREE-PROJECTION-1826",
-        synthetic_runtime_sources=sources,
-        track4_greeks_provider=sources,
-        risk_guard_status_source=sources,
+        bootstrap, strategy_keys=(("track4_gamma_scalping", "1.0"),),
+        run_id="S4-VSSF-SINGLE-CONTRACT-1826", synthetic_runtime_sources=sources,
+        track4_greeks_provider=sources, risk_guard_status_source=sources,
     )
     bridge = loop.multi_leg_bridge
     tick = SimpleNamespace(
-        underlying_symbol="SYNTHETIC_KOSPI200",
-        symbol="SYNTHETIC_KOSPI200",
-        instrument_id="SYNTHETIC_KOSPI200",
-        timestamp="2026-11-25T10:00:00+09:00",
+        underlying_symbol="SYNTHETIC_KOSPI200", symbol="SYNTHETIC_KOSPI200",
+        instrument_id="SYNTHETIC_KOSPI200", timestamp="2026-11-25T10:00:00+09:00",
     )
     proposal = StrategyExecutionProposal(
-        proposed_quantity=2, asset_type="FUTURES", requested_price=None,
+        proposed_quantity=1, asset_type="FUTURES", requested_price=None,
         side="SELL", track_id="track4_gamma_scalping", tag_id="GAMMA_REBALANCE",
         option_type=None, strike=None,
     )
     evaluation = SimpleNamespace(
-        context=SimpleNamespace(
-            strategy_id="track4_gamma_scalping",
-            market_state=SimpleNamespace(ticks={"synthetic": tick}),
-        ),
+        context=SimpleNamespace(strategy_id="track4_gamma_scalping",
+                                market_state=SimpleNamespace(ticks={"synthetic": tick})),
         result=SimpleNamespace(execution_proposal=proposal),
     )
-    canonical = SimpleNamespace(
-        side=SimpleNamespace(value="SELL"), qty=2,
-        tag_id="GAMMA_REBALANCE", track_id="track4_gamma_scalping",
-    )
+    canonical = SimpleNamespace(side=SimpleNamespace(value="SELL"), qty=1,
+                                tag_id="GAMMA_REBALANCE", track_id="track4_gamma_scalping")
     plan = loop.multi_leg_plan_resolver(evaluation, canonical)
-    assert plan is not None
+    assert plan is not None and len(plan.legs) == 1 and plan.legs[0].quantity == 1
     identity = plan.legs[0].instrument_identity
     assert identity.identity_source.startswith("SYNTHETIC:")
     assert identity.contract_multiplier == Decimal("50000")
-
     vssf = bridge.bundle.execution._authoritative_execute.__self__.vssf_runtime
     bridge.bundle.market._futures_price = Decimal("1000")
     vssf.order_book.update_bid_ask(1000, 1000, identity.instrument_id)
@@ -358,139 +343,56 @@ def test_s4_vssf_account_matches_position_lot_and_virtual_aggregate_across_parti
     def freshness(_plan, _leg, resolved_identity, command):
         observed_at = datetime.fromisoformat(tick.timestamp)
         return FreshnessVerdict(
-            status=FreshnessStatus.FRESH,
-            reason="S4_SYNTHETIC_DERIVED_SCENARIO",
-            policy_version="S4-VSSF-THREE-PROJECTION-v1",
-            source="SYNTHETIC:DERIVED_SCENARIO",
-            tr_id="S4-SYNTHETIC-VIRTUAL",
-            environment="VIRTUAL_VALIDATION_ONLY",
-            instrument_id=command.instrument_id,
-            symbol=command.broker_symbol,
-            source_instant=observed_at,
-            received_at=observed_at,
+            status=FreshnessStatus.FRESH, reason="S4_SYNTHETIC_DERIVED_SCENARIO",
+            policy_version="S4-VSSF-SINGLE-CONTRACT-v1", source="SYNTHETIC:DERIVED_SCENARIO",
+            tr_id="S4-SYNTHETIC-VIRTUAL", environment="VIRTUAL_VALIDATION_ONLY",
+            instrument_id=command.instrument_id, symbol=command.broker_symbol,
+            source_instant=observed_at, received_at=observed_at,
             evidence_sha256=sha256(
                 f"{observed_at.isoformat()}|{resolved_identity.instrument_id}|S4-1826".encode()
             ).hexdigest(),
         )
-
     bridge.freshness_verdict_provider = freshness
-    original_execute = vssf._execute
-    first_entry_fill = {"done": False}
 
-    def partial_entry(command, price, now, *, quantity=None):
-        if not first_entry_fill["done"]:
-            first_entry_fill["done"] = True
-            return original_execute(command, price, now, quantity=1)
-        return original_execute(command, price, now, quantity=quantity)
-
-    monkeypatch.setattr(vssf, "_execute", partial_entry)
-    partial_entry_result = bridge.execute(plan)
-    assert partial_entry_result.reports[0].status == "PARTIALLY_FILLED"
-    assert partial_entry_result.reports[0].filled_quantity == 1
-    client_order_id = partial_entry_result.reports[0].client_order_id
-    pending_plan, pending_leg, broker_command = bridge.pending_legs[client_order_id]
-
-    def signed_projections() -> tuple[int, int, int]:
-        account_position = vssf.account.positions[identity.instrument_id]
-        account_signed = int(account_position["qty"]) * (
+    def signed_projections():
+        account_position = vssf.account.positions.get(identity.instrument_id)
+        account_signed = 0 if account_position is None else int(account_position["qty"]) * (
             1 if str(account_position["side"]).upper() == "BUY" else -1
         )
-        lots = [
-            lot for lot in bridge.position_lot_store.open_lots()
-            if lot.run_id == bridge.run_id
-            and lot.strategy_id == plan.strategy_id
-            and lot.group_id == plan.group_id
-            and lot.instrument_id == identity.instrument_id
-        ]
-        lot_signed = sum(
-            lot.remaining_quantity if lot.side == "BUY" else -lot.remaining_quantity
-            for lot in lots
-        )
-        aggregate = bridge.leg_positions[identity.instrument_id]
-        aggregate_signed = aggregate.qty if aggregate.side == "BUY" else -aggregate.qty
+        lots = [lot for lot in bridge.position_lot_store.open_lots()
+                if lot.run_id == bridge.run_id and lot.strategy_id == plan.strategy_id
+                and lot.group_id == plan.group_id and lot.instrument_id == identity.instrument_id]
+        lot_signed = sum(lot.remaining_quantity if lot.side == "BUY" else -lot.remaining_quantity for lot in lots)
+        aggregate = bridge.leg_positions.get(identity.instrument_id)
+        aggregate_signed = 0 if aggregate is None else (aggregate.qty if aggregate.side == "BUY" else -aggregate.qty)
         return account_signed, lot_signed, aggregate_signed
 
+    entry = bridge.execute(plan)
+    assert entry.routed_legs == entry.filled_legs == 1 and entry.group_complete is True
+    assert entry.reports[0].status == "FILLED"
+    assert entry.reports[0].filled_quantity == 1 and entry.reports[0].remaining_quantity == 0
+    assert signed_projections() == (-1, -1, -1)
+    entry_commands = vssf.metrics["order_commands"]
+    replayed_entry = bridge.execute(plan)
+    assert replayed_entry.reports[0].status == "FILLED"
+    assert vssf.metrics["order_commands"] == entry_commands
     assert signed_projections() == (-1, -1, -1)
 
-    # Exact bridge replay must not reapply PositionLot/aggregate; VSSF account is unchanged.
-    bridge._apply_reconciled_execution(
-        plan=pending_plan, leg=pending_leg, identity=identity,
-        broker_command=broker_command, report=partial_entry_result.reports[0],
-    )
-    assert signed_projections() == (-1, -1, -1)
-
-    # Complete the second contract in the same synthetic VSSF order and reconcile both fills.
-    canonical_command = bridge.command_context.build_command(broker_command)
-    original_execute(canonical_command, Decimal("1000"), vssf._now(), quantity=1)
-    latest_entry = bridge.ack.broker.query(client_order_id)
-    assert latest_entry is not None and latest_entry.status == "FILLED"
-    assert sorted(fill.filled_quantity for fill in latest_entry.execution_fills) == [1, 1]
-    bridge.execute(
-        plan, group_plan=pending_plan,
-        reconciled_reports={client_order_id: latest_entry},
-        reconciled_commands={client_order_id: broker_command},
-    )
-    assert signed_projections() == (-2, -2, -2)
-
-    # Replay the cumulative two-fill report: the already-applied fill IDs remain idempotent.
-    bridge._apply_reconciled_execution(
-        plan=pending_plan, leg=pending_leg, identity=identity,
-        broker_command=broker_command, report=latest_entry,
-    )
-    assert signed_projections() == (-2, -2, -2)
-
-    # A one-contract BUY partial close leaves one SELL contract in every projection.
     close_plan = bridge.build_close_plan_from_open_lots(
-        strategy_id=plan.strategy_id, purpose="S4_SYNTHETIC_PARTIAL_CLOSE_1826",
-        asset_type="FUTURES",
+        strategy_id=plan.strategy_id, purpose="S4_SYNTHETIC_SINGLE_CONTRACT_CLOSE", asset_type="FUTURES",
     )
-    assert close_plan.legs[0].side == "BUY" and close_plan.legs[0].quantity == 2
-    partial_close_state = {"done": False}
-
-    def partial_close(command, price, now, *, quantity=None):
-        if not partial_close_state["done"]:
-            partial_close_state["done"] = True
-            return original_execute(command, price, now, quantity=1)
-        return original_execute(command, price, now, quantity=quantity)
-
-    monkeypatch.setattr(vssf, "_execute", partial_close)
-    partial_close_result = bridge.execute(close_plan)
-    assert partial_close_result.reports[0].status == "PARTIALLY_FILLED"
-    assert partial_close_result.reports[0].filled_quantity == 1
-    close_client_order_id = partial_close_result.reports[0].client_order_id
-    close_pending_plan, close_pending_leg, close_command = bridge.pending_legs[close_client_order_id]
-    assert signed_projections() == (-1, -1, -1)
-
-    bridge._apply_reconciled_execution(
-        plan=close_pending_plan, leg=close_pending_leg, identity=identity,
-        broker_command=close_command, report=partial_close_result.reports[0],
-    )
-    assert signed_projections() == (-1, -1, -1)
-
-    # The first close order still owns one pending contract. Confirm its terminal
-    # cancellation before rebuilding a close plan for the unreserved open remainder.
-    cancelled_close = bridge.cancel_pending_order(
-        close_client_order_id, reason="SYNTHETIC_REMAINDER_REPLAN_1826",
-    )
-    assert any(report.status == "CANCELLED" for report in cancelled_close.reports)
-    assert close_client_order_id not in bridge.pending_legs
-
-    # Close the remaining contract; the three projections converge to flat.
-    final_close_plan = bridge.build_close_plan_from_open_lots(
-        strategy_id=plan.strategy_id, purpose="S4_SYNTHETIC_FINAL_CLOSE_1826",
-        asset_type="FUTURES",
-    )
-    assert final_close_plan.legs[0].side == "BUY"
-    assert final_close_plan.legs[0].quantity == 1
-    final_close = bridge.execute(final_close_plan)
-    assert final_close.group_complete is True
+    assert len(close_plan.legs) == 1 and close_plan.legs[0].quantity == 1
+    assert close_plan.legs[0].side == "BUY"
+    close = bridge.execute(close_plan)
+    assert close.routed_legs == close.filled_legs == 1
+    assert close.group_complete is True and close.position_flat is True
+    assert close.reports[0].filled_quantity == 1 and close.reports[0].remaining_quantity == 0
+    assert signed_projections() == (0, 0, 0)
+    close_commands = vssf.metrics["order_commands"]
+    bridge.execute(close_plan)
+    assert vssf.metrics["order_commands"] == close_commands
+    assert signed_projections() == (0, 0, 0)
     assert bridge.position_lot_store.open_lots() == ()
-    assert final_close.position_flat is True
-    assert bridge.pending_legs == {}
-    account_position = vssf.account.positions.get(identity.instrument_id)
-    assert account_position is None or int(account_position.get("qty", 0)) == 0
-    aggregate = bridge.leg_positions[identity.instrument_id]
-    assert aggregate.qty == 0
 
 def test_s4_vssf_restart_snapshot_restores_only_balance_and_positions_not_execution_state() -> None:
     """Characterize the current in-memory VSSF snapshot boundary; do not approve restart policy."""
@@ -2357,7 +2259,7 @@ def test_s4_bridge_first_delivery_rejects_command_plan_lineage_mismatch_when_rep
         (-1, -1, None, 0),
         (-1, 0, "SELL", 1),
         (-3, 0, "BUY", 1),
-        (-1, 1, "SELL", 2),
+        (-1, 1, None, 0),
         (0, -2, None, 0),
     ],
 )

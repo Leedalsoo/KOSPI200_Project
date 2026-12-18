@@ -301,6 +301,9 @@ def test_multiple_partial_fills_reconcile_to_bridge_position_lots_once():
     assert initial.reports[0].status == "NEW"
     client_order_id = initial.reports[0].client_order_id
     broker_command = bridge.pending_legs[client_order_id][2]
+    child_order_ids = bridge.ack.broker.child_order_ids(client_order_id)
+    assert len(child_order_ids) == 4
+    assert all(vssf.order_book.get_pending_order(child_id).qty == 1 for child_id in child_order_ids)
     fill_command = SimpleNamespace(**{
         **broker_command.__dict__,
         "option_type": identity.option_type,
@@ -310,18 +313,19 @@ def test_multiple_partial_fills_reconcile_to_bridge_position_lots_once():
         "identity_source": identity.identity_source,
     })
     fill_base_time = vssf._now()
-    fill_times = (
-        fill_base_time + timedelta(seconds=1),
-        fill_base_time + timedelta(seconds=2),
-    )
-    for quantity, price, timestamp in (
-        (1, float(limit_price), fill_times[0]),
-        (2, float(limit_price + Decimal("0.01")), fill_times[1]),
-    ):
-        execution = vssf.execution_engine.execute_order(
-            fill_command, price, quantity, timestamp=timestamp
+    for index, (child_order_id, price) in enumerate(zip(
+        child_order_ids[:3],
+        (float(limit_price), float(limit_price + Decimal("0.01")), float(limit_price + Decimal("0.02"))),
+        strict=True,
+    ), start=1):
+        pending_command = vssf.order_book.get_pending_order(child_order_id)
+        assert pending_command is not None
+        vssf._execute(
+            pending_command, price,
+            fill_base_time + timedelta(seconds=index),
+            quantity=1,
         )
-        vssf.account.apply_execution(execution)
+    vssf.process_pending_orders()
 
     reconciled = bridge.process_pending_quotes()
     assert len(reconciled) == 1
@@ -330,15 +334,15 @@ def test_multiple_partial_fills_reconcile_to_bridge_position_lots_once():
     assert partial.reports[0].filled_quantity == 3
     assert partial.reports[0].remaining_quantity == 1
     assert [fill.execution_id for fill in partial.reports[0].execution_fills] == [
-        "EXEC-000001", "EXEC-000002",
+        "EXEC-000001", "EXEC-000002", "EXEC-000003",
     ]
     assert [lot.execution_id for lot in bridge.position_lot_store.open_lots()] == [
-        "EXEC-000001", "EXEC-000002",
+        "EXEC-000001", "EXEC-000002", "EXEC-000003",
     ]
     assert bridge.leg_positions[identity.instrument_id].qty == 3
-    assert len(bridge.fee_ledger.query(run_id=bridge.run_id)) == 2
+    assert len(bridge.fee_ledger.query(run_id=bridge.run_id)) == 3
     assert bridge.position_groups.snapshot(plan.group_id).legs[0].execution_ids == (
-        "EXEC-000001", "EXEC-000002",
+        "EXEC-000001", "EXEC-000002", "EXEC-000003",
     )
     assert bridge.process_pending_quotes() == ()
 
@@ -349,23 +353,23 @@ def test_multiple_partial_fills_reconcile_to_bridge_position_lots_once():
     )
     vssf.clock.sleep_policy(3)
     vssf.process_pending_orders()
-    fully_filled = vssf.query_order(client_order_id)
+    fully_filled = bridge.ack.broker.query(client_order_id)
     assert fully_filled.status == "FILLED"
-    assert fully_filled.executed_qty == 4
-    assert fully_filled.remaining_qty == 0
-    assert [fill.exec_id for fill in fully_filled.execution_fills] == [
-        "EXEC-000001", "EXEC-000002", "EXEC-000003",
+    assert fully_filled.filled_quantity == 4
+    assert fully_filled.remaining_quantity == 0
+    assert [fill.execution_id for fill in fully_filled.execution_fills] == [
+        "EXEC-000001", "EXEC-000002", "EXEC-000003", "EXEC-000004",
     ]
 
     terminal = bridge.process_pending_quotes()
     assert len(terminal) == 1
     assert terminal[0].reports[0].status == "FILLED"
     assert terminal[0].reports[0].filled_quantity == 4
-    assert len(bridge.position_lot_store.history()) == 3
+    assert len(bridge.position_lot_store.history()) == 4
     assert bridge.leg_positions[identity.instrument_id].qty == 4
-    assert len(bridge.fee_ledger.query(run_id=bridge.run_id)) == 3
+    assert len(bridge.fee_ledger.query(run_id=bridge.run_id)) == 4
     assert bridge.position_groups.snapshot(plan.group_id).legs[0].execution_ids == (
-        "EXEC-000001", "EXEC-000002", "EXEC-000003",
+        "EXEC-000001", "EXEC-000002", "EXEC-000003", "EXEC-000004",
     )
     assert client_order_id not in bridge.pending_legs
 
@@ -1019,6 +1023,16 @@ def test_t25_four_leg_partial_fill_cancel_race_exactly_once(tmp_path):
         pending[1].leg_id: client_order_id
         for client_order_id, pending in bridge.pending_legs.items()
     }
+    child_by_leg = {
+        leg_id: bridge.ack.broker.child_order_ids(client_order_id)
+        for leg_id, client_order_id in client_by_leg.items()
+    }
+    assert all(len(child_ids) == 2 for child_ids in child_by_leg.values())
+    assert all(
+        vssf.order_book.get_pending_order(child_id).qty == 1
+        for child_ids in child_by_leg.values()
+        for child_id in child_ids
+    )
 
     fill_base = vssf._now()
     for index, leg in enumerate(legs):
@@ -1033,13 +1047,27 @@ def test_t25_four_leg_partial_fill_cancel_race_exactly_once(tmp_path):
             "identity_source": identity.identity_source,
             "symbol": identity.instrument_id,
         })
-        execution = vssf.execution_engine.execute_order(
-            fill_command,
+        child_fill_command = SimpleNamespace(**{
+            **fill_command.__dict__,
+            "client_order_id": child_by_leg[leg.leg_id][0],
+            "quantity": 1,
+            "allow_quantity_split": False,
+            "track_id": command.strategy_id,
+            "asset_type": "OPTION",
+            "side": command.side,
+            "instrument_id": identity.instrument_id,
+            "strategy_id": command.strategy_id,
+            "group_id": command.group_id,
+            "leg_id": command.leg_id,
+        })
+        pending_command = vssf.order_book.get_pending_order(child_by_leg[leg.leg_id][0])
+        assert pending_command is not None
+        vssf._execute(
+            pending_command,
             float(leg.requested_price),
-            1,
-            timestamp=fill_base + timedelta(seconds=index + 1),
+            fill_base + timedelta(seconds=index + 1),
+            quantity=1,
         )
-        vssf.account.apply_execution(execution)
 
     partial_results = bridge.process_pending_quotes()
     assert len(partial_results) == 4
@@ -1054,11 +1082,12 @@ def test_t25_four_leg_partial_fill_cancel_race_exactly_once(tmp_path):
     late_leg = legs[0]
     late_client_id = client_by_leg[late_leg.leg_id]
     late_identity = identity_by_leg[late_leg.leg_id]
+    late_child_id = child_by_leg[late_leg.leg_id][1]
     original_cancel = vssf.cancel_order
     late_execution_ids = []
 
     def cancel_with_late_fill(client_order_id, *, lifecycle_reason="MANUAL"):
-        if client_order_id != late_client_id:
+        if client_order_id != late_child_id:
             return original_cancel(
                 client_order_id,
                 lifecycle_reason=lifecycle_reason,
@@ -1094,11 +1123,14 @@ def test_t25_four_leg_partial_fill_cancel_race_exactly_once(tmp_path):
     assert late_client_id not in bridge.pending_legs
 
     for leg in legs[1:]:
-        client_order_id = client_by_leg[leg.leg_id]
-        command = commands[client_order_id]
+        client_order_id = child_by_leg[leg.leg_id][1]
+        command = commands[client_by_leg[leg.leg_id]]
         identity = identity_by_leg[leg.leg_id]
         fill_command = SimpleNamespace(**{
             **command.__dict__,
+            "client_order_id": client_order_id,
+            "quantity": 1,
+            "allow_quantity_split": False,
             "option_type": identity.option_type,
             "strike": float(identity.strike),
             "expiry": identity.expiry,
@@ -1175,16 +1207,20 @@ def test_t25_four_leg_partial_fill_cancel_race_exactly_once(tmp_path):
     from environments.virtual.execution.vssf_execution_adapter import (
         VSSFExecutionAdapter,
     )
+    from application.composition.virtual_multi_leg_execution import (
+        _QuantitySplittingBrokerAdapter,
+    )
     from environments.virtual.position.track2_u19_recovery_store import (
         SqliteTrack2U19RecoveryStore,
     )
 
     # Recreated adapter resolves all four persisted orders without its old cache.
-    restarted_adapter = VSSFExecutionAdapter(
+    restarted_adapter = _QuantitySplittingBrokerAdapter(VSSFExecutionAdapter(
         CanonicalVSSFCommandContextProvider(),
         vssf,
-    )
+    ))
     for client_order_id, command in commands.items():
+        restarted_adapter.register_parent(command)
         queried = restarted_adapter.query(client_order_id)
         assert queried is not None
         assert queried.group_id == group_id

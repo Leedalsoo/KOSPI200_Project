@@ -7,6 +7,7 @@ from core.strategy.contracts import NonExecutionEvent, Signal, StrategyContext
 from core.strategy.multi_leg_plan import build_pair_plan
 from core.strategy.strategy_execution_proposal import StrategyExecutionProposal
 from contracts.types import ExecutionLeg, MultiLegExecutionPlan
+from contracts.order_quantity_limit import require_order_quantity_within_selected_limit
 from contracts.analytics import AnalyticsStatus
 from core.market.session_policy import MarketSessionPolicy
 
@@ -50,12 +51,12 @@ class Track8MacroRegimeMonthlyStrangle:
     MIN_BUDGET: Decimal | None = None  # Retired; retained only as a compatibility marker.
     PROFIT_TARGET = Decimal("300000")
     BASE_CALL_QTY = 1
-    HIGH_VOL_PUT_QTY_MULTIPLIER = 2
-    NORMAL_PUT_QTY_MULTIPLIER = 1.5
+    HIGH_VOL_PUT_QTY_MULTIPLIER = 1
+    NORMAL_PUT_QTY_MULTIPLIER = Decimal("1")
     TAKE_PROFIT_RETAIN_RATIO = Decimal("0.85")
     MACRO_HEDGE_MARGIN_LIMIT = Decimal("0.85")
     EXPIRY_HOLD_DTE_CUTOFF = Decimal("4")
-    MACRO_HEDGE_SCALE_MULTIPLIER = Decimal("1.5")
+    MACRO_HEDGE_SCALE_MULTIPLIER = Decimal("1")
     s8_per_leg_stop_ratio = Decimal("0.50")
     s8_trailing_activation_multiple = Decimal("2.0")
     s8_retry_limit = 3
@@ -131,7 +132,7 @@ class Track8MacroRegimeMonthlyStrangle:
         if qcall <= 0 or qput <= 0 or qcall != qput or not isinstance(expiry, str) or len(expiry) != 8 or not expiry.isdigit(): return ()
         # Production/default remains one contract per leg. Only the explicit
         # manifest-bound validation-only adapter may inject a larger test quantity.
-        validation_quantity = int(getattr(self, "validation_only_entry_quantity", 1))
+        validation_quantity = require_order_quantity_within_selected_limit(int(getattr(self, "validation_only_entry_quantity", 1)), context="S8_ENTRY_QTY")
         if validation_quantity <= 0:
             return ()
         qty_call = validation_quantity

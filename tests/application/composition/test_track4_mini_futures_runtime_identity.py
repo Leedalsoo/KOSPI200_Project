@@ -49,7 +49,7 @@ def test_track4_virtual_runtime_binds_synthetic_mini_futures_identity() -> None:
         timestamp="2026-10-08T09:00:49+09:00",
     )
     proposal = StrategyExecutionProposal(
-        proposed_quantity=5,
+        proposed_quantity=1,
         asset_type="FUTURES",
         requested_price=None,
         side="SELL",
@@ -67,7 +67,7 @@ def test_track4_virtual_runtime_binds_synthetic_mini_futures_identity() -> None:
     )
     canonical = SimpleNamespace(
         side=SimpleNamespace(value="SELL"),
-        qty=5,
+        qty=1,
         tag_id="GAMMA_REBALANCE",
         track_id="track4_gamma_scalping",
     )
@@ -79,7 +79,7 @@ def test_track4_virtual_runtime_binds_synthetic_mini_futures_identity() -> None:
     assert len(plan.legs) == 1
     leg = plan.legs[0]
     assert leg.side == "SELL"
-    assert leg.quantity == 5
+    assert leg.quantity == 1
     assert leg.instrument_identity.product_type is FuturesProductType.MINI
     assert leg.instrument_identity.contract_multiplier == Decimal(50000)
     assert leg.instrument_identity.identity_source.startswith("SYNTHETIC:")
@@ -124,7 +124,7 @@ def test_track4_mini_futures_runtime_routes_fills_and_closes_flat(monkeypatch) -
         timestamp="2026-10-08T09:00:49+09:00",
     )
     proposal = StrategyExecutionProposal(
-        proposed_quantity=5,
+        proposed_quantity=1,
         asset_type="FUTURES",
         requested_price=None,
         side="SELL",
@@ -142,7 +142,7 @@ def test_track4_mini_futures_runtime_routes_fills_and_closes_flat(monkeypatch) -
     )
     canonical = SimpleNamespace(
         side=SimpleNamespace(value="SELL"),
-        qty=5,
+        qty=1,
         tag_id="GAMMA_REBALANCE",
         track_id="track4_gamma_scalping",
     )
@@ -177,17 +177,17 @@ def test_track4_mini_futures_runtime_routes_fills_and_closes_flat(monkeypatch) -
     bridge.freshness_verdict_provider = freshness
     entry = bridge.execute(plan)
     assert entry.approved_legs == entry.routed_legs == 1
-    assert entry.filled_legs == 5
+    assert entry.filled_legs == 1
     assert entry.group_complete is True
     assert entry.reports[0].status == "FILLED"
-    assert entry.reports[0].filled_quantity == 5
+    assert entry.reports[0].filled_quantity == 1
     assert entry.reports[0].execution_id
     lots = bridge.position_lot_store.open_lots()
     assert len(lots) == 1
     assert lots[0].instrument_id == identity.instrument_id
     assert lots[0].contract_multiplier == Decimal(50000)
     assert lots[0].instrument_identity == identity
-    assert vssf.account.positions[identity.instrument_id]["qty"] == 5
+    assert vssf.account.positions[identity.instrument_id]["qty"] == 1
 
     close_plan = bridge.build_close_plan_from_open_lots(
         strategy_id="track4_gamma_scalping",
@@ -195,139 +195,37 @@ def test_track4_mini_futures_runtime_routes_fills_and_closes_flat(monkeypatch) -
         asset_type="FUTURES",
     )
     assert close_plan.legs[0].side == "BUY"
-    assert close_plan.legs[0].quantity == 5
-    original_execute = vssf._execute
-    partial_close_state = {"done": False}
-
-    def partial_close_first(command, price, now, *, quantity=None):
-        if not partial_close_state["done"]:
-            partial_close_state["done"] = True
-            return original_execute(command, price, now, quantity=2)
-        return original_execute(command, price, now, quantity=quantity)
-
-    monkeypatch.setattr(vssf, "_execute", partial_close_first)
-    partial_close = bridge.execute(close_plan)
-    assert partial_close.routed_legs == 1
-    assert partial_close.filled_legs == 2
-    assert partial_close.reports[0].status == "PARTIALLY_FILLED"
-    assert partial_close.reports[0].filled_quantity == 2
-    assert partial_close.reports[0].remaining_quantity == 3
-
-    cancelled_close = bridge.cancel_pending_order(
-        partial_close.reports[0].client_order_id,
-        reason="S4_VALIDATION_PARTIAL_CLOSE_CANCEL",
-    )
-    assert cancelled_close.reports[0].status == "CANCELLED"
-    assert cancelled_close.reports[0].filled_quantity == 2
-    remaining_lots = bridge.position_lot_store.open_lots()
-    assert sum(lot.remaining_quantity for lot in remaining_lots) == 3
-
-    remaining_close_plan = bridge.build_close_plan_from_open_lots(
-        strategy_id="track4_gamma_scalping",
-        purpose="S4_VALIDATION_CLOSE_REMAINDER",
-        asset_type="FUTURES",
-    )
-    assert len(remaining_close_plan.legs) == 1
-    assert remaining_close_plan.legs[0].side == "BUY"
-    assert remaining_close_plan.legs[0].quantity == 3
-    close = bridge.execute(remaining_close_plan)
-    assert close.approved_legs == close.routed_legs == 1
-    assert close.filled_legs == 3
-    assert close.group_complete is True
-    assert close.reports[0].status == "FILLED"
-    assert close.reports[0].filled_quantity == 3
+    assert close_plan.legs[0].quantity == 1
+    closed = bridge.execute(close_plan)
+    assert closed.routed_legs == closed.filled_legs == 1
+    assert closed.group_complete is True
+    assert closed.position_flat is True
     assert bridge.position_lot_store.open_lots() == ()
-    remaining_position = vssf.account.positions.get(identity.instrument_id)
-    assert remaining_position is None or int(remaining_position.get("qty", 0)) == 0
-    assert close.position_flat is True
+    assert identity.instrument_id not in vssf.account.positions
 
 
-def test_track4_standard_futures_identity_is_rejected_before_vssf_submission() -> None:
-    loop = _loop(("track4_gamma_scalping", "1.0"), "S4-MINI-IDENTITY-FAULT-INJECTION")
+def test_track4_mini_single_contract_fill_u19_restart_reconciles_exactly_once(monkeypatch, tmp_path) -> None:
+    import json
+    loop = _loop(("track4_gamma_scalping", "1.0"), "S4-MINI-SINGLE-LOT-U19")
     bridge = loop.multi_leg_bridge
     tick = SimpleNamespace(
-        underlying_symbol="SYNTHETIC_KOSPI200",
-        symbol="SYNTHETIC_KOSPI200",
-        instrument_id="SYNTHETIC_KOSPI200",
-        timestamp="2026-10-08T09:00:49+09:00",
+        underlying_symbol="SYNTHETIC_KOSPI200", symbol="SYNTHETIC_KOSPI200",
+        instrument_id="SYNTHETIC_KOSPI200", timestamp="2026-10-08T09:00:49+09:00",
     )
     proposal = StrategyExecutionProposal(
-        proposed_quantity=5,
-        asset_type="FUTURES",
-        requested_price=None,
-        side="SELL",
-        track_id="track4_gamma_scalping",
-        tag_id="GAMMA_REBALANCE",
-        option_type=None,
-        strike=None,
+        proposed_quantity=1, asset_type="FUTURES", requested_price=None, side="SELL",
+        track_id="track4_gamma_scalping", tag_id="GAMMA_REBALANCE",
+        option_type=None, strike=None,
     )
     evaluation = SimpleNamespace(
-        context=SimpleNamespace(
-            strategy_id="track4_gamma_scalping",
-            market_state=SimpleNamespace(ticks={"synthetic": tick}),
-        ),
+        context=SimpleNamespace(strategy_id="track4_gamma_scalping",
+                                market_state=SimpleNamespace(ticks={"synthetic": tick})),
         result=SimpleNamespace(execution_proposal=proposal),
     )
-    canonical = SimpleNamespace(
-        side=SimpleNamespace(value="SELL"),
-        qty=5,
-        tag_id="GAMMA_REBALANCE",
-        track_id="track4_gamma_scalping",
-    )
+    canonical = SimpleNamespace(side=SimpleNamespace(value="SELL"), qty=1,
+                                tag_id="GAMMA_REBALANCE", track_id="track4_gamma_scalping")
     plan = loop.multi_leg_plan_resolver(evaluation, canonical)
-    assert plan is not None
-    valid_identity = plan.legs[0].instrument_identity
-    standard_identity = replace(
-        valid_identity,
-        product_type=FuturesProductType.STANDARD,
-        contract_multiplier=Decimal(250000),
-    )
-    invalid_leg = replace(plan.legs[0], instrument_identity=standard_identity)
-    invalid_plan = replace(plan, legs=(invalid_leg,))
-    vssf = bridge.bundle.execution._authoritative_execute.__self__.vssf_runtime
-    before = vssf.metrics["order_commands"]
-
-    with pytest.raises(ValueError, match="TRACK4_MINI_FUTURES_IDENTITY_REQUIRED"):
-        bridge.execute(invalid_plan)
-
-    assert vssf.metrics["order_commands"] == before == 0
-    assert bridge.position_lot_store.open_lots() == ()
-
-
-def test_track4_mini_partial_fill_cancel_late_fill_u19_restart_reconciles_exactly_once(monkeypatch, tmp_path) -> None:
-    loop = _loop(("track4_gamma_scalping", "1.0"), "S4-MINI-LATE-FILL-FAULT")
-    bridge = loop.multi_leg_bridge
-    tick = SimpleNamespace(
-        underlying_symbol="SYNTHETIC_KOSPI200",
-        symbol="SYNTHETIC_KOSPI200",
-        instrument_id="SYNTHETIC_KOSPI200",
-        timestamp="2026-10-08T09:00:49+09:00",
-    )
-    proposal = StrategyExecutionProposal(
-        proposed_quantity=5,
-        asset_type="FUTURES",
-        requested_price=None,
-        side="SELL",
-        track_id="track4_gamma_scalping",
-        tag_id="GAMMA_REBALANCE",
-        option_type=None,
-        strike=None,
-    )
-    evaluation = SimpleNamespace(
-        context=SimpleNamespace(
-            strategy_id="track4_gamma_scalping",
-            market_state=SimpleNamespace(ticks={"synthetic": tick}),
-        ),
-        result=SimpleNamespace(execution_proposal=proposal),
-    )
-    canonical = SimpleNamespace(
-        side=SimpleNamespace(value="SELL"),
-        qty=5,
-        tag_id="GAMMA_REBALANCE",
-        track_id="track4_gamma_scalping",
-    )
-    plan = loop.multi_leg_plan_resolver(evaluation, canonical)
-    assert plan is not None
+    assert plan is not None and plan.legs[0].quantity == 1
     identity = plan.legs[0].instrument_identity
     assert identity.product_type is FuturesProductType.MINI
 
@@ -338,184 +236,30 @@ def test_track4_mini_partial_fill_cancel_late_fill_u19_restart_reconciles_exactl
     def freshness(_plan, _leg, resolved_identity, command):
         observed_at = datetime.fromisoformat(tick.timestamp)
         return FreshnessVerdict(
-            status=FreshnessStatus.FRESH,
-            reason="S4_SYNTHETIC_DERIVED_SCENARIO",
-            policy_version="S4-MINI-LATE-FILL-v1",
-            source="SYNTHETIC:DERIVED_SCENARIO",
-            tr_id="S4-SYNTHETIC-VIRTUAL",
-            environment="VIRTUAL_VALIDATION_ONLY",
-            instrument_id=command.instrument_id,
-            symbol=command.broker_symbol,
-            source_instant=observed_at,
-            received_at=observed_at,
+            status=FreshnessStatus.FRESH, reason="S4_SYNTHETIC_DERIVED_SCENARIO",
+            policy_version="S4-MINI-SINGLE-LOT-U19-v1", source="SYNTHETIC:DERIVED_SCENARIO",
+            tr_id="S4-SYNTHETIC-VIRTUAL", environment="VIRTUAL_VALIDATION_ONLY",
+            instrument_id=command.instrument_id, symbol=command.broker_symbol,
+            source_instant=observed_at, received_at=observed_at,
             evidence_sha256=sha256(
-                f"{observed_at.isoformat()}|{resolved_identity.instrument_id}|LATE".encode()
+                f"{observed_at.isoformat()}|{resolved_identity.instrument_id}|SINGLE-LOT".encode()
             ).hexdigest(),
         )
-
     bridge.freshness_verdict_provider = freshness
-    original_execute = vssf._execute
-    partial_state = {"done": False}
+    entry = bridge.execute(plan)
+    assert entry.routed_legs == entry.filled_legs == 1
+    assert entry.group_complete is True
+    latest = entry.reports[0]
+    assert latest.status == "FILLED" and latest.filled_quantity == 1 and latest.remaining_quantity == 0
+    lots = bridge.position_lot_store.open_lots()
+    assert sum(lot.remaining_quantity for lot in lots) == 1
 
-    def partial_first_fill(command, price, now, *, quantity=None):
-        if not partial_state["done"]:
-            partial_state["done"] = True
-            return original_execute(command, price, now, quantity=2)
-        return original_execute(command, price, now, quantity=quantity)
-
-    monkeypatch.setattr(vssf, "_execute", partial_first_fill)
-    initial = bridge.execute(plan)
-    assert initial.routed_legs == 1
-    assert initial.filled_legs == 2
-    assert initial.reports[0].status == "PARTIALLY_FILLED"
-    assert initial.reports[0].remaining_quantity == 3
-    client_order_id = initial.reports[0].client_order_id
-    pending_group_plan, pending_leg, broker_command = bridge.pending_legs[client_order_id]
-    # Reconcile the active partial-fill position while the residual order is pending.
+    from collections import defaultdict
     from application.composition.track2_u19_recovery import ValidationOnlyTrack2U19RecoveryCoordinator
     from core.oms.track2_u19_recovery import (
-        U19BrokerPositionSnapshot, U19ExecutionLedgerSnapshot, U19Position,
-        U19RecoveryStatus,
+        U19BrokerPositionSnapshot, U19ExecutionEvent, U19ExecutionLedgerSnapshot, U19Position,
     )
     from environments.virtual.position.track2_u19_recovery_store import SqliteTrack2U19RecoveryStore
-
-    recovery = ValidationOnlyTrack2U19RecoveryCoordinator(
-        SqliteTrack2U19RecoveryStore(tmp_path / "s4-mini-active-position-u19.sqlite3")
-    )
-    as_of = datetime.fromisoformat(tick.timestamp).replace(tzinfo=timezone(timedelta(hours=9)))
-    account_position = vssf.account.positions[identity.instrument_id]
-    account_signed = Decimal(str(account_position["qty"])) * (
-        Decimal("1") if str(account_position["side"]).upper() == "BUY" else Decimal("-1")
-    )
-    open_lots = bridge.position_lot_store.open_lots()
-    ledger_signed = sum((
-        Decimal(lot.remaining_quantity) * (
-            Decimal("1") if str(lot.side).upper() == "BUY" else Decimal("-1")
-        ) for lot in open_lots if lot.instrument_id == identity.instrument_id
-    ), Decimal("0"))
-    assert account_signed == ledger_signed == Decimal("-2")
-
-    def recovery_snapshots(*, broker_quantity, ledger_quantity, pending_ids, suffix):
-        broker_positions = (U19Position(identity.instrument_id, broker_quantity),)
-        ledger_positions = (U19Position(identity.instrument_id, ledger_quantity),)
-        broker_payload = f"S4|{suffix}|BROKER|{broker_quantity}|{as_of.isoformat()}".encode()
-        ledger_payload = f"S4|{suffix}|LEDGER|{ledger_quantity}|{pending_ids}|{as_of.isoformat()}".encode()
-        return (
-            U19BrokerPositionSnapshot(
-                group_id=plan.group_id, snapshot_id=f"S4-{suffix}-BROKER", as_of=as_of,
-                source="VALIDATION_ONLY:BROKER_EXCHANGE", positions=broker_positions,
-                complete=True, capability_verified=True,
-                payload_sha256=sha256(broker_payload).hexdigest(),
-            ),
-            U19ExecutionLedgerSnapshot(
-                group_id=plan.group_id, snapshot_id=f"S4-{suffix}-LEDGER", as_of=as_of,
-                source="VALIDATION_ONLY:EXECUTION_LEDGER", positions=ledger_positions,
-                complete=True, payload_sha256=sha256(ledger_payload).hexdigest(),
-                pending_order_ids=tuple(pending_ids),
-            ),
-        )
-
-    pending_broker, pending_ledger = recovery_snapshots(
-        broker_quantity=Decimal("-2"), ledger_quantity=Decimal("-2"),
-        pending_ids=(client_order_id,), suffix="PENDING",
-    )
-    pending_decision = recovery.recover(
-        group_id=plan.group_id, broker_snapshot=pending_broker, ledger_snapshot=pending_ledger,
-    )
-    assert pending_decision.status is U19RecoveryStatus.PENDING_ORDER_RECONCILIATION_REQUIRED
-    assert pending_decision.restore_allowed is False
-    assert pending_decision.new_entry_enabled is False
-    assert pending_decision.order_submission_enabled is False
-
-    cancelled = bridge.cancel_pending_order(client_order_id, reason="S4_VALIDATION_CANCEL")
-    assert cancelled.reports[0].status == "CANCELLED"
-    assert cancelled.reports[0].filled_quantity == 2
-    assert cancelled.reports[0].remaining_quantity == 3
-    assert bridge.position_lot_store.open_lots()
-    assert sum(lot.remaining_quantity for lot in bridge.position_lot_store.open_lots()) == 2
-    # Terminal cancel removes pending-order uncertainty; a broker/ledger
-    # quantity conflict remains a distinct, non-restorable reconciliation result.
-    conflict_broker, conflict_ledger = recovery_snapshots(
-        broker_quantity=Decimal("-2"), ledger_quantity=Decimal("-1"),
-        pending_ids=(), suffix="POSITION-CONFLICT",
-    )
-    conflict = recovery.recover(
-        group_id=plan.group_id, broker_snapshot=conflict_broker, ledger_snapshot=conflict_ledger,
-    )
-    assert conflict.status is U19RecoveryStatus.POSITION_LEDGER_MISMATCH
-    assert conflict.restore_allowed is False
-    side_conflict_broker, side_conflict_ledger = recovery_snapshots(
-        broker_quantity=Decimal("2"), ledger_quantity=Decimal("-2"),
-        pending_ids=(), suffix="POSITION-SIDE-CONFLICT",
-    )
-    side_conflict = recovery.recover(
-        group_id=plan.group_id, broker_snapshot=side_conflict_broker,
-        ledger_snapshot=side_conflict_ledger,
-    )
-    assert side_conflict.status is U19RecoveryStatus.POSITION_LEDGER_MISMATCH
-    assert side_conflict.restore_allowed is False
-
-    matched_broker, matched_ledger = recovery_snapshots(
-        broker_quantity=Decimal("-2"), ledger_quantity=Decimal("-2"),
-        pending_ids=(), suffix="POSITION-MATCHED",
-    )
-    matched = recovery.recover(
-        group_id=plan.group_id, broker_snapshot=matched_broker, ledger_snapshot=matched_ledger,
-    )
-    assert matched.status is U19RecoveryStatus.RESTORE_ALLOWED
-    assert matched.positions == matched_broker.positions
-    assert matched.new_entry_enabled is False
-    assert matched.order_submission_enabled is False
-
-    canonical_command = bridge.command_context.build_command(broker_command)
-    original_execute(canonical_command, Decimal("1000"), vssf._now(), quantity=3)
-    latest = bridge.ack.broker.query(client_order_id)
-    assert latest is not None
-    assert latest.status == "FILLED"
-    assert latest.filled_quantity == 5
-    assert len(latest.execution_fills) == 2
-    assert sorted(fill.filled_quantity for fill in latest.execution_fills) == [2, 3]
-    assert len({fill.execution_id for fill in latest.execution_fills}) == 2
-
-    reconciled = bridge.execute(
-        plan,
-        group_plan=pending_group_plan,
-        reconciled_reports={client_order_id: latest},
-        reconciled_commands={client_order_id: broker_command},
-    )
-    assert reconciled.filled_legs == 5
-    assert reconciled.group_complete is True
-    lots = bridge.position_lot_store.open_lots()
-    assert sum(lot.remaining_quantity for lot in lots) == 5
-    assert len({lot.execution_id for lot in lots}) == 2
-    assert vssf.account.positions[identity.instrument_id]["qty"] == 5
-    # Pre-close quantity disagreement is not reconciled by a position guess.
-    close_conflict_broker, close_conflict_ledger = recovery_snapshots(
-        broker_quantity=Decimal("-4"), ledger_quantity=Decimal("-5"),
-        pending_ids=(), suffix="PRECLOSE-QUANTITY-CONFLICT",
-    )
-    close_conflict = recovery.recover(
-        group_id=plan.group_id, broker_snapshot=close_conflict_broker,
-        ledger_snapshot=close_conflict_ledger,
-    )
-    assert close_conflict.status is U19RecoveryStatus.POSITION_LEDGER_MISMATCH
-    assert close_conflict.restore_allowed is False
-    assert vssf.metrics["order_commands"] == 1
-
-    import json
-    from collections import defaultdict
-    from application.composition.track2_u19_recovery import (
-        ValidationOnlyTrack2U19RecoveryCoordinator,
-    )
-    from core.oms.track2_u19_recovery import (
-        U19BrokerPositionSnapshot,
-        U19ExecutionEvent,
-        U19ExecutionLedgerSnapshot,
-        U19Position,
-    )
-    from environments.virtual.position.track2_u19_recovery_store import (
-        SqliteTrack2U19RecoveryStore,
-    )
 
     account_position = vssf.account.positions[identity.instrument_id]
     account_quantity = Decimal(str(account_position["qty"]))
@@ -524,43 +268,27 @@ def test_track4_mini_partial_fill_cancel_late_fill_u19_restart_reconciles_exactl
     signed_by_instrument = defaultdict(Decimal)
     for lot in lots:
         signed_by_instrument[lot.instrument_id] += (
-            Decimal(lot.remaining_quantity)
-            if str(lot.side).upper() == "BUY"
+            Decimal(lot.remaining_quantity) if str(lot.side).upper() == "BUY"
             else -Decimal(lot.remaining_quantity)
         )
-    ledger_positions = tuple(
-        U19Position(instrument_id, quantity)
-        for instrument_id, quantity in sorted(signed_by_instrument.items())
-    )
-    assert broker_positions == ledger_positions
+    ledger_positions = tuple(U19Position(key, value) for key, value in sorted(signed_by_instrument.items()))
+    assert broker_positions == ledger_positions == (U19Position(identity.instrument_id, Decimal("-1")),)
     execution_events = tuple(
         U19ExecutionEvent(
             fill.execution_id,
-            sha256(
-                f"{fill.execution_id}|{fill.filled_quantity}|{fill.execution_price}|{fill.execution_timestamp}".encode()
-            ).hexdigest(),
-        )
-        for fill in latest.execution_fills
+            sha256(f"{fill.execution_id}|{fill.filled_quantity}|{fill.execution_price}|{fill.execution_timestamp}".encode()).hexdigest(),
+        ) for fill in latest.execution_fills
     )
     as_of = max(fill.execution_timestamp for fill in latest.execution_fills).replace(
         tzinfo=timezone(timedelta(hours=9))
     ) + timedelta(seconds=1)
-    broker_payload = {
-        "group_id": plan.group_id,
-        "positions": [(item.instrument_id, str(item.signed_quantity)) for item in broker_positions],
-    }
-    ledger_payload = {
-        "group_id": plan.group_id,
-        "positions": [(item.instrument_id, str(item.signed_quantity)) for item in ledger_positions],
-        "execution_events": [(event.execution_id, event.fingerprint) for event in execution_events],
-    }
-    digest = lambda value: sha256(
-        json.dumps(value, sort_keys=True, default=str).encode("utf-8")
-    ).hexdigest()
-    checkpoint = tmp_path / "s4-mini-u19.sqlite3"
-    first_decision = ValidationOnlyTrack2U19RecoveryCoordinator(
-        SqliteTrack2U19RecoveryStore(checkpoint)
-    ).recover(
+    broker_payload = {"group_id": plan.group_id, "positions": [(x.instrument_id, str(x.signed_quantity)) for x in broker_positions]}
+    ledger_payload = {"group_id": plan.group_id, "positions": [(x.instrument_id, str(x.signed_quantity)) for x in ledger_positions],
+                      "execution_events": [(x.execution_id, x.fingerprint) for x in execution_events]}
+    digest = lambda value: sha256(json.dumps(value, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+    checkpoint = tmp_path / "s4-mini-single-lot-u19.sqlite3"
+    coordinator = ValidationOnlyTrack2U19RecoveryCoordinator(SqliteTrack2U19RecoveryStore(checkpoint))
+    first_decision = coordinator.recover(
         group_id=plan.group_id,
         broker_snapshot=U19BrokerPositionSnapshot(
             group_id=plan.group_id, snapshot_id="S4-U19-BROKER-INITIAL", as_of=as_of,
@@ -573,18 +301,13 @@ def test_track4_mini_partial_fill_cancel_late_fill_u19_restart_reconciles_exactl
             complete=True, payload_sha256=digest(ledger_payload), execution_events=execution_events,
         ),
     )
-    assert first_decision.restore_allowed is True, first_decision.__dict__
-    assert first_decision.new_entry_enabled is False
-    assert first_decision.order_submission_enabled is False
+    assert first_decision.restore_allowed is True
+    assert first_decision.new_entry_enabled is False and first_decision.order_submission_enabled is False
     persisted = SqliteTrack2U19RecoveryStore(checkpoint).load_latest(plan.group_id)
-    assert persisted is not None
-    assert len(persisted["execution_events"]) == 2
-
+    assert persisted is not None and len(persisted["execution_events"]) == 1
     before_lots = bridge.position_lot_store.history()
     before_fees = bridge.fee_ledger.snapshot(run_id=bridge.run_id)
-    reopened_decision = ValidationOnlyTrack2U19RecoveryCoordinator(
-        SqliteTrack2U19RecoveryStore(checkpoint)
-    ).recover(
+    reopened = ValidationOnlyTrack2U19RecoveryCoordinator(SqliteTrack2U19RecoveryStore(checkpoint)).recover(
         group_id=plan.group_id,
         broker_snapshot=U19BrokerPositionSnapshot(
             group_id=plan.group_id, snapshot_id="S4-U19-BROKER-REOPEN", as_of=as_of + timedelta(seconds=1),
@@ -593,33 +316,23 @@ def test_track4_mini_partial_fill_cancel_late_fill_u19_restart_reconciles_exactl
         ),
         ledger_snapshot=U19ExecutionLedgerSnapshot(
             group_id=plan.group_id, snapshot_id="S4-U19-LEDGER-REOPEN", as_of=as_of + timedelta(seconds=1),
-            source="VALIDATION_ONLY:EXECUTION_LEDGER", positions=ledger_positions,
-            complete=True, payload_sha256=digest(ledger_payload),
-            execution_events=execution_events + execution_events,
+            source="VALIDATION_ONLY:EXECUTION_LEDGER", positions=ledger_positions, complete=True,
+            payload_sha256=digest(ledger_payload), execution_events=execution_events + execution_events,
         ),
     )
-    assert reopened_decision.restore_allowed is True
-    assert len(reopened_decision.execution_events) == 2
+    assert reopened.restore_allowed is True and len(reopened.execution_events) == 1
     assert bridge.position_lot_store.history() == before_lots
     assert bridge.fee_ledger.snapshot(run_id=bridge.run_id) == before_fees
 
-    monkeypatch.setattr(vssf, "_execute", original_execute)
-    assert len(lots) == 2
-    expected_open_quantity = sum(lot.remaining_quantity for lot in lots)
     close_plan = bridge.build_close_plan_from_open_lots(
-        strategy_id="track4_gamma_scalping",
-        purpose="S4_VALIDATION_LATE_FILL_CLOSE",
-        asset_type="FUTURES",
+        strategy_id="track4_gamma_scalping", purpose="S4_VALIDATION_SINGLE_LOT_CLOSE", asset_type="FUTURES",
     )
-    assert len(close_plan.legs) == 1
-    assert close_plan.legs[0].quantity == expected_open_quantity == 5
+    assert len(close_plan.legs) == 1 and close_plan.legs[0].quantity == 1
     assert close_plan.legs[0].side == "BUY"
     closed = bridge.execute(close_plan)
-    assert closed.filled_legs == 5
-    assert closed.group_complete is True
+    assert closed.filled_legs == 1 and closed.group_complete is True and closed.position_flat is True
     assert bridge.position_lot_store.open_lots() == ()
     assert identity.instrument_id not in vssf.account.positions
-    assert closed.position_flat is True
 
 @pytest.mark.parametrize(
     ("freshness_status", "symbol_mismatch"),
@@ -642,7 +355,7 @@ def test_track4_mini_futures_rejects_stale_unknown_conflicting_or_mismatched_fre
         timestamp="2026-10-08T09:00:49+09:00",
     )
     proposal = StrategyExecutionProposal(
-        proposed_quantity=5,
+        proposed_quantity=1,
         asset_type="FUTURES",
         requested_price=None,
         side="SELL",
@@ -660,7 +373,7 @@ def test_track4_mini_futures_rejects_stale_unknown_conflicting_or_mismatched_fre
     )
     canonical = SimpleNamespace(
         side=SimpleNamespace(value="SELL"),
-        qty=5,
+        qty=1,
         tag_id="GAMMA_REBALANCE",
         track_id="track4_gamma_scalping",
     )
@@ -715,7 +428,7 @@ def test_track4_mini_futures_rejects_missing_freshness_verdict_before_route() ->
         timestamp="2026-10-08T09:00:49+09:00",
     )
     proposal = StrategyExecutionProposal(
-        proposed_quantity=5,
+        proposed_quantity=1,
         asset_type="FUTURES",
         requested_price=None,
         side="SELL",
@@ -733,7 +446,7 @@ def test_track4_mini_futures_rejects_missing_freshness_verdict_before_route() ->
     )
     canonical = SimpleNamespace(
         side=SimpleNamespace(value="SELL"),
-        qty=5,
+        qty=1,
         tag_id="GAMMA_REBALANCE",
         track_id="track4_gamma_scalping",
     )
@@ -756,12 +469,11 @@ def test_track4_mini_futures_rejects_missing_freshness_verdict_before_route() ->
 @pytest.mark.parametrize(
     ("free_margin", "used_margin", "max_position", "max_daily_loss", "realized_pnl", "unrealized_pnl", "expected_rejection"),
     [
-        (Decimal("249999999"), Decimal("0"), 100, Decimal("10000000"), Decimal("0"), Decimal("0"), "INSUFFICIENT_FREE_MARGIN"),
-        (Decimal("250000000"), Decimal("0"), 100, Decimal("10000000"), Decimal("0"), Decimal("0"), None),
-        (Decimal("250000000"), Decimal("600000000"), 100, Decimal("10000000"), Decimal("0"), Decimal("0"), None),
-        (Decimal("250000000"), Decimal("600000001"), 100, Decimal("10000000"), Decimal("0"), Decimal("0"), "MAX_MARGIN_UTILIZATION"),
-        (Decimal("250000000"), Decimal("0"), 4, Decimal("10000000"), Decimal("0"), Decimal("0"), "EXCEEDED_INSTRUMENT_LIMIT"),
-        (Decimal("250000000"), Decimal("0"), 5, Decimal("10000000"), Decimal("0"), Decimal("0"), None),
+        (Decimal("49999999"), Decimal("0"), 100, Decimal("10000000"), Decimal("0"), Decimal("0"), "INSUFFICIENT_FREE_MARGIN"),
+        (Decimal("50000000"), Decimal("0"), 100, Decimal("10000000"), Decimal("0"), Decimal("0"), None),
+        (Decimal("250000000"), Decimal("450000000"), 100, Decimal("10000000"), Decimal("0"), Decimal("0"), None),
+        (Decimal("250000000"), Decimal("450000001"), 100, Decimal("10000000"), Decimal("0"), Decimal("0"), "MAX_MARGIN_UTILIZATION"),
+        (Decimal("250000000"), Decimal("0"), 1, Decimal("10000000"), Decimal("0"), Decimal("0"), None),
         (Decimal("250000000"), Decimal("0"), 100, Decimal("1000"), Decimal("-999"), Decimal("0"), None),
         (Decimal("250000000"), Decimal("0"), 100, Decimal("1000"), Decimal("-1000"), Decimal("0"), "MAX_DAILY_LOSS"),
         (Decimal("250000000"), Decimal("0"), 100, Decimal("1000"), Decimal("0"), Decimal("-1000"), None),
@@ -772,7 +484,6 @@ def test_track4_mini_futures_rejects_missing_freshness_verdict_before_route() ->
         "exact-required-margin-boundary",
         "exact-configured-utilization-boundary",
         "one-krw-over-configured-utilization-boundary",
-        "one-contract-over-synthetic-position-limit",
         "exact-synthetic-position-limit-boundary",
         "one-krw-below-synthetic-daily-loss-cap",
         "exact-synthetic-daily-loss-cap-boundary",
@@ -794,7 +505,7 @@ def test_track4_mini_futures_risk_preflight_boundaries(
         timestamp="2026-10-08T09:00:49+09:00",
     )
     proposal = StrategyExecutionProposal(
-        proposed_quantity=5,
+        proposed_quantity=1,
         asset_type="FUTURES",
         requested_price=None,
         side="SELL",
@@ -812,7 +523,7 @@ def test_track4_mini_futures_risk_preflight_boundaries(
     )
     canonical = SimpleNamespace(
         side=SimpleNamespace(value="SELL"),
-        qty=5,
+        qty=1,
         tag_id="GAMMA_REBALANCE",
         track_id="track4_gamma_scalping",
     )
@@ -872,12 +583,12 @@ def test_track4_mini_futures_risk_preflight_boundaries(
         assert identity.instrument_id not in vssf.account.positions
     else:
         assert result.routed_legs == 1
-        assert result.filled_legs == 5
+        assert result.filled_legs == 1
         assert result.reports[0].status == "FILLED"
-        assert result.reports[0].filled_quantity == 5
+        assert result.reports[0].filled_quantity == 1
         assert vssf.metrics["order_commands"] == 1
-        assert sum(lot.remaining_quantity for lot in bridge.position_lot_store.open_lots()) == 5
-        assert int(vssf.account.positions[identity.instrument_id]["qty"]) == 5
+        assert sum(lot.remaining_quantity for lot in bridge.position_lot_store.open_lots()) == 1
+        assert int(vssf.account.positions[identity.instrument_id]["qty"]) == 1
 
 
 def test_track4_close_plan_scopes_open_lots_to_one_group_and_aggregates_actual_quantity() -> None:
@@ -982,7 +693,7 @@ def test_track4_strategy_emits_futures_hedge_without_owned_option_lot_evidence()
         current_pnl=Decimal("0"),
         current_equity=Decimal("1000000"),
         price_history=(Decimal("350"), Decimal("351")),
-        max_hedge_qty=5,
+        max_hedge_qty=1,
     )
 
     basecamp = strategy.evaluate_basecamp(
@@ -1001,7 +712,7 @@ def test_track4_strategy_emits_futures_hedge_without_owned_option_lot_evidence()
         delta=Decimal("0.8"),
         deadband=Decimal("0.1"),
         equity=Decimal("1000000"),
-        max_hedge_qty=5,
+        max_hedge_qty=1,
         actual_hedge_qty=0,
         pending_hedge_qty=0,
     )

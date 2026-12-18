@@ -4,6 +4,9 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 import math
 from typing import Any
+from pathlib import Path
+
+import yaml
 
 
 @dataclass(frozen=True)
@@ -18,14 +21,32 @@ class RiskConfig:
     reach runtime risk decisions.
     """
 
-    max_order_qty: int = 50
+    max_order_qty: int = 1
     max_daily_loss_krw: Decimal = Decimal("10000000")
-    max_margin_utilization_ratio: Decimal = Decimal("0.85")
+    max_margin_utilization_ratio: Decimal = Decimal("0.50")
     max_position_per_instrument: int = 100
     vol_spike_threshold_multiplier: Decimal = Decimal("1.30")
     margin_diet_active: bool = False
     account_stale_timeout_sec: float = 30.0
     position_stale_timeout_sec: float = 30.0
+
+    @classmethod
+    def from_user_parameters(cls, path: Path | None = None) -> "RiskConfig":
+        parameter_path = path or Path(__file__).resolve().parents[2] / "config" / "USER_PARAMETERS.yaml"
+        try:
+            payload = yaml.safe_load(parameter_path.read_text(encoding="utf-8"))
+            global_values = payload["\uacf5\ud1b5_\uc2e4\ud589"]["GLOBAL"]
+            max_order_qty = global_values["max_order_qty"]
+            margin_ratio = global_values["max_margin_utilization_ratio__riskcfg"]
+            code_margin_ratio = global_values["max_margin_utilization_ratio__code"]
+        except (OSError, KeyError, TypeError, yaml.YAMLError) as exc:
+            raise ValueError("USER_PARAMETERS_RISK_LIMITS_UNAVAILABLE") from exc
+        if Decimal(str(margin_ratio)) != Decimal(str(code_margin_ratio)):
+            raise ValueError("USER_PARAMETERS_MARGIN_SOURCE_MISMATCH")
+        return cls(
+            max_order_qty=max_order_qty,
+            max_margin_utilization_ratio=margin_ratio,
+        )
 
     @staticmethod
     def _decimal(value: Any) -> Decimal:

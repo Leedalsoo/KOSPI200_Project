@@ -63,8 +63,8 @@ class Track5GapDivergence:
     # already-open positions; no replacement entry policy is currently approved.
     CURRENT_EXECUTION_POLICY_APPROVED = False
     CURRENT_EXECUTION_POLICY_STATUS = "UNAPPROVED_REPLACEMENT_REQUIRED"
-    ENTRY_QUANTITY = 2  # retired entry compatibility only
-    MINI_FUTURES_QUANTITY = 5  # retired manifest compatibility only; never used to size a close
+    ENTRY_QUANTITY = 1  # one contract per order
+    MINI_FUTURES_QUANTITY = 1  # one contract per order; current S5 entry policy remains blocked
     # Signal quantity is a positive trigger marker; executable close quantity and identity
     # MUST come from authoritative remaining open lots in the runtime resolver.
     EXIT_PROPOSAL_QUANTITY = 1

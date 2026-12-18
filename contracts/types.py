@@ -206,6 +206,7 @@ class BrokerOrderCommand:
     group_id: str | None = None
     leg_id: str | None = None
     position_role: str = "NONE"
+    allow_quantity_split: bool = False
 
 
 @dataclass(frozen=True)

@@ -246,24 +246,35 @@ def test_actual_bridge_partial_fills_partial_and_full_close_reconcile_with_vssf_
         "identity_source": identity.identity_source,
         "symbol": identity.instrument_id,
     })()
+    child_order_ids = bridge.ack.broker.child_order_ids(client_order_id)
+    assert len(child_order_ids) == 4
+    assert all(
+        vssf.order_book.get_pending_order(child_id).qty == 1
+        for child_id in child_order_ids
+    )
     fill_base = vssf._now()
-    for quantity, price, offset in (
-        (1, float(limit_price), 1),
-        (2, float(limit_price + Decimal("0.01")), 2),
+    for child_order_id, price, offset in zip(
+        child_order_ids[:3],
+        (float(limit_price), float(limit_price + Decimal("0.01")), float(limit_price + Decimal("0.02"))),
+        (1, 2, 3),
+        strict=True,
     ):
-        execution = vssf.execution_engine.execute_order(
-            fill_command, price, quantity,
-            timestamp=fill_base + timedelta(seconds=offset),
+        pending_command = vssf.order_book.get_pending_order(child_order_id)
+        assert pending_command is not None
+        vssf._execute(
+            pending_command, price,
+            fill_base + timedelta(seconds=offset),
+            quantity=1,
         )
-        vssf.account.apply_execution(execution)
+    vssf.process_pending_orders()
 
     partial = bridge.process_pending_quotes()
     assert len(partial) == 1
     assert partial[0].reports[0].status == "PARTIALLY_FILLED"
     assert partial[0].reports[0].filled_quantity == 3
-    assert len(bridge.position_lot_store.open_lots()) == 2
+    assert len(bridge.position_lot_store.open_lots()) == 3
     assert bridge.leg_positions[identity.instrument_id].qty == 3
-    assert len(bridge.fee_ledger.snapshot(run_id=bridge.run_id)) == 2
+    assert len(bridge.fee_ledger.snapshot(run_id=bridge.run_id)) == 3
 
     vssf.order_book.update_bid_ask(
         float(limit_price - Decimal("0.01")), float(limit_price), identity.instrument_id
@@ -274,9 +285,9 @@ def test_actual_bridge_partial_fills_partial_and_full_close_reconcile_with_vssf_
     assert len(terminal_entry) == 1
     assert terminal_entry[0].reports[0].status == "FILLED"
     assert terminal_entry[0].reports[0].filled_quantity == 4
-    assert len(bridge.position_lot_store.history()) == 3
+    assert len(bridge.position_lot_store.history()) == 4
     assert bridge.leg_positions[identity.instrument_id].qty == 4
-    assert len(bridge.fee_ledger.snapshot(run_id=bridge.run_id)) == 3
+    assert len(bridge.fee_ledger.snapshot(run_id=bridge.run_id)) == 4
 
     partial_close_base = bridge.build_close_plan_from_open_lots(
         strategy_id=strategy_id, purpose="FRESH31_PARTIAL_CLOSE",
@@ -338,7 +349,7 @@ def test_actual_bridge_partial_fills_partial_and_full_close_reconcile_with_vssf_
     executions = sorted(
         fills_by_id.values(), key=lambda row: (row["executed_at"], row["execution_id"])
     )
-    assert len(executions) == 5  # three entry partials plus two close executions
+    assert len(executions) == 8  # four one-lot entry fills plus four one-lot close fills
     fee_records = bridge.fee_ledger.snapshot(run_id=bridge.run_id)
     expected_fees = [{
         "execution_id": row["execution_id"],
@@ -376,7 +387,7 @@ def test_actual_bridge_partial_fills_partial_and_full_close_reconcile_with_vssf_
         evidence_refs=("TEST:VIRTUALMULTILEG_BRIDGE", "TEST:VSSF_ACCOUNT", "TEST:U19"),
     )
     assert comparison.status == "VALIDATION_ONLY_RUNTIME_LEDGER_RECONCILED", comparison.issues
-    assert comparison.manifest["expected_close_events"] == 3
+    assert comparison.manifest["expected_close_events"] == 4
     assert Decimal(comparison.manifest["expected_fee_total"]) == Decimal(comparison.manifest["actual_fee_total"])
 
     # U19 receives independent broker-proxy and execution-ledger snapshots from this same synthetic run.
@@ -441,7 +452,7 @@ def test_actual_bridge_partial_fills_partial_and_full_close_reconcile_with_vssf_
     assert decision.order_submission_enabled is False
     persisted = SqliteTrack2U19RecoveryStore(checkpoint_path).load_latest(group_id)
     assert persisted["status"] == U19RecoveryStatus.FLAT_CONFIRMED.value
-    assert persisted["execution_events"] and len(persisted["execution_events"]) == 5
+    assert persisted["execution_events"] and len(persisted["execution_events"]) == 8
 
     # X1 composes the existing ledger comparator and U19 result without mutating runtime state.
     from application.composition.validation_only_runtime_invariant_checker import (
@@ -581,7 +592,10 @@ def test_cancel_race_late_fill_replay_and_conflict_reconcile_bridge_vssf_u19(tmp
     assert submitted.reports[0].status == "NEW"
     client_order_id = submitted.reports[0].client_order_id
     broker_command = bridge.pending_legs[client_order_id][2]
-    assert vssf.order_book.get_pending_order(client_order_id) is not None
+    child_order_ids = bridge.ack.broker.child_order_ids(client_order_id)
+    assert len(child_order_ids) == 2
+    assert all(vssf.order_book.get_pending_order(child_id) is not None for child_id in child_order_ids)
+    assert all(vssf.order_book.get_pending_order(child_id).qty == 1 for child_id in child_order_ids)
 
     anchor = datetime.fromisoformat(tick.timestamp)
     if anchor.tzinfo is None:
@@ -619,7 +633,8 @@ def test_cancel_race_late_fill_replay_and_conflict_reconcile_bridge_vssf_u19(tmp
     race_fill_ids = []
 
     def cancel_with_late_fill(order_id, *, lifecycle_reason="MANUAL"):
-        assert order_id == client_order_id
+        if order_id != child_order_ids[1]:
+            return original_cancel(order_id, lifecycle_reason=lifecycle_reason)
         pending_command = vssf.order_book.get_pending_order(order_id)
         assert pending_command is not None
         vssf.order_book.update_bid_ask(
@@ -641,7 +656,7 @@ def test_cancel_race_late_fill_replay_and_conflict_reconcile_bridge_vssf_u19(tmp
     assert cancelled.reports[0].remaining_quantity == 1
     assert cancelled.reports[0].execution_id == race_fill_ids[0]
     assert client_order_id not in bridge.pending_legs
-    assert vssf.order_book.get_pending_order(client_order_id) is None
+    assert all(vssf.order_book.get_pending_order(child_id) is None for child_id in child_order_ids)
 
     fill_report = cancelled.reports[0]
     assert len(fill_report.execution_fills) == 1
@@ -652,7 +667,7 @@ def test_cancel_race_late_fill_replay_and_conflict_reconcile_bridge_vssf_u19(tmp
     assert len(bridge.fee_ledger.snapshot(run_id=bridge.run_id)) == 1
     assert bridge.fee_ledger.snapshot(run_id=bridge.run_id)[0].execution_id == fill.execution_id
     assert Decimal(str(vssf.account.positions[identity.instrument_id]["qty"])) == Decimal("1")
-    assert vssf.metrics["order_commands"] == 1
+    assert vssf.metrics["order_commands"] == 2
 
     # Re-deliver the same canonical execution through the Bridge's reconciliation
     # boundary: PositionLot, Fee Ledger and VSSF aggregates must remain unchanged.
@@ -666,7 +681,7 @@ def test_cancel_race_late_fill_replay_and_conflict_reconcile_bridge_vssf_u19(tmp
     assert bridge.position_lot_store.history() == before_history
     assert bridge.fee_ledger.snapshot(run_id=bridge.run_id) == before_fees
     assert vssf.account.positions[identity.instrument_id] == before_position
-    assert vssf.metrics["order_commands"] == 1
+    assert vssf.metrics["order_commands"] == 2
 
     # Independently derive the ledger-side signed position from PositionLots.
     lot = bridge.position_lot_store.open_lots()[0]
@@ -767,7 +782,7 @@ def test_cancel_race_late_fill_replay_and_conflict_reconcile_bridge_vssf_u19(tmp
     assert len(bridge.position_lot_store.history()) == 1
     assert len(bridge.fee_ledger.snapshot(run_id=bridge.run_id)) == 1
     assert Decimal(str(vssf.account.positions[identity.instrument_id]["qty"])) == Decimal("1")
-    assert vssf.metrics["order_commands"] == 1
+    assert vssf.metrics["order_commands"] == 2
 
     # The Bridge itself also rejects a changed payload for an already-seen execution.
     conflicting_fill = replace(
@@ -782,4 +797,4 @@ def test_cancel_race_late_fill_replay_and_conflict_reconcile_bridge_vssf_u19(tmp
     assert bridge.position_lot_store.history() == before_history
     assert bridge.fee_ledger.snapshot(run_id=bridge.run_id) == before_fees
     assert vssf.account.positions[identity.instrument_id] == before_position
-    assert vssf.metrics["order_commands"] == 1
+    assert vssf.metrics["order_commands"] == 2

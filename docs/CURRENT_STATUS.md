@@ -2,8 +2,8 @@
 
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
 
-- Tested code HEAD: `cd6b761f7a59e3fac98298c33e154c6ab779bded`
-- Generated UTC: 2026-12-18T11:46:14.857261+00:00
+- Tested code HEAD: `d1c530aa1c9bfe706d76d34178473663af4b7532`
+- Generated UTC: 2026-12-18T16:58:21.927959+00:00
 
 ## Strategy validation evidence
 
@@ -52,11 +52,11 @@
 - Independent review: DEFERRED_BY_USER
 - Account capital: None / new entries: 0
 - Operational risk values: max_order_qty=1; max_margin_utilization_ratio=0.50; capital_and_loss_amounts=null_fail_closed / operational config mutated: True
-- Clean-checkout pytest: 2229 passed / 13 failed / 5 skipped
-- Pytest HEAD: `cd6b761f7a59e3fac98298c33e154c6ab779bded`; environment: D: clean checkout at Project200 HEAD + SHA-verified working-tree overlay (109 files; code overlay 57); D: sole pytest write/temp/cache/evidence volume; serial 252 per-test-file stages; 300-second stage timeout; short basetemp names; C: read-only fixture source only.
+- Clean-checkout pytest: 2247 passed / 0 failed / 0 skipped
+- Pytest HEAD: `d1c530aa1c9bfe706d76d34178473663af4b7532`; environment: D: clean clone at Project200 HEAD + SHA-verified working-tree overlay; all pytest temp/basetemp/cache/evidence writes on D:; C: original working folder/caches unchanged and used only as read-only preserved-fixture source plus installed Python runtime; serial per-test-file subprocesses; 300-second timeout per stage.
 - Pytest stages: 252 serial file-level stages; timeout 300s/stage; timed out 0.
 - Fixtures: 103/103 copied; absent=0; SHA mismatch=0
-- Skip audit: [reports/validation/A23_STAGED_FULL_PYTEST_D_DRIVE_20261218_SKIP_AUDIT.md](../reports/validation/A23_STAGED_FULL_PYTEST_D_DRIVE_20261218_SKIP_AUDIT.md)
+- Skip audit: [None](NOT_PROVIDED)
 - Shared natural-signal runtime: PLUMBING_ONLY (0/8); market-day soak=BLOCKED_DATA_INSUFFICIENT
 - U7 analysis: [report](../reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md)
         "- A23 B81 parameter disposition: [report](../reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.md)",

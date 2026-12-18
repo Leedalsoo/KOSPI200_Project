@@ -313,7 +313,7 @@ parameters:
     unit: 계약
     minimum: 0
     maximum: 1000000
-    baseline_value: 50
+    baseline_value: 1
     classification: A
     source_label: USER_DELEGATED_QUANT_CONVENTION
     meaning: max_order_qty 설정값
@@ -321,18 +321,17 @@ parameters:
     - GLOBAL-MAX-ORDER-QTY
     targets: []
     hardcoded_locations:
-    - core/risk/risk_config.py:21 HARDCODED
+    - core/risk/risk_config.py:26 USER_PARAMETERS_RUNTIME_MAPPING
     blocked_targets: []
     revalidation_scope: 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest
     impact_up: 영향 미확인
     impact_down: 영향 미확인
     delegated_decisions:
     - DECIDE_NOW
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
+    runtime_configurable: true
+    t4_status: COMPLETED_A23_RUNTIME_MAPPING
+    t4_evidence: "RiskConfig.from_user_parameters loads max_order_qty; RiskEngine clamps explicit configs; virtual/live/OMS submit boundaries reject quantities above one. Evidence: tests/a23/test_order_quantity_limit.py."
+    blocked_reason: null
     sync_mode: blocked
   공통_실행.GLOBAL.max_margin_utilization_ratio__code:
     strategy: GLOBAL
@@ -341,7 +340,7 @@ parameters:
     unit: 비율
     minimum: 0
     maximum: 1
-    baseline_value: 0.85
+    baseline_value: 0.5
     classification: A
     source_label: USER_DELEGATED_QUANT_CONVENTION
     meaning: 증거금 사용 한도
@@ -349,18 +348,17 @@ parameters:
     - GLOBAL-MAX-MARGIN-UTILIZATION-RATIO-RISK-CONFIG-966
     targets: []
     hardcoded_locations:
-    - core/risk/risk_config.py:23 HARDCODED
+    - core/risk/risk_config.py:26 USER_PARAMETERS_RUNTIME_MAPPING
     blocked_targets: []
     revalidation_scope: 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest
     impact_up: 영향 미확인
     impact_down: 영향 미확인
     delegated_decisions:
     - DECIDE_NOW
-    runtime_configurable: false
-    t4_status: BLOCKED_BEHAVIOR_CHANGE
-    t4_evidence: No manifest CONFIGURABLE_PARAMETERS injection path verified for every linked source.
-    blocked_reason: 현재 코드에 대응 CONFIGURABLE_PARAMETERS/manifest 주입 경로가 확인되지 않음. 키·구조 추가 금지 조건에서 직접 주입 코드를 바꾸면 전략 출력 변경 가능성을
-      배제할 수 없어 코드 변경을 보류함. 현재값과 코드는 그대로 유지.
+    runtime_configurable: true
+    t4_status: COMPLETED_A23_RUNTIME_MAPPING
+    t4_evidence: "Both global margin aliases must equal 0.50; RiskConfig.from_user_parameters and RiskEngine enforce the selected cap. Evidence: tests/a23/test_order_quantity_limit.py."
+    blocked_reason: null
     sync_mode: blocked
   공통_실행.GLOBAL.per_trade_risk_ratio:
     strategy: GLOBAL
@@ -7022,5 +7020,5 @@ dependencies:
 t4_manifest_injection_count: 35
 t4_hardcoded_total_parameters: 131
 t4_hardcoded_complete_count: 48
-t4_hardcoded_blocked_count: 83
+t4_hardcoded_blocked_count: 81
 t4_hardcoded_location_count: 133

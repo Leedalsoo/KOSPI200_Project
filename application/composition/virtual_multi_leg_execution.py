@@ -30,6 +30,7 @@ from contracts.futures_identity_source_port import (
     require_futures_identity,
 )
 from contracts.kis_option_product_spec import KIS_KOSPI200_OPTION_CONTRACT_MULTIPLIER
+from contracts.order_quantity_limit import effective_max_order_qty
 from contracts.market_data_freshness import (
     FreshnessStatus,
     FreshnessVerdict,
@@ -97,9 +98,150 @@ class MultiLegExecutionResult:
     position_flat: bool = False
 
 
+class _QuantitySplittingBrokerAdapter:
+    """Keep one logical leg while submitting only one-contract broker orders."""
+
+    def __init__(self, broker: Any) -> None:
+        self._broker = broker
+        self._parents: dict[str, tuple[BrokerOrderCommand, tuple[str, ...]]] = {}
+
+    def register_parent(self, command: BrokerOrderCommand) -> None:
+        limit = effective_max_order_qty()
+        if not bool(getattr(command, "allow_quantity_split", False)) or command.quantity <= limit:
+            return
+        child_ids = tuple(
+            f"{command.client_order_id}::slice:{index:04d}"
+            for index in range(1, (command.quantity + limit - 1) // limit + 1)
+        )
+        existing = self._parents.get(command.client_order_id)
+        if existing is not None:
+            prior, prior_ids = existing
+            if prior != command or prior_ids != child_ids:
+                raise ValueError("LOGICAL_ORDER_SPLIT_PARENT_CONFLICT")
+            return
+        self._parents[command.client_order_id] = (command, child_ids)
+
+    def child_order_ids(self, client_order_id: str) -> tuple[str, ...]:
+        registered = self._parents.get(client_order_id)
+        return registered[1] if registered is not None else (client_order_id,)
+
+    def submit(self, command: BrokerOrderCommand) -> ExecutionReport:
+        self.register_parent(command)
+        registered = self._parents.get(command.client_order_id)
+        if registered is None:
+            return self._broker.submit(command)
+        parent, child_ids = registered
+        limit = effective_max_order_qty()
+        remaining = parent.quantity
+        for child_id in child_ids:
+            quantity = min(limit, remaining)
+            if self._broker.query(child_id) is None:
+                child = replace(
+                    parent,
+                    client_order_id=child_id,
+                    quantity=quantity,
+                    allow_quantity_split=False,
+                )
+                self._broker.submit(child)
+            remaining -= quantity
+        return self.query(command.client_order_id)
+
+    def query(self, client_order_id: str) -> ExecutionReport | None:
+        registered = self._parents.get(client_order_id)
+        if registered is None:
+            return self._broker.query(client_order_id)
+        parent, child_ids = registered
+        reports = [self._broker.query(child_id) for child_id in child_ids]
+        return self._aggregate(parent, reports)
+
+    def cancel(self, client_order_id: str, *, lifecycle_reason: str = "MANUAL") -> ExecutionReport:
+        registered = self._parents.get(client_order_id)
+        if registered is None:
+            return self._broker.cancel(client_order_id, lifecycle_reason=lifecycle_reason)
+        _parent, child_ids = registered
+        for child_id in child_ids:
+            report = self._broker.query(child_id)
+            if report is None:
+                continue
+            status = str(getattr(report, "status", "")).upper()
+            if status in {"NEW", "OPEN", "PENDING", "PARTIALLY_FILLED"} and int(report.remaining_quantity) > 0:
+                self._broker.cancel(child_id, lifecycle_reason=lifecycle_reason)
+        return self.query(client_order_id)
+
+    @staticmethod
+    def _aggregate(parent: BrokerOrderCommand, reports: list[ExecutionReport | None]) -> ExecutionReport:
+        available = [item for item in reports if item is not None]
+        filled = sum(int(item.filled_quantity or 0) for item in available)
+        remaining = max(0, int(parent.quantity) - filled)
+        statuses = {str(getattr(item, "status", "")).upper() for item in available}
+        missing = len(available) != len(reports)
+        if missing or statuses.intersection({"UNKNOWN", "RECONCILIATION_REQUIRED"}):
+            status = "UNKNOWN"
+        elif remaining == 0 and filled == parent.quantity:
+            status = "FILLED"
+        elif statuses.intersection({"NEW", "OPEN", "PENDING", "PARTIALLY_FILLED"}):
+            status = "PARTIALLY_FILLED" if filled else "NEW"
+        elif "CANCELLED" in statuses:
+            status = "CANCELLED"
+        elif "REJECTED" in statuses or "FAILED" in statuses:
+            status = "REJECTED"
+        elif filled:
+            status = "PARTIALLY_FILLED"
+        else:
+            status = "REJECTED"
+
+        fills = tuple(
+            fill
+            for item in available
+            for fill in tuple(getattr(item, "execution_fills", ()) or ())
+        )
+        if not fills:
+            fills = tuple(
+                ExecutionFill(
+                    execution_id=str(item.execution_id),
+                    filled_quantity=int(item.filled_quantity),
+                    execution_price=Decimal(str(item.execution_price)),
+                    execution_timestamp=item.execution_timestamp,
+                    fee=Decimal(str(item.fee or 0)),
+                )
+                for item in available
+                if int(item.filled_quantity or 0) > 0
+                and item.execution_id
+                and item.execution_price is not None
+                and item.execution_timestamp is not None
+            )
+        total_fill_qty = sum(item.filled_quantity for item in fills)
+        execution_price = (
+            sum((item.execution_price * item.filled_quantity for item in fills), Decimal("0")) / total_fill_qty
+            if total_fill_qty else None
+        )
+        timestamps = [item.execution_timestamp for item in fills]
+        submitted = [item.submitted_at for item in available if item.submitted_at is not None]
+        reasons = sorted({str(item.rejected_reason) for item in available if item.rejected_reason})
+        lifecycle = next((item.lifecycle_reason for item in reversed(available) if item.lifecycle_reason), None)
+        fees = [Decimal(str(item.fee or 0)) for item in available if item.fee is not None]
+        return ExecutionReport(
+            client_order_id=parent.client_order_id,
+            broker_order_id=f"VIRTUAL-BATCH-{sha256(parent.client_order_id.encode('utf-8')).hexdigest()[:16]}",
+            execution_id=fills[0].execution_id if len(fills) == 1 else None,
+            status=status,
+            filled_quantity=filled,
+            remaining_quantity=remaining,
+            execution_price=execution_price,
+            execution_timestamp=max(timestamps) if timestamps else None,
+            fee=sum(fees, Decimal("0")) if fees else None,
+            rejected_reason=";".join(reasons) if reasons else None,
+            group_id=parent.group_id,
+            leg_id=parent.leg_id,
+            submitted_at=min(submitted) if submitted else None,
+            lifecycle_reason=lifecycle,
+            execution_fills=fills,
+        )
+
+
 class _AckAdapter:
     def __init__(self, broker: Any, *, before_submit: Callable[[BrokerOrderCommand], None] | None = None) -> None:
-        self.broker = broker
+        self.broker = _QuantitySplittingBrokerAdapter(broker)
         self.before_submit = before_submit
         self.last_report = None
 
@@ -172,7 +314,7 @@ class VirtualMultiLegExecutionBridge:
         self.router = StandardOrderRouter(order_state_machine=self.fsm, broker_adapter=self.ack)
         vssf = bundle.execution._authoritative_execute.__self__.vssf_runtime
         self.risk_gate = RiskGate(
-            RiskEngine(risk_config or RiskConfig(), margin_engine=vssf.margin_engine),
+            RiskEngine(risk_config or RiskConfig.from_user_parameters(), margin_engine=vssf.margin_engine),
             risk_guard_status_source=risk_guard_status_source,
             validation_only_dynamic_risk_gate_adapter=validation_only_dynamic_risk_gate_adapter,
         )
@@ -350,7 +492,10 @@ class VirtualMultiLegExecutionBridge:
                         group_id=plan.group_id,
                         leg_id=leg.leg_id,
                         position_role=leg.position_role,
+                        allow_quantity_split=leg.quantity > effective_max_order_qty(),
                     )
+                if command.quantity > effective_max_order_qty() and not command.allow_quantity_split:
+                    command = replace(command, allow_quantity_split=True)
                 report = S9ValidationOnlyProjectionCodec.report(payload["report"])
                 self._group_plans[plan.group_id] = plan
                 self._group_strategy_by_id[plan.group_id] = plan.strategy_id
@@ -994,12 +1139,16 @@ class VirtualMultiLegExecutionBridge:
             digest = sha256("|".join(str(part) for part in key).encode("utf-8")).hexdigest()[:12]
             close_side = "SELL" if sides[key] == "BUY" else "BUY"
             leg_id = f"{leg_id_prefix}-{digest}" if leg_id_prefix else f"close-{digest}"
+            # Each close request advances one confirmed contract per instrument.
+            # Rebuild after terminal fill/reconciliation to close the next contract.
             legs.append(ExecutionLeg(
                 leg_id=leg_id, side=close_side, quantity=aggregated[key],
                 option_type=getattr(identity, "option_type", None),
                 strike=getattr(identity, "strike", None),
                 position_role=roles[key], instrument_identity=identity,
             ))
+        if not legs:
+            raise ValueError(f"PENDING_CLOSE_ORDER_RECONCILIATION_REQUIRED:{strategy_id}:{selected_group_id}")
         return MultiLegExecutionPlan(
             group_id=next(iter(group_ids)), strategy_id=strategy_id,
             purpose=purpose, legs=tuple(legs),
@@ -1667,6 +1816,7 @@ class VirtualMultiLegExecutionBridge:
             broker_command = BrokerOrderCommand(
                 client_order_id=client_order_id, instrument_id=identity.instrument_id,
                 side=leg.side, quantity=leg.quantity, order_type="LIMIT",
+                allow_quantity_split=leg.quantity > effective_max_order_qty(),
                 broker_symbol=identity.symbol, instrument_identity=identity,
                 asset_type="FUTURES" if is_futures else "OPTION", requested_price=requested_price,
                 strategy_id=plan.strategy_id, order_purpose=plan.purpose or "MULTI_LEG",
@@ -1711,7 +1861,10 @@ class VirtualMultiLegExecutionBridge:
         for leg, identity, client_order_id, broker_command, canonical, _bid, _ask in prepared:
             if client_order_id in reconciled_reports:
                 continue
-            adapted = CanonicalRiskCommandAdapter.from_command(canonical)
+            adapted = replace(
+                CanonicalRiskCommandAdapter.from_command(canonical),
+                allow_quantity_split=broker_command.allow_quantity_split,
+            )
             admitted, _token, _reason = self.risk_gate.admit_order(adapted, account_input, position_input)
             evaluation = self.risk_gate.last_evaluation_result
             if evaluation is None:
@@ -2389,6 +2542,9 @@ class VirtualMultiLegExecutionBridge:
         outbox_store = getattr(self, "validation_only_track6_outbox_store", None)
         if outbox_store is not None and group_plan.strategy_id == "track6_daily_tail_insurance":
             outbox_store.record_cancel_intent(broker_command, reason=reason)
+        register_parent = getattr(self.ack.broker, "register_parent", None)
+        if callable(register_parent):
+            register_parent(broker_command)
         cancel = getattr(self.ack.broker, "cancel", None)
         query = getattr(self.ack.broker, "query", None)
         if not callable(cancel) or not callable(query):
@@ -2434,6 +2590,9 @@ class VirtualMultiLegExecutionBridge:
         if not callable(query):
             return ()
         for client_order_id, (group_plan, leg, broker_command) in tuple(self.pending_legs.items()):
+            register_parent = getattr(self.ack.broker, "register_parent", None)
+            if callable(register_parent):
+                register_parent(broker_command)
             try:
                 latest = query(client_order_id)
             except Exception:

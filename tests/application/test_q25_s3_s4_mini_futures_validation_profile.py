@@ -130,21 +130,33 @@ def test_s4_synthetic_greek_stress_generates_and_closes_five_mini_futures_hedges
     assert len(hedge) == 1
     assert hedge[0].execution_proposal.asset_type == "FUTURES"
     assert hedge[0].execution_proposal.side == "SELL"
-    assert hedge[0].execution_proposal.proposed_quantity == 5
-    assert strategy.state.active_hedge_qty == -5
+    assert hedge[0].execution_proposal.proposed_quantity == 1
+    assert strategy.state.active_hedge_qty == -5  # full target, advanced one contract per confirmed fill
 
     assert strategy.evaluate_profit_trailing(
-        data, current_pnl=50000, premium_spent=data.premium_spent
+        data, current_pnl=50000, premium_spent=data.premium_spent,
+        actual_hedge_qty=-5, pending_hedge_qty=0,
     ) == ()
     close = strategy.evaluate_profit_trailing(
-        data, current_pnl=40000, premium_spent=data.premium_spent
+        data, current_pnl=40000, premium_spent=data.premium_spent,
+        actual_hedge_qty=-5, pending_hedge_qty=0,
     )
     assert len(close) == 1
     assert close[0].execution_proposal.side == "BUY"
-    assert close[0].execution_proposal.proposed_quantity == 5
+    assert close[0].execution_proposal.proposed_quantity == 1
     strategy.on_execution_result(
         "PROFIT_TAKEN_TRAILING_STOP",
-        SimpleNamespace(group_complete=True, position_flat=True),
+        SimpleNamespace(group_complete=True, position_flat=False, pending_legs=0),
+    )
+    next_close = strategy.evaluate_delta_hedge(
+        data, delta=data.current_delta, deadband=0, equity=data.current_equity,
+        max_hedge_qty=data.max_hedge_qty, actual_hedge_qty=-4, pending_hedge_qty=0,
+    )
+    assert len(next_close) == 1 and next_close[0].execution_proposal.proposed_quantity == 1
+    assert next_close[0].execution_proposal.side == "BUY"
+    strategy.on_execution_result(
+        "PROFIT_TAKEN_TRAILING_STOP",
+        SimpleNamespace(group_complete=True, position_flat=True, pending_legs=0),
     )
     assert strategy.state.active_hedge_qty == 0
     assert strategy.state.is_active is False

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Mapping
 
 from contracts.types import BrokerOrderCommand, BrokerOrderResponse
+from contracts.order_quantity_limit import enforce_order_quantity_limit
 from infrastructure.kis.auth import KISAuthError, KISAuthManager
 from environments.live.broker.kis_order_payload import KisDomesticFuturesOrderPayloadAdapter
 
@@ -39,6 +40,7 @@ class KISDomesticFuturesOrderTransport:
             return False
 
     def submit(self, command: BrokerOrderCommand) -> BrokerOrderResponse:
+        enforce_order_quantity_limit(command, boundary="KISDomesticFuturesOrderTransport.submit")
         payload = self.payload_adapter.to_payload(command)
         tr_id = self.payload_adapter.tr_id()
         base_url = (self.base_url or self.auth.base_url).rstrip("/")

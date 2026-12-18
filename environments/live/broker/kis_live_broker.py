@@ -4,6 +4,7 @@ from decimal import Decimal
 from contracts.trading_state import TradingHealthSnapshot
 from contracts.futures_identity_source_port import FuturesInstrumentIdentity
 from contracts.types import BrokerOrderCommand, BrokerOrderResponse
+from contracts.order_quantity_limit import enforce_order_quantity_limit
 from environments.live.contracts import LiveSafetyPolicy
 from environments.live.futures_broker_command_adapter import KisFuturesBrokerCommandAdapter
 from environments.live.idempotency import IdempotencyRegistry, OrderIdentity
@@ -25,6 +26,7 @@ class LiveBrokerAdapter:
         return self.connected
 
     def submit(self, command: BrokerOrderCommand, identity: OrderIdentity, account_age_seconds: float, *, health: TradingHealthSnapshot | None = None, daily_pnl: Decimal | None = None, current_position_quantity: int | None = None) -> BrokerOrderResponse:
+        enforce_order_quantity_limit(command, boundary="LiveBrokerAdapter.submit")
         if not self.connected:
             raise RuntimeError("live broker is disconnected")
         if command.asset_type != "FUTURES":

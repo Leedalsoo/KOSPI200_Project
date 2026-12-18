@@ -35,7 +35,7 @@ def test_registry_verdicts_and_parameter_revalidation_are_rendered() -> None:
     app = (ROOT / "interfaces/control_tower/web/app.js").read_text(encoding="utf-8")
     params = (ROOT / "interfaces/control_tower/web/user_parameters.js").read_text(encoding="utf-8")
     assert 'apiFetch("/api/validation/evidence")' in app
-    assert "renderValidationEvidence(data)" in app
+    assert "renderValidationEvidence(data, userParameters)" in app
     assert "connected_sensitivity_test_count" in app
     assert "RE-VERIFY_REQUIRED" in params
     assert "Tests to rerun" in params
@@ -69,7 +69,7 @@ def test_registry_document_and_evidence_paths_are_consistent() -> None:
     assert all((ROOT / path.split("::", 1)[0]).is_file() for path in connectivity["connected_sensitivity_tests"])
     assert "CONNECTED 25 / FILE_ONLY 195" in document
     assert "A21 R1 structure baseline: A 2 / B 81 / C 0" in document
-    assert "25 unique / 2 applied / 0 pending / 1 blocked / 2 unresolved mismatches" in document
+    assert "25 unique / 4 applied / 0 pending / 0 blocked / 1 unresolved mismatches" in document
 
 
 

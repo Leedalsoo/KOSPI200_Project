@@ -674,21 +674,19 @@ class _PartialCallThenDelegateBroker:
         if str(getattr(command, "leg_id", "")) == "call" and str(getattr(command, "side", "")).upper() == "BUY":
             self.call_buy_submissions += 1
             if self.call_buy_submissions == 1:
-                self.initial_command = replace(command, quantity=2)
+                self.initial_command = command
                 report = ExecutionReport(
                     client_order_id=command.client_order_id,
-                    broker_order_id="S9-CALL-PARTIAL-ORDER",
-                    execution_id=self.initial_fill.execution_id,
-                    status="PARTIALLY_FILLED",
-                    filled_quantity=1,
+                    broker_order_id="S9-CALL-PENDING-ORDER",
+                    execution_id=None,
+                    status="NEW",
+                    filled_quantity=0,
                     remaining_quantity=1,
-                    execution_price=self.initial_fill.execution_price,
-                    execution_timestamp=self.initial_fill.execution_timestamp,
-                    fee=self.initial_fill.fee,
+                    execution_price=None,
+                    execution_timestamp=None,
                     submitted_at=datetime(2026, 11, 6, 15, 0, tzinfo=timezone(timedelta(hours=9))),
                     group_id=command.group_id,
                     leg_id=command.leg_id,
-                    execution_fills=(self.initial_fill,),
                 )
                 self.pending[command.client_order_id] = report
                 return report
@@ -927,7 +925,7 @@ def test_s9_partial_fill_cancel_retry_late_fill_fails_closed_across_strategy_res
     bridges = []
     brokers = []
     risk_profile = json.loads(RISK.read_text(encoding="utf-8"))
-    risk_profile["limits"]["max_quantity_per_leg"] = 2
+    risk_profile["limits"]["max_quantity_per_leg"] = 1
     risk_profile_path = (
         ROOT / "config/validation_only" /
         f"s9_partial_fill_risk_profile_{tmp_path.name}.json"
@@ -951,10 +949,8 @@ def test_s9_partial_fill_cancel_retry_late_fill_fails_closed_across_strategy_res
             not getattr(self, "_s9_test_initial_quantity_adjusted", False)
             and any(leg.leg_id == "call" for leg in plan.legs)
         ):
-            plan = replace(
-                plan,
-                legs=tuple(replace(leg, quantity=2) for leg in plan.legs),
-            )
+            if any(int(leg.quantity) > 1 for leg in plan.legs):
+                raise AssertionError("S9_TEST_ORDER_EXCEEDS_ONE_CONTRACT")
             self._s9_test_initial_quantity_adjusted = True
         return original_execute(self, plan, *args, **kwargs)
 
@@ -984,11 +980,11 @@ def test_s9_partial_fill_cancel_retry_late_fill_fails_closed_across_strategy_res
     adapter = runner.s9_validation_runtime_adapter
     assert broker.call_buy_submissions == 1
     assert broker.initial_command is not None
-    assert broker.initial_command.quantity == 2
+    assert broker.initial_command.quantity == 1
     group_id = next(iter(bridge.position_groups.all()))
     initial_order_id = broker.initial_command.client_order_id
     pending_plan, pending_leg, pending_command = bridge.pending_legs[initial_order_id]
-    group_plan = replace(pending_plan, legs=tuple(replace(leg, quantity=2) for leg in pending_plan.legs))
+    group_plan = replace(pending_plan, legs=tuple(replace(leg, quantity=1) for leg in pending_plan.legs))
     call_leg = next(leg for leg in group_plan.legs if leg.leg_id == "call")
     bridge._group_plans[group_id] = group_plan
     bridge.pending_legs[initial_order_id] = (group_plan, pending_leg, broker.initial_command)
@@ -1024,8 +1020,8 @@ def test_s9_partial_fill_cancel_retry_late_fill_fails_closed_across_strategy_res
     reservations_before = dict(adapter._reserved)
     call_lots_before = tuple(lot for lot in lots_before if lot.leg_id == "call")
     call_fees_before = tuple(row for row in fees_before if row.leg_id == "call")
-    assert sum(lot.opened_quantity for lot in call_lots_before) == 2
-    assert sum(row.executed_quantity for row in call_fees_before) == 2
+    assert sum(lot.opened_quantity for lot in call_lots_before) == 1
+    assert sum(row.executed_quantity for row in call_fees_before) == 1
     assert {lot.execution_id for lot in call_lots_before} == {row.execution_id for row in call_fees_before}
 
     late_fill = ExecutionFill(

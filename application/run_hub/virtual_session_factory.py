@@ -257,7 +257,7 @@ def create_virtual_run_session(
         if scenario_engine is not None:
             scenario_engine.set_scenario(context.scenario)
     vssf = bundle.execution._authoritative_execute.__self__.vssf_runtime
-    risk_engine = RiskEngine(config=RiskConfig(), margin_engine=vssf.margin_engine)
+    risk_engine = RiskEngine(config=RiskConfig.from_user_parameters(), margin_engine=vssf.margin_engine)
     stop_state_root = Path(
         os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")
     ) / "KOSPI200_Project" / "validation_only_runtime_stop_switch"

@@ -5,6 +5,7 @@ from typing import Any
 
 from contracts.order_ack import to_order_ack_event
 from contracts.types import BrokerOrderCommand, BrokerOrderResponse
+from contracts.order_quantity_limit import OrderQuantityLimitError, enforce_order_quantity_limit
 from contracts.market_data_freshness import FreshnessVerdict, admits_freshness_verdict_for_identity
 from core.oms.oms_fsm import OrderStateMachine
 
@@ -30,6 +31,11 @@ class StandardOrderRouter:
                 raise OrderRouterError("RECONCILIATION_STATUS_UNAVAILABLE") from exc
             if unresolved:
                 raise OrderRouterError("UNRESOLVED_EXECUTION_RECONCILIATION")
+        if not bool(getattr(command, "allow_quantity_split", False)):
+            try:
+                enforce_order_quantity_limit(command, boundary="StandardOrderRouter.register_and_route")
+            except OrderQuantityLimitError as exc:
+                raise OrderRouterError(str(exc)) from exc
         freshness_verdict = kwargs.pop("freshness_verdict", None)
         if not isinstance(freshness_verdict, FreshnessVerdict) or freshness_verdict.status.value != "FRESH":
             raise OrderRouterError("MARKET_DATA_FRESHNESS_VERDICT_REQUIRED")

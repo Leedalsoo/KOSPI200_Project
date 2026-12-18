@@ -2,7 +2,7 @@
 # Project200 Current Status
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
-- Clean-checkout pytest: 2229 passed / 13 failed / 5 skipped.
+- Clean-checkout pytest: 2247 passed / 0 failed / 0 skipped.
 - Pytest stages: 252 serial file-level stages; timeout 300s/stage; timed out 0.
 - Fixtures: 103/103 copied; absent 0; SHA mismatch 0.
 - Applied runtime limits: max_order_qty=1; global margin=0.5; account capital/loss amounts null/fail-closed; new entries: 0; operational config mutated: True.
@@ -11,7 +11,7 @@
 - FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
 - Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Tested code HEAD: cd6b761f7a59e3fac98298c33e154c6ab779bded; docs/evidence-only synchronization is recorded in the latest A23 Notion entry.
+- Tested code HEAD: d1c530aa1c9bfe706d76d34178473663af4b7532; docs/evidence-only synchronization is recorded in the latest A23 Notion entry.
 <!-- PROJECT200_STATUS:END -->
 
 # A23 CURRENT GOVERNING RULES — 2026-12-16
@@ -3994,7 +3994,7 @@ See `reports/synth/A14_REMAINING_BLOCKERS_RESOLUTION_20261207.md`.
 - A16 isolation recheck (A17 work 0): clean baseline 2,055 passed / 50 failed / 29 skipped; A16-applied 2,061 passed / 50 failed / 29 skipped; identical 50 failures, new failures 0, new skips 0. The same missing derived-scenario manifests and S2 hash mismatch reproduce before and after A16. A16 may be committed/pushed under A17 §2; overall readiness remains NOT_READY_FOR_LIVE.
 
 A18: 수치 조율은 config/USER_PARAMETERS.yaml만 수정하고 validate 및 sync 검증을 거친다.
-# A23 D-DRIVE STAGED FULL PYTEST — LATEST RESULT (2026-12-18)
+# A23 D-DRIVE STAGED FULL PYTEST ? HISTORICAL RESULT (2026-12-18; SUPERSEDED 2026-12-19)
 
 - This section supersedes the earlier A23 full pytest result of 2,227 passed / 15 failed / 5 skipped. The latest authoritative rerun used the corrected short Windows basetemp paths.
 - Clean checkout base HEAD: `cd6b761f7a59e3fac98298c33e154c6ab779bded`; SHA-verified overlay: 109 files (57 code files), overlay SHA-256 `e723b8cdd0c1bf3d160c668ddbe5adeb74ce9f0cf6a3f91b077b901ac757df75`; code overlay SHA-256 `7d5617136491f3bf7fe265d4242061d6acbed3dc05fa4e5c580ce8ec3c4fe00f`.
@@ -4005,5 +4005,18 @@ A18: 수치 조율은 config/USER_PARAMETERS.yaml만 수정하고 validate 및 s
 - Evidence bundle: `reports/evidence/A23/staged_full_pytest_final_20261218.zip` (unpacked D: working copy retained).; report: `reports/validation/A23_STAGED_FULL_PYTEST_D_DRIVE_20261218.md`; JUnit SHA-256 `308595666f99bc39e9ef85139a682056209564cee46e9949e0c63c4fdf84d87e`.
 - Runner: `scripts/run_staged_clean_full_pytest.py`; it performs D:-only disk preflight, per-file serial stages, short basetemp paths, per-stage timeout and per-stage JUnit/log capture. `scripts/run_clean_full_pytest.py` disk preflight is also D:-only. Focused disk-preflight tests: 2 passed; runner py_compile and `git diff --check` passed.
 - Post-run runner hardening (separate from the recorded 109-file test overlay): `scripts/run_clean_full_pytest.py` now forces clone, TEMP/TMP, basetemp, output and evidence to D:, rejects non-D output/temp paths, and checks only D: >=5GiB. `py_compile` passed and `tests/scripts/test_a23_disk_preflight.py` passed 2/2. This tooling hardening was focused-tested after the recorded full-suite run; it does not change the recorded runtime test result.
-- Verdict remains `A23_BLOCKED_SINGLE_LOT_REGRESSION_FAILURES` / `SYNTHETIC` / `NOT_READY_FOR_LIVE`. The 1-contract per individual order limit remains unchanged; logical multi-contract intent must be split without truncating aggregate position or close quantity. Do not commit/push strategy implementation while full pytest is failing. Documentation/evidence and test-runner tooling may be synchronized separately.
+- Historical verdict at the time of this 2026-12-18 run: A23_BLOCKED_SINGLE_LOT_REGRESSION_FAILURES. This failure-based commit restriction was superseded by the 2026-12-19 final rerun (2,247 passed / 0 failed / 0 skipped). The 1-contract per individual order limit remains unchanged; logical multi-contract intent must be split without truncating aggregate position or close quantity. Live readiness remains NOT_READY_FOR_LIVE.
 - Safety remains unchanged: no KIS/KRX API, auth/token/.env, REAL_VTS, live account/order, scheduler, or new data collection. Account capital and loss/day/week amounts remain null/fail-closed; independent review has not been performed.
+
+
+## A23 final regression ? 2026-12-19
+
+The latest D-drive clean-checkout regression supersedes the previous 2026-12-18 failure totals: **2,247 passed, 0 failed, 0 errors, 0 skipped**. All 252 per-file stages completed serially, with a 300-second timeout per stage and no timeout or node-id mismatch.
+
+- Tested HEAD: d1c530aa1c9bfe706d76d34178473663af4b7532
+- Overlay: 118 files / 64 code files; SHA-256 3dbac1064270c297afff10516291e140e9ef7a07c527cbced19baa18c42e9c3b; code overlay SHA-256 c9e423a85a0eacd1ec557d74cfec977e020bceeeee6ab4230d5ee2e48d951445.
+- Report: reports/validation/A23_STAGED_FULL_PYTEST_D_DRIVE_20261219.md
+- Evidence bundle: reports/evidence/A23/staged_full_pytest_final_20261219.zip
+- Pytest temp/cache/log/evidence writes used D: (D:\A23\Temp, D:\A23\evidence); the original C: working folder and caches were not modified.
+- Order invariant: max one contract per broker child order; retain logical parent/aggregate quantity and split rather than truncate. Global margin cap remains 0.50.
+- Overall readiness remains NOT_READY_FOR_LIVE; synthetic regression is not proof of live tradability, fills, profitability or account risk capacity.

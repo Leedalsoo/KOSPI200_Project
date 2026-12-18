@@ -1,4 +1,4 @@
-import hashlib
+﻿import hashlib
 import json
 import sqlite3
 import subprocess
@@ -193,7 +193,7 @@ def _restore_aggregate(envelope, *, x2_latched=False, expected_config=None):
 
 def _multi_expiry_strategy():
     strategy = Track7VolatilitySkewWeeklyInsurance(
-        insurance_qty=2, runtime_config_verified=True, risk_limits_available=True
+        insurance_qty=1, runtime_config_verified=True, risk_limits_available=True
     )
     first = Track7State(
         expiry="20261126", insurance_active=True, put_open=True,
@@ -225,7 +225,7 @@ def test_track7_aggregate_snapshot_round_trips_multiple_expiries_groups_and_lega
     assert restored._group_expiry == source._group_expiry
     assert restored._legacy_exit_pending is True
     assert restored._exit_pending_expiries == source._exit_pending_expiries
-    assert restored.insurance_qty == 2
+    assert restored.insurance_qty == 1
     assert gate == {"state_restored": True, "side_effect_actions_allowed": True}
 
 
@@ -996,7 +996,7 @@ def test_track7_strategyhub_initializes_before_test_only_aggregate_restore():
     expected_groups = snapshot_source._group_expiry.copy()
 
     target = Track7VolatilitySkewWeeklyInsurance(
-        insurance_qty=2, runtime_config_verified=True, risk_limits_available=True
+        insurance_qty=1, runtime_config_verified=True, risk_limits_available=True
     )
     registry = StrategyRegistry()
     registry.register(target)
@@ -1231,7 +1231,7 @@ def test_track7_test_only_new_process_restore_callback_and_first_hub_run_preserv
             reports=(SimpleNamespace(
                 leg_id="call",
                 status="FILLED",
-                filled_quantity=2,
+                filled_quantity=1,
                 remaining_quantity=0,
                 execution_id="SYNTHETIC-RESTART-CALL-EXEC-001",
                 execution_timestamp=datetime.fromisoformat("2026-11-20T09:12:00+09:00"),

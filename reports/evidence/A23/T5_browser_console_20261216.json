@@ -1,0 +1,35 @@
+{
+  "captured_at_utc": "2026-12-16T00:47:48.093556+00:00",
+  "url": "http://127.0.0.1:8080/",
+  "http_status": 200,
+  "title": "Project200 Control Tower ??6媛??섍꼍 ?듯빀 ??쒕낫??",
+  "applied_limits_panel_text": "GLOBAL RISK LIMITS\nAPPLIED\nRead-only display from USER_PARAMETERS read model. No controls or write path.\nmax_order_qty\n1 per order\neditable=false; source=USER_DELEGATED_QUANT_CONVENTION\nmax_margin_utilization_ratio\n0.50\nriskcfg=0.5; code=0.5; aliases=MATCH\nS8 strategy-local threshold (not global cap)\n0.85\nThe global RiskEngine cap remains authoritative at 0.50.",
+  "decision_summary_text": "CONNECTED 25 / FILE_ONLY 195 / LOCAL_ONLY 9 sync groups | Cards 25: 4 applied / 0 pending / 0 blocked / 1 unresolved mismatch",
+  "console_messages": [],
+  "page_errors": [],
+  "request_failures": [],
+  "screenshot_path": "D:\\A23\\repo\\reports\\evidence\\A23\\T5_applied_limits_20261216.png",
+  "screenshot_sha256": "f4d1370b0e58cf39206233e56b9c84fa9e020c659216f049459d94787adab0b1",
+  "api_read_checks": {
+    "GET /api/user-parameters": {
+      "http_status": 200,
+      "order_qty": 1,
+      "margin_ratio": 0.5,
+      "write_performed": false
+    },
+    "GET /api/validation/evidence": {
+      "http_status": 200,
+      "write_performed": false
+    }
+  },
+  "actions_performed": [
+    "GET page",
+    "GET user parameters",
+    "GET validation evidence",
+    "open validation evidence tab",
+    "capture screenshot"
+  ],
+  "order_submission_performed": false,
+  "configuration_write_performed": false,
+  "safety_control_action_performed": false
+}

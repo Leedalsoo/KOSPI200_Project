@@ -32,6 +32,7 @@ class CanonicalRiskCommandAdapter:
     expiry: str = ""
     contract_multiplier: float | None = None
     identity_source: str = ""
+    allow_quantity_split: bool = False
 
     @classmethod
     def from_command(cls, command: CanonicalOrderCommand) -> "CanonicalRiskCommandAdapter":
@@ -48,6 +49,7 @@ class CanonicalRiskCommandAdapter:
             symbol=command.symbol,
             expiry=command.expiry,
             contract_multiplier=command.contract_multiplier, identity_source=command.identity_source,
+            allow_quantity_split=bool(getattr(command, "allow_quantity_split", False)),
         )
 
     def get_instrument_key(self) -> str:
