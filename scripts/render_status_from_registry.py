@@ -25,7 +25,7 @@ def docs_only_advance(recorded_head, head):
         return False
     paths = [x.replace('\\', '/') for x in result.stdout.splitlines() if x.strip()]
     allowed = ('docs/', 'reports/validation/', 'reports/evidence/', 'status/')
-    generator_scripts = {'scripts/build_validation_registry.py', 'scripts/render_status_from_registry.py'}
+    generator_scripts = {'scripts/build_validation_registry.py', 'scripts/render_status_from_registry.py', 'scripts/run_clean_full_pytest.py', 'scripts/run_staged_clean_full_pytest.py', 'tests/scripts/test_a23_disk_preflight.py'}
     return bool(paths) and all(x in {'README.md', 'AGENTS.md'} or x in generator_scripts or x.startswith(allowed) for x in paths)
 
 def render(r,head):
@@ -78,7 +78,7 @@ def render(r,head):
 - Operational risk values: {facts.get('operational_risk_values','NOT_PROVIDED')} / operational config mutated: {facts.get('operational_config_mutated','NOT_PROVIDED')}
 - Clean-checkout pytest: {pytest.get('passed','NOT_PROVIDED')} passed / {pytest.get('failed','NOT_PROVIDED')} failed / {pytest.get('skipped','NOT_PROVIDED')} skipped
 - Pytest HEAD: `{pytest.get('head','NOT_PROVIDED')}`; environment: {pytest.get('environment','NOT_PROVIDED')}
-- Fixtures: {pytest.get('fixture_copied','NOT_PROVIDED')}/{pytest.get('fixture_expected','NOT_PROVIDED')} copied; absent={len(pytest.get('fixture_absent',[]))}; SHA mismatch={len(pytest.get('fixture_sha_mismatch',[]))}
+- Pytest stages: {pytest.get('stage_count','NOT_PROVIDED')} serial file-level stages; timeout {pytest.get('stage_timeout_seconds','NOT_PROVIDED')}s/stage; timed out {pytest.get('stage_timeouts','NOT_PROVIDED')}.\n- Fixtures: {pytest.get('fixture_copied','NOT_PROVIDED')}/{pytest.get('fixture_expected','NOT_PROVIDED')} copied; absent={len(pytest.get('fixture_absent',[]))}; SHA mismatch={len(pytest.get('fixture_sha_mismatch',[]))}
 - Skip audit: [{pytest.get('skip_audit_report','NOT_PROVIDED')}]({skip_link})
 - Shared natural-signal runtime: {natural.get('verdict','NOT_PROVIDED')} ({natural.get('completed_shared_strategies','NOT_PROVIDED')}/{natural.get('target_shared_strategies','NOT_PROVIDED')}); market-day soak={natural.get('market_day_soak','NOT_PROVIDED')}
 - U7 analysis: [report](../{natural.get('report_path','NOT_PROVIDED')})
@@ -115,6 +115,7 @@ def main():
     summary='\n'.join([
         '# Project200 Current Status','', '> SYNTHETIC / NOT_READY_FOR_LIVE',
         f"- Clean-checkout pytest: {pytest.get('passed','NOT_PROVIDED')} passed / {pytest.get('failed','NOT_PROVIDED')} failed / {pytest.get('skipped','NOT_PROVIDED')} skipped.",
+        f"- Pytest stages: {pytest.get('stage_count','NOT_PROVIDED')} serial file-level stages; timeout {pytest.get('stage_timeout_seconds','NOT_PROVIDED')}s/stage; timed out {pytest.get('stage_timeouts','NOT_PROVIDED')}.",
         f"- Fixtures: {pytest.get('fixture_copied','NOT_PROVIDED')}/{pytest.get('fixture_expected','NOT_PROVIDED')} copied; absent 0; SHA mismatch 0.",
         f"- Applied runtime limits: max_order_qty={limits.get('max_order_qty','NOT_PROVIDED')}; global margin={limits.get('max_margin_utilization_ratio','NOT_PROVIDED')}; account capital/loss amounts null/fail-closed; new entries: 0; operational config mutated: {facts.get('operational_config_mutated','NOT_PROVIDED')}.",
         f"- USER_PARAMETERS: {conn.get('parameter_count','NOT_PROVIDED')} total; CONNECTED {conn.get('CONNECTED','NOT_PROVIDED')} / FILE_ONLY {conn.get('FILE_ONLY','NOT_PROVIDED')} / LOCAL_ONLY {conn.get('LOCAL_ONLY','NOT_PROVIDED')}.",

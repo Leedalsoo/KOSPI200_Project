@@ -2,8 +2,8 @@
 
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
 
-- Tested code HEAD: `5704c38c57489347ae0bf17821a5f7715bf4cd46`
-- Generated UTC: 2026-12-18T06:58:08.645723+00:00
+- Tested code HEAD: `cd6b761f7a59e3fac98298c33e154c6ab779bded`
+- Generated UTC: 2026-12-18T11:45:32.691012+00:00
 
 ## Strategy validation evidence
 
@@ -52,10 +52,11 @@
 - Independent review: DEFERRED_BY_USER
 - Account capital: None / new entries: 0
 - Operational risk values: max_order_qty=1; max_margin_utilization_ratio=0.50; capital_and_loss_amounts=null_fail_closed / operational config mutated: True
-- Clean-checkout pytest: 2227 passed / 15 failed / 5 skipped
-- Pytest HEAD: `5704c38c57489347ae0bf17821a5f7715bf4cd46`; environment: fresh local clone at recorded Project200 HEAD + SHA-verified A23 single-lot working-tree overlay (122 files; code overlay 56) + SHA-verified preserved fixture copies; D: sole write/temp/cache/evidence volume; C: free-space gate disabled.
+- Clean-checkout pytest: 2229 passed / 13 failed / 5 skipped
+- Pytest HEAD: `cd6b761f7a59e3fac98298c33e154c6ab779bded`; environment: D: clean checkout at Project200 HEAD + SHA-verified working-tree overlay (109 files; code overlay 57); D: sole pytest write/temp/cache/evidence volume; serial 252 per-test-file stages; 300-second stage timeout; short basetemp names; C: read-only fixture source only.
+- Pytest stages: 252 serial file-level stages; timeout 300s/stage; timed out 0.
 - Fixtures: 103/103 copied; absent=0; SHA mismatch=0
-- Skip audit: [reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md](../reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md)
+- Skip audit: [reports/validation/A23_STAGED_FULL_PYTEST_D_DRIVE_20261218_SKIP_AUDIT.md](../reports/validation/A23_STAGED_FULL_PYTEST_D_DRIVE_20261218_SKIP_AUDIT.md)
 - Shared natural-signal runtime: PLUMBING_ONLY (0/8); market-day soak=BLOCKED_DATA_INSUFFICIENT
 - U7 analysis: [report](../reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md)
         "- A23 B81 parameter disposition: [report](../reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.md)",

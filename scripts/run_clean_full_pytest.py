@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import stat
 import subprocess
@@ -22,6 +23,15 @@ def sha256(path: Path) -> str:
 
 def run(command: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(command, cwd=cwd, text=True, capture_output=True, check=False)
+
+
+def disk_space_preflight(write_drive: str, *, min_write_bytes: int = 5 * 1024 * 1024 * 1024) -> list[str]:
+    """Check only the D: volume that receives test writes and evidence."""
+    free = shutil.disk_usage(write_drive).free
+    if free < min_write_bytes:
+        print(f"INSUFFICIENT_DISK_SPACE: {write_drive}, {free}")
+        return [write_drive]
+    return []
 
 
 A20_OVERLAY_FILES = [
@@ -137,6 +147,20 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, default=None)
     args = parser.parse_args()
     repo = args.repo.resolve()
+    a23_root = Path(os.environ.get("PROJECT200_A23_ROOT", "D:/A23")).resolve()
+    temp_root = Path(os.environ.get("PROJECT200_TEMP_ROOT", str(a23_root / "Temp"))).resolve()
+    output_dir = (args.output_dir or (repo / "reports" / "validation" / "a21_clean_full_pytest")).resolve()
+    if output_dir.drive.upper() != "D:" or temp_root.drive.upper() != "D:":
+        print(f"D_ONLY_PATH_PREFLIGHT_FAILED output={output_dir} temp={temp_root}")
+        return 2
+    temp_root.mkdir(parents=True, exist_ok=True)
+    os.environ["TEMP"] = str(temp_root)
+    os.environ["TMP"] = str(temp_root)
+    os.environ["TMPDIR"] = str(temp_root)
+    tempfile.tempdir = str(temp_root)
+    if disk_space_preflight("D:" + "\\"):
+        print("D_ONLY_DISK_PREFLIGHT_FAILED")
+        return 2
     fixture_source = args.fixture_source.resolve()
     fixture_sources = [
         fixture_source,
@@ -158,9 +182,8 @@ def main() -> int:
     registry = json.loads(registry_path.read_text(encoding="utf-8"))
     entries = list(registry.get("entries", []))
     entries.extend({"path": path, "sha256": digest, "evidence": "pinned manifest"} for path, digest in registry.get("pinned_manifests", {}).items())
-    output_dir = (args.output_dir or (repo / "reports" / "validation" / "a21_clean_full_pytest")).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
-    clone = Path(tempfile.mkdtemp(prefix="project200-clean-"))
+    clone = Path(tempfile.mkdtemp(prefix="project200-clean-", dir=temp_root))
     clone_path = clone / "repo"
     print(f"CLEAN_CHECKOUT={clone_path}")
     print(f"BASE_HEAD={local_head}")

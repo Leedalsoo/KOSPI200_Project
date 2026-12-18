@@ -2,7 +2,8 @@
 # Project200 Current Status
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
-- Clean-checkout pytest: 2227 passed / 15 failed / 5 skipped.
+- Clean-checkout pytest: 2229 passed / 13 failed / 5 skipped.
+- Pytest stages: 252 serial file-level stages; timeout 300s/stage; timed out 0.
 - Fixtures: 103/103 copied; absent 0; SHA mismatch 0.
 - Applied runtime limits: max_order_qty=1; global margin=0.5; account capital/loss amounts null/fail-closed; new entries: 0; operational config mutated: True.
 - USER_PARAMETERS: 220 total; CONNECTED 25 / FILE_ONLY 195 / LOCAL_ONLY 0.
@@ -10,7 +11,7 @@
 - FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
 - Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Tested code HEAD: 5704c38c57489347ae0bf17821a5f7715bf4cd46; docs/evidence-only synchronization is recorded in the latest A23 Notion entry.
+- Tested code HEAD: cd6b761f7a59e3fac98298c33e154c6ab779bded; docs/evidence-only synchronization is recorded in the latest A23 Notion entry.
 <!-- PROJECT200_STATUS:END -->
 
 # A23 CURRENT GOVERNING RULES — 2026-12-16
@@ -36,6 +37,20 @@
 - Next implementation target: separate logical leg quantity from per-order quantity; create one-lot order slices for every entry/hedge/close path; preserve remaining quantity across partial fills and pending closes; align S8 validation-only fill profile/hash; reconcile Track5 manifest, USER_PARAMETERS and parameter register without inventing a value. Re-run focused suites, then clean-checkout full pytest.
 - Current verdict: `A23_BLOCKED_SINGLE_LOT_REGRESSION_FAILURES` / `SYNTHETIC` / `NOT_READY_FOR_LIVE`. No code commit/push is authorized until the full regression passes; this does not block a separate documentation/evidence-only synchronization. No KIS/KRX API, credentials, token, `.env`, REAL_VTS, live account/order, scheduler, or new data collection was used.
 - Account capital and loss/day/week risk values remain null/fail-closed. The one-lot limit and margin cap are validation controls, not evidence of sufficient account capital or profitability. Synthetic/virtual results are plumbing validation only; independent review has not been performed.
+
+# A23 D-DRIVE STAGED FULL PYTEST — LATEST RESULT (2026-12-18)
+
+- This section supersedes the earlier A23 full pytest result of 2,227 passed / 15 failed / 5 skipped. The latest authoritative rerun used the corrected short Windows basetemp paths.
+- Clean checkout base HEAD: `cd6b761f7a59e3fac98298c33e154c6ab779bded`; SHA-verified overlay: 109 files (57 code files), overlay SHA-256 `e723b8cdd0c1bf3d160c668ddbe5adeb74ce9f0cf6a3f91b077b901ac757df75`; code overlay SHA-256 `7d5617136491f3bf7fe265d4242061d6acbed3dc05fa4e5c580ce8ec3c4fe00f`.
+- Full pytest: **2,229 passed / 13 failed / 5 skipped / 2,247 total**; exit 1. It ran serially in 252 per-test-file stages, 300-second timeout per stage, with 0 timeouts and no node-id count mismatch. All 252 stages completed.
+- Storage: pytest temp/basetemp, caches, JUnit, logs, result and evidence were written under `D:\A23`. The original C: working folder and caches were not modified; C: was used only as a read-only preserved-fixture source and for the installed Python runtime. D: free space after run: approximately 1,272.79 GiB.
+- Preserved fixtures: 103/103 copied; absent 0; SHA mismatch 0. External sibling fixtures: 7/7 hash-verified. The short `D:\A23\Temp\pNNN-*` basetemp path removed Windows path-length failures observed in the preliminary run; U19 and S2 source-provider tests passed on the final run.
+- Remaining 13 failures: FRESH31 Bridge 2; shared Runtime/margin admission 3; R4 Multi-Leg lifecycle 3; S5 close-plan remaining lots 2; USER_PARAMETERS initial-sync manifest/register 1; S6 insurance quantity sensitivity 1; S4 pending-close reconciliation 1. Five skips remain because the original read-only KIS source fixture/inventory is not mounted; no substitute data was introduced.
+- Evidence bundle: `reports/evidence/A23/staged_full_pytest_final_20261218.zip` (unpacked D: working copy retained).; report: `reports/validation/A23_STAGED_FULL_PYTEST_D_DRIVE_20261218.md`; JUnit SHA-256 `308595666f99bc39e9ef85139a682056209564cee46e9949e0c63c4fdf84d87e`.
+- Runner: `scripts/run_staged_clean_full_pytest.py`; it performs D:-only disk preflight, per-file serial stages, short basetemp paths, per-stage timeout and per-stage JUnit/log capture. `scripts/run_clean_full_pytest.py` disk preflight is also D:-only. Focused disk-preflight tests: 2 passed; runner py_compile and `git diff --check` passed.
+- Post-run runner hardening (separate from the recorded 109-file test overlay): `scripts/run_clean_full_pytest.py` now forces clone, TEMP/TMP, basetemp, output and evidence to D:, rejects non-D output/temp paths, and checks only D: >=5GiB. `py_compile` passed and `tests/scripts/test_a23_disk_preflight.py` passed 2/2. This tooling hardening was focused-tested after the recorded full-suite run; it does not change the recorded runtime test result.
+- Verdict remains `A23_BLOCKED_SINGLE_LOT_REGRESSION_FAILURES` / `SYNTHETIC` / `NOT_READY_FOR_LIVE`. The 1-contract per individual order limit remains unchanged; logical multi-contract intent must be split without truncating aggregate position or close quantity. Do not commit/push strategy implementation while full pytest is failing. Documentation/evidence and test-runner tooling may be synchronized separately.
+- Safety remains unchanged: no KIS/KRX API, auth/token/.env, REAL_VTS, live account/order, scheduler, or new data collection. Account capital and loss/day/week amounts remain null/fail-closed; independent review has not been performed.
 
 # A22 HISTORICAL GOVERNING RULES (SUPERSEDED BY A23) ? 2026-12-14
 
