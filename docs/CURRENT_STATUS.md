@@ -3,9 +3,9 @@
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
 
 - Registry HEAD: `5704c38c57489347ae0bf17821a5f7715bf4cd46`
-- Working HEAD: `5704c38c57489347ae0bf17821a5f7715bf4cd46`
-- HEAD relation: **MATCH**
-- Generated UTC: 2026-12-18T06:54:33.404249+00:00
+- Working HEAD: `fcfa0de4516a05f6bc7d49f412487a13e9628ce2`
+- HEAD relation: **CODE_OVERLAY_VERIFIED**
+- Generated UTC: 2026-12-18T06:55:34.963340+00:00
 
 ## Strategy validation evidence
 

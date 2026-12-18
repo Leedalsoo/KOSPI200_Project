@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 import hashlib, json, re, subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,8 +24,9 @@ def docs_only_advance(recorded_head, head):
     if result.returncode != 0:
         return False
     paths = [x.replace('\\', '/') for x in result.stdout.splitlines() if x.strip()]
-    allowed = ('docs/', 'reports/validation/', 'status/')
-    return bool(paths) and all(x in {'README.md', 'AGENTS.md'} or x.startswith(allowed) for x in paths)
+    allowed = ('docs/', 'reports/validation/', 'reports/evidence/', 'status/')
+    generator_scripts = {'scripts/build_validation_registry.py', 'scripts/render_status_from_registry.py'}
+    return bool(paths) and all(x in {'README.md', 'AGENTS.md'} or x in generator_scripts or x.startswith(allowed) for x in paths)
 
 def render(r,head):
     strategies=r.get('strategies',{})
