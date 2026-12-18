@@ -18,8 +18,10 @@ PARAMETERS = ROOT / "config/USER_PARAMETERS.yaml"
 PARAMETER_SCHEMA = ROOT / "config/user_parameters.schema.yaml"
 AUDIT_REPORT = ROOT / "reports/synth/A19_HARDCODED_PARAMETER_INJECTION_AUDIT_20261208.json"
 OUT = ROOT / "status/validation_registry.v1.json"
-PYTEST_RESULT = ROOT / "reports/validation/A22_USER_DECISION_FULL_PYTEST_20261215.json"
+PYTEST_RESULT = ROOT / "reports/evidence/A23/full_pytest_A23_single_lot_20261217_v2/result.json"
 A21_AUDIT_REPORT = ROOT / "reports/validation/A21_U5_STRUCTURE_AUDIT_20261212.json"
+A23_B81_REPORT = ROOT / "reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.json"
+A23_FILE_ONLY_TRIAGE = ROOT / "reports/validation/A23_FILE_ONLY_195_USER_DECISION_TRIAGE_20261216.json"
 
 
 def sha256(path: Path) -> str:
@@ -85,6 +87,8 @@ def main() -> None:
     audit = json.loads(AUDIT_REPORT.read_text(encoding="utf-8"))
     a21_audit = json.loads(A21_AUDIT_REPORT.read_text(encoding="utf-8")) if A21_AUDIT_REPORT.is_file() else {}
     run_metadata = json.loads(PYTEST_RESULT.read_text(encoding="utf-8")) if PYTEST_RESULT.is_file() else {}
+    a23_b81 = json.loads(A23_B81_REPORT.read_text(encoding="utf-8")) if A23_B81_REPORT.is_file() else {}
+    a23_file_only = json.loads(A23_FILE_ONLY_TRIAGE.read_text(encoding="utf-8")) if A23_FILE_ONLY_TRIAGE.is_file() else {}
     if a21_audit:
         counts = a21_audit.get("classification_counts", {})
         resolved = int(counts.get("A", 0))
@@ -107,7 +111,7 @@ def main() -> None:
             "operational_config_mutated": False,
         }
     summary = run_metadata.get("pytest_summary", "")
-    match = re.search(r"(\d+) passed(?:,\s*(\d+) failed)?(?:,\s*(\d+) skipped)?", summary)
+    match = re.search(r"(?:(\d+)\s+failed,\s*)?(\d+)\s+passed(?:,\s*(\d+)\s+skipped)?", summary)
     junit_path = Path(run_metadata.get("junit_report_path", ""))
     junit_modules = set()
     if junit_path.is_file():
@@ -116,13 +120,15 @@ def main() -> None:
         except ET.ParseError:
             junit_modules = set()
     pytest_counts = {
-        "passed": int(match.group(1)) if match else None,
-        "failed": int(match.group(2) or 0) if match else None,
+        "passed": int(match.group(2)) if match else None,
+        "failed": int(match.group(1) or 0) if match else None,
         "skipped": int(match.group(3) or 0) if match else None,
     }
     if audit.get("validation", {}).get("user_parameter_validation") == "PASS":
         audit["validation"]["user_parameter_validation"] = "VALIDATION_ONLY_PASS(scope=A19-user-parameter-validation)"
     params = yaml.safe_load(PARAMETERS.read_text(encoding="utf-8"))
+    global_values = next(value["GLOBAL"] for value in params.values() if isinstance(value, dict) and isinstance(value.get("GLOBAL"), dict))
+    s8_values = params.get("S8", {})
     parameter_ids = flatten_parameter_ids(params)
     connected_parameter_ids = sorted(set(
         a21_audit.get("connected_parameter_ids", [])
@@ -140,6 +146,9 @@ def main() -> None:
             "S8.s8_retry_limit", "S8.s8_retry_confirmation_timeout",
         ]
     ))
+    b81_ids = {item["id"] for item in a21_audit.get("items", []) if item.get("classification") == "B"}
+    b81_connected_ids = sorted(b81_ids.intersection(connected_parameter_ids))
+    b81_file_only_ids = sorted(b81_ids.difference(connected_parameter_ids))
     connected_sensitivity_tests = sorted(set(
         a21_audit.get("connected_sensitivity_tests", [])
         + [
@@ -211,6 +220,9 @@ def main() -> None:
         "reports/synth/A19_STAGE2_4_SYNTHETIC_GAP_CLOSURE_20261208.md",
         "reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md",
         "reports/validation/A20_U4_U5_PARAMETER_CONNECTIVITY_20261209.md",
+        "reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.md",
+        "reports/validation/A23_FILE_ONLY_195_USER_DECISION_TRIAGE_20261216.md",
+        "reports/evidence/A23/full_pytest_A23_single_lot_20261217_v2/result.json",
     ]
     for sid in [f"S{i}" for i in range(1, 10)]:
         stage2_value = stage["stage2"][sid]
@@ -255,11 +267,11 @@ def main() -> None:
 
     resolved_mismatches = [
         {"id": "OM-01", "strategy": "S9", "field": "ENTRY_TIME", "observed_values": ["15:00", "15:00"], "selected_value": "15:00 KST", "locations": ["manifest ENTRY_TIME", "Track9EventOvernightInsurance ENTRY_EVALUATION_TIME"], "decision_status": "RESOLVED_BY_USER_DECISION", "decision_date": "2026-12-13", "decision_source": "USER_EXPLICIT_DECISION", "behavior_preserving": True},
-        {"id": "OM-02", "strategy": "S7", "field": "TRAILING_DRAWDOWN", "observed_values": ["0.20", "0.10"], "selected_value": "0.10", "locations": ["manifest injection", "direct class default"], "decision_status": "RESOLVED_BY_USER_DECISION", "decision_date": "2026-12-15", "decision_source": "USER_RECOMMENDED", "behavior_preserving": False, "revalidation": "S7 regression 104 passed; full T1-T8 pytest required"},
+        {"id": "OM-02", "strategy": "S7", "field": "TRAILING_DRAWDOWN", "observed_values": ["0.20", "0.10"], "selected_value": "0.10", "locations": ["manifest injection", "direct class default"], "decision_status": "RESOLVED_BY_USER_DECISION", "decision_date": "2026-12-15", "decision_source": "USER_RECOMMENDED", "behavior_preserving": False, "revalidation": "S7 regression 104 passed; A23 full regression recorded separately"},
+        {"id": "OM-04", "strategy": "GLOBAL/S8", "field": "MARGIN_UTILIZATION_CAP", "observed_values": ["0.50 global risk-config", "0.50 RiskConfig runtime default and both USER_PARAMETERS aliases", "0.85 S8 strategy-local candidate threshold", "0.30 A17 documentation-only policy"], "selected_value": "0.50 global runtime cap", "locations": ["config/risk/option-hedge-risk.v1.json", "config/USER_PARAMETERS.yaml", "core/risk/risk_config.py", "core/strategy/track8_macro_regime_monthly_strangle.py", "A17 delegated policy"], "decision_status": "RESOLVED_BY_A23_GLOBAL_02_RUNTIME_MAPPING", "decision_date": "2026-12-16", "decision_source": "A22 GLOBAL-02 user response + A23 implementation", "effective_limit": "RiskEngine global cap 0.50; S8 0.85 remains a local signal threshold and cannot authorize an order above the global cap", "a17_policy": "0.30 documentation-only; not applied to runtime"},
     ]
     open_mismatches = [
         {"id": "OM-03", "strategy": "S3", "field": "TIMESTAMP_SOURCE", "observed_values": ["conflicting timestamps"], "locations": ["preserved dataset / source replay"], "recommendation": "Do not infer source priority; reconcile only with matching provenance", "decision_status": "ACKNOWLEDGED_PRESERVED_BY_USER"},
-        {"id": "OM-04", "strategy": "GLOBAL/S8", "field": "MARGIN_UTILIZATION_CAP", "observed_values": ["0.50 global config", "0.85 code/S8 path", "0.30 A17 delegated documentation policy"], "locations": ["config/risk/option-hedge-risk.v1.json", "core/risk/risk_config.py", "A17 delegated policy"], "recommendation": "Keep values separate; 0.50 is the global risk-config reference, 0.30 is documentation-only delegated policy", "decision_status": "ACKNOWLEDGED_PRESERVED_BY_USER"},
     ]
 
     result = {
@@ -284,12 +296,12 @@ def main() -> None:
         },
         "global_facts": {
             "account_capital_krw": None,
-            "operational_risk_values": "null_fail_closed",
+            "operational_risk_values": "max_order_qty=1; max_margin_utilization_ratio=0.50; capital_and_loss_amounts=null_fail_closed",
             "new_entries_allowed": 0,
-            "operational_config_mutated": False,
+            "operational_config_mutated": True,
             "parameter_connectivity_report": {
-                "path": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
-                "sha256": sha256(ROOT / "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md"),
+                "path": "reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.md",
+                "sha256": sha256(ROOT / "reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.md"),
             },
             "parameter_register": {
                 "path": "config/parameter_register.v1.yaml",
@@ -299,12 +311,17 @@ def main() -> None:
                 "total_cards": 25,
                 "responded_cards": 24,
                 "pending_cards": 0,
-                "applied_decisions": 2,
-                "blocked_decisions": 1,
-                "unresolved_mismatches": 2,
-                "blocked_items": [{"card": 1, "parameter": "GLOBAL.max_order_qty", "selected_value": 1, "runtime_value": 50, "status": "BLOCKED_NO_SAFE_MAPPING"}],
-                "applied_items": [{"card": 19, "parameter": "S7.TRAILING_DRAWDOWN__manifest", "previous_value": 0.20, "new_value": 0.10}],
-                "preserved_items": ["GLOBAL-02: 0.50 / 0.85 / 0.30 remain source-separated", "S5 entry: manifest 1 retained; retired code fallback 2 unchanged", "OM-03: timestamp provenance mismatch preserved"],
+                "applied_decisions": 4,
+                "blocked_decisions": 0,
+                "unresolved_mismatches": 1,
+                "blocked_items": [],
+                "applied_items": [
+                    {"card": 1, "parameter": "GLOBAL.max_order_qty", "previous_value": 50, "new_value": 1, "status": "APPLIED_A23_T1"},
+                    {"card": 2, "parameter": "GLOBAL.max_margin_utilization_ratio", "previous_code_value": 0.85, "new_runtime_value": 0.50, "status": "APPLIED_A23_T2"},
+                    {"card": 19, "parameter": "S7.TRAILING_DRAWDOWN__manifest", "previous_value": 0.20, "new_value": 0.10},
+                    {"card": 22, "parameter": "S9.ENTRY_TIME", "new_value": "15:00 KST"},
+                ],
+                "preserved_items": ["OM-03: timestamp provenance mismatch preserved", "S5 entry: manifest 1 retained; retired code fallback 2 unchanged", "S8 local candidate threshold 0.85 remains subordinate to global 0.50", "A17 0.30 margin policy remains documentation-only"],
             },
             "a22_p2": {
                 "B_total": 81,
@@ -325,21 +342,59 @@ def main() -> None:
                 "report": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
                 "report_sha256": sha256(ROOT / "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md"),
             },
+            "a23_b81": {
+                "B_total": len(b81_ids),
+                "B_connected": len(b81_connected_ids),
+                "B_file_only": len(b81_file_only_ids),
+                "connected_ids": b81_connected_ids,
+                "file_only_ids": b81_file_only_ids,
+                "report_path": "reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.md",
+                "report_sha256": sha256(ROOT / "reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.md"),
+                "reconciliation": a23_b81.get("a22_reconciliation", {}),
+                "s6_nodeid_reconstruction": a23_b81.get("s6_nodeid_reconstruction", {}),
+                "evidence": evidence(["tests/a23/test_b81_parameter_disposition.py"], ["reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.md"], {"B81": "81 total; 21 CONNECTED / 60 FILE_ONLY"}, run_metadata, junit_modules),
+            },
+            "a23_file_only_triage": {
+                "total": a23_file_only.get("file_only_total", 0),
+                "requires_new_user_input": a23_file_only.get("requires_new_user_input", []),
+                "requires_new_user_input_count": a23_file_only.get("requires_new_user_input_count", 0),
+                "s3_priority": a23_file_only.get("s3_priority", {}),
+                "report_path": "reports/validation/A23_FILE_ONLY_195_USER_DECISION_TRIAGE_20261216.md",
+                "report_sha256": sha256(ROOT / "reports/validation/A23_FILE_ONLY_195_USER_DECISION_TRIAGE_20261216.md"),
+                "evidence": evidence(["tests/a23/test_file_only_user_decision_triage.py"], ["reports/validation/A23_FILE_ONLY_195_USER_DECISION_TRIAGE_20261216.md"], {"FILE_ONLY": "195 total; 2 pending facts"}, run_metadata, junit_modules),
+            },
+            "a23_runtime_limits": {
+                "status": "APPLIED" if global_values.get("max_order_qty") == 1 and float(global_values.get("max_margin_utilization_ratio__riskcfg", -1)) == 0.50 and float(global_values.get("max_margin_utilization_ratio__code", -1)) == 0.50 else "MISMATCH",
+                "max_order_qty": global_values.get("max_order_qty"),
+                "max_margin_utilization_ratio": global_values.get("max_margin_utilization_ratio__riskcfg"),
+                "margin_aliases_match": global_values.get("max_margin_utilization_ratio__riskcfg") == global_values.get("max_margin_utilization_ratio__code"),
+                "s8_strategy_local_margin_threshold": s8_values.get("MACRO_HEDGE_MARGIN_LIMIT"),
+                "a17_documentation_only_margin_policy": 0.30,
+                "source_path": "config/USER_PARAMETERS.yaml",
+                "read_only_ui": True,
+                "live_orders_enabled": False,
+                "new_entries_allowed": 0,
+                "evidence": evidence(["tests/a23/test_order_quantity_limit.py"], ["reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.md", "reports/validation/A23_FILE_ONLY_195_USER_DECISION_TRIAGE_20261216.md"], {"limits": "max_order_qty=1; margin=0.50"}, run_metadata, junit_modules),
+                "ui_evidence": evidence([], ["reports/validation/A23_T5_UI_APPLIED_LIMITS_EVIDENCE_20261216.md", "reports/evidence/A23/T5_applied_limits_20261216.png", "reports/evidence/A23/T5_browser_console_20261216.json"], {"http_status": 200, "console_errors": 0, "page_errors": 0, "request_failures": 0, "read_only": True}, run_metadata, junit_modules),
+                "ui_screenshot_sha256": sha256(ROOT / "reports/evidence/A23/T5_applied_limits_20261216.png"),
+                "ui_console_log_sha256": sha256(ROOT / "reports/evidence/A23/T5_browser_console_20261216.json"),
+            },
             "a21_u5": {
                 "structure_audit_report": "reports/validation/A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md",
                 "structure_audit_sha256": sha256(ROOT / "reports/validation/A21_R1_STRUCTURE_BLOCKER_RECLASSIFICATION_20261212.md"),
-                "sensitivity_report": "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md",
-                "sensitivity_report_sha256": sha256(ROOT / "reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md"),
+                "sensitivity_report": "reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.md",
+                "sensitivity_report_sha256": sha256(ROOT / "reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.md"),
                 "decision_cards": "docs/USER_DECISION_CARDS_20261212.md",
                 "decision_cards_sha256": sha256(ROOT / "docs/USER_DECISION_CARDS_20261212.md"),
                 "behavior_change_items": 23,
-                "open_mismatches": 2,
+                "open_mismatches": 1,
                 "unique_decision_cards": 25,
-                "applied_decisions": 2,
+                "applied_decisions": 4,
                 "pending_decisions": 0,
-                "unresolved_mismatches": 2,
+                "unresolved_mismatches": 1,
                 "responded_decisions": 24,
-                "blocked_decisions": 1,
+                "blocked_decisions": 0,
+                "s6_nodeid_reconstruction_status": "UNVERIFIED_NO_RETRY",
             },
             "single_runtime_natural_signal": {
                 "verdict": "PLUMBING_ONLY",
@@ -369,7 +424,7 @@ def main() -> None:
                 "overlay_sha256": run_metadata.get("working_tree_overlay_sha256"),
                 "code_overlay_files": run_metadata.get("code_overlay_files", []),
                 "code_overlay_sha256": run_metadata.get("code_overlay_sha256"),
-                "status": "PASSED" if run_metadata.get("pytest_exit_code") == 0 and pytest_counts.get("failed") == 0 else "UNVERIFIED",
+                "status": "PASSED" if run_metadata.get("pytest_exit_code") == 0 and pytest_counts.get("failed") == 0 else ("FAILED" if run_metadata.get("pytest_exit_code") not in (None, 0) or pytest_counts.get("failed", 0) > 0 else "UNVERIFIED"),
             },
         },
         "parameter_connectivity": {
@@ -381,13 +436,13 @@ def main() -> None:
              "code_usage_traced_without_sensitivity_test": max(0, 45 - len(connected_parameter_ids)),
             "code_impact_unverified": 171,
             "blocked_behavior_change": int(audit.get("total_blockers", 114)),
-             "structure_change_required": max(0, int(audit.get("classification", {}).get("structure_change_required", 83)) - 21),
+             "structure_change_required": len(b81_file_only_ids),
             "behavior_change_user_decision": int(audit.get("classification", {}).get("behavior_change_required_hold", 23)),
              "connected_parameter_ids": connected_parameter_ids,
             "connected_sensitivity_test_count": 25,
             "connected_sensitivity_tests": connected_sensitivity_tests,
-            "outside_scope_reason": "OUTSIDE_A22_TARGET_SCOPE: A22 P2 is limited to risk/funding and entry/exit time/threshold B items for S6, S1, S2, S3, S5, S7, S8, and S9; remaining parameters stay FILE_ONLY without changing their current values.",
-            "file_only_reason_source": "Item-specific A22 P2 dispositions for in-scope B items; OUTSIDE_A22_TARGET_SCOPE for values outside that target.",
+            "outside_scope_reason": "A23 T4 classifies all 195 FILE_ONLY parameters; only S3.base_round_trip_cost and S6.margin_included require new factual input. Other values remain delegated, preserved, documentation-only, or structural/runtime mapping work.",
+            "file_only_reason_source": "A23 B81 exact A21 classification-B membership report plus A23 FILE_ONLY-195 user-decision triage; item-specific reasons retained.",
             "sensitivity_test_mappings": [
                 {"parameter": "S6.s6_take_profit_activation_multiple", "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_take_profit_activation_multiple_delays_trailing_activation", "expected_direction": "higher multiple delays trailing activation"},
                 {"parameter": "S6.s6_trailing_retain_ratio", "test": "tests/core/test_a21_s6_parameter_sensitivity.py::test_s6_higher_trailing_retain_ratio_triggers_close_at_a_smaller_pullback", "expected_direction": "higher retain ratio closes after a smaller pullback"},
@@ -415,15 +470,15 @@ def main() -> None:
             {"parameter": "S8.s8_retry_limit", "test": "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_retry_limit_allows_one_more_retry", "expected_direction": "higher retry limit permits one additional retry before blocking"},
             {"parameter": "S8.s8_retry_confirmation_timeout", "test": "tests/core/test_a22_s8_parameter_sensitivity.py::test_s8_higher_retry_confirmation_timeout_delays_retry_eligibility", "expected_direction": "higher confirmation timeout delays retry eligibility"},
             ],
-             "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. Connected items: S6 two pre-existing values plus canonical insurance quantity, S2 volume Z-score, S3 two cooldowns, seven S5 existing-position exit controls, seven S7 parameters, and four S8 stop/trailing/retry controls. FILE_ONLY items within the A22 target scope retain item-specific reasons in the A22 disposition report; all other FILE_ONLY items are OUTSIDE_A22_TARGET_SCOPE. Four S5 entry-only controls remain FILE_ONLY while CURRENT_EXECUTION_POLICY_APPROVED is false. One user-approved synthetic manifest parameter (S7 trailing drawdown 0.20 -> 0.10) was applied after response; no real-account or operational capital/risk configuration changed. GLOBAL max_order_qty=1 was accepted but BLOCKED_NO_SAFE_MAPPING; runtime remains 50. Sync-group counts are separate from parameter counts."
+            "note": "Only parameters with unchanged defaults and passing direction-of-change sensitivity tests are CONNECTED. Registry CONNECTED 25 / FILE_ONLY 195 remains sensitivity-based. The exact A21 B81 membership is 21 CONNECTED / 60 FILE_ONLY per A23; A22 aggregate totals were inconsistent and are superseded. A23 applies max_order_qty=1 and global margin utilization=0.50 at runtime. S8 local 0.85 is subordinate to the global cap; A17 0.30 is documentation-only. Account capital and loss amounts remain null/fail-closed; no live orders or new entries are enabled. Sync-group counts are separate from parameter counts.",
         },
         "parameter_injection_audit": audit,
         "safety": {"live": False, "real_vts": False, "orders": False, "authentication": False, "scheduler": False, "strategy_activation_controls": False, "panic_controls": False},
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
-    OUT.write_text(payload, encoding="utf-8")
-    (OUT.with_suffix(OUT.suffix + ".sha256")).write_text(sha256(OUT) + "  " + OUT.name + "\n", encoding="ascii")
+    OUT.write_bytes(payload.encode("utf-8"))
+    (OUT.with_suffix(OUT.suffix + ".sha256")).write_bytes((sha256(OUT) + "  " + OUT.name + "\n").encode("ascii"))
     verdict_pattern = r"^(VALIDATION_ONLY_PASS\\(scope=.+\\)|PLUMBING_ONLY|PSB_UNVERIFIED|BLOCKED_[A-Z0-9_]+|OPEN_MISMATCH|NOT_READY_FOR_LIVE|UNVERIFIED)$"
     evidence_schema = {
         "type": "object",
@@ -473,8 +528,8 @@ def main() -> None:
         "additionalProperties": True,
     }
     schema_path = OUT.parent / "validation_registry.v1.schema.json"
-    schema_path.write_text(json.dumps(schema, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    schema_path.with_suffix(schema_path.suffix + ".sha256").write_text(sha256(schema_path) + "  " + schema_path.name + "\n", encoding="ascii")
+    schema_path.write_bytes((json.dumps(schema, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    schema_path.with_suffix(schema_path.suffix + ".sha256").write_bytes((sha256(schema_path) + "  " + schema_path.name + "\n").encode("ascii"))
     print(f"REGISTRY={OUT.relative_to(ROOT)}")
     print(f"SHA256={sha256(OUT)}")
     print(f"STRATEGIES={len(strategies)} DEFECTS={len(defect_rows)} MISMATCHES={len(open_mismatches)}")

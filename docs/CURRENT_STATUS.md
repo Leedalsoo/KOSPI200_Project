@@ -2,10 +2,10 @@
 
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
 
-- Registry HEAD: `42cec9f78409213f863e0477a5b153c8f52224d7`
-- Working HEAD: `42cec9f78409213f863e0477a5b153c8f52224d7`
+- Registry HEAD: `5704c38c57489347ae0bf17821a5f7715bf4cd46`
+- Working HEAD: `5704c38c57489347ae0bf17821a5f7715bf4cd46`
 - HEAD relation: **MATCH**
-- Generated UTC: 2026-12-15T03:36:22.147497+00:00
+- Generated UTC: 2026-12-18T06:54:33.404249+00:00
 
 ## Strategy validation evidence
 
@@ -40,12 +40,12 @@
 ## OPEN_MISMATCH
 
 - **OM-03 S3 TIMESTAMP_SOURCE** values: conflicting timestamps; ACKNOWLEDGED_PRESERVED_BY_USER.
-- **OM-04 GLOBAL/S8 MARGIN_UTILIZATION_CAP** values: 0.50 global config vs 0.85 code/S8 path vs 0.30 A17 delegated documentation policy; ACKNOWLEDGED_PRESERVED_BY_USER.
 
 ## Resolved by user decision
 
 - **OM-01 S9 ENTRY_TIME** selected: 15:00 KST; RESOLVED_BY_USER_DECISION (2026-12-13).
 - **OM-02 S7 TRAILING_DRAWDOWN** selected: 0.10; RESOLVED_BY_USER_DECISION (2026-12-15).
+- **OM-04 GLOBAL/S8 MARGIN_UTILIZATION_CAP** selected: 0.50 global runtime cap; RESOLVED_BY_A23_GLOBAL_02_RUNTIME_MAPPING (2026-12-16).
 
 ## Gates and validation
 
@@ -53,18 +53,19 @@
 - Stage 7: WRITTEN_APPROVAL_PENDING
 - Independent review: DEFERRED_BY_USER
 - Account capital: None / new entries: 0
-- Operational risk values: null_fail_closed / operational config mutated: False
-- Clean-checkout pytest: 2220 passed / 0 failed / 5 skipped
-- Pytest HEAD: `6ac2b91f3f59d41791c4f0e21f33b5248de64b4c`; environment: fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies
+- Operational risk values: max_order_qty=1; max_margin_utilization_ratio=0.50; capital_and_loss_amounts=null_fail_closed / operational config mutated: True
+- Clean-checkout pytest: 2227 passed / 15 failed / 5 skipped
+- Pytest HEAD: `5704c38c57489347ae0bf17821a5f7715bf4cd46`; environment: fresh local clone at recorded Project200 HEAD + SHA-verified A23 single-lot working-tree overlay (122 files; code overlay 56) + SHA-verified preserved fixture copies; D: sole write/temp/cache/evidence volume; C: free-space gate disabled.
 - Fixtures: 103/103 copied; absent=0; SHA mismatch=0
 - Skip audit: [reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md](../reports/validation/A21_U0_PYTEST_FIXTURE_AND_SKIP_AUDIT_20261212.md)
 - Shared natural-signal runtime: PLUMBING_ONLY (0/8); market-day soak=BLOCKED_DATA_INSUFFICIENT
 - U7 analysis: [report](../reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md)
-- A22 P2 parameter connectivity: [report](../reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md)
-- A21 R1 structure baseline: A 2 / B 81 / C 0; A22 P2 B items: 23 CONNECTED / 58 FILE_ONLY: [item dispositions](../reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md)
-- A22 sensitivity tests: 25 passed: [report](../reports/validation/A22_P2_PARAMETER_CONNECTIVITY_DISPOSITION_20261213.md)
-- User decision cards: 25 unique / 2 applied / 0 pending / 1 blocked / 2 unresolved mismatches: [decision cards](../docs/USER_DECISION_CARDS_20261212.md)
+        "- A23 B81 parameter disposition: [report](../reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.md)",
+        "- A21 R1 structure baseline: A 2 / B 81 / C 0; A23 exact B81: 21 CONNECTED / 60 FILE_ONLY; A22 aggregate superseded due membership mismatch.",
+- A22 sensitivity tests: 25 passed: [report](../reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.md)
+- User decision cards: 25 unique / 4 applied / 0 pending / 0 blocked / 1 unresolved mismatches: [decision cards](../docs/USER_DECISION_CARDS_20261212.md)
 - USER_PARAMETERS: CONNECTED 25 / FILE_ONLY 195 / LOCAL_ONLY 0 (total 220)
+        "- A23 T5 applied limits UI: read-only; [evidence](../reports/validation/A23_T5_UI_APPLIED_LIMITS_EVIDENCE_20261216.md)",
 - Registry SHA-256: SIDECAR
 
 ## Fixed safety boundary

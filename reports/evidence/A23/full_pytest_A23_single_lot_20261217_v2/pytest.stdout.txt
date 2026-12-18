@@ -1,0 +1,1306 @@
+........................................................................ [  3%]
+..........................................FF............................ [  6%]
+........F....FF...............................F..FF..................... [  9%]
+......................FF................................................ [ 12%]
+..............................FF........................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+.................................................................s.....s [ 38%]
+sss..................................................................... [ 41%]
+........................................................................ [ 44%]
+.........................................F.............................. [ 48%]
+........F............................................................... [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+..................................................F..................... [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+================================== FAILURES ===================================
+_ test_actual_bridge_partial_fills_partial_and_full_close_reconcile_with_vssf_and_u19 _
+
+tmp_path = WindowsPath('D:/A23/Temp/pytest-pok5b4fm/test_actual_bridge_partial_fil0')
+
+    def test_actual_bridge_partial_fills_partial_and_full_close_reconcile_with_vssf_and_u19(tmp_path):
+        assert ACCEPTED_DATASET.exists(), "accepted runtime-v2 source must be present"
+        dataset, _fixture_manifest, source_ref = _build_fixture_dataset(tmp_path)
+        adapter = SyntheticReplayAdapter(dataset)
+        master = build_synthetic_option_master(dataset, validation_only_adapter=adapter)
+        tick = next(HighSpeedReplayRunner(dataset, synthetic_adapter=adapter).events())
+        assert str(tick.option_type).upper() == "CALL"
+        assert Decimal(str(tick.bid_price)) > Decimal("1")
+        assert Decimal(str(tick.ask_price)) > Decimal(str(tick.bid_price))
+        identity = _identity(tick, master)
+        limit_price = Decimal(str(tick.bid_price)) - Decimal("1.00")
+        assert limit_price > 0
+
+        sources = SyntheticRuntimeSources()
+        bootstrap = create_virtual_runtime_bootstrap(
+            option_master=master, initial_capital=250_000_000.0,
+            risk_guard_status_source=sources,
+        )
+        if bootstrap.automated_loop is not None:
+            bootstrap.bundle.market.unsubscribe(bootstrap.automated_loop.on_tick)
+        loop = attach_standard_automated_loop(
+            bootstrap, strategy_keys=(("TRACK1_TAIL_DEFENSE", "1.2.0"),),
+            run_id="Q25-A8-FRESH31-BRIDGE-VSSF-U19",
+            synthetic_runtime_sources=sources, track4_greeks_provider=sources,
+            risk_guard_status_source=sources,
+        )
+        bootstrap.bundle.market.unsubscribe(loop.on_tick)
+        bridge = loop.multi_leg_bridge
+        vssf = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
+
+        def freshness(_plan, _leg, _identity, command):
+            observed = datetime.fromisoformat(tick.timestamp)
+            return FreshnessVerdict(
+                status=FreshnessStatus.FRESH,
+                reason="FRESH31_SYNTHETIC_FIXTURE_ONLY",
+                policy_version="Q25-A8-FRESH31-v1",
+                source="DERIVED_SCENARIO_TEST_FIXTURE",
+                tr_id="SYNTHETIC-REPLAY-TEST",
+                environment="VIRTUAL_VALIDATION_ONLY",
+                instrument_id=command.instrument_id,
+                symbol=command.broker_symbol,
+                source_instant=observed,
+                received_at=observed,
+                evidence_sha256=_digest({
+                    "timestamp": observed.isoformat(),
+                    "instrument_id": command.instrument_id,
+                    "rule": "FRESH31",
+                }),
+            )
+
+        bridge.freshness_verdict_provider = freshness
+        _publish_contract_scoped_replay_quote(
+            tick, option_master=master, market=bootstrap.bundle.market,
+            order_book=vssf.order_book,
+        )
+        sources.set_tick(tick)
+        bootstrap.bundle.market.publish_replay_tick(tick)
+
+        group_id = "FRESH31-BRIDGE-GROUP"
+        strategy_id = "track8_macro_regime_monthly_strangle"
+        entry_plan = MultiLegExecutionPlan(
+            group_id=group_id,
+            strategy_id=strategy_id,
+            purpose="MONTHLY_STRANGLE_ENTRY_CALL",
+            legs=(ExecutionLeg(
+                "entry-call", "BUY", 4, option_type="CALL",
+                strike=identity.strike, requested_price=limit_price,
+                instrument_identity=identity,
+            ),),
+        )
+        initial = bridge.execute(entry_plan)
+>       assert initial.routed_legs == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = MultiLegExecutionResult(group_id='FRESH31-BRIDGE-GROUP', strategy_id='track8_macro_regime_monthly_strangle', planned_l...mitted_at=None, lifecycle_reason=None, execution_fills=()),), group_complete=False, pending_legs=0, position_flat=True).routed_legs
+
+tests\application\composition\test_fresh31_bridge_vssf_u19_cross_validation.py:234: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  contracts.order_quantity_limit:order_quantity_limit.py:50 ORDER_QTY_LIMIT_REJECTED
+__ test_cancel_race_late_fill_replay_and_conflict_reconcile_bridge_vssf_u19 ___
+
+tmp_path = WindowsPath('D:/A23/Temp/pytest-pok5b4fm/test_cancel_race_late_fill_rep0')
+
+    def test_cancel_race_late_fill_replay_and_conflict_reconcile_bridge_vssf_u19(tmp_path):
+        from core.oms.track2_u19_recovery import (
+            U19BrokerPositionSnapshot,
+            U19ExecutionLedgerSnapshot,
+        )
+        import pytest
+
+        assert ACCEPTED_DATASET.exists(), "accepted runtime-v2 source must be present"
+        dataset, _fixture_manifest, source_ref = _build_fixture_dataset(tmp_path)
+        adapter = SyntheticReplayAdapter(dataset)
+        master = build_synthetic_option_master(dataset, validation_only_adapter=adapter)
+        tick = next(HighSpeedReplayRunner(dataset, synthetic_adapter=adapter).events())
+        identity = _identity(tick, master)
+        limit_price = Decimal(str(tick.bid_price)) - Decimal("1.00")
+        assert limit_price > 0
+
+        sources = SyntheticRuntimeSources()
+        bootstrap = create_virtual_runtime_bootstrap(
+            option_master=master, initial_capital=250_000_000.0,
+            risk_guard_status_source=sources,
+        )
+        if bootstrap.automated_loop is not None:
+            bootstrap.bundle.market.unsubscribe(bootstrap.automated_loop.on_tick)
+        loop = attach_standard_automated_loop(
+            bootstrap, strategy_keys=(("TRACK1_TAIL_DEFENSE", "1.2.0"),),
+            run_id="Q25-A8-FRESH32-CANCEL-LATE-FILL",
+            synthetic_runtime_sources=sources, track4_greeks_provider=sources,
+            risk_guard_status_source=sources,
+        )
+        bootstrap.bundle.market.unsubscribe(loop.on_tick)
+        bridge = loop.multi_leg_bridge
+        vssf = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
+
+        def freshness(_plan, _leg, _identity, command):
+            observed = datetime.fromisoformat(tick.timestamp)
+            return FreshnessVerdict(
+                status=FreshnessStatus.FRESH,
+                reason="FRESH32_SYNTHETIC_FIXTURE_ONLY",
+                policy_version="Q25-A8-FRESH32-v1",
+                source="DERIVED_SCENARIO_TEST_FIXTURE",
+                tr_id="SYNTHETIC-REPLAY-TEST",
+                environment="VIRTUAL_VALIDATION_ONLY",
+                instrument_id=command.instrument_id,
+                symbol=command.broker_symbol,
+                source_instant=observed,
+                received_at=observed,
+                evidence_sha256=_digest({
+                    "timestamp": observed.isoformat(),
+                    "instrument_id": command.instrument_id,
+                    "rule": "FRESH32",
+                }),
+            )
+
+        bridge.freshness_verdict_provider = freshness
+        _publish_contract_scoped_replay_quote(
+            tick, option_master=master, market=bootstrap.bundle.market,
+            order_book=vssf.order_book,
+        )
+        sources.set_tick(tick)
+        bootstrap.bundle.market.publish_replay_tick(tick)
+
+        group_id = "FRESH32-CANCEL-LATE-FILL-GROUP"
+        strategy_id = "track8_macro_regime_monthly_strangle"
+        plan = MultiLegExecutionPlan(
+            group_id=group_id,
+            strategy_id=strategy_id,
+            purpose="FRESH32_CANCEL_LATE_FILL_RECONCILIATION",
+            legs=(ExecutionLeg(
+                "late-fill-call", "BUY", 2, option_type="CALL",
+                strike=identity.strike, requested_price=limit_price,
+                instrument_identity=identity,
+            ),),
+        )
+        submitted = bridge.execute(plan)
+>       assert submitted.pending_legs == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = MultiLegExecutionResult(group_id='FRESH32-CANCEL-LATE-FILL-GROUP', strategy_id='track8_macro_regime_monthly_strangle',...mitted_at=None, lifecycle_reason=None, execution_fills=()),), group_complete=False, pending_legs=0, position_flat=True).pending_legs
+
+tests\application\composition\test_fresh31_bridge_vssf_u19_cross_validation.py:580: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  contracts.order_quantity_limit:order_quantity_limit.py:50 ORDER_QTY_LIMIT_REJECTED
+_ test_two_strategies_share_one_account_without_cross_strategy_position_close[shared-capital-s1-first] _
+
+_synthetic_scenario = {'adapter': <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000020906CD42B0>, 'o...ega=None, validation_only=False, scenario_id='', scenario_group_id='', scenario_regime='', dte_trading_days=None), ...}
+capital_mode = 's1_first_limited'
+
+    @pytest.mark.parametrize(
+        "capital_mode",
+        ("standard", "s1_first_limited", "s8_first_limited"),
+        ids=("standard-capital", "shared-capital-s1-first", "shared-capital-s8-first"),
+    )
+    def test_two_strategies_share_one_account_without_cross_strategy_position_close(
+        _synthetic_scenario, capital_mode,
+    ):
+        scenario = _synthetic_scenario
+        option_master = scenario["option_master"]
+        s1_key = next(key for key in STANDARD_STRATEGY_KEYS if key[0] == "TRACK1_TAIL_DEFENSE")
+        s8_key = next(key for key in STANDARD_STRATEGY_KEYS if key[0] == "track8_macro_regime_monthly_strangle")
+        s1_id, s1_version = s1_key
+        s8_id, s8_version = s8_key
+        s1_entry = scenario["entry_tick"]
+        s8_entry = scenario["hedge_tick"]
+        s1_exit = scenario["exit_tick"]
+        s8_exit = scenario["s2_progress_tick_2"]
+
+        sources = SyntheticRuntimeSources()
+        initial_capital = 250_000_000.0 if capital_mode == "standard" else 4_340_000.0
+        bootstrap = create_virtual_runtime_bootstrap(
+            option_master=option_master,
+            initial_capital=initial_capital,
+            risk_guard_status_source=sources,
+        )
+        original_loop = bootstrap.automated_loop
+        if original_loop is not None:
+            bootstrap.bundle.market.unsubscribe(original_loop.on_tick)
+
+        run_id = "R9-SHARED-E2E-CONCURRENT-S1-S8"
+        strategy_keys = (s8_key, s1_key) if capital_mode == "s8_first_limited" else (s1_key, s8_key)
+        loop = attach_standard_automated_loop(
+            bootstrap,
+            strategy_keys=strategy_keys,
+            run_id=run_id,
+            synthetic_runtime_sources=sources,
+            track4_greeks_provider=sources,
+            risk_guard_status_source=sources,
+        )
+        registry = StrategyRegistry()
+        registry.register(_ScenarioLifecycleStrategy(
+            s1_id, s1_version,
+            ((s1_entry, "BUY", "R9_E2E_ENTRY"), (s1_exit, "SELL", "R9_E2E_EXIT")),
+        ))
+        registry.register(_ScenarioLifecycleStrategy(
+            s8_id, s8_version,
+            ((s8_entry, "BUY", "R9_E2E_ENTRY"), (s1_exit, None, None), (s8_exit, "SELL", "R9_E2E_EXIT")),
+        ))
+        loop.strategy_hub = StrategyHub(registry, strategy_keys)
+
+        def plan_resolver(evaluation, canonical):
+            proposal = evaluation.result.execution_proposal
+            if proposal is None:
+                raise AssertionError("R9_CONCURRENT_E2E_EXECUTION_PROPOSAL_REQUIRED")
+            strategy_id = str(evaluation.context.strategy_id)
+            if str(proposal.side).upper() == "BUY":
+                return MultiLegExecutionPlan(
+                    group_id=f"{run_id}-{strategy_id}-ENTRY",
+                    strategy_id=strategy_id,
+                    purpose="R9_CONCURRENT_SHARED_RUNTIME_ENTRY",
+                    legs=(ExecutionLeg(
+                        "R9_E2E_ENTRY",
+                        "BUY",
+                        1,
+                        str(proposal.option_type).upper(),
+                        Decimal(str(proposal.strike)),
+                        requested_price=Decimal(str(proposal.requested_price)),
+                    ),),
+                )
+            return loop.multi_leg_bridge.build_close_plan_from_open_lots(
+                strategy_id=strategy_id,
+                purpose="R9_CONCURRENT_SHARED_RUNTIME_EXIT",
+                asset_type="OPTION",
+                leg_id_prefix="R9_E2E_ENTRY",
+            )
+
+        loop.multi_leg_plan_resolver = plan_resolver
+        target_identities = {
+            s1_id: option_master.get_contract_identity(s1_entry.instrument_id),
+            s8_id: option_master.get_contract_identity(s8_entry.instrument_id),
+        }
+        assert all(target_identities.values())
+        current_tick = {"value": s1_entry}
+        original_context_builder = loop.context_builder
+
+        def fixture_context_builder(tick, state):
+            contexts = original_context_builder(tick, state)
+            observed_at = datetime.fromisoformat(tick.timestamp)
+            for strategy_id, identity in target_identities.items():
+                verdict = FreshnessVerdict(
+                    status=FreshnessStatus.FRESH,
+                    reason="R9_SYNTHETIC_FIXTURE_ONLY",
+                    policy_version="R9-TEST-FIXTURE-v1",
+                    source="DERIVED_SCENARIO_TEST_FIXTURE",
+                    tr_id="SYNTHETIC-REPLAY-TEST",
+                    environment="VIRTUAL_VALIDATION_ONLY",
+                    instrument_id=identity.shrn_iscd,
+                    symbol=identity.shrn_iscd,
+                    source_instant=observed_at,
+                    received_at=observed_at,
+                    evidence_sha256=sha256(
+                        f"{tick.timestamp}|{identity.shrn_iscd}|{strategy_id}|R9-CONCURRENT".encode()
+                    ).hexdigest(),
+                )
+                contexts[strategy_id] = replace(
+                    contexts[strategy_id], input=None, freshness_verdict=verdict
+                )
+            return contexts
+
+        loop.context_builder = fixture_context_builder
+
+        def freshness(plan, leg, leg_identity, command):
+            observed_at = datetime.fromisoformat(current_tick["value"].timestamp)
+            return FreshnessVerdict(
+                status=FreshnessStatus.FRESH,
+                reason="R9_SYNTHETIC_FIXTURE_ONLY",
+                policy_version="R9-TEST-FIXTURE-v1",
+                source="DERIVED_SCENARIO_TEST_FIXTURE",
+                tr_id="SYNTHETIC-REPLAY-TEST",
+                environment="VIRTUAL_VALIDATION_ONLY",
+                instrument_id=command.instrument_id,
+                symbol=command.broker_symbol,
+                source_instant=observed_at,
+                received_at=observed_at,
+                evidence_sha256=sha256(
+                    f"{observed_at.isoformat()}|{command.instrument_id}|{command.strategy_id}|R9-CONCURRENT".encode()
+                ).hexdigest(),
+            )
+
+        loop.multi_leg_bridge.freshness_verdict_provider = freshness
+        vssf_runtime = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
+
+        phases = (s1_entry, s1_exit, s8_exit)
+        for phase_index, tick in enumerate(phases):
+            current_tick["value"] = tick
+            sources.set_tick(tick)
+            for quote_tick in scenario["quote_sets"][tick.timestamp]:
+                _publish_contract_scoped_replay_quote(
+                    quote_tick,
+                    option_master=bootstrap.bundle.option_master,
+                    market=bootstrap.bundle.market,
+                    order_book=vssf_runtime.order_book,
+                )
+            bootstrap.bundle.market.publish_replay_tick(tick)
+            result = loop.last_result
+            assert result is not None
+            if phase_index == 0:
+                assert result.signals == 2
+                assert result.approved == 2
+                if capital_mode != "standard":
+                    assert result.routed == 1
+                    assert result.filled == 1
+                    assert result.rejected == 1
+                    limited_open_lots = tuple(
+                        lot for lot in loop.multi_leg_bridge.position_lot_store.open_lots()
+                        if lot.run_id == run_id and lot.remaining_quantity > 0
+                    )
+                    assert len(limited_open_lots) == 1
+>                   assert limited_open_lots[0].strategy_id == strategy_keys[0][0]
+E                   AssertionError: assert 'track8_macro...thly_strangle' == 'TRACK1_TAIL_DEFENSE'
+E
+E                     - TRACK1_TAIL_DEFENSE
+E                     + track8_macro_regime_monthly_strangle
+
+tests\application\composition\test_q25_a8_r9_strategyhub_shared_runtime_e2e.py:577: AssertionError
+_ test_a10_s25_s6_s9_shared_account_margin_admission_is_ordered_and_bounded[s6_first] _
+
+_synthetic_scenario = {'adapter': <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000020906CD42B0>, 'o...ega=None, validation_only=False, scenario_id='', scenario_group_id='', scenario_regime='', dte_trading_days=None), ...}
+order = 's6_first'
+
+    @pytest.mark.parametrize("order", ("s6_first", "s9_first"))
+    def test_a10_s25_s6_s9_shared_account_margin_admission_is_ordered_and_bounded(_synthetic_scenario, order):
+        scenario = _synthetic_scenario
+        bootstrap, loop, sources, run_id, strategy_ids, ticks, s6_cost, s9_cost, _initial_capital = _build_s6_s9_shared_runtime(
+            scenario, capital_mode="limited", order=order,
+        )
+        current_tick = {"value": ticks[0]}
+        result = _publish_s6_s9_phase(scenario, bootstrap, loop, sources, current_tick, ticks[0])
+        lots = tuple(lot for lot in loop.multi_leg_bridge.position_lot_store.open_lots() if lot.run_id == run_id and lot.remaining_quantity > 0)
+        assert result.signals == 2 and result.approved == 2
+>       assert len({lot.strategy_id for lot in lots}) == 1
+E       assert 0 == 1
+E        +  where 0 = len(set())
+
+tests\application\composition\test_q25_a8_r9_strategyhub_shared_runtime_e2e.py:948: AssertionError
+_ test_a10_s25_s6_s9_shared_account_margin_admission_is_ordered_and_bounded[s9_first] _
+
+_synthetic_scenario = {'adapter': <environments.high_speed.synthetic_replay_adapter.SyntheticReplayAdapter object at 0x0000020906CD42B0>, 'o...ega=None, validation_only=False, scenario_id='', scenario_group_id='', scenario_regime='', dte_trading_days=None), ...}
+order = 's9_first'
+
+    @pytest.mark.parametrize("order", ("s6_first", "s9_first"))
+    def test_a10_s25_s6_s9_shared_account_margin_admission_is_ordered_and_bounded(_synthetic_scenario, order):
+        scenario = _synthetic_scenario
+        bootstrap, loop, sources, run_id, strategy_ids, ticks, s6_cost, s9_cost, _initial_capital = _build_s6_s9_shared_runtime(
+            scenario, capital_mode="limited", order=order,
+        )
+        current_tick = {"value": ticks[0]}
+        result = _publish_s6_s9_phase(scenario, bootstrap, loop, sources, current_tick, ticks[0])
+        lots = tuple(lot for lot in loop.multi_leg_bridge.position_lot_store.open_lots() if lot.run_id == run_id and lot.remaining_quantity > 0)
+        assert result.signals == 2 and result.approved == 2
+>       assert len({lot.strategy_id for lot in lots}) == 1
+E       assert 0 == 1
+E        +  where 0 = len(set())
+
+tests\application\composition\test_q25_a8_r9_strategyhub_shared_runtime_e2e.py:948: AssertionError
+_____ test_multiple_partial_fills_reconcile_to_bridge_position_lots_once ______
+
+    def test_multiple_partial_fills_reconcile_to_bridge_position_lots_once():
+        adapter = SyntheticReplayAdapter(DATASET)
+        master = build_synthetic_option_master(DATASET, validation_only_adapter=adapter)
+        tick = next(
+            item for item in HighSpeedReplayRunner(DATASET, synthetic_adapter=adapter).events()
+            if str(item.option_type).upper() == "CALL"
+            and Decimal(str(item.bid_price)) > 1
+            and Decimal(str(item.ask_price)) > Decimal(str(item.bid_price))
+        )
+        identity = _fixture_identity(tick, master)
+        limit_price = Decimal(str(tick.bid_price)) - Decimal("1.00")
+        sources = SyntheticRuntimeSources()
+        bootstrap = create_virtual_runtime_bootstrap(
+            option_master=master, initial_capital=250_000_000.0,
+            risk_guard_status_source=sources,
+        )
+        if bootstrap.automated_loop is not None:
+            bootstrap.bundle.market.unsubscribe(bootstrap.automated_loop.on_tick)
+        loop = attach_standard_automated_loop(
+            bootstrap, strategy_keys=(("TRACK1_TAIL_DEFENSE", "1.2.0"),),
+            run_id="Q25-S8-MULTI-PARTIAL-BRIDGE",
+            synthetic_runtime_sources=sources, track4_greeks_provider=sources,
+            risk_guard_status_source=sources,
+        )
+        bootstrap.bundle.market.unsubscribe(loop.on_tick)
+        bridge = loop.multi_leg_bridge
+
+        def freshness(plan, leg, contract_identity, command):
+            observed = datetime.fromisoformat(tick.timestamp)
+            return FreshnessVerdict(
+                status=FreshnessStatus.FRESH, reason="Q25_SYNTHETIC_FIXTURE_ONLY",
+                policy_version="Q25-S8-MULTI-PARTIAL-v1",
+                source="DERIVED_SCENARIO_TEST_FIXTURE", tr_id="SYNTHETIC-REPLAY-TEST",
+                environment="VIRTUAL_VALIDATION_ONLY", instrument_id=command.instrument_id,
+                symbol=command.broker_symbol, source_instant=observed, received_at=observed,
+                evidence_sha256=sha256(f"{observed.isoformat()}|{command.instrument_id}|MULTI".encode()).hexdigest(),
+            )
+
+        bridge.freshness_verdict_provider = freshness
+        vssf = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
+        _publish_contract_scoped_replay_quote(
+            tick, option_master=master, market=bootstrap.bundle.market, order_book=vssf.order_book
+        )
+        sources.set_tick(tick)
+        bootstrap.bundle.market.publish_replay_tick(tick)
+
+        plan = MultiLegExecutionPlan(
+            group_id="Q25-S8-MULTI-PARTIAL-GROUP",
+            strategy_id="TRACK1_TAIL_DEFENSE",
+            purpose="Q25_S8_MULTI_PARTIAL_RECONCILIATION",
+            legs=(ExecutionLeg(
+                "call-leg", "BUY", 4, option_type="CALL", strike=identity.strike,
+                requested_price=limit_price, instrument_identity=identity,
+            ),),
+        )
+        initial = bridge.execute(plan)
+>       assert initial.routed_legs == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = MultiLegExecutionResult(group_id='Q25-S8-MULTI-PARTIAL-GROUP', strategy_id='TRACK1_TAIL_DEFENSE', planned_legs=1, appr...mitted_at=None, lifecycle_reason=None, execution_fills=()),), group_complete=False, pending_legs=0, position_flat=True).routed_legs
+
+tests\application\composition\test_r4_positive_multileg_runtime_lifecycle.py:299: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  contracts.order_quantity_limit:order_quantity_limit.py:50 ORDER_QTY_LIMIT_REJECTED
+___________ test_t25_four_leg_partial_fill_cancel_race_exactly_once ___________
+
+tmp_path = WindowsPath('D:/A23/Temp/pytest-pok5b4fm/test_t25_four_leg_partial_fill0')
+
+    def test_t25_four_leg_partial_fill_cancel_race_exactly_once(tmp_path):
+        import json
+        from collections import defaultdict
+
+        adapter = SyntheticReplayAdapter(DATASET)
+        option_master = build_synthetic_option_master(DATASET, validation_only_adapter=adapter)
+        events = tuple(HighSpeedReplayRunner(DATASET, synthetic_adapter=adapter).events())
+        grouped = defaultdict(dict)
+        for tick in events:
+            if str(tick.expiry) != "20261008":
+                continue
+            grouped[str(tick.timestamp)].setdefault(
+                str(tick.option_type).upper(), {}
+            )[float(tick.strike_price)] = tick
+
+        selected_ticks = None
+        for timestamp, by_type in grouped.items():
+            calls = by_type.get("CALL", {})
+            puts = by_type.get("PUT", {})
+            valid_calls = [
+                strike for strike, tick in calls.items()
+                if Decimal(str(tick.bid_price)) > 1
+                and Decimal(str(tick.ask_price)) > Decimal(str(tick.bid_price))
+            ]
+            valid_puts = [
+                strike for strike, tick in puts.items()
+                if Decimal(str(tick.bid_price)) > 1
+                and Decimal(str(tick.ask_price)) > Decimal(str(tick.bid_price))
+            ]
+            if len(valid_calls) >= 2 and len(valid_puts) >= 2:
+                selected_ticks = (
+                    timestamp,
+                    calls[valid_calls[0]],
+                    calls[valid_calls[1]],
+                    puts[valid_puts[0]],
+                    puts[valid_puts[1]],
+                )
+                break
+        assert selected_ticks is not None
+
+        timestamp, call_low, call_high, put_low, put_high = selected_ticks
+        selected = (call_low, call_high, put_low, put_high)
+        identities = tuple(_fixture_identity(tick, option_master) for tick in selected)
+        assert len({identity.instrument_id for identity in identities}) == 4
+
+        sources = SyntheticRuntimeSources()
+        bootstrap = create_virtual_runtime_bootstrap(
+            option_master=option_master,
+            initial_capital=250_000_000.0,
+            risk_guard_status_source=sources,
+        )
+        if bootstrap.automated_loop is not None:
+            bootstrap.bundle.market.unsubscribe(bootstrap.automated_loop.on_tick)
+        loop = attach_standard_automated_loop(
+            bootstrap,
+            strategy_keys=(("TRACK1_TAIL_DEFENSE", "1.2.0"),),
+            run_id="T25-FOUR-LEG-PARTIAL-CANCEL-RACE",
+            synthetic_runtime_sources=sources,
+            track4_greeks_provider=sources,
+            risk_guard_status_source=sources,
+        )
+        bootstrap.bundle.market.unsubscribe(loop.on_tick)
+        bridge = loop.multi_leg_bridge
+        vssf = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
+
+        def freshness(_plan, _leg, _identity, command):
+            observed = datetime.fromisoformat(timestamp)
+            return FreshnessVerdict(
+                status=FreshnessStatus.FRESH,
+                reason="T25_SYNTHETIC_FIXTURE_ONLY",
+                policy_version="T25-FOUR-LEG-v1",
+                source="DERIVED_SCENARIO_TEST_FIXTURE",
+                tr_id="SYNTHETIC-REPLAY-TEST",
+                environment="VIRTUAL_VALIDATION_ONLY",
+                instrument_id=command.instrument_id,
+                symbol=command.broker_symbol,
+                source_instant=observed,
+                received_at=observed,
+                evidence_sha256=sha256(
+                    f"{observed.isoformat()}|{command.instrument_id}|T25".encode()
+                ).hexdigest(),
+            )
+
+        bridge.freshness_verdict_provider = freshness
+        for tick in selected:
+            _publish_contract_scoped_replay_quote(
+                tick,
+                option_master=option_master,
+                market=bootstrap.bundle.market,
+                order_book=vssf.order_book,
+            )
+        sources.set_tick(call_low)
+        bootstrap.bundle.market.publish_replay_tick(call_low)
+
+        group_id = "T25-SYNTHETIC-FOUR-LEG-GROUP"
+        legs = tuple(
+            ExecutionLeg(
+                leg_id=f"{str(tick.option_type).lower()}-{tick.strike_price}",
+                side="BUY",
+                quantity=2,
+                option_type=str(tick.option_type).upper(),
+                strike=identity.strike,
+                requested_price=Decimal(str(tick.bid_price)) - Decimal("1.00"),
+                instrument_identity=identity,
+            )
+            for tick, identity in zip(selected, identities, strict=True)
+        )
+        plan = MultiLegExecutionPlan(
+            group_id=group_id,
+            strategy_id="T25_SYNTHETIC_FOUR_LEG",
+            purpose="T25_PARTIAL_MULTI_LEG_CANCEL_RACE",
+            legs=legs,
+        )
+        initial = bridge.execute(plan)
+>       assert initial.routed_legs == 4
+E       AssertionError: assert 0 == 4
+E        +  where 0 = MultiLegExecutionResult(group_id='T25-SYNTHETIC-FOUR-LEG-GROUP', strategy_id='T25_SYNTHETIC_FOUR_LEG', planned_legs=4,...bmitted_at=None, lifecycle_reason=None, execution_fills=())), group_complete=False, pending_legs=0, position_flat=True).routed_legs
+
+tests\application\composition\test_r4_positive_multileg_runtime_lifecycle.py:1005: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  contracts.order_quantity_limit:order_quantity_limit.py:50 ORDER_QTY_LIMIT_REJECTED
+WARNING  contracts.order_quantity_limit:order_quantity_limit.py:50 ORDER_QTY_LIMIT_REJECTED
+WARNING  contracts.order_quantity_limit:order_quantity_limit.py:50 ORDER_QTY_LIMIT_REJECTED
+WARNING  contracts.order_quantity_limit:order_quantity_limit.py:50 ORDER_QTY_LIMIT_REJECTED
+______ test_pending_query_duplicate_cumulative_fill_snapshot_is_rejected ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002090A591B70>
+
+    def test_pending_query_duplicate_cumulative_fill_snapshot_is_rejected(monkeypatch):
+        adapter = SyntheticReplayAdapter(DATASET)
+        master = build_synthetic_option_master(DATASET, validation_only_adapter=adapter)
+        tick = next(
+            item for item in HighSpeedReplayRunner(DATASET, synthetic_adapter=adapter).events()
+            if str(item.option_type).upper() == "CALL"
+            and Decimal(str(item.bid_price)) > 0
+            and Decimal(str(item.ask_price)) > Decimal(str(item.bid_price))
+        )
+        identity = _fixture_identity(tick, master)
+        limit_price = Decimal(str(tick.bid_price)) - Decimal("1.00")
+        sources = SyntheticRuntimeSources()
+        bootstrap = create_virtual_runtime_bootstrap(
+            option_master=master, initial_capital=250_000_000.0,
+            risk_guard_status_source=sources,
+        )
+        if bootstrap.automated_loop is not None:
+            bootstrap.bundle.market.unsubscribe(bootstrap.automated_loop.on_tick)
+        loop = attach_standard_automated_loop(
+            bootstrap, strategy_keys=(("TRACK1_TAIL_DEFENSE", "1.2.0"),),
+            run_id="Q25-PENDING-DUPLICATE-CUMULATIVE-FILL",
+            synthetic_runtime_sources=sources, track4_greeks_provider=sources,
+            risk_guard_status_source=sources,
+        )
+        bootstrap.bundle.market.unsubscribe(loop.on_tick)
+        bridge = loop.multi_leg_bridge
+        vssf = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
+
+        def freshness(_plan, _leg, _identity, command):
+            observed = datetime.fromisoformat(tick.timestamp)
+            return FreshnessVerdict(
+                status=FreshnessStatus.FRESH, reason="Q25_SYNTHETIC_DUPLICATE_FILL_ONLY",
+                policy_version="Q25-PENDING-DUPLICATE-FILL-v1",
+                source="DERIVED_SCENARIO_TEST_FIXTURE", tr_id="SYNTHETIC-REPLAY-TEST",
+                environment="VIRTUAL_VALIDATION_ONLY", instrument_id=command.instrument_id,
+                symbol=command.broker_symbol, source_instant=observed, received_at=observed,
+                evidence_sha256=sha256(
+                    f"{observed.isoformat()}|{command.instrument_id}|DUPLICATE".encode()
+                ).hexdigest(),
+            )
+
+        bridge.freshness_verdict_provider = freshness
+        _publish_contract_scoped_replay_quote(
+            tick, option_master=master, market=bootstrap.bundle.market,
+            order_book=vssf.order_book,
+        )
+        sources.set_tick(tick)
+        bootstrap.bundle.market.publish_replay_tick(tick)
+        plan = MultiLegExecutionPlan(
+            group_id="Q25-PENDING-DUPLICATE-FILL-GROUP",
+            strategy_id="TRACK1_TAIL_DEFENSE",
+            purpose="Q25_PENDING_DUPLICATE_CUMULATIVE_FILL",
+            legs=(ExecutionLeg(
+                "call-leg", "BUY", 2, option_type="CALL", strike=identity.strike,
+                requested_price=limit_price, instrument_identity=identity,
+            ),),
+        )
+        initial = bridge.execute(plan)
+>       assert initial.pending_legs == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = MultiLegExecutionResult(group_id='Q25-PENDING-DUPLICATE-FILL-GROUP', strategy_id='TRACK1_TAIL_DEFENSE', planned_legs=1...mitted_at=None, lifecycle_reason=None, execution_fills=()),), group_complete=False, pending_legs=0, position_flat=True).pending_legs
+
+tests\application\composition\test_r4_positive_multileg_runtime_lifecycle.py:1386: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  contracts.order_quantity_limit:order_quantity_limit.py:50 ORDER_QTY_LIMIT_REJECTED
+________ test_s8_current_natural_single_contract_fast_detailed_parity _________
+
+    def test_s8_current_natural_single_contract_fast_detailed_parity() -> None:
+>       fast = _run_mode(speed=float("inf"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\application\composition\test_s8_current_natural_multicontract_partial_fill_runtime_e2e.py:293:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\application\composition\test_s8_current_natural_multicontract_partial_fill_runtime_e2e.py:52: in _run_mode
+    validation_gate = S8ValidationOnlyRuntimeAdapter(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.validation_only_s8_runtime_adapter.S8ValidationOnlyRuntimeAdapter object at 0x000002090663B380>
+dataset = WindowsPath('D:/A23/Temp/project200-clean-6gj7syol/repo/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal')
+manifest_path = WindowsPath('D:/A23/Temp/project200-clean-6gj7syol/repo/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+risk_profile_path = WindowsPath('D:/A23/Temp/project200-clean-6gj7syol/repo/config/validation_only/q25_s8_v3/normal/risk_profile.json')
+partial_fill_profile_path = WindowsPath('D:/A23/Temp/project200-clean-6gj7syol/repo/config/validation_only/q25_s8_v3/normal/partial_fill_profile.json')
+
+    def __init__(self, *, dataset: str | Path, manifest_path: str | Path,
+                 risk_profile_path: str | Path,
+                 partial_fill_profile_path: str | Path | None = None) -> None:
+        self.dataset = Path(dataset).resolve()
+        self.manifest_path = Path(manifest_path).resolve()
+        self.risk_profile_path = Path(risk_profile_path).resolve()
+        self.partial_fill_profile_path = (
+            Path(partial_fill_profile_path).resolve()
+            if partial_fill_profile_path is not None else None
+        )
+        self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+        profile_payload = json.loads(self.risk_profile_path.read_text(encoding="utf-8"))
+        m = self.manifest
+        policy = m.get("strategy_policy_inputs")
+        if not isinstance(policy, dict) or policy.get("strategy8_min_entry_dte_trading_days") != 10:
+            raise ValueError("S8_VALIDATION_DTE_POLICY_MUST_MATCH_NO1169")
+        if (m.get("schema_version") != "q25-a2-1-s6-syn-evt-manifest-v1"
+                or m.get("source_type") != "DERIVED_SCENARIO"
+                or m.get("provenance") != "DERIVED_SCENARIO"
+                or m.get("synthetic") is not True
+                or m.get("validation_only") is not True
+                or m.get("runtime_eligible") is not False
+                or m.get("production_runtime_eligible") is not False
+                or m.get("identity_source_status") != "BLOCKED_IDENTITY_OWNER_UNRESOLVED"
+                or m.get("expiry_is_authoritative") is not False
+                or m.get("strategy_id") != "strategy8_monthly"):
+            raise ValueError("S8_VALIDATION_MANIFEST_INVALID")
+        output = (Path.cwd() / str(m.get("output_path", ""))).resolve()
+        if output.parent != self.dataset or not output.is_file():
+            raise ValueError("S8_VALIDATION_DATASET_PATH_MISMATCH")
+        digest = sha256(output.read_bytes()).hexdigest()
+        if digest != str(m.get("output_sha256", "")).lower() or digest != str(m.get("dataset_sha256", "")).lower():
+            raise ValueError("S8_VALIDATION_DATASET_HASH_MISMATCH")
+        if (profile_payload.get("validation_only") is not True
+                or profile_payload.get("runtime_eligible") is not False
+                or profile_payload.get("allow_kis_api") is not False
+                or profile_payload.get("allow_live_orders") is not False
+                or profile_payload.get("allow_real_account") is not False
+                or profile_payload.get("operational_config_mutated") is not False
+                or profile_payload.get("risk_checks_enabled") is not True
+                or profile_payload.get("enforcement_mode") != "VALIDATION_ONLY_ALLOW_WITH_OVERAGE_AUDIT"):
+            raise ValueError("S8_VALIDATION_RISK_PROFILE_INVALID")
+        profile = profile_payload.get("profiles", {}).get("track8_monthly_strangle")
+        if not isinstance(profile, dict):
+            raise ValueError("S8_VALIDATION_RISK_PROFILE_MISSING")
+        expected_manifest = str(self.manifest_path.relative_to(Path.cwd())).replace("\\", "/")
+        configured_manifest = str(profile.get("dataset_manifest", "")).replace("\\", "/")
+        if configured_manifest != expected_manifest:
+            raise ValueError("S8_VALIDATION_RISK_MANIFEST_MISMATCH")
+        limits = tuple(int(profile.get(key, 0)) for key in (
+            "max_gross_premium_outlay_krw", "max_loss_krw", "max_concurrent_groups",
+            "operational_reference_limit_krw",
+        ))
+        required_audit = set(profile_payload.get("audit_fields_required", ()))
+        expected_audit = {
+            "computed_gross_premium_krw", "computed_max_loss_krw",
+            "computed_concurrent_exposure_krw", "operational_reference_overage_krw",
+            "validation_budget_overage_krw", "run_id", "scenario_id",
+            "manifest_sha256", "dataset_sha256",
+        }
+        if min(limits) <= 0 or not expected_audit.issubset(required_audit):
+            raise ValueError("S8_VALIDATION_RISK_LIMITS_OR_AUDIT_FIELDS_INVALID")
+        self.profile = profile
+        self._reserved: dict[str, dict[str, Decimal]] = {}
+        risk_profile_bytes = self.risk_profile_path.read_bytes()
+        # Bind the validation profile to semantic text content, not platform-specific CRLF/LF bytes.
+        normalized_risk_profile_bytes = risk_profile_bytes.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        risk_profile_digest = sha256(normalized_risk_profile_bytes).hexdigest()
+        self.evidence = S8ValidationEvidence(
+            manifest_path=str(self.manifest_path),
+            manifest_sha256=sha256(self.manifest_path.read_bytes()).hexdigest(),
+            dataset_sha256=digest,
+            risk_profile_path=str(self.risk_profile_path),
+            risk_profile_sha256=risk_profile_digest,
+            scenario_id=str(m["scenario_id"]),
+            max_gross_premium_krw=limits[0],
+            max_loss_krw=limits[1],
+            max_concurrent_groups=limits[2],
+            operational_reference_limit_krw=limits[3],
+        )
+        self.partial_fill_profile = None
+        self.entry_quantity_per_leg = 1
+        if self.partial_fill_profile_path is not None:
+            partial_bytes = self.partial_fill_profile_path.read_bytes()
+            partial_digest = sha256(partial_bytes).hexdigest()
+            sidecar_path = self.partial_fill_profile_path.with_suffix(
+                self.partial_fill_profile_path.suffix + ".sha256"
+            )
+            expected_partial_digest = sidecar_path.read_text(encoding="utf-8").split()[0]
+            if partial_digest != expected_partial_digest:
+                raise ValueError("S8_VALIDATION_PARTIAL_FILL_PROFILE_HASH_MISMATCH")
+            partial = json.loads(partial_bytes.decode("utf-8"))
+            schedule = tuple(int(value) for value in partial.get("execution_fill_schedule", ()))
+            quantity = int(partial.get("entry_quantity_per_leg", 0))
+            fee_per_fill = partial.get("fee_per_fill_krw")
+            if fee_per_fill is not None and Decimal(str(fee_per_fill)) != 0:
+                raise ValueError("S8_VALIDATION_PARTIAL_FILL_FEE_UNSUPPORTED")
+            if (
+                partial.get("schema_version") != "q25-s8-validation-only-partial-fill-profile-v1"
+                or partial.get("validation_only") is not True
+                or partial.get("runtime_eligible") is not False
+                or partial.get("production_runtime_eligible") is not False
+                or partial.get("allow_kis_api") is not False
+                or partial.get("allow_real_vts") is not False
+                or partial.get("allow_live_orders") is not False
+                or partial.get("allow_real_account") is not False
+                or partial.get("allow_external_orders") is not False
+                or partial.get("provenance") != "SYNTHETIC:DERIVED_SCENARIO"
+                or partial.get("scenario_id") != self.evidence.scenario_id
+                or partial.get("manifest_sha256") != self.evidence.manifest_sha256
+                or partial.get("dataset_sha256") != self.evidence.dataset_sha256
+                or partial.get("risk_profile_sha256") != self.evidence.risk_profile_sha256
+                or quantity <= 1
+                or not schedule
+                or any(value <= 0 for value in schedule)
+                or sum(schedule) != quantity
+            ):
+>               raise ValueError("S8_VALIDATION_PARTIAL_FILL_PROFILE_INVALID")
+E               ValueError: S8_VALIDATION_PARTIAL_FILL_PROFILE_INVALID
+
+environments\high_speed\validation_only_s8_runtime_adapter.py:156: ValueError
+______ test_s8_partial_fill_risk_profile_hash_is_line_ending_independent ______
+
+tmp_path = WindowsPath('D:/A23/Temp/pytest-pok5b4fm/test_s8_partial_fill_risk_prof0')
+
+    def test_s8_partial_fill_risk_profile_hash_is_line_ending_independent(tmp_path: Path) -> None:
+        risk_bytes = RISK_PROFILE.read_bytes()
+        normalized = risk_bytes.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        crlf_path = tmp_path / "risk_profile_crlf.json"
+        crlf_path.write_bytes(normalized.replace(b"\n", b"\r\n"))
+
+>       gate = S8ValidationOnlyRuntimeAdapter(
+            dataset=DATASET,
+            manifest_path=MANIFEST,
+            risk_profile_path=crlf_path,
+            partial_fill_profile_path=PARTIAL_FILL_PROFILE,
+        )
+
+tests\application\composition\test_s8_current_natural_multicontract_partial_fill_runtime_e2e.py:304:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <environments.high_speed.validation_only_s8_runtime_adapter.S8ValidationOnlyRuntimeAdapter object at 0x000002090666E350>
+dataset = WindowsPath('D:/A23/Temp/project200-clean-6gj7syol/repo/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal')
+manifest_path = WindowsPath('D:/A23/Temp/project200-clean-6gj7syol/repo/data/derived_scenario/q25_s8_v3/strategy8_monthly/normal/manifest.json')
+risk_profile_path = WindowsPath('D:/A23/Temp/pytest-pok5b4fm/test_s8_partial_fill_risk_prof0/risk_profile_crlf.json')
+partial_fill_profile_path = WindowsPath('D:/A23/Temp/project200-clean-6gj7syol/repo/config/validation_only/q25_s8_v3/normal/partial_fill_profile.json')
+
+    def __init__(self, *, dataset: str | Path, manifest_path: str | Path,
+                 risk_profile_path: str | Path,
+                 partial_fill_profile_path: str | Path | None = None) -> None:
+        self.dataset = Path(dataset).resolve()
+        self.manifest_path = Path(manifest_path).resolve()
+        self.risk_profile_path = Path(risk_profile_path).resolve()
+        self.partial_fill_profile_path = (
+            Path(partial_fill_profile_path).resolve()
+            if partial_fill_profile_path is not None else None
+        )
+        self.manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+        profile_payload = json.loads(self.risk_profile_path.read_text(encoding="utf-8"))
+        m = self.manifest
+        policy = m.get("strategy_policy_inputs")
+        if not isinstance(policy, dict) or policy.get("strategy8_min_entry_dte_trading_days") != 10:
+            raise ValueError("S8_VALIDATION_DTE_POLICY_MUST_MATCH_NO1169")
+        if (m.get("schema_version") != "q25-a2-1-s6-syn-evt-manifest-v1"
+                or m.get("source_type") != "DERIVED_SCENARIO"
+                or m.get("provenance") != "DERIVED_SCENARIO"
+                or m.get("synthetic") is not True
+                or m.get("validation_only") is not True
+                or m.get("runtime_eligible") is not False
+                or m.get("production_runtime_eligible") is not False
+                or m.get("identity_source_status") != "BLOCKED_IDENTITY_OWNER_UNRESOLVED"
+                or m.get("expiry_is_authoritative") is not False
+                or m.get("strategy_id") != "strategy8_monthly"):
+            raise ValueError("S8_VALIDATION_MANIFEST_INVALID")
+        output = (Path.cwd() / str(m.get("output_path", ""))).resolve()
+        if output.parent != self.dataset or not output.is_file():
+            raise ValueError("S8_VALIDATION_DATASET_PATH_MISMATCH")
+        digest = sha256(output.read_bytes()).hexdigest()
+        if digest != str(m.get("output_sha256", "")).lower() or digest != str(m.get("dataset_sha256", "")).lower():
+            raise ValueError("S8_VALIDATION_DATASET_HASH_MISMATCH")
+        if (profile_payload.get("validation_only") is not True
+                or profile_payload.get("runtime_eligible") is not False
+                or profile_payload.get("allow_kis_api") is not False
+                or profile_payload.get("allow_live_orders") is not False
+                or profile_payload.get("allow_real_account") is not False
+                or profile_payload.get("operational_config_mutated") is not False
+                or profile_payload.get("risk_checks_enabled") is not True
+                or profile_payload.get("enforcement_mode") != "VALIDATION_ONLY_ALLOW_WITH_OVERAGE_AUDIT"):
+            raise ValueError("S8_VALIDATION_RISK_PROFILE_INVALID")
+        profile = profile_payload.get("profiles", {}).get("track8_monthly_strangle")
+        if not isinstance(profile, dict):
+            raise ValueError("S8_VALIDATION_RISK_PROFILE_MISSING")
+        expected_manifest = str(self.manifest_path.relative_to(Path.cwd())).replace("\\", "/")
+        configured_manifest = str(profile.get("dataset_manifest", "")).replace("\\", "/")
+        if configured_manifest != expected_manifest:
+            raise ValueError("S8_VALIDATION_RISK_MANIFEST_MISMATCH")
+        limits = tuple(int(profile.get(key, 0)) for key in (
+            "max_gross_premium_outlay_krw", "max_loss_krw", "max_concurrent_groups",
+            "operational_reference_limit_krw",
+        ))
+        required_audit = set(profile_payload.get("audit_fields_required", ()))
+        expected_audit = {
+            "computed_gross_premium_krw", "computed_max_loss_krw",
+            "computed_concurrent_exposure_krw", "operational_reference_overage_krw",
+            "validation_budget_overage_krw", "run_id", "scenario_id",
+            "manifest_sha256", "dataset_sha256",
+        }
+        if min(limits) <= 0 or not expected_audit.issubset(required_audit):
+            raise ValueError("S8_VALIDATION_RISK_LIMITS_OR_AUDIT_FIELDS_INVALID")
+        self.profile = profile
+        self._reserved: dict[str, dict[str, Decimal]] = {}
+        risk_profile_bytes = self.risk_profile_path.read_bytes()
+        # Bind the validation profile to semantic text content, not platform-specific CRLF/LF bytes.
+        normalized_risk_profile_bytes = risk_profile_bytes.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        risk_profile_digest = sha256(normalized_risk_profile_bytes).hexdigest()
+        self.evidence = S8ValidationEvidence(
+            manifest_path=str(self.manifest_path),
+            manifest_sha256=sha256(self.manifest_path.read_bytes()).hexdigest(),
+            dataset_sha256=digest,
+            risk_profile_path=str(self.risk_profile_path),
+            risk_profile_sha256=risk_profile_digest,
+            scenario_id=str(m["scenario_id"]),
+            max_gross_premium_krw=limits[0],
+            max_loss_krw=limits[1],
+            max_concurrent_groups=limits[2],
+            operational_reference_limit_krw=limits[3],
+        )
+        self.partial_fill_profile = None
+        self.entry_quantity_per_leg = 1
+        if self.partial_fill_profile_path is not None:
+            partial_bytes = self.partial_fill_profile_path.read_bytes()
+            partial_digest = sha256(partial_bytes).hexdigest()
+            sidecar_path = self.partial_fill_profile_path.with_suffix(
+                self.partial_fill_profile_path.suffix + ".sha256"
+            )
+            expected_partial_digest = sidecar_path.read_text(encoding="utf-8").split()[0]
+            if partial_digest != expected_partial_digest:
+                raise ValueError("S8_VALIDATION_PARTIAL_FILL_PROFILE_HASH_MISMATCH")
+            partial = json.loads(partial_bytes.decode("utf-8"))
+            schedule = tuple(int(value) for value in partial.get("execution_fill_schedule", ()))
+            quantity = int(partial.get("entry_quantity_per_leg", 0))
+            fee_per_fill = partial.get("fee_per_fill_krw")
+            if fee_per_fill is not None and Decimal(str(fee_per_fill)) != 0:
+                raise ValueError("S8_VALIDATION_PARTIAL_FILL_FEE_UNSUPPORTED")
+            if (
+                partial.get("schema_version") != "q25-s8-validation-only-partial-fill-profile-v1"
+                or partial.get("validation_only") is not True
+                or partial.get("runtime_eligible") is not False
+                or partial.get("production_runtime_eligible") is not False
+                or partial.get("allow_kis_api") is not False
+                or partial.get("allow_real_vts") is not False
+                or partial.get("allow_live_orders") is not False
+                or partial.get("allow_real_account") is not False
+                or partial.get("allow_external_orders") is not False
+                or partial.get("provenance") != "SYNTHETIC:DERIVED_SCENARIO"
+                or partial.get("scenario_id") != self.evidence.scenario_id
+                or partial.get("manifest_sha256") != self.evidence.manifest_sha256
+                or partial.get("dataset_sha256") != self.evidence.dataset_sha256
+                or partial.get("risk_profile_sha256") != self.evidence.risk_profile_sha256
+                or quantity <= 1
+                or not schedule
+                or any(value <= 0 for value in schedule)
+                or sum(schedule) != quantity
+            ):
+>               raise ValueError("S8_VALIDATION_PARTIAL_FILL_PROFILE_INVALID")
+E               ValueError: S8_VALIDATION_PARTIAL_FILL_PROFILE_INVALID
+
+environments\high_speed\validation_only_s8_runtime_adapter.py:156: ValueError
+_ test_s5_terminal_close_uses_all_authoritative_remaining_futures_and_option_lots _
+
+    def test_s5_terminal_close_uses_all_authoritative_remaining_futures_and_option_lots():
+        futures_identity_id = "MINI-FUT-202611"
+        option_identity_id = "CALL-8875-20261112"
+        bridge = _bridge([
+            _track5_lot(instrument_id=futures_identity_id, asset_type="FUTURES", side="SELL", remaining_quantity=2),
+            _track5_lot(instrument_id=futures_identity_id, asset_type="FUTURES", side="SELL", remaining_quantity=1),
+            _track5_lot(instrument_id=option_identity_id, asset_type="OPTION", side="BUY", remaining_quantity=1),
+            _track5_lot(instrument_id=option_identity_id, asset_type="OPTION", side="BUY", remaining_quantity=3),
+        ])
+
+        plan = bridge.build_close_plan_from_open_lots(
+            strategy_id="track5_gap_divergence",
+            purpose="TRACK5_GAP_HEDGE_TERMINAL_EXIT",
+        )
+
+        assert plan.group_id == "s5-existing-group"
+        assert len(plan.legs) == 2
+        by_instrument = {leg.instrument_identity.instrument_id: leg for leg in plan.legs}
+        assert set(by_instrument) == {futures_identity_id, option_identity_id}
+        assert by_instrument[futures_identity_id].side == "BUY"
+>       assert by_instrument[futures_identity_id].quantity == 3
+E       AssertionError: assert 1 == 3
+E        +  where 1 = ExecutionLeg(leg_id='close-37aeb3cb619f', side='BUY', quantity=1, option_type=None, strike=None, requested_price=None,...', product_type=<FuturesProductType.MINI: 'MINI'>, contract_multiplier=Decimal('50000'), identity_source='KIS_MASTER')).quantity
+
+tests\application\composition\test_strategy_spec_alignment_close_lots.py:131: AssertionError
+_ test_s5_gap_fill_close_plan_remains_futures_only_with_actual_remaining_quantity _
+
+    def test_s5_gap_fill_close_plan_remains_futures_only_with_actual_remaining_quantity():
+        futures_identity_id = "MINI-FUT-202611"
+        option_identity_id = "CALL-8875-20261112"
+        bridge = _bridge([
+            _track5_lot(instrument_id=futures_identity_id, asset_type="FUTURES", side="SELL", remaining_quantity=3),
+            _track5_lot(instrument_id=option_identity_id, asset_type="OPTION", side="BUY", remaining_quantity=4),
+        ])
+
+        plan = bridge.build_close_plan_from_open_lots(
+            strategy_id="track5_gap_divergence",
+            purpose="TRACK5_GAP_HEDGE_FUTURES_EXIT",
+            asset_type="FUTURES",
+            leg_id_prefix="MINI_FUTURES_EXIT",
+        )
+
+        assert len(plan.legs) == 1
+        assert plan.legs[0].instrument_identity.instrument_id == futures_identity_id
+        assert plan.legs[0].side == "BUY"
+>       assert plan.legs[0].quantity == 3
+E       AssertionError: assert 1 == 3
+E        +  where 1 = ExecutionLeg(leg_id='MINI_FUTURES_EXIT-37aeb3cb619f', side='BUY', quantity=1, option_type=None, strike=None, requested...', product_type=<FuturesProductType.MINI: 'MINI'>, contract_multiplier=Decimal('50000'), identity_source='KIS_MASTER')).quantity
+
+tests\application\composition\test_strategy_spec_alignment_close_lots.py:155: AssertionError
+_____ test_initial_sync_dry_run_reports_zero_diff_without_source_mutation _____
+
+    def test_initial_sync_dry_run_reports_zero_diff_without_source_mutation():
+        env = dict(os.environ, PYTHONUTF8="1")
+        manifest = ROOT / "config" / "strategies" / "strategy-manifest.v1.json"
+        before = hashlib.sha256(manifest.read_bytes()).hexdigest()
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "sync_user_parameters.py"), "--dry-run"],
+            cwd=ROOT, env=env, capture_output=True,
+        )
+        after = hashlib.sha256(manifest.read_bytes()).hexdigest()
+        output = result.stdout.decode("utf-8", "replace") + result.stderr.decode("utf-8", "replace")
+>       assert result.returncode == 0, output
+E       AssertionError: 정보: 계좌자본=null → fail-closed 유지, 신규 진입 가능 pair=0
+
+E
+
+E         영향 보고
+
+E         | 항목 | 이전 → 새 값 | 영향 전략 | 재검증 범위 |
+
+E         |---|---|---|---|
+
+E         | 공통_실행.GLOBAL.max_order_qty | 50 → 1 | GLOBAL | 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest |
+
+E         | 공통_실행.GLOBAL.max_margin_utilization_ratio__code | 0.85 → 0.5 | GLOBAL | 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest |
+
+E         검증 PASS: 220개 사용자 항목, 164개 C 참고 항목; 파일 읽기 전용 검증 완료
+
+E         차단: S5.MINI_FUTURES_QUANTITY: 원본 설정이 HEAD와 달라 충돌 config/strategies/strategy-manifest.v1.json:strategies.track5_gap_divergence.parameters.MINI_FUTURES_QUANTITY (HEAD=5, current=1, desired=5)
+
+E         sync BLOCKED: 변경 파일 0, 차단 항목 1
+
+E
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['C:\\Users\\white\\AppData\\Local\\Programs\\Python\\Python314\\python.exe', 'D:\\A23\\Temp\\pr...b\xb3\x80\xea\xb2\xbd \xed\x8c\x8c\xec\x9d\xbc 0, \xec\xb0\xa8\xeb\x8b\xa8 \xed\x95\xad\xeb\xaa\xa9 1\r\n', stderr=b'').returncode
+
+tests\config\test_user_parameters.py:122: AssertionError
+_______ test_s6_higher_insurance_qty_increases_entry_proposal_quantity ________
+
+tmp_path = WindowsPath('D:/A23/Temp/pytest-pok5b4fm/test_s6_higher_insurance_qty_i0')
+
+    def test_s6_higher_insurance_qty_increases_entry_proposal_quantity(tmp_path):
+        as_of = datetime(2026, 12, 12, 10, 0, tzinfo=KST)
+        marks = (
+            _mark(PUT_ID, "PUT", "487.5", "1.00", as_of),
+            _mark(CALL_ID, "CALL", "512.5", "1.00", as_of),
+        )
+        payload = Track6ExecutionInput(
+            strategy_id="track6_daily_tail_insurance", date_str="20261212",
+            time_str="10:00:00", listed_put_strike=Decimal("487.5"),
+            listed_call_strike=Decimal("512.5"), contract_multiplier=Decimal("250000"),
+            listed_put_instrument_id=PUT_ID, listed_call_instrument_id=CALL_ID,
+            expiry="20261212", option_marks=marks,
+        )
+        values = {
+            "price.last": Decimal("500"),
+            "volatility.active": Decimal("30"),
+            "volatility.base": Decimal("20"),
+        }
+        analytics = SimpleNamespace(
+            as_of=as_of,
+            get=lambda key: SimpleNamespace(
+                status=AnalyticsStatus.AVAILABLE, value=values.get(key),
+            ),
+        )
+        context = SimpleNamespace(analytics=analytics, input=SimpleNamespace(payload=payload))
+
+        baseline = _strategy_from_manifest_copy(tmp_path, "insurance_qty", "1")
+>       configured = _strategy_from_manifest_copy(tmp_path, "insurance_qty", "2")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\core\test_a21_s6_parameter_sensitivity.py:138:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\core\test_a21_s6_parameter_sensitivity.py:57: in _strategy_from_manifest_copy
+    registry = build_standard_strategy_registry(config_path=target, strategy_ids={"track6_daily_tail_insurance"})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core\strategy\standard_registry.py:146: in build_standard_strategy_registry
+    strategy = _instantiate_strategy(strategy_type, definition)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core\strategy\standard_registry.py:82: in _instantiate_strategy
+    strategy = strategy_type(**constructor_values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+core\strategy\track6_daily_tail_insurance.py:106: in __init__
+    self.insurance_qty = require_order_quantity_within_selected_limit(insurance_qty, context="S6_INSURANCE_QTY")
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+quantity = 2, context = 'S6_INSURANCE_QTY'
+
+    def require_order_quantity_within_selected_limit(quantity: int, *, context: str = "STRATEGY") -> int:
+        if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity <= 0:
+            raise OrderQuantityLimitError(f"{context}:INVALID_ORDER_QTY")
+        limit = selected_max_order_qty()
+        if quantity > limit:
+>           raise OrderQuantityLimitError(f"{context}:EXCEEDED_MAX_ORDER_QTY:{quantity}>{limit}")
+E           contracts.order_quantity_limit.OrderQuantityLimitError: S6_INSURANCE_QTY:EXCEEDED_MAX_ORDER_QTY:2>1
+
+contracts\order_quantity_limit.py:89: OrderQuantityLimitError
+_ test_close_plan_uses_actual_open_lots_minus_remaining_pending_close_quantity _
+
+    def test_close_plan_uses_actual_open_lots_minus_remaining_pending_close_quantity():
+        bridge = _bridge()
+        _lot(bridge, qty=4)  # one unit of the original five has already filled closed
+        plan, leg, command, report = _pending_close(remaining=2)
+        bridge.pending_legs[report.client_order_id] = (plan, leg, command)
+        bridge.groups[GROUP] = [report]
+
+>       close_plan = bridge.build_close_plan_from_open_lots(
+            strategy_id=STRATEGY, purpose="S4_TERMINAL_CLOSE", asset_type="FUTURES",
+        )
+
+tests\validation_only\test_s4_pending_close_quantity_and_flat_confirmation.py:114:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <application.composition.virtual_multi_leg_execution.VirtualMultiLegExecutionBridge object at 0x0000020906653E00>
+strategy_id = 'track4_gamma_scalping', purpose = 'S4_TERMINAL_CLOSE'
+asset_type = 'FUTURES', leg_id_prefix = None, option_type = None, strike = ''
+expiry = ''
+
+    def build_close_plan_from_open_lots(
+        self, *, strategy_id: str, purpose: str,
+        asset_type: str | None = None, leg_id_prefix: str | None = None,
+        option_type: str | None = None, strike: Decimal | None = None,
+        expiry: str | None = None,
+    ) -> MultiLegExecutionPlan:
+        """Build a close plan from authoritative lots, optionally scoped to an asset class."""
+        from collections import defaultdict
+
+        from contracts.types import ExecutionLeg
+
+        candidate_lots = tuple(
+            lot for lot in self.position_lot_store.open_lots()
+            if lot.run_id == self.run_id and lot.strategy_id == strategy_id and lot.remaining_quantity > 0
+        )
+        if asset_type is not None:
+            requested_type = asset_type.strip().upper()
+            if requested_type not in {"OPTION", "FUTURES"}:
+                raise ValueError(f"UNSUPPORTED_CLOSE_ASSET_TYPE:{asset_type}")
+            selected = []
+            for lot in candidate_lots:
+                identity = lot.instrument_identity
+                if identity is None:
+                    raise ValueError(f"AUTHORITATIVE_INSTRUMENT_IDENTITY_REQUIRED:{strategy_id}:{lot.instrument_id}")
+                if isinstance(identity, OptionInstrumentIdentity):
+                    kind = "OPTION"
+                elif isinstance(identity, FuturesInstrumentIdentity):
+                    kind = "FUTURES"
+                else:
+                    raise ValueError(f"AUTHORITATIVE_INSTRUMENT_IDENTITY_TYPE_REQUIRED:{strategy_id}:{lot.instrument_id}")
+                if kind == requested_type:
+                    selected.append(lot)
+            lots = tuple(selected)
+        else:
+            lots = candidate_lots
+        if option_type is not None or strike is not None or expiry is not None:
+            requested_option_type = option_type.strip().upper() if option_type is not None else None
+            requested_strike = Decimal(str(strike)) if strike is not None else None
+            requested_expiry = require_exact_option_expiry(expiry) if expiry is not None else None
+            selected = []
+            for lot in lots:
+                identity = lot.instrument_identity
+                if not isinstance(identity, OptionInstrumentIdentity):
+                    continue
+                if requested_option_type is not None and identity.option_type != requested_option_type:
+                    continue
+                if requested_strike is not None and (identity.strike is None or Decimal(str(identity.strike)) != requested_strike):
+                    continue
+                if requested_expiry is not None and identity.expiry != requested_expiry:
+                    continue
+                selected.append(lot)
+            lots = tuple(selected)
+        if not lots:
+            raise ValueError(f"AUTHORITATIVE_OPEN_LOTS_REQUIRED:{strategy_id}:{asset_type or 'ALL'}")
+        group_ids = {lot.group_id for lot in lots}
+        if len(group_ids) != 1:
+            raise ValueError(f"AMBIGUOUS_OPEN_POSITION_GROUPS:{strategy_id}:{len(group_ids)}")
+        selected_group_id = next(iter(group_ids))
+
+        aggregated = defaultdict(int)
+        identities = {}
+        roles = {}
+        sides = {}
+        for lot in lots:
+            identity = lot.instrument_identity
+            if identity is None or not identity.instrument_id:
+                raise ValueError(f"AUTHORITATIVE_INSTRUMENT_IDENTITY_REQUIRED:{strategy_id}:{lot.instrument_id}")
+            if identity.instrument_id != lot.instrument_id:
+                raise ValueError(f"POSITION_LOT_IDENTITY_MISMATCH:{strategy_id}:{lot.instrument_id}")
+            if isinstance(identity, OptionInstrumentIdentity):
+                if identity.option_type not in {"CALL", "PUT"} or identity.strike is None or not identity.expiry:
+                    raise ValueError(f"AUTHORITATIVE_OPTION_IDENTITY_REQUIRED:{strategy_id}:{lot.instrument_id}")
+                identity_kind = "OPTION"
+                expiry = identity.expiry
+                option_type = identity.option_type
+                strike = str(identity.strike)
+            elif isinstance(identity, FuturesInstrumentIdentity):
+                identity_kind = "FUTURES"
+                expiry = ""
+                option_type = None
+                strike = ""
+            else:
+                raise ValueError(f"AUTHORITATIVE_INSTRUMENT_IDENTITY_TYPE_REQUIRED:{strategy_id}:{lot.instrument_id}")
+            key = (identity_kind, identity.instrument_id, expiry, option_type, strike, str(lot.position_role), lot.side)
+            aggregated[key] += int(lot.remaining_quantity)
+            identities[key] = identity
+            roles[key] = str(lot.position_role)
+            sides[key] = lot.side
+
+        # Filled close quantities are already reflected in PositionLots. Reserve only
+        # the remaining quantity of a still-working close order to prevent duplicate
+        # close plans from overselling the same owned lots.
+        pending_close_keys = set()
+        for client_order_id, (pending_plan, pending_leg, _pending_command) in tuple(
+            getattr(self, "pending_legs", {}).items()
+        ):
+            if pending_plan.group_id != selected_group_id or pending_plan.strategy_id != strategy_id:
+                continue
+            pending_side = str(getattr(pending_leg, "side", "") or "").upper()
+            if pending_side not in {"BUY", "SELL"}:
+                raise ValueError("PENDING_CLOSE_ORDER_SIDE_REQUIRED")
+            pending_identity = self.identity_for_leg(pending_plan, pending_leg)
+            pending_role = str(getattr(pending_leg, "position_role", None) or "NONE")
+            lot_side = "BUY" if pending_side == "SELL" else "SELL"
+            matching_keys = [
+                key for key in aggregated
+                if key[1] == pending_identity.instrument_id
+                and key[5] == pending_role
+                and key[6] == lot_side
+            ]
+            if not matching_keys:
+                continue
+            if len(matching_keys) != 1:
+                raise ValueError("PENDING_CLOSE_ORDER_POSITION_SCOPE_AMBIGUOUS")
+            reports = [
+                report for report in getattr(self, "groups", {}).get(selected_group_id, ())
+                if str(getattr(report, "client_order_id", "")) == str(client_order_id)
+            ]
+            if len(reports) != 1:
+                raise ValueError("PENDING_CLOSE_ORDER_RECONCILIATION_REQUIRED")
+            report = reports[0]
+            status = str(getattr(getattr(report, "status", ""), "value", getattr(report, "status", ""))).strip().upper()
+            if (
+                status not in {"NEW", "PARTIALLY_FILLED"}
+                or getattr(report, "group_id", selected_group_id) not in {None, selected_group_id}
+                or getattr(report, "leg_id", pending_leg.leg_id) not in {None, pending_leg.leg_id}
+            ):
+                raise ValueError("PENDING_CLOSE_ORDER_RECONCILIATION_REQUIRED")
+            remaining = getattr(report, "remaining_quantity", None)
+            if isinstance(remaining, bool) or not isinstance(remaining, int) or remaining <= 0:
+                raise ValueError("PENDING_CLOSE_ORDER_REMAINING_QUANTITY_INVALID")
+            key = matching_keys[0]
+            pending_close_keys.add(key)
+            if remaining > aggregated[key]:
+                raise ValueError("PENDING_CLOSE_ORDER_EXCEEDS_OPEN_LOT_QUANTITY")
+            aggregated[key] -= remaining
+
+        for key in tuple(aggregated):
+            if aggregated[key] == 0:
+                aggregated.pop(key)
+                identities.pop(key, None)
+                roles.pop(key, None)
+                sides.pop(key, None)
+
+        if not aggregated:
+            raise ValueError(f"PENDING_CLOSE_COVERS_ALL_OPEN_LOTS:{strategy_id}:{selected_group_id}")
+
+        legs = []
+        for key in sorted(aggregated, key=lambda item: tuple(str(part) for part in item)):
+            if key in pending_close_keys:
+                continue
+            identity = identities[key]
+            digest = sha256("|".join(str(part) for part in key).encode("utf-8")).hexdigest()[:12]
+            close_side = "SELL" if sides[key] == "BUY" else "BUY"
+            leg_id = f"{leg_id_prefix}-{digest}" if leg_id_prefix else f"close-{digest}"
+            # Each close request advances one confirmed contract per instrument.
+            # Rebuild after terminal fill/reconciliation to close the next contract.
+            legs.append(ExecutionLeg(
+                leg_id=leg_id, side=close_side, quantity=effective_max_order_qty(aggregated[key]),
+                option_type=getattr(identity, "option_type", None),
+                strike=getattr(identity, "strike", None),
+                position_role=roles[key], instrument_identity=identity,
+            ))
+        if not legs:
+>           raise ValueError(f"PENDING_CLOSE_ORDER_RECONCILIATION_REQUIRED:{strategy_id}:{selected_group_id}")
+E           ValueError: PENDING_CLOSE_ORDER_RECONCILIATION_REQUIRED:track4_gamma_scalping:SYNTHETIC:S4:F21:GROUP
+
+application\composition\virtual_multi_leg_execution.py:1011: ValueError
+=========================== short test summary info ===========================
+SKIPPED [1] tests\application\composition\test_validation_only_s2_source_evidence_providers.py:275: original read-only KIS source fixture is not mounted
+SKIPPED [1] tests\application\composition\test_validation_only_s2_x2_latch_persistence.py:89: original KIS source inventory is not mounted
+SKIPPED [1] tests\application\composition\test_validation_only_s2_x2_latch_persistence.py:154: original KIS source inventory is not mounted
+SKIPPED [1] tests\application\composition\test_validation_only_s2_x2_latch_persistence.py:170: original KIS source inventory is not mounted
+SKIPPED [1] tests\application\composition\test_validation_only_s2_x2_latch_persistence.py:193: original KIS source inventory is not mounted
+15 failed, 2227 passed, 5 skipped in 744.11s (0:12:24)

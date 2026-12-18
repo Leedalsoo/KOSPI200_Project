@@ -2,19 +2,44 @@
 # Project200 Current Status
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
-- Clean-checkout pytest: 2220 passed / 0 failed / 5 skipped.
+- Clean-checkout pytest: 2227 passed / 15 failed / 5 skipped.
 - Fixtures: 103/103 copied; absent 0; SHA mismatch 0.
-- Account capital/risk: null/fail-closed; new entries: 0; operational config mutated: False.
+- Applied runtime limits: max_order_qty=1; global margin=0.5; account capital/loss amounts null/fail-closed; new entries: 0; operational config mutated: True.
 - USER_PARAMETERS: 220 total; CONNECTED 25 / FILE_ONLY 195 / LOCAL_ONLY 0.
-- A21 structure baseline: A 2 / B 81 / C 0; A22 P2 B: CONNECTED 23 / FILE_ONLY 58.
-- Decision cards: 25 unique; 2 applied; 0 pending; 1 blocked; 2 unresolved mismatches.
+- A21 structure baseline: A 2 / B 81 / C 0; A23 exact B81: CONNECTED 21 / FILE_ONLY 60.
+- FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
+- Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Local HEAD: 42cec9f78409213f863e0477a5b153c8f52224d7 / origin branch baseline: 42cec9f78409213f863e0477a5b153c8f52224d7 / relation: MATCH.
+- Local HEAD: 5704c38c57489347ae0bf17821a5f7715bf4cd46 / origin branch baseline: 5704c38c57489347ae0bf17821a5f7715bf4cd46 / relation: MATCH.
 <!-- PROJECT200_STATUS:END -->
 
-# A22 CURRENT GOVERNING RULES ? 2026-12-14
+# A23 CURRENT GOVERNING RULES — 2026-12-16
 
-- Authority: A22 user directive (2026-12-13), inherited A12?A21 safety and repository rules, and current Project200 branch HEAD.
+- Authority: A23 user directive (2026-12-15) and verified A23 progress; this section supersedes older A22/A21 current-status wording below.
+- Workspace/storage: A23 clean checkout is `D:\A23\repo`; all new writes, temporary files, caches, browser profiles, and evidence stay on `D:\A23`. C: free space is not a preflight gate. Do not move, clean, or modify the original C: working folder or its caches.
+- Global per-order quantity: `max_order_qty=1` from `config/USER_PARAMETERS.yaml`; RiskEngine, StandardOrderRouter, OMS wrapper, VirtualBroker, VirtualExecutionPositionBridge, LiveBrokerAdapter, and KIS transport boundaries reject and log larger orders. Explicit RiskConfig or VirtualBroker overrides cannot loosen the selected global limit.
+- Global margin utilization: `0.50`; both USER_PARAMETERS aliases must match and RiskEngine caps explicit configurations at the selected global value. S8's `0.85` remains only a strategy-local candidate threshold and cannot authorize an order above the global `0.50`. A17's `0.30` remains documentation-only.
+- Exact A21 classification-B membership is 81 items: 21 CONNECTED / 60 FILE_ONLY. A22's 23/58 headline and its strategy-row arithmetic do not reconcile to the exact B81 IDs; A23's exact membership report supersedes those aggregate counts.
+- USER_PARAMETERS connectivity remains 25 CONNECTED / 195 FILE_ONLY / 0 LOCAL_ONLY. Of FILE_ONLY 195, only `S3.base_round_trip_cost` and `S6.margin_included` require new factual input. Preserve their current values until evidence exists; do not invent account or fee facts.
+- OM-03 S3 timestamp provenance remains OPEN_MISMATCH. OM-04 is resolved for runtime: global margin cap 0.50; S8 local threshold 0.85 is subordinate; A17 0.30 is documentation-only.
+- Control Tower applied-limit panel is read-only evidence display. It does not expose order actions or safety-switch controls.
+- Hard stops: no KIS/KRX API, authentication, token, `.env`, new collection, REAL_VTS, live account/order, scheduler, raw-source mutation, safety-switch UI, delete, reset/rebase, or force push. Account capital and loss/day/week risk amounts remain null/fail-closed; new entries remain 0; live orders remain disabled.
+- Overall status remains `SYNTHETIC / NOT_READY_FOR_LIVE`. Synthetic/virtual results are plumbing validation only; independent review has not been performed. Commit/push only after final A23 verification; use explicit staging and non-force fast-forward push.
+
+# A23 SINGLE-LOT REDESIGN STATUS ? 2026-12-18
+
+- Latest A23 result supersedes earlier A22/A21 test totals and the 2026-12-16 A23 run: clean checkout at base HEAD `5704c38c57489347ae0bf17821a5f7715bf4cd46` plus SHA-verified working-tree overlay (122 files; code overlay 56); preserved fixtures 103/103 copied, absent 0, SHA mismatch 0.
+- Latest full pytest: **2,227 passed / 15 failed / 5 skipped** (2,247 tests, 744.11s, exit code 1). Evidence: `reports/evidence/A23/full_pytest_A23_single_lot_20261217_v2/`; JUnit SHA-256 `51cfac89b7add3c63de969658722d94c876c88e982d886f10e9f69c00316e3f0`; `result.json` records overlay SHA-256 `7c9ccc19356e50fffba1410e19d9185fd79a11648427e7af6878e08925f05277`.
+- Interpret the selected `max_order_qty=1` as **one contract maximum per individual order**, not a cap on total logical position or total close quantity. Multi-contract entry/hedge/exit intents must be decomposed into sequential individual orders of quantity 1 while preserving intended aggregate quantity, pending-close accounting, fills, cancel/reject/retry idempotency, and residual position reconciliation.
+- Current implementation enforces/rejects orders above 1 at shared order/risk/broker boundaries, but the full strategy-level single-lot decomposition is incomplete. Do not work around failures by raising the limit, truncating logical close quantity, or weakening the fail-closed boundary.
+- The 15 failures are grouped as: FRESH31 Bridge 2; shared Runtime/margin admission 3; R4 Multi-Leg lifecycle 3; S8 partial-fill profile/hash 2; S5 close-plan remaining quantity 2; USER_PARAMETERS initial-sync manifest/register mismatch 1; S6 insurance quantity sensitivity 1; S4 pending-close reconciliation 1.
+- Next implementation target: separate logical leg quantity from per-order quantity; create one-lot order slices for every entry/hedge/close path; preserve remaining quantity across partial fills and pending closes; align S8 validation-only fill profile/hash; reconcile Track5 manifest, USER_PARAMETERS and parameter register without inventing a value. Re-run focused suites, then clean-checkout full pytest.
+- Current verdict: `A23_BLOCKED_SINGLE_LOT_REGRESSION_FAILURES` / `SYNTHETIC` / `NOT_READY_FOR_LIVE`. No code commit/push is authorized until the full regression passes; this does not block a separate documentation/evidence-only synchronization. No KIS/KRX API, credentials, token, `.env`, REAL_VTS, live account/order, scheduler, or new data collection was used.
+- Account capital and loss/day/week risk values remain null/fail-closed. The one-lot limit and margin cap are validation controls, not evidence of sufficient account capital or profitability. Synthetic/virtual results are plumbing validation only; independent review has not been performed.
+
+# A22 HISTORICAL GOVERNING RULES (SUPERSEDED BY A23) ? 2026-12-14
+
+- Historical A22 baseline. Current authority is the A23 section above.
 - Parameter connection: preserve every operating value; promote to CONNECTED only after unchanged-default equivalence and a direction-of-change sensitivity test. Keep conflicting decision-card values OPEN_MISMATCH.
 - Current A22 P2 progress: S6 3 CONNECTED / 2 FILE_ONLY; S1 0 items; S2 1 CONNECTED / 2 FILE_ONLY; S3 2 CONNECTED / 23 FILE_ONLY; S5 7 CONNECTED / 4 FILE_ONLY; S7 7 CONNECTED / 0 FILE_ONLY; S8 4 CONNECTED / 0 FILE_ONLY after unchanged-default manifest injection and direction tests. S9 has no B item. Overall USER_PARAMETERS 25 CONNECTED / 195 FILE_ONLY.
 - User decisions: 25 cards; 1 applied (S9 15:00); 21 pending; 3 unresolved mismatches. Apply only explicit user responses; capital/loss limits remain null unless the user directly enters amounts.

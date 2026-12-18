@@ -84,11 +84,12 @@ def render(r,head):
 - Skip audit: [{pytest.get('skip_audit_report','NOT_PROVIDED')}]({skip_link})
 - Shared natural-signal runtime: {natural.get('verdict','NOT_PROVIDED')} ({natural.get('completed_shared_strategies','NOT_PROVIDED')}/{natural.get('target_shared_strategies','NOT_PROVIDED')}); market-day soak={natural.get('market_day_soak','NOT_PROVIDED')}
 - U7 analysis: [report](../{natural.get('report_path','NOT_PROVIDED')})
-- A22 P2 parameter connectivity: [report](../{facts.get('parameter_connectivity_report',{}).get('path','NOT_PROVIDED')})
-- A21 R1 structure baseline: A {audit.get('classification_counts',{}).get('A','UNVERIFIED')} / B {audit.get('classification_counts',{}).get('B','UNVERIFIED')} / C {audit.get('classification_counts',{}).get('C','UNVERIFIED')}; A22 P2 B items: {p2.get('B_connected','UNVERIFIED')} CONNECTED / {p2.get('B_file_only','UNVERIFIED')} FILE_ONLY: [item dispositions](../{p2.get('report','NOT_PROVIDED')})
+        "- A23 B81 parameter disposition: [report](../{facts.get('a23_b81',{}).get('report_path','NOT_PROVIDED')})",
+        "- A21 R1 structure baseline: A {audit.get('classification_counts',{}).get('A','UNVERIFIED')} / B {audit.get('classification_counts',{}).get('B','UNVERIFIED')} / C {audit.get('classification_counts',{}).get('C','UNVERIFIED')}; A23 exact B81: {facts.get('a23_b81',{}).get('B_connected','UNVERIFIED')} CONNECTED / {facts.get('a23_b81',{}).get('B_file_only','UNVERIFIED')} FILE_ONLY; A22 aggregate superseded due membership mismatch.",
 - A22 sensitivity tests: {conn.get('connected_sensitivity_test_count',0)} passed: [report](../{u5.get('sensitivity_report','NOT_PROVIDED')})
 - User decision cards: {u5.get('unique_decision_cards','UNVERIFIED')} unique / {u5.get('applied_decisions','UNVERIFIED')} applied / {u5.get('pending_decisions','UNVERIFIED')} pending / {u5.get('blocked_decisions',0)} blocked / {u5.get('unresolved_mismatches','UNVERIFIED')} unresolved mismatches: [decision cards](../{u5.get('decision_cards','NOT_PROVIDED')})
 - USER_PARAMETERS: CONNECTED {conn.get('CONNECTED','UNVERIFIED')} / FILE_ONLY {conn.get('FILE_ONLY','UNVERIFIED')} / LOCAL_ONLY {conn.get('LOCAL_ONLY','UNVERIFIED')} (total {conn.get('parameter_count','UNVERIFIED')})
+        "- A23 T5 applied limits UI: read-only; [evidence](../reports/validation/A23_T5_UI_APPLIED_LIMITS_EVIDENCE_20261216.md)",
 - Registry SHA-256: {r.get('registry_sha256','SIDECAR')}
 
 ## Fixed safety boundary
@@ -104,14 +105,27 @@ def update_summary(path,block):
     else:
         m=re.search(r'(?m)^# A14 CURRENT',s)
         s=START+'\n'+block.rstrip()+'\n'+END+'\n\n'+(s[m.start():] if m else s)
-    path.write_text(s,encoding='utf-8')
+    path.write_text(s,encoding='utf-8',newline='\n')
 
 def main():
-    r=json.loads(REGISTRY.read_text(encoding='utf-8')); head=current_head(); OUTPUT.write_text(render(r,head),encoding='utf-8')
+    r=json.loads(REGISTRY.read_text(encoding='utf-8')); head=current_head(); OUTPUT.write_text(render(r,head),encoding='utf-8',newline='\n')
     facts=r.get('global_facts',{}); pytest=facts.get('last_full_pytest',{}); gates=r.get('gates',{}); conn=r.get('parameter_connectivity',{}); u5=facts.get('a21_u5',{})
     relation='MATCH' if head==r.get('generated_head') else ('CODE_OVERLAY_VERIFIED' if overlay_verified(pytest.get('code_overlay_files',[])) or docs_only_advance(r.get('generated_head'),head) else 'STALE')
-    summary='\n'.join(['# Project200 Current Status','', '> SYNTHETIC / NOT_READY_FOR_LIVE',f"- Clean-checkout pytest: {pytest.get('passed','NOT_PROVIDED')} passed / {pytest.get('failed','NOT_PROVIDED')} failed / {pytest.get('skipped','NOT_PROVIDED')} skipped.",f"- Fixtures: {pytest.get('fixture_copied','NOT_PROVIDED')}/{pytest.get('fixture_expected','NOT_PROVIDED')} copied; absent 0; SHA mismatch 0.",f"- Account capital/risk: null/fail-closed; new entries: 0; operational config mutated: {facts.get('operational_config_mutated','NOT_PROVIDED')}.",f"- USER_PARAMETERS: {conn.get('parameter_count','NOT_PROVIDED')} total; CONNECTED {conn.get('CONNECTED','NOT_PROVIDED')} / FILE_ONLY {conn.get('FILE_ONLY','NOT_PROVIDED')} / LOCAL_ONLY {conn.get('LOCAL_ONLY','NOT_PROVIDED')}.",f"- A21 structure baseline: A {facts.get('a21_u5',{}).get('structure_A',2)} / B {facts.get('a21_u5',{}).get('structure_B',81)} / C {facts.get('a21_u5',{}).get('structure_C',0)}; A22 P2 B: CONNECTED {facts.get('a22_p2',{}).get('B_connected','NOT_PROVIDED')} / FILE_ONLY {facts.get('a22_p2',{}).get('B_file_only','NOT_PROVIDED')}.",
-        f"- Decision cards: {u5.get('unique_decision_cards','NOT_PROVIDED')} unique; {u5.get('applied_decisions',0)} applied; {u5.get('pending_decisions','NOT_PROVIDED')} pending; {u5.get('blocked_decisions',0)} blocked; {u5.get('unresolved_mismatches','NOT_PROVIDED')} unresolved mismatches.",f"- Stage 5: {gates.get('stage5',{}).get('status','NOT_PROVIDED')} / Stage 7: {gates.get('stage7',{}).get('status','NOT_PROVIDED')} / independent review: {gates.get('independent_review',{}).get('status','NOT_PROVIDED')}.",f"- Local HEAD: {head} / origin branch baseline: {r.get('generated_head','NOT_PROVIDED')} / relation: {relation}."])
+    b81=facts.get('a23_b81',{})
+    triage=facts.get('a23_file_only_triage',{})
+    limits=facts.get('a23_runtime_limits',{})
+    summary='\n'.join([
+        '# Project200 Current Status','', '> SYNTHETIC / NOT_READY_FOR_LIVE',
+        f"- Clean-checkout pytest: {pytest.get('passed','NOT_PROVIDED')} passed / {pytest.get('failed','NOT_PROVIDED')} failed / {pytest.get('skipped','NOT_PROVIDED')} skipped.",
+        f"- Fixtures: {pytest.get('fixture_copied','NOT_PROVIDED')}/{pytest.get('fixture_expected','NOT_PROVIDED')} copied; absent 0; SHA mismatch 0.",
+        f"- Applied runtime limits: max_order_qty={limits.get('max_order_qty','NOT_PROVIDED')}; global margin={limits.get('max_margin_utilization_ratio','NOT_PROVIDED')}; account capital/loss amounts null/fail-closed; new entries: 0; operational config mutated: {facts.get('operational_config_mutated','NOT_PROVIDED')}.",
+        f"- USER_PARAMETERS: {conn.get('parameter_count','NOT_PROVIDED')} total; CONNECTED {conn.get('CONNECTED','NOT_PROVIDED')} / FILE_ONLY {conn.get('FILE_ONLY','NOT_PROVIDED')} / LOCAL_ONLY {conn.get('LOCAL_ONLY','NOT_PROVIDED')}.",
+        f"- A21 structure baseline: A {facts.get('a21_u5',{}).get('structure_A',2)} / B {facts.get('a21_u5',{}).get('structure_B',81)} / C {facts.get('a21_u5',{}).get('structure_C',0)}; A23 exact B81: CONNECTED {b81.get('B_connected','NOT_PROVIDED')} / FILE_ONLY {b81.get('B_file_only','NOT_PROVIDED')}.",
+        f"- FILE_ONLY 195 new user facts required: {triage.get('requires_new_user_input_count','NOT_PROVIDED')} ({', '.join(triage.get('requires_new_user_input',[]))}).",
+        f"- Decision cards: {u5.get('unique_decision_cards','NOT_PROVIDED')} unique; {u5.get('applied_decisions',0)} applied; {u5.get('pending_decisions','NOT_PROVIDED')} pending; {u5.get('blocked_decisions',0)} blocked; {u5.get('unresolved_mismatches','NOT_PROVIDED')} unresolved mismatches.",
+        f"- Stage 5: {gates.get('stage5',{}).get('status','NOT_PROVIDED')} / Stage 7: {gates.get('stage7',{}).get('status','NOT_PROVIDED')} / independent review: {gates.get('independent_review',{}).get('status','NOT_PROVIDED')}.",
+        f"- Local HEAD: {head} / origin branch baseline: {r.get('generated_head','NOT_PROVIDED')} / relation: {relation}.",
+    ])
     for name in ['README.md','AGENTS.md']: update_summary(ROOT/name,summary)
     print(f'GENERATED={OUTPUT.relative_to(ROOT)}'); print(f'HEAD={head} REGISTRY_HEAD={r.get("generated_head")} RELATION={relation}')
 if __name__=='__main__': main()
