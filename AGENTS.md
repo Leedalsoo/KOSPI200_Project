@@ -11,7 +11,7 @@
 - FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
 - Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Tested code HEAD: d1c530aa1c9bfe706d76d34178473663af4b7532; docs/evidence-only synchronization is recorded in the latest A23 Notion entry.
+- Tested code HEAD: d1c530aa1c9bfe706d76d34178473663af4b7532; current checkout HEAD: 7bbf89dc99c15129b930483d5f6dd4da8e6076fb; exact 64-file code overlay SHA-256 verified against the tested source (CODE_OVERLAY_VERIFIED).
 <!-- PROJECT200_STATUS:END -->
 
 # A23 CURRENT GOVERNING RULES — 2026-12-16
@@ -4112,3 +4112,4 @@ A18: 사용자 수치 변경은 config/USER_PARAMETERS.yaml 한 곳에서만 수
 - The original C: working folder and caches remain untouched. All pytest worktree, temp, cache and evidence writes stay on D:. C: is used only as a read-only preserved-fixture source and for the installed Python runtime.
 - Runtime invariant: each individual broker order is capped at one contract. Preserve the logical parent order/aggregate position quantity and split multi-contract intent into one-contract child orders; reconcile partial fills, fees, cancel/retry, restart recovery and pending closes without truncation. Global margin utilization remains 0.50.
 - Full pytest passing does not authorize Live. KIS/KRX official contract/quote/fill/account fee-margin evidence, account capital/loss limits and independent review remain separate gates. Keep NOT_READY_FOR_LIVE; no real order/API or REAL_VTS execution without explicit approval.
+- Commit/push: 7bbf89dc99c15129b930483d5f6dd4da8e6076fb; origin/Project200 verified at the same HEAD.

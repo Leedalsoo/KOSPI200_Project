@@ -11,7 +11,7 @@
 - FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
 - Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Tested code HEAD: d1c530aa1c9bfe706d76d34178473663af4b7532; docs/evidence-only synchronization is recorded in the latest A23 Notion entry.
+- Tested code HEAD: d1c530aa1c9bfe706d76d34178473663af4b7532; current checkout HEAD: 7bbf89dc99c15129b930483d5f6dd4da8e6076fb; exact 64-file code overlay SHA-256 verified against the tested source (CODE_OVERLAY_VERIFIED).
 <!-- PROJECT200_STATUS:END -->
 
 # A23 CURRENT GOVERNING RULES — 2026-12-16
@@ -4020,3 +4020,4 @@ The latest D-drive clean-checkout regression supersedes the previous 2026-12-18 
 - Pytest temp/cache/log/evidence writes used D: (D:\A23\Temp, D:\A23\evidence); the original C: working folder and caches were not modified.
 - Order invariant: max one contract per broker child order; retain logical parent/aggregate quantity and split rather than truncate. Global margin cap remains 0.50.
 - Overall readiness remains NOT_READY_FOR_LIVE; synthetic regression is not proof of live tradability, fills, profitability or account risk capacity.
+- Commit/push: 7bbf89dc99c15129b930483d5f6dd4da8e6076fb; origin/Project200 verified at the same HEAD.
