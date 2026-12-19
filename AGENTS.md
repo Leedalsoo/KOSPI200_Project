@@ -11,7 +11,7 @@
 - FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
 - Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Tested code HEAD: d1c530aa1c9bfe706d76d34178473663af4b7532; current checkout HEAD: 7bbf89dc99c15129b930483d5f6dd4da8e6076fb; exact 64-file code overlay SHA-256 verified against the tested source (CODE_OVERLAY_VERIFIED).
+- Tested code HEAD: d1c530aa1c9bfe706d76d34178473663af4b7532; implementation commit: 7bbf89dc99c15129b930483d5f6dd4da8e6076fb; exact 64-file code overlay SHA-256 verified against the tested source (CODE_OVERLAY_VERIFIED). The latest documentation push was followed by a local/origin Project200 HEAD equality check.
 <!-- PROJECT200_STATUS:END -->
 
 # A23 CURRENT GOVERNING RULES — 2026-12-16
