@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
   "generated_at_utc": "2026-12-22T10:52:36.085501+00:00",
-  "generated_head": "f5dfe1021d19bc578ea5e80b09770abb76038ea0",
-  "current_head": "d1c530aa1c9bfe706d76d34178473663af4b7532",
+  "generated_head": "50e0f994701549b92c0e41348416ebecc144b8f5",
+  "current_head": "50e0f994701549b92c0e41348416ebecc144b8f5",
   "authority": "origin/Project200",
   "parameter_file_sha256": "dcd24a18cc9377ea7216e313a62cb2f1e2c93337c83d808855e04e180c4fbb3d",
   "parameter_schema_sha256": "ea984d085dfa83f3c06fe454f1bf952f0275deafe6e44620498b155bb18a6926",
@@ -5363,7 +5363,8 @@
       "single_skip_reason": "tests/verification/test_a23_synthetic_data_generator.py:158 ? directory symlinks unavailable in Windows environment.",
       "report_markdown_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
       "report_markdown_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179",
-      "post_run_registry_tests": "23 passed / 0 failed"
+      "post_run_registry_tests": "23 passed / 0 failed",
+      "committed_overlay_head": "50e0f994701549b92c0e41348416ebecc144b8f5"
     },
     "a23_stage3_5_synthetic_progress": {
       "stage3": {

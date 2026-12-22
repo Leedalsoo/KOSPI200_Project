@@ -11,7 +11,7 @@
 - FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
 - Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: COMPLETE_SYNTHETIC_VALIDATION / independent review: DEFERRED_BY_USER.
-- Tested code HEAD: f5dfe1021d19bc578ea5e80b09770abb76038ea0; docs/evidence-only synchronization is recorded in the latest A23 Notion entry.
+- Tested code base HEAD: f5dfe1021d19bc578ea5e80b09770abb76038ea0; committed overlay HEAD: 50e0f994701549b92c0e41348416ebecc144b8f5; full regression evidence is recorded in the Stage 7 report.
 <!-- PROJECT200_STATUS:END -->
 
 # A23 CURRENT GOVERNING RULES — 2026-12-16
