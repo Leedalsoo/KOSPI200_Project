@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from decimal import Decimal
 
 from contracts.kis_index_option_market_ws_adapter import KisIndexOptionMarketObservation
@@ -25,7 +26,7 @@ class KISTrack2OptionIVSource:
             parsed = datetime.strptime(value, "%H%M%S%f")
         else:
             raise ValueError("AUTHORITATIVE_OPTION_IV_OBSERVED_HOUR_INVALID")
-        return datetime.combine(session_date, parsed.time())
+        return datetime.combine(session_date, parsed.time(), tzinfo=ZoneInfo("Asia/Seoul"))
 
     def update_observation(self, observation: KisIndexOptionMarketObservation, *, session_date: date) -> Track2OptionIVObservation:
         if observation.source != "KIS:H0IOCNT0":

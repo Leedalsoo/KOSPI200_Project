@@ -1,0 +1,48 @@
+﻿{
+  "schema_version": "a23-synthetic-scenarios-v1",
+  "classification": "ASSUMED_SYNTHETIC",
+  "purpose": "VALIDATION_ONLY_NOT_MARKET_EVIDENCE",
+  "generator_version": "A23_SYNTHETIC_GENERATOR_V1",
+  "default_seed": 20261222,
+  "scenarios": {
+    "optimistic": {
+      "order_ack_delay_ms": 100,
+      "fill_notice_delay_ms": 200,
+      "slippage_ticks": 0,
+      "top_of_book_quantity_contracts": 20,
+      "limit_fill_probability_pct": 80,
+      "fee_multiplier": 1.0,
+      "margin_multiplier": 1.0,
+      "validation_capital_krw": 50000000
+    },
+    "baseline": {
+      "order_ack_delay_ms": 300,
+      "fill_notice_delay_ms": 500,
+      "slippage_ticks": 1,
+      "top_of_book_quantity_contracts": 5,
+      "limit_fill_probability_pct": 50,
+      "fee_multiplier": 1.5,
+      "margin_multiplier": 1.2,
+      "validation_capital_krw": 50000000
+    },
+    "stress": {
+      "order_ack_delay_ms": 1000,
+      "fill_notice_delay_ms": 3000,
+      "slippage_ticks": 3,
+      "top_of_book_quantity_contracts": 0,
+      "limit_fill_probability_pct": 10,
+      "fee_multiplier": 3.0,
+      "margin_multiplier": 1.5,
+      "validation_capital_krw": 25000000
+    }
+  },
+  "constraints": {
+    "operating_config_mutation": false,
+    "real_preserved_mutation": false,
+    "real_path_write": false,
+    "strategy_signal_targeting": false,
+    "synthetic_pnl_is_performance_evidence": false,
+    "max_order_qty": 1,
+    "global_margin_cap": 0.5
+  }
+}

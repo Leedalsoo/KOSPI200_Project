@@ -1,0 +1,151 @@
+{
+  "generator_version": "A23_SYNTHETIC_GENERATOR_V1",
+  "orders_allowed": false,
+  "policy_values_confirmed": false,
+  "provenance": "ASSUMED_SYNTHETIC",
+  "real_data_evidence": false,
+  "rows": [
+    {
+      "case_id": "S2_U17_EXACT_IDENTITY_GUARD",
+      "expected": {
+        "decision": "BLOCK",
+        "real_status": "REAL_PENDING",
+        "reason": "EXACT_EXPIRY_IDENTITY_MISMATCH"
+      },
+      "generator_version": "A23_SYNTHETIC_GENERATOR_V1",
+      "input": {
+        "requested_expiry": "20261112",
+        "requested_side": "CALL",
+        "requested_strike": "1045.00",
+        "returned_expiry": "20261210",
+        "returned_side": "CALL",
+        "returned_strike": "1045.00"
+      },
+      "provenance": "ASSUMED_SYNTHETIC",
+      "scenario": "S2_U17_IDENTITY_MISMATCH",
+      "seed": 20261222,
+      "sha256": "1e88a525e290135b1b35986c4a09b577aef7365eaa0702538944eabbe5d63b2b"
+    },
+    {
+      "case_id": "S2_U17_IV_UNIT_FAIL_CLOSED",
+      "expected": {
+        "active_vol_override": false,
+        "decision": "NO_SCALE_CONVERSION",
+        "real_status": "REAL_PENDING"
+      },
+      "generator_version": "A23_SYNTHETIC_GENERATOR_V1",
+      "input": {
+        "field": "hts_ints_vltl",
+        "raw_value": "37.62",
+        "unit": "source-native-unverified"
+      },
+      "provenance": "ASSUMED_SYNTHETIC",
+      "scenario": "S2_U17_UNVERIFIED_IV_UNIT",
+      "seed": 20261222,
+      "sha256": "2afb61f624d19341597c35ca4103b220684f187976e1aa89b80df6257dfa8ad9"
+    },
+    {
+      "case_id": "M07_DISCRETE_GAP_OVERSHOOT",
+      "expected": {
+        "classification": "SYNTHETIC_OBSERVATION_NOT_PRODUCTION_DEFECT",
+        "decision": "LOSS_CAN_EXCEED_TRIGGER",
+        "stop_is_hard_loss_cap": false
+      },
+      "generator_version": "A23_SYNTHETIC_GENERATOR_V1",
+      "input": {
+        "prior_recorded_stop_trigger_ratio": "-0.40",
+        "prior_recorded_synthetic_close_loss_krw": "-3575000",
+        "shock_type": "DISCRETE_ADVERSE_QUOTE_GAP"
+      },
+      "provenance": "ASSUMED_SYNTHETIC",
+      "scenario": "M07_U18_GAP_STRESS_REPLAY",
+      "seed": 20261222,
+      "sha256": "de94ae4e386c9addac4805110d7316da26410c4b437be8b56c6b0e3274e2ed11"
+    },
+    {
+      "case_id": "S3_RUNTIME_TICK_MODEL",
+      "expected": {
+        "merge_with_validation_model": false,
+        "model_scope": "EXECUTABLE_RUNTIME"
+      },
+      "generator_version": "A23_SYNTHETIC_GENERATOR_V1",
+      "input": {
+        "max_holding_ticks": 300,
+        "time_basis": "TICKS",
+        "z_exit_threshold": "0.2"
+      },
+      "provenance": "ASSUMED_SYNTHETIC",
+      "scenario": "S3_RUNTIME_TIME_BASIS",
+      "seed": 20261222,
+      "sha256": "19d297879ec1363248b2c375bfc583fc8a3428918115c5f79e41f07f9797f1ef"
+    },
+    {
+      "case_id": "S3_VALIDATION_MINUTE_MODEL",
+      "expected": {
+        "merge_with_runtime_model": false,
+        "model_scope": "ISOLATED_VALIDATION"
+      },
+      "generator_version": "A23_SYNTHETIC_GENERATOR_V1",
+      "input": {
+        "convergence_exit_abs_z": "0.5",
+        "max_hold_minutes": 60,
+        "time_basis": "ELAPSED_MINUTES"
+      },
+      "provenance": "ASSUMED_SYNTHETIC",
+      "scenario": "S3_VALIDATION_TIME_BASIS",
+      "seed": 20261222,
+      "sha256": "2edb91fdbca113178aa011c91eef4a97cdfca8a17ed4531f585a4f9ee7be9de2"
+    },
+    {
+      "case_id": "S4_ISOLATED_MULTIPLIER_GREEKS_HEDGE",
+      "expected": {
+        "capital_gate_min": null,
+        "live_enabled": false,
+        "orders_enabled": false,
+        "production_runtime_enabled": false,
+        "real_vts_enabled": false,
+        "risk_limits_available": false,
+        "shared_runtime_enabled": false
+      },
+      "generator_version": "A23_SYNTHETIC_GENERATOR_V1",
+      "input": {
+        "hedge_validation_steps": [
+          2,
+          4
+        ],
+        "max_hedge_lots": 1,
+        "max_option_lots_per_leg": 1,
+        "mini_multiplier_krw": 50000,
+        "s9_fixture_multiplier_krw": 100000,
+        "standard_multiplier_krw": 250000
+      },
+      "provenance": "ASSUMED_SYNTHETIC",
+      "scenario": "S4_ISOLATED_ONLY_HEDGE_STEPS_2_4",
+      "seed": 20261222,
+      "sha256": "9c94c85dba06a6faaa065d563ae23496517ba8a009ab2d219d66ff957a8dc9e8"
+    },
+    {
+      "case_id": "S5_NATURAL_SIGNAL_GATE_REPLAY",
+      "expected": {
+        "D2_D8_promoted": false,
+        "entry_blocked": true,
+        "natural_entry_signals": 0,
+        "orders_allowed": false
+      },
+      "generator_version": "A23_SYNTHETIC_GENERATOR_V1",
+      "input": {
+        "policy_state": "UNCONFIRMED_BY_A23_STAGE5_DIRECTIVE",
+        "replay_mode": "NATURAL_SIGNAL_PATH"
+      },
+      "provenance": "ASSUMED_SYNTHETIC",
+      "scenario": "S5_NATURAL_SIGNAL_POLICY_GATE",
+      "seed": 20261222,
+      "sha256": "72fc05e13a433a555394a5fd935d5efb8bf7de92c19a0efe3e3c634a6023e2a6"
+    }
+  ],
+  "runtime_eligible": false,
+  "schema_version": "a23-stage5-synthetic-scope-v1",
+  "seed": 20261222,
+  "stage": 5,
+  "synthetic_pnl_performance_evidence": false
+}

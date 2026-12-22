@@ -2,9 +2,8 @@
 
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
 
-- Tested code HEAD: `d1c530aa1c9bfe706d76d34178473663af4b7532`
-- Implementation commit: `7bbf89dc99c15129b930483d5f6dd4da8e6076fb`; tested 64-file code overlay SHA-256 verified (CODE_OVERLAY_VERIFIED). The latest documentation push was followed by a local/origin Project200 HEAD equality check.
-- Generated UTC: 2026-12-19T02:34:58.815742+00:00
+- Tested code HEAD: `f5dfe1021d19bc578ea5e80b09770abb76038ea0`
+- Generated UTC: 2026-12-22T10:53:50.717283+00:00
 
 ## Strategy validation evidence
 
@@ -22,19 +21,19 @@
 
 ## Defect ledger
 
-- **H-01 (High)** OPEN; affected: S1, S2, S3, S4, S5, S6, S7, S8, S9.
-- **H-02 (High)** OPEN; affected: S1, S2, S3, S4, S5, S6, S7, S8, S9.
-- **H-03 (High)** OPEN; affected: S2, S6, S9.
-- **H-04 (High)** OPEN; affected: S2.
-- **H-05 (High)** OPEN; affected: S9.
-- **M-01 (Medium)** OPEN; affected: S2.
-- **M-02 (Medium)** OPEN; affected: S1, S2, S3, S4, S5, S6, S7, S8, S9.
-- **M-03 (Medium)** PARTIAL_OPEN; affected: S2, S6, S9.
-- **M-04 (Medium)** OPEN; affected: S4.
-- **M-05 (Medium)** UNVERIFIED; affected: UNVERIFIED.
-- **M-06 (Medium)** OPEN; affected: S2.
-- **M-07 (Medium)** OPEN; affected: S2.
-- **L-01 (Low)** OPEN_INDETERMINATE; affected: UNVERIFIED.
+- **H-01 (High)** OPEN; synthetic: SYNTHETIC_RESOLVED; real evidence: REAL_PENDING; affected: S1, S2, S3, S4, S5, S6, S7, S8, S9.
+- **H-02 (High)** OPEN; synthetic: SYNTHETIC_RESOLVED; real evidence: REAL_PENDING; affected: S1, S2, S3, S4, S5, S6, S7, S8, S9.
+- **H-03 (High)** OPEN; synthetic: SYNTHETIC_RESOLVED; real evidence: REAL_PENDING; affected: S2, S6, S9.
+- **H-04 (High)** OPEN; synthetic: REAL_PENDING; real evidence: REAL_PENDING; affected: S2.
+- **H-05 (High)** OPEN; synthetic: SYNTHETIC_RESOLVED; real evidence: REAL_PENDING; affected: S9.
+- **M-01 (Medium)** OPEN; synthetic: SYNTHETIC_RESOLVED; real evidence: REAL_PENDING; affected: S2.
+- **M-02 (Medium)** OPEN; synthetic: SYNTHETIC_RESOLVED; real evidence: REAL_PENDING; affected: S1, S2, S3, S4, S5, S6, S7, S8, S9.
+- **M-03 (Medium)** PARTIAL_OPEN; synthetic: SYNTHETIC_RESOLVED; real evidence: REAL_PENDING; affected: S2, S6, S9.
+- **M-04 (Medium)** OPEN; synthetic: SYNTHETIC_RESOLVED; real evidence: REAL_PENDING; affected: S4.
+- **M-05 (Medium)** UNVERIFIED; synthetic: NOT_CLASSIFIED; real evidence: NOT_CLASSIFIED; affected: UNVERIFIED.
+- **M-06 (Medium)** OPEN; synthetic: SYNTHETIC_RESOLVED; real evidence: REAL_PENDING; affected: S2.
+- **M-07 (Medium)** OPEN; synthetic: SYNTHETIC_RESOLVED; real evidence: REAL_PENDING; affected: S2.
+- **L-01 (Low)** OPEN_INDETERMINATE; synthetic: NOT_CLASSIFIED; real evidence: NOT_CLASSIFIED; affected: UNVERIFIED.
 
 ## OPEN_MISMATCH
 
@@ -49,15 +48,15 @@
 ## Gates and validation
 
 - Stage 5: DRAFT
-- Stage 7: WRITTEN_APPROVAL_PENDING
+- Stage 7: COMPLETE_SYNTHETIC_VALIDATION
 - Independent review: DEFERRED_BY_USER
 - Account capital: None / new entries: 0
 - Operational risk values: max_order_qty=1; max_margin_utilization_ratio=0.50; capital_and_loss_amounts=null_fail_closed / operational config mutated: True
-- Clean-checkout pytest: 2247 passed / 0 failed / 0 skipped
-- Pytest HEAD: `d1c530aa1c9bfe706d76d34178473663af4b7532`; environment: D: clean clone at Project200 HEAD + SHA-verified working-tree overlay; all pytest temp/basetemp/cache/evidence writes on D:; C: original working folder/caches unchanged and used only as read-only preserved-fixture source plus installed Python runtime; serial per-test-file subprocesses; 300-second timeout per stage.
-- Pytest stages: 252 serial file-level stages; timeout 300s/stage; timed out 0.
+- Clean-checkout pytest: 2329 passed / 0 failed / 1 skipped
+- Pytest HEAD: `f5dfe1021d19bc578ea5e80b09770abb76038ea0`; environment: D: fresh clean clone at Project200 base HEAD plus SHA-verified 97-file working-tree source overlay; 103/103 preserved fixtures and 7/7 external Q25_A8_R10 fixture inputs SHA-verified; serial per-test-file pytest subprocesses; 300-second timeout per stage; all temp/cache/evidence writes on D:; original C: source folders read-only.
+- Pytest stages: 258 serial file-level stages; timeout 300s/stage; timed out 0.
 - Fixtures: 103/103 copied; absent=0; SHA mismatch=0
-- Skip audit: [None](NOT_PROVIDED)
+- Skip audit: [reports/evidence/A23/stage7_20261222/skip_audit.md](../reports/evidence/A23/stage7_20261222/skip_audit.md)
 - Shared natural-signal runtime: PLUMBING_ONLY (0/8); market-day soak=BLOCKED_DATA_INSUFFICIENT
 - U7 analysis: [report](../reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md)
         "- A23 B81 parameter disposition: [report](../reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.md)",

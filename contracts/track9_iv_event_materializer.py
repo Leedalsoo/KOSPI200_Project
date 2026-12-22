@@ -23,6 +23,7 @@ class Track9ATMIVSnapshot:
     put_iv: Decimal
     observed_at: datetime
     source: str
+    unit: str = "source-native-unverified"
 
     def __post_init__(self) -> None:
         try:
@@ -55,6 +56,7 @@ class Track9IVEventValues:
     baseline_observed_at: datetime | None
     source: str | None
     status: str
+    unit: str = "source-native-unverified"
 
 
 class Track9IVEventMaterializer:
@@ -81,6 +83,10 @@ class Track9IVEventMaterializer:
             raise ValueError("TRACK9_IV_INVALID")
         if snapshot.strike <= 0:
             raise ValueError("TRACK9_ATM_STRIKE_INVALID")
+        if snapshot.unit not in {"source-native-unverified", "decimal"}:
+            raise ValueError("TRACK9_IV_UNIT_UNSUPPORTED")
+        if snapshot.observed_at.tzinfo is None or snapshot.observed_at.utcoffset() is None:
+            raise ValueError("TRACK9_IV_TIMESTAMP_TIMEZONE_REQUIRED")
 
     def materialize(
         self,
@@ -109,9 +115,21 @@ class Track9IVEventMaterializer:
         if not self._baseline and observed_at.time() == SESSION_START and snapshot.observed_at == observed_at:
             self._baseline = snapshot
         if self._baseline is None:
-            return Track9IVEventValues(None, None, None, None, None, snapshot.strike, None, snapshot.source, "BASELINE_UNAVAILABLE")
+            return Track9IVEventValues(None, None, None, None, None, snapshot.strike, None, snapshot.source, "BASELINE_UNAVAILABLE", snapshot.unit)
         baseline_iv = self._average(self._baseline)
         current_iv = self._average(snapshot)
+        if self._baseline.unit != snapshot.unit:
+            return Track9IVEventValues(
+                baseline_iv, current_iv, None, None, self._baseline.strike,
+                snapshot.strike, self._baseline.observed_at, snapshot.source,
+                "IV_UNIT_MISMATCH", snapshot.unit,
+            )
+        if snapshot.unit != "decimal":
+            return Track9IVEventValues(
+                baseline_iv, current_iv, None, None, self._baseline.strike,
+                snapshot.strike, self._baseline.observed_at, snapshot.source,
+                "IV_UNIT_UNVERIFIED", snapshot.unit,
+            )
         delta_pct = (current_iv - baseline_iv) * Decimal("100")
         return Track9IVEventValues(
             baseline_iv,
@@ -123,4 +141,5 @@ class Track9IVEventMaterializer:
             self._baseline.observed_at,
             snapshot.source,
             "READY",
+            snapshot.unit,
         )

@@ -1,0 +1,66 @@
+{
+  "schema_version": "a23-s9-daily-open-close-lineage-v1",
+  "provenance": "ASSUMED_SYNTHETIC",
+  "purpose": "S9_OPEN_CLOSE_LINEAGE_LOGIC_ONLY",
+  "generator_version": "A23_SYNTHETIC_GENERATOR_V1",
+  "seed": 20261222,
+  "timezone": "Asia/Seoul",
+  "opening_move_metric": "ABS((next_session_open-previous_close)/previous_close)",
+  "opening_move_threshold": "0.01",
+  "scenarios": [
+    {
+      "scenario_name": "gap_up_close_insurance",
+      "previous_close": {
+        "value": "500",
+        "provenance": "ASSUMED_SYNTHETIC",
+        "trading_date": "2026-11-06",
+        "event_time": "2026-11-06T15:45:00+09:00",
+        "source_artifact": "data/derived_scenario/q25_s9_independent_overnight_20261108/manifest.json",
+        "source_artifact_sha256": "142f92d1cd8f88ce12dfacde247efbd4bb923bdac1c31ceb257f7369cbc91623",
+        "source_dataset_sha256": "6c67810dbbcda69df86bebb0f304e005b2ec0f2e27af97cca9ccc54e4eee098b"
+      },
+      "next_session_open": {
+        "value": "506",
+        "provenance": "ASSUMED_SYNTHETIC",
+        "trading_date": "2026-11-09",
+        "event_time": "2026-11-09T08:45:00+09:00",
+        "source_artifact": "data/derived_scenario/q25_s9_independent_overnight_20261108/manifest.json",
+        "source_artifact_sha256": "142f92d1cd8f88ce12dfacde247efbd4bb923bdac1c31ceb257f7369cbc91623",
+        "source_dataset_sha256": "6c67810dbbcda69df86bebb0f304e005b2ec0f2e27af97cca9ccc54e4eee098b"
+      },
+      "provenance": "ASSUMED_SYNTHETIC",
+      "seed": 20261222,
+      "generator_version": "A23_SYNTHETIC_GENERATOR_V1",
+      "sha256": "a1bf8fc13e5858ba4aa37dd3f176b2e93551b80d1060ddee6edb0bff28d083ed"
+    },
+    {
+      "scenario_name": "small_gap_stop_loss",
+      "previous_close": {
+        "value": "500",
+        "provenance": "ASSUMED_SYNTHETIC",
+        "trading_date": "2026-11-06",
+        "event_time": "2026-11-06T15:45:00+09:00",
+        "source_artifact": "data/derived_scenario/q25_s9_independent_overnight_stop_loss_20261108/manifest.json",
+        "source_artifact_sha256": "a901ff355a3117a46448f3e75beefd973a454d0097f70960cc484702d410a047",
+        "source_dataset_sha256": "e6947156a17886615b901b03ce59c7c89f662e2b1b39410463ac1179e16b944b"
+      },
+      "next_session_open": {
+        "value": "502.5",
+        "provenance": "ASSUMED_SYNTHETIC",
+        "trading_date": "2026-11-09",
+        "event_time": "2026-11-09T08:45:00+09:00",
+        "source_artifact": "data/derived_scenario/q25_s9_independent_overnight_stop_loss_20261108/manifest.json",
+        "source_artifact_sha256": "a901ff355a3117a46448f3e75beefd973a454d0097f70960cc484702d410a047",
+        "source_dataset_sha256": "e6947156a17886615b901b03ce59c7c89f662e2b1b39410463ac1179e16b944b"
+      },
+      "provenance": "ASSUMED_SYNTHETIC",
+      "seed": 20261222,
+      "generator_version": "A23_SYNTHETIC_GENERATOR_V1",
+      "sha256": "73a07e7c1de5e715e5dc46874ba31b4f393d478aedef01fb162b016c39e2e933"
+    }
+  ],
+  "official_values_available": false,
+  "performance_evidence": false,
+  "runtime_eligible": false,
+  "orders_allowed": false
+}

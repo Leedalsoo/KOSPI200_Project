@@ -1,0 +1,14 @@
+{
+  "dataset_file": "a23_stage5_scope_seed_20261222.json",
+  "dataset_sha256": "372104602b8ab521be97b1940260d90e4a72dd8349905d8cb2ecc5c95f0c0bcc",
+  "generator_version": "A23_SYNTHETIC_GENERATOR_V1",
+  "orders_allowed": false,
+  "policy_values_confirmed": false,
+  "provenance": "ASSUMED_SYNTHETIC",
+  "real_data_evidence": false,
+  "row_count": 7,
+  "runtime_eligible": false,
+  "schema_version": "a23-stage5-synthetic-scope-manifest-v1",
+  "seed": 20261222,
+  "synthetic_pnl_performance_evidence": false
+}

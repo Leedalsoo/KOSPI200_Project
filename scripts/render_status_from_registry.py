@@ -43,7 +43,7 @@ def render(r,head):
     u5=facts.get('a21_u5',{}); p2=facts.get('a22_p2',{}); gates=r.get('gates',{})
     files=pytest.get('code_overlay_files',[]); verified=overlay_verified(files)
     same=head==r.get('generated_head'); relation='MATCH' if same else ('CODE_OVERLAY_VERIFIED' if verified or docs_only_advance(r.get('generated_head'),head) else 'STALE')
-    defects='\n'.join(f"- **{d.get('id')} ({d.get('severity')})** {d.get('status')}; affected: {', '.join(d.get('affected_strategies',[])) or 'UNVERIFIED'}." for d in r.get('defects',[])) or '- NOT_PROVIDED'
+    defects='\n'.join(f"- **{d.get('id')} ({d.get('severity')})** {d.get('status')}; synthetic: {d.get('synthetic_status','NOT_CLASSIFIED')}; real evidence: {d.get('real_evidence_status','NOT_CLASSIFIED')}; affected: {', '.join(d.get('affected_strategies',[])) or 'UNVERIFIED'}." for d in r.get('defects',[])) or '- NOT_PROVIDED'
     mismatches='\n'.join(f"- **{m.get('id')} {m.get('strategy')} {m.get('field')}** values: {' vs '.join(m.get('observed_values',[]))}; {m.get('decision_status','UNVERIFIED')}." for m in r.get('open_mismatches',[])) or '- NOT_PROVIDED'
     resolved="\n".join(f"- **{m.get('id')} {m.get('strategy')} {m.get('field')}** selected: {m.get('selected_value','UNVERIFIED')}; {m.get('decision_status','UNVERIFIED')} ({m.get('decision_date','date not recorded')})." for m in r.get('resolved_mismatches',[])) or "- NONE"
     skip_path=str(pytest.get('skip_audit_report') or '').replace('\\','/')

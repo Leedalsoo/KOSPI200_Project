@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-18T16:55:04.105825+00:00",
-  "generated_head": "d1c530aa1c9bfe706d76d34178473663af4b7532",
+  "generated_at_utc": "2026-12-22T10:52:36.085501+00:00",
+  "generated_head": "f5dfe1021d19bc578ea5e80b09770abb76038ea0",
   "current_head": "d1c530aa1c9bfe706d76d34178473663af4b7532",
   "authority": "origin/Project200",
   "parameter_file_sha256": "dcd24a18cc9377ea7216e313a62cb2f1e2c93337c83d808855e04e180c4fbb3d",
@@ -4223,7 +4223,15 @@
           },
           "verification": "FILE_HASH_ONLY"
         }
-      ]
+      ],
+      "synthetic_status": "SYNTHETIC_RESOLVED",
+      "real_evidence_status": "REAL_PENDING",
+      "a23_stage_note": "Stage 4 synthetic order identity/partial-fill/reject/duplicate-notification cases; real broker fills remain unverified.",
+      "stage7_full_regression": {
+        "result": "ALL_TESTS_PASSED",
+        "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
+        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+      }
     },
     {
       "id": "H-02",
@@ -4254,7 +4262,15 @@
           },
           "verification": "FILE_HASH_ONLY"
         }
-      ]
+      ],
+      "synthetic_status": "SYNTHETIC_RESOLVED",
+      "real_evidence_status": "REAL_PENDING",
+      "a23_stage_note": "Stage 4 synthetic depth/queue/price-gap cases; real depth and fillability remain unverified.",
+      "stage7_full_regression": {
+        "result": "ALL_TESTS_PASSED",
+        "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
+        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+      }
     },
     {
       "id": "H-03",
@@ -4279,7 +4295,15 @@
           },
           "verification": "FILE_HASH_ONLY"
         }
-      ]
+      ],
+      "synthetic_status": "SYNTHETIC_RESOLVED",
+      "real_evidence_status": "REAL_PENDING",
+      "a23_stage_note": "Stage 4 separated VTS/LIVE WS capability assumptions; actual KIS channel capability remains unverified.",
+      "stage7_full_regression": {
+        "result": "ALL_TESTS_PASSED",
+        "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
+        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+      }
     },
     {
       "id": "H-04",
@@ -4302,7 +4326,15 @@
           },
           "verification": "FILE_HASH_ONLY"
         }
-      ]
+      ],
+      "synthetic_status": "REAL_PENDING",
+      "real_evidence_status": "REAL_PENDING",
+      "a23_stage_note": "Stage 3 preserved REST/WS contract identity discrepancy; no same-session authoritative Option Master.",
+      "stage7_full_regression": {
+        "result": "ALL_TESTS_PASSED",
+        "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
+        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+      }
     },
     {
       "id": "H-05",
@@ -4325,7 +4357,15 @@
           },
           "verification": "FILE_HASH_ONLY"
         }
-      ]
+      ],
+      "synthetic_status": "SYNTHETIC_RESOLVED",
+      "real_evidence_status": "REAL_PENDING",
+      "a23_stage_note": "Stage 2 synthetic provenance/integrity checks; real provenance evidence remains pending.",
+      "stage7_full_regression": {
+        "result": "ALL_TESTS_PASSED",
+        "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
+        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+      }
     },
     {
       "id": "M-01",
@@ -4348,7 +4388,15 @@
           },
           "verification": "FILE_HASH_ONLY"
         }
-      ]
+      ],
+      "synthetic_status": "SYNTHETIC_RESOLVED",
+      "real_evidence_status": "REAL_PENDING",
+      "a23_stage_note": "Stage 3 IV unit/time/skew fail-closed verification; official KIS units and event-time semantics remain pending.",
+      "stage7_full_regression": {
+        "result": "ALL_TESTS_PASSED",
+        "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
+        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+      }
     },
     {
       "id": "M-02",
@@ -4379,7 +4427,15 @@
           },
           "verification": "FILE_HASH_ONLY"
         }
-      ]
+      ],
+      "synthetic_status": "SYNTHETIC_RESOLVED",
+      "real_evidence_status": "REAL_PENDING",
+      "a23_stage_note": "Stage 4 latency/slippage/fee/margin scenario verification; actual account and broker evidence pending.",
+      "stage7_full_regression": {
+        "result": "ALL_TESTS_PASSED",
+        "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
+        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+      }
     },
     {
       "id": "M-03",
@@ -4404,7 +4460,15 @@
           },
           "verification": "FILE_HASH_ONLY"
         }
-      ]
+      ],
+      "synthetic_status": "SYNTHETIC_RESOLVED",
+      "real_evidence_status": "REAL_PENDING",
+      "a23_stage_note": "Stage 2 raw-data integrity/provenance validation; real source reconciliation pending.",
+      "stage7_full_regression": {
+        "result": "ALL_TESTS_PASSED",
+        "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
+        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+      }
     },
     {
       "id": "M-04",
@@ -4427,7 +4491,15 @@
           },
           "verification": "FILE_HASH_ONLY"
         }
-      ]
+      ],
+      "synthetic_status": "SYNTHETIC_RESOLVED",
+      "real_evidence_status": "REAL_PENDING",
+      "a23_stage_note": "Stage 5 isolated multiplier/lot/Greeks/hedge lifecycle validation; official contract/Greeks/fill evidence pending.",
+      "stage7_full_regression": {
+        "result": "ALL_TESTS_PASSED",
+        "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
+        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+      }
     },
     {
       "id": "M-05",
@@ -4471,7 +4543,15 @@
           },
           "verification": "FILE_HASH_ONLY"
         }
-      ]
+      ],
+      "synthetic_status": "SYNTHETIC_RESOLVED",
+      "real_evidence_status": "REAL_PENDING",
+      "a23_stage_note": "Stage 2 raw-data integrity/provenance validation; real source reconciliation pending.",
+      "stage7_full_regression": {
+        "result": "ALL_TESTS_PASSED",
+        "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
+        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+      }
     },
     {
       "id": "M-07",
@@ -4494,7 +4574,15 @@
           },
           "verification": "FILE_HASH_ONLY"
         }
-      ]
+      ],
+      "synthetic_status": "SYNTHETIC_RESOLVED",
+      "real_evidence_status": "REAL_PENDING",
+      "a23_stage_note": "Stage 5 synthetic gap-risk observation reproduced; no calibrated production loss cap or real fill evidence.",
+      "stage7_full_regression": {
+        "result": "ALL_TESTS_PASSED",
+        "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
+        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+      }
     },
     {
       "id": "L-01",
@@ -4603,8 +4691,16 @@
       "source_label": "NOT_PROVIDED"
     },
     "stage7": {
-      "status": "WRITTEN_APPROVAL_PENDING",
-      "execution_authorized": false
+      "status": "COMPLETE_SYNTHETIC_VALIDATION",
+      "execution_authorized": false,
+      "completed_at": "2026-12-22",
+      "tested_head": "f5dfe1021d19bc578ea5e80b09770abb76038ea0",
+      "full_pytest": "2329 passed / 0 failed / 0 errors / 1 skipped / 2330 total",
+      "independent_review": "DEFERRED_BY_USER",
+      "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
+      "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179",
+      "evidence_bundle_path": "reports/evidence/A23/stage7_20261222/A23_STAGE7_EVIDENCE_20261222.zip",
+      "evidence_bundle_sha256": "8cdad25d1f1ce21b04f2f0a37b4c4b2a5f478a9d9b7f1673b7e78cc7944ef5c0"
     },
     "independent_review": {
       "status": "DEFERRED_BY_USER",
@@ -5060,59 +5156,32 @@
       "final_flat": true
     },
     "last_full_pytest": {
-      "head": "d1c530aa1c9bfe706d76d34178473663af4b7532",
-      "environment": "D: clean clone at Project200 HEAD + SHA-verified working-tree overlay; all pytest temp/basetemp/cache/evidence writes on D:; C: original working folder/caches unchanged and used only as read-only preserved-fixture source plus installed Python runtime; serial per-test-file subprocesses; 300-second timeout per stage.",
-      "passed": 2247,
+      "head": "f5dfe1021d19bc578ea5e80b09770abb76038ea0",
+      "environment": "D: fresh clean clone at Project200 base HEAD plus SHA-verified 97-file working-tree source overlay; 103/103 preserved fixtures and 7/7 external Q25_A8_R10 fixture inputs SHA-verified; serial per-test-file pytest subprocesses; 300-second timeout per stage; all temp/cache/evidence writes on D:; original C: source folders read-only.",
+      "passed": 2329,
       "failed": 0,
-      "skipped": 0,
+      "errors": 0,
+      "skipped": 1,
+      "total": 2330,
       "fixture_expected": 103,
       "fixture_copied": 103,
       "fixture_absent": [],
       "fixture_sha_mismatch": [],
-      "summary": "2247 passed / 0 failed-or-error / 0 skipped / 2247 total",
-      "report_path": "reports/evidence/A23/staged_full_pytest_final_20261219.zip",
-      "report_sha256": "b8affc671cdbb096f1a31594a3ee60d2ed8865423c1f2ef5cd1784813578f4df",
-      "skip_audit_report": null,
-      "skip_audit_sha256": null,
-      "skip_details": [],
-      "overlay_file_count": 118,
-      "overlay_sha256": "3dbac1064270c297afff10516291e140e9ef7a07c527cbced19baa18c42e9c3b",
+      "summary": "2329 passed / 0 failed-or-error / 1 skipped / 2330 total",
+      "report_path": "reports/evidence/A23/stage7_20261222/A23_STAGE7_EVIDENCE_20261222.zip",
+      "report_sha256": "8cdad25d1f1ce21b04f2f0a37b4c4b2a5f478a9d9b7f1673b7e78cc7944ef5c0",
+      "result_path": "reports/evidence/A23/stage7_20261222/result.json",
+      "result_sha256": "5c5ce45316ba225c9bccaff4ea0760f407295cb4de7a75dbb4c00036fedcc1c6",
+      "junit_report_path": "reports/evidence/A23/stage7_20261222/junit.xml",
+      "junit_report_sha256": "b8be0ad1d5f736ec23afe17b7976da958c07edc8fa346b420090e7d7fc5fe439",
+      "skip_audit_report": "reports/evidence/A23/stage7_20261222/skip_audit.md",
+      "skip_audit_sha256": "379446b81979706086b5eca896c1d8ab06c427e45293ed432c63dfb22df763bd",
+      "overlay_file_count": 97,
+      "overlay_sha256": "a3d7e03bb9fcafd36262d74e9168d81db9d58b84a28bcc74b7ad91600bd4eee9",
       "code_overlay_files": [
         {
-          "path": "application/bootstrap.py",
-          "sha256": "9f8d83cac83fdfb8a4afdaaffa8c49c7215eb70effa2f652d9e53f9f061b2e80"
-        },
-        {
-          "path": "application/composition/automated_virtual_trading_loop.py",
-          "sha256": "57ec7de0fd1a00ccaaf6227f61ee89566996cfd8029fff947fac43eca8fbfac0"
-        },
-        {
-          "path": "application/composition/live_execution_runtime_composition_factory.py",
-          "sha256": "3ac474c7e230e6933969bdf62b0e49465e14ccd8f552980e915bec625ec64ca3"
-        },
-        {
-          "path": "application/composition/runtime_authoritative_risk_router_adapter.py",
-          "sha256": "725cc9fea8c7cda3adfcf06835c53c7217f658835dccc8191e65ccb4054232a8"
-        },
-        {
-          "path": "application/composition/s9_validation_only_projection_codec.py",
-          "sha256": "76dd0833d0e68c7ce291081b453f6641d2315e3bcf8921946928bb24c8ba2e07"
-        },
-        {
-          "path": "application/composition/track9_validation_only_runtime_adapter.py",
-          "sha256": "47ca685b9aeda3ccd88d7b0bfa7ae3ed295f5d81790f88063d9aacf627d05770"
-        },
-        {
-          "path": "application/composition/virtual_futures_execution.py",
-          "sha256": "8f491ae48109b05f9166bd0647e3c876f0ed5959b841016906cb12b97fd84dfc"
-        },
-        {
-          "path": "application/composition/virtual_multi_leg_execution.py",
-          "sha256": "75da1e653abe2d26e47133f8fa687e6d2299a2d8a8c32440595f0bf0c7fe1a2d"
-        },
-        {
-          "path": "application/run_hub/virtual_session_factory.py",
-          "sha256": "d3c2179551a139f9f4a2ee994da7d0879c94bf84e51760060bb11a03af03bc70"
+          "path": "application/composition/virtual_runtime_data_provider.py",
+          "sha256": "db8ab95dacb4f2106b71b66360049b1a4a517dd91cca790b519b6ebf581b96c0"
         },
         {
           "path": "application/validation_registry_read_model.py",
@@ -5167,56 +5236,16 @@
           "sha256": "f27717ac75a7b76368922e0cedf39a23896483030a764af7110f54d9e44e6a77"
         },
         {
-          "path": "tests/application/composition/test_fresh31_bridge_vssf_u19_cross_validation.py",
-          "sha256": "63f2ebbd2b1150faf65a9decfb4383b6819084892e10e01883c00b2219ed9e59"
-        },
-        {
-          "path": "tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py",
-          "sha256": "e83c4a5270ab2ef2a01f79daf6f129d88247e1fa89220edbce577cdc65eedfc4"
-        },
-        {
-          "path": "tests/application/composition/test_r4_positive_multileg_runtime_lifecycle.py",
-          "sha256": "f8d6556f83951168780a4c4336d76f46716d206ded42fdbe186e4b8994bd47ab"
-        },
-        {
-          "path": "tests/application/composition/test_s8_current_natural_multicontract_partial_fill_runtime_e2e.py",
-          "sha256": "38d6dad42cbbd74b3fed0bb8cfbe66f1fd037d65c8d36a5e4c93252e55fbec46"
-        },
-        {
           "path": "tests/application/composition/test_s9_fee_inclusive_natural_runtime_e2e.py",
           "sha256": "b21e8fdb75d43b9b2c39613326a5c3bd656f31db2ab729062b4ee7ddad8c678a"
-        },
-        {
-          "path": "tests/application/composition/test_s9_partial_reject_runtime_e2e.py",
-          "sha256": "877e04104ef307aa4659ae0c3388613abad118ab1a795fa5e6d1df3fb4866172"
-        },
-        {
-          "path": "tests/application/composition/test_track4_mini_futures_runtime_identity.py",
-          "sha256": "d6bf58ee8707ab5e27515ffc56a98f07613b04b8d3dbba7c6125240cd3a7b172"
         },
         {
           "path": "tests/application/composition/test_validation_only_s2_quote_only_replay.py",
           "sha256": "1c08baa2b31fb9713ad06efa013ed582509cb92773d7f0931d5a9dacf2e5cded"
         },
         {
-          "path": "tests/application/composition/test_validation_only_s2_source_evidence_providers.py",
-          "sha256": "7342764c4a6eaa434dc25948612d8b0a56476f213e35d8b922ff76e9eff8f3a0"
-        },
-        {
-          "path": "tests/application/composition/test_validation_only_s2_x2_latch_persistence.py",
-          "sha256": "b4e456c2443616418070a9ae8aaf3873aa33a159360139d28c832633a65b0773"
-        },
-        {
-          "path": "tests/application/test_q25_s3_s4_mini_futures_validation_profile.py",
-          "sha256": "a062ef4e66d8fc17af9f52011c2ac9144c30a4e56dd422131ebef3c2da20c643"
-        },
-        {
-          "path": "tests/application/test_q25_s3_s4_validation_only_profile.py",
-          "sha256": "706bfed0c457865a521e9d49f3f371decce1855a5fa58fbd00c768ea4480fa2e"
-        },
-        {
-          "path": "tests/application/test_track4_configured_hedge_cap.py",
-          "sha256": "3279d413975167811eaa373a7e1fcb5a2e1d2bb06fd8ae5504bf2e17c194b1e9"
+          "path": "tests/application/test_track9_iv_unit_gate.py",
+          "sha256": "7f5bb6e5f5278c80dc289bde6e80c66deb04f86e8c803470b6dd2d3f17370336"
         },
         {
           "path": "tests/application/test_validation_registry_read_model.py",
@@ -5225,10 +5254,6 @@
         {
           "path": "tests/config/test_parameter_register_consistency.py",
           "sha256": "7c292956b1b6e668c10e00dc2c93699062cf152538191f570590358363f456ba"
-        },
-        {
-          "path": "tests/config/test_user_parameters.py",
-          "sha256": "e11f2a8b39778d85b4d5396065aab874345bd2fd52d5e4a3d0f16ab7d8ea67ad"
         },
         {
           "path": "tests/core/test_a21_s6_parameter_sensitivity.py",
@@ -5259,14 +5284,6 @@
           "sha256": "80b61dc3cd8f258611c6874fe2c79daad250449a952e0a72cb3814286d9fe585"
         },
         {
-          "path": "tests/core/test_track5_spec_alignment.py",
-          "sha256": "986c9cecd08310751c8008a1cda4c11d50e8eddf2acc3dbfec1206dfd32817cd"
-        },
-        {
-          "path": "tests/core/test_track7_aggregate_snapshot_contract.py",
-          "sha256": "0142595976275938985196b08fdd3a89d05e7c8e8885472349a6062eb1636c09"
-        },
-        {
           "path": "tests/environments/high_speed/test_a10_s6_s9_strategy_risk_market_regime_stress_20261204.py",
           "sha256": "ed986e2c1c651edc724bfc5f3e2c9b1f67782e821c671ee00e1ae335634d6275"
         },
@@ -5281,18 +5298,6 @@
         {
           "path": "tests/environments/high_speed/test_validation_only_s8_runtime_adapter.py",
           "sha256": "f3954899e6acc7606f7633a6bc8f282a57a57ffdc1d66f691fba3b8485160ee5"
-        },
-        {
-          "path": "tests/fixtures/track4/synthetic_s4_attempt_id_upstream_propagation_v1.json",
-          "sha256": "537fcfe666bb6e7da73db27ebab34b166cbce3d9defef76d213f95ca2253415f"
-        },
-        {
-          "path": "tests/fixtures/track4/synthetic_s4_repeated_hedge_intent_client_order_id_reuse_v1.json",
-          "sha256": "7387320ea0dcc3d9660cba5c56e26ea70d234fa82424ca5af4e3047a2ac5b401"
-        },
-        {
-          "path": "tests/interfaces/control_tower/test_user_parameters_ui.py",
-          "sha256": "8440abd71fa292d202a54aefa9b63960fd42244c5d3ab8a98c27bbcb3cac8a9a"
         },
         {
           "path": "tests/interfaces/control_tower/test_validation_evidence_ui_contract.py",
@@ -5319,8 +5324,24 @@
           "sha256": "27bcfeb4251ca813688503cf7e39b765374aef97695dbba943c9736098e55cce"
         },
         {
-          "path": "tests/validation_only/test_s4_hedge_target_vs_actual_fill.py",
-          "sha256": "d6ce4a06d9d6da269ee15ec40d109578b8d2ba63f4aa12f1b42b8f6463611d79"
+          "path": "tests/verification/test_a23_s9_daily_open_close_lineage.py",
+          "sha256": "b28ffa96e7354d81eed896fbf902175acb148d4dbfb9b5054f3a90368249b50a"
+        },
+        {
+          "path": "tests/verification/test_a23_stage3_iv_om03_synthetic.py",
+          "sha256": "6430f665d0afd02f03ee49cd089fb449894707e8960601c7f0e999df4b78cb8b"
+        },
+        {
+          "path": "tests/verification/test_a23_stage4_broker_execution_synthetic.py",
+          "sha256": "a75d3f91db41df49297525a4a876da6c4a2992e5d262f46fed5232719b7d9987"
+        },
+        {
+          "path": "tests/verification/test_a23_stage5_synthetic_scope.py",
+          "sha256": "b70fb6bd50c034cb1d65f6820b6b697040ee948f6aaacf8d2e3646b540c09578"
+        },
+        {
+          "path": "tests/verification/test_a23_synthetic_data_generator.py",
+          "sha256": "7ca67f2e28ae5b36f00ea9d47c73bb6b09535add359b06ae18eb914458fbc80c"
         },
         {
           "path": "tests/verification/test_q25_a8_r2_s1_base_strangle_e2e.py",
@@ -5329,32 +5350,71 @@
         {
           "path": "tests/verification/test_q25_a8_r9_s2_u18_stop_close_runtime_e2e.py",
           "sha256": "4e29dd141c37f9eb75c66e6ae5b5d047e97f7cef59070dec43296a65ee5d212d"
-        },
-        {
-          "path": "tests/verification/test_q25_a8_r9_s2_u18_trailing_runtime_e2e.py",
-          "sha256": "8383055b3cdf17fad570438e67f523db5268ff239efc468d00ca4db426170428"
         }
       ],
-      "code_overlay_sha256": "c9e423a85a0eacd1ec557d74cfec977e020bceeeee6ab4230d5ee2e48d951445",
-      "status": "PASSED",
-      "code_overlay_file_count": 64,
-      "stage_count": 252,
+      "code_overlay_sha256": "0a5bfb65f4b9db93f3bcfa0f08d52b3dcaf31a244e55baf9e76fea93a8678b0f",
+      "stage_count": 258,
       "stage_timeout_seconds": 300,
       "stage_timeouts": 0,
-      "execution_model": "serial per-test-file pytest subprocesses; 300-second timeout per stage; short D:/A23/Temp/pNNN basetemp; node-id collection count equals partitioned count",
-      "junit_report": "reports/evidence/A23/staged_full_pytest_final_20261219.zip::A23_staged_final_20261219_v2/junit.xml",
-      "junit_sha256": "4a9606d1fd252fe281790aa1d2f1d3d2ed4426016370a17974ee65da56942eb1",
-      "staged_report_path": "reports/validation/A23_STAGED_FULL_PYTEST_D_DRIVE_20261219.md",
-      "staged_report_sha256": "818458b1039b9f7348aec8078cfc28ee2da024198d4dfebe6d5d102d72a5bfd7",
-      "failed_stage_groups": [],
-      "post_run_runner_hardening": {
-        "status": "FOCUSED_TESTED_AFTER_FULL_RUN",
-        "details": "run_clean_full_pytest.py now forces D: clone/temp/output/evidence and D:-only 5GiB preflight; not part of recorded 109-file overlay",
-        "focused_tests": "2 passed",
-        "py_compile": "SUCCESS"
+      "nodeids_collected": 2330,
+      "nodeids_partitioned": 2330,
+      "external_fixture_files_expected": 7,
+      "external_fixture_files_copied": 7,
+      "single_skip_reason": "tests/verification/test_a23_synthetic_data_generator.py:158 ? directory symlinks unavailable in Windows environment.",
+      "report_markdown_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
+      "report_markdown_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179",
+      "post_run_registry_tests": "23 passed / 0 failed"
+    },
+    "a23_stage3_5_synthetic_progress": {
+      "stage3": {
+        "status": "PARTIAL_COMPLETE",
+        "H-04": "REAL_PENDING",
+        "M-01": "SYNTHETIC_RESOLVED + REAL_PENDING",
+        "OM-03": "SCOPE_DIFFERENT",
+        "report": "D:\\A23\\evidence\\A23_STAGE3_20261222\\A23_STAGE3_IV_H04_M01_OM03_REPORT_20261222.md"
       },
-      "evidence_bundle_path": "reports/evidence/A23/staged_full_pytest_final_20261219.zip",
-      "evidence_bundle_sha256": "b8affc671cdbb096f1a31594a3ee60d2ed8865423c1f2ef5cd1784813578f4df"
+      "stage4": {
+        "status": "SYNTHETIC_COMPLETE",
+        "H-01": "SYNTHETIC_RESOLVED + REAL_PENDING",
+        "H-02": "SYNTHETIC_RESOLVED + REAL_PENDING",
+        "H-03": "SYNTHETIC_RESOLVED + REAL_PENDING",
+        "M-02": "SYNTHETIC_RESOLVED + REAL_PENDING",
+        "focused_tests": "208 passed"
+      },
+      "stage5": {
+        "status": "PARTIAL_COMPLETE",
+        "U17": "SYNTHETIC_RESOLVED + REAL_PENDING",
+        "M-07": "synthetic gap-risk observation; real evidence pending",
+        "S3": "SCOPE_DIFFERENT",
+        "S4": "isolated synthetic validation only",
+        "S5": "BLOCKED natural replay; entry policy unapproved",
+        "focused_tests": "229 passed + 5 additional S3 regression passed"
+      },
+      "full_regression": "Stage 7 clean-checkout 2329 passed / 0 failed / 1 skipped",
+      "live_ready": false
+    },
+    "a23_stage6_audit": {
+      "status": "STAGE6_AUDIT_COMPLETE",
+      "common_natural_signal_runtime": "PLUMBING_ONLY_0_OF_8",
+      "market_day_soak": "BLOCKED_DATA_INSUFFICIENT",
+      "user_parameters": {
+        "total": 220,
+        "connected": 25,
+        "file_only": 195,
+        "local_only": 0
+      },
+      "file_only_triage": {
+        "connect_needed": 2,
+        "documentation_only": 8,
+        "duplicate_reference_deletion_candidate_not_authorized": 1,
+        "preserve_existing_decision_or_spec": 184
+      },
+      "pending_facts": [
+        "S3.base_round_trip_cost",
+        "S6.margin_included"
+      ],
+      "report_path": "D:\\A23\\evidence\\A23_STAGE6_20261222\\A23_STAGE6_RUNTIME_PARAMETER_AUDIT_20261222.md",
+      "report_sha256": "83518d5c171a5dfa43bba51e0a74164ec277d69f3a9c07b335aeb4fd338b6c9b"
     }
   },
   "parameter_connectivity": {

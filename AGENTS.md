@@ -2,16 +2,16 @@
 # Project200 Current Status
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
-- Clean-checkout pytest: 2247 passed / 0 failed / 0 skipped.
-- Pytest stages: 252 serial file-level stages; timeout 300s/stage; timed out 0.
+- Clean-checkout pytest: 2329 passed / 0 failed / 1 skipped.
+- Pytest stages: 258 serial file-level stages; timeout 300s/stage; timed out 0.
 - Fixtures: 103/103 copied; absent 0; SHA mismatch 0.
 - Applied runtime limits: max_order_qty=1; global margin=0.5; account capital/loss amounts null/fail-closed; new entries: 0; operational config mutated: True.
 - USER_PARAMETERS: 220 total; CONNECTED 25 / FILE_ONLY 195 / LOCAL_ONLY 0.
 - A21 structure baseline: A 2 / B 81 / C 0; A23 exact B81: CONNECTED 21 / FILE_ONLY 60.
 - FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
 - Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
-- Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Tested code HEAD: d1c530aa1c9bfe706d76d34178473663af4b7532; implementation commit: 7bbf89dc99c15129b930483d5f6dd4da8e6076fb; exact 64-file code overlay SHA-256 verified against the tested source (CODE_OVERLAY_VERIFIED). The latest documentation push was followed by a local/origin Project200 HEAD equality check.
+- Stage 5: DRAFT / Stage 7: COMPLETE_SYNTHETIC_VALIDATION / independent review: DEFERRED_BY_USER.
+- Tested code HEAD: f5dfe1021d19bc578ea5e80b09770abb76038ea0; docs/evidence-only synchronization is recorded in the latest A23 Notion entry.
 <!-- PROJECT200_STATUS:END -->
 
 # A23 CURRENT GOVERNING RULES — 2026-12-16

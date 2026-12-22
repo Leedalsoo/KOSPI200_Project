@@ -364,6 +364,7 @@ class VirtualRuntimeDataProvider:
         # Missing H0IOCNT0 evidence remains unavailable and never falls back to scenario volatility.
         authoritative_active_vol = None
         iv_spike = iv_crush = None
+        track9_iv_event_reason = "TRACK9_IV_EVENT_UNAVAILABLE"
         if (self.track9_iv_event_materializer is not None and self.track9_atm_iv_source is not None
                 and getattr(tick, "symbol", None) and getattr(tick, "expiry", None)):
             event_values = self.track9_iv_event_materializer.materialize(
@@ -375,8 +376,20 @@ class VirtualRuntimeDataProvider:
                 source=self.track9_atm_iv_source,
             )
             iv_spike, iv_crush = event_values.iv_spike, event_values.iv_crush
-            if event_values.current_iv is not None and event_values.current_iv > 0:
-                authoritative_active_vol = event_values.current_iv / Decimal("100")
+            if event_values.status == "IV_UNIT_UNVERIFIED":
+                track9_iv_event_reason = "TRACK9_IV_UNIT_UNVERIFIED"
+            elif event_values.status == "IV_UNIT_MISMATCH":
+                track9_iv_event_reason = "TRACK9_IV_UNIT_MISMATCH"
+            elif event_values.status == "BASELINE_UNAVAILABLE":
+                track9_iv_event_reason = "TRACK9_IV_BASELINE_UNAVAILABLE"
+            elif (
+                event_values.status == "READY"
+                and event_values.unit == "decimal"
+                and event_values.current_iv is not None
+                and event_values.current_iv > 0
+            ):
+                authoritative_active_vol = event_values.current_iv
+                track9_iv_event_reason = None
         elif (self.track9_atm_iv_source is not None
                 and getattr(tick, "symbol", None) and getattr(tick, "expiry", None)):
             atm_snapshot = self.track9_atm_iv_source.snapshot(
@@ -385,8 +398,13 @@ class VirtualRuntimeDataProvider:
                 current_price=Decimal(str(tick.underlying_price)),
                 observed_at=observed_at,
             )
-            if atm_snapshot is not None and atm_snapshot.call_iv > 0 and atm_snapshot.put_iv > 0:
-                authoritative_active_vol = (atm_snapshot.call_iv + atm_snapshot.put_iv) / Decimal("2") / Decimal("100")
+            if (
+                atm_snapshot is not None
+                and atm_snapshot.unit == "decimal"
+                and atm_snapshot.call_iv > 0
+                and atm_snapshot.put_iv > 0
+            ):
+                authoritative_active_vol = (atm_snapshot.call_iv + atm_snapshot.put_iv) / Decimal("2")
         if authoritative_active_vol is not None:
             active_vol = authoritative_active_vol
             base_vol = authoritative_active_vol
@@ -533,7 +551,12 @@ class VirtualRuntimeDataProvider:
                 iv_source_name,
                 iv_unavailable_reason,
             ),
-            "track9_iv_event": RuntimeDataStatus(iv_spike is not None and iv_crush is not None, iv_spike is not None and iv_crush is not None, "KIS:H0IOCNT0:Track9IVTimeSeries", "TRACK9_IV_EVENT_UNAVAILABLE" if iv_spike is None or iv_crush is None else None),
+            "track9_iv_event": RuntimeDataStatus(
+                iv_spike is not None and iv_crush is not None,
+                iv_spike is not None and iv_crush is not None,
+                "KIS:H0IOCNT0:Track9IVTimeSeries",
+                track9_iv_event_reason if iv_spike is None or iv_crush is None else None,
+            ),
             "macro": RuntimeDataStatus(True, True, "VMS.scenario.active_config"),
             "event": RuntimeDataStatus(True, True, "VMS.scenario.shock_schedule"),
             "option_expiry": expiry_status,
