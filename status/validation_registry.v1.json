@@ -5377,7 +5377,7 @@
     "a23_stage9_natural_signal": {
       "verdict": "SYNTHETIC_VALIDATION_ONLY_PASS",
       "report_path": "reports/validation/A23_STAGE9_S3_S5_RUNTIME_NATURAL_SIGNAL_REPORT_20261223.md",
-      "report_sha256": "dfe39e3df2383203af92881e34485654acc4e7dc2b615a556bf361998e1d724d",
+      "report_sha256": "83851c80345bb0b80f92b0e87e5ae87a4a9bf7a42939ffd8073103a4d702901c",
       "stage8_previous_natural_runtime_coverage": "7/9",
       "stage9_added_strategies": [
         "S3",

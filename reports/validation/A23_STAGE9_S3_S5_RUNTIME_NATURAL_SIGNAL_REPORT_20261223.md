@@ -2,7 +2,7 @@
 
 ## 최종 판정
 
-`STAGE9_SYNTHETIC_RUNTIME_PASS / NATURAL_RUNTIME_9_OF_9 / SYNTHETIC / NOT_READY_FOR_LIVE`
+`STAGE9_SYNTHETIC_RUNTIME_PASS / STRATEGY_SYNTHETIC_COVERAGE_9_OF_9 / SHARED_RUNTIME_8_OF_8 / S4_ISOLATED_ONLY / NOT_READY_FOR_LIVE`
 
 Stage 8에서 Runtime lifecycle이 미완료였던 S3·S5를 2026-12-23 사용자 승인 범위인 합성 검증 전용 Virtual Runtime에서 추가 검증했다. Stage 8의 기존 결과와 제한은 보존한다. S4는 isolated-only이며, 9/9는 각 전략별 synthetic validation 경로의 커버리지이지 Production 또는 Live readiness를 의미하지 않는다.
 
