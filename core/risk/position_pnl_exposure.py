@@ -30,6 +30,7 @@ def project_position_pnl_exposure(lines: list[ExposureLine], *, as_of: datetime,
     net = Decimal("0")
     option = Decimal("0")
     futures = Decimal("0")
+    cash_basket = Decimal("0")
     unrealized = Decimal("0")
     for line in lines:
         notional = abs(line.current_price * line.quantity * line.contract_multiplier)
@@ -40,6 +41,8 @@ def project_position_pnl_exposure(lines: list[ExposureLine], *, as_of: datetime,
             option += signed
         elif line.asset_type == "FUTURES":
             futures += signed
+        elif line.asset_type == "CASH_BASKET":
+            cash_basket += signed
         else:
             raise ValueError("EXPOSURE_LINE_ASSET_TYPE_UNSUPPORTED")
         direction = Decimal("1") if line.side == "BUY" else Decimal("-1")
@@ -52,6 +55,7 @@ def project_position_pnl_exposure(lines: list[ExposureLine], *, as_of: datetime,
         net_exposure=net,
         option_exposure=option,
         futures_exposure=futures,
+        cash_basket_exposure=cash_basket,
         realized_pnl=realized,
         unrealized_pnl=unrealized,
         daily_pnl=daily,

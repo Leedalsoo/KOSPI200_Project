@@ -18507,19 +18507,19 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track5_gap_divergence.py
   source_key: ENTRY_QUANTITY
-  location: core/strategy/track5_gap_divergence.py:66 HARDCODED
+  location: core/strategy/track5_gap_divergence.py:67 HARDCODED
   classification: A
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
-  user_decision_required: true
+  user_decision_required: false
   user_input: ''
-  notes: 코드 기본값/상수; 값 이동은 별도 사용자 요청 전 금지
-  delegated_decision: DECIDE_NOW
+  notes: "S5 Option-only replacement entry approved 2026-12-23 for synthetic validation only; production/Live remains blocked."
+  delegated_decision: APPROVED_SYNTHETIC_VALIDATION_ONLY
   adopted_value_delegated: 1
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
-  decision_rationale_ko: 초기 검증은 최소 주문 단위인 1계약으로 고정해 수량 증가에 따른 위험 확대를 제한한다.
+  decision_rationale_ko: "2026-12-23 사용자 승인에 따라 S5 Option-only 교체 진입 정책을 합성 검증 전용으로 적용하며, 진입 수량은 1계약으로 고정한다."
   decision_limitation_ko: 1계약도 손실·증거금 부담이 작다는 뜻은 아니며 실제 자본 확인 전 운영 적용하지 않는다.
-  current_vs_adopted: CHANGED_CANDIDATE
+  current_vs_adopted: SAME
   delegated_decider: CHATGPT_DELEGATED
 - id: S5-MINI-FUTURES-QUANTITY-TRACK5-GAP-DIVERGENCE-996
   strategy: S5
@@ -18529,7 +18529,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track5_gap_divergence.py
   source_key: MINI_FUTURES_QUANTITY
-  location: core/strategy/track5_gap_divergence.py:67 HARDCODED
+  location: core/strategy/track5_gap_divergence.py:68 HARDCODED
   classification: A
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
@@ -18551,7 +18551,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track5_gap_divergence.py
   source_key: EXIT_PROPOSAL_QUANTITY
-  location: core/strategy/track5_gap_divergence.py:70 HARDCODED
+  location: core/strategy/track5_gap_divergence.py:71 HARDCODED
   classification: A
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
@@ -18573,7 +18573,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track5_gap_divergence.py
   source_key: z_threshold
-  location: core/strategy/track5_gap_divergence.py:81 HARDCODED
+  location: core/strategy/track5_gap_divergence.py:82 HARDCODED
   classification: B
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
@@ -19590,7 +19590,7 @@ items:
   source: UNKNOWN
   source_path: core/strategy/track5_gap_divergence.py
   source_key: CURRENT_EXECUTION_POLICY_APPROVED
-  location: core/strategy/track5_gap_divergence.py:64 HARDCODED
+  location: core/strategy/track5_gap_divergence.py:65 HARDCODED
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
@@ -20509,7 +20509,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track5_gap_divergence.py
   source_key: s5_intraday_gap_window
-  location: core/strategy/track5_gap_divergence.py:179 HARDCODED_LITERAL
+  location: core/strategy/track5_gap_divergence.py:183 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
@@ -20531,7 +20531,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track5_gap_divergence.py
   source_key: s5_minimum_gap_points
-  location: core/strategy/track5_gap_divergence.py:182 HARDCODED_LITERAL
+  location: core/strategy/track5_gap_divergence.py:225 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
@@ -20553,7 +20553,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track5_gap_divergence.py
   source_key: s5_expected_move_multiplier
-  location: core/strategy/track5_gap_divergence.py:182 HARDCODED_LITERAL
+  location: core/strategy/track5_gap_divergence.py:186 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
@@ -20575,7 +20575,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track5_gap_divergence.py
   source_key: s5_maximum_abs_z_score
-  location: core/strategy/track5_gap_divergence.py:186 HARDCODED_LITERAL
+  location: core/strategy/track5_gap_divergence.py:190 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
@@ -21545,7 +21545,7 @@ items:
   source: MEASURED_LATER
   source_path: environments/virtual/market/simulator_runtime.py
   source_key: option_price_floor
-  location: environments/virtual/market/simulator_runtime.py:103 HARDCODED_LITERAL
+  location: environments/virtual/market/simulator_runtime.py:104 HARDCODED_LITERAL
   classification: C
   operational_impact: 합성 소스/측정 가정
   revalidation_scope: 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest
@@ -21562,7 +21562,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: environments/virtual/market/simulator_runtime.py
   source_key: expiry_year_fraction_floor
-  location: environments/virtual/market/simulator_runtime.py:129 HARDCODED_LITERAL
+  location: environments/virtual/market/simulator_runtime.py:130 HARDCODED_LITERAL
   classification: C
   operational_impact: 합성 소스/측정 가정
   revalidation_scope: 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest
@@ -21579,7 +21579,7 @@ items:
   source: QUANT_CONVENTION
   source_path: environments/virtual/market/simulator_runtime.py
   source_key: seconds_per_year
-  location: environments/virtual/market/simulator_runtime.py:129 HARDCODED_LITERAL
+  location: environments/virtual/market/simulator_runtime.py:130 HARDCODED_LITERAL
   classification: C
   operational_impact: 합성 소스/측정 가정
   revalidation_scope: 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest
@@ -21596,7 +21596,7 @@ items:
   source: MEASURED_LATER
   source_path: environments/virtual/market/simulator_runtime.py
   source_key: iv_floor
-  location: environments/virtual/market/simulator_runtime.py:130 HARDCODED_LITERAL
+  location: environments/virtual/market/simulator_runtime.py:131 HARDCODED_LITERAL
   classification: C
   operational_impact: 합성 소스/측정 가정
   revalidation_scope: 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest
@@ -21613,7 +21613,7 @@ items:
   source: MEASURED_LATER
   source_path: environments/virtual/market/simulator_runtime.py
   source_key: iv_base
-  location: environments/virtual/market/simulator_runtime.py:130 HARDCODED_LITERAL
+  location: environments/virtual/market/simulator_runtime.py:131 HARDCODED_LITERAL
   classification: C
   operational_impact: 합성 소스/측정 가정
   revalidation_scope: 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest
@@ -21630,7 +21630,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: environments/virtual/market/simulator_runtime.py
   source_key: strike_grid_points
-  location: environments/virtual/market/simulator_runtime.py:131 HARDCODED_LITERAL
+  location: environments/virtual/market/simulator_runtime.py:132 HARDCODED_LITERAL
   classification: C
   operational_impact: 합성 소스/측정 가정
   revalidation_scope: 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest
@@ -21647,7 +21647,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: environments/virtual/market/simulator_runtime.py
   source_key: strike_offsets_points
-  location: environments/virtual/market/simulator_runtime.py:137 HARDCODED_LITERAL
+  location: environments/virtual/market/simulator_runtime.py:138 HARDCODED_LITERAL
   classification: C
   operational_impact: 합성 소스/측정 가정
   revalidation_scope: 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest
@@ -21664,7 +21664,7 @@ items:
   source: MEASURED_LATER
   source_path: environments/virtual/market/simulator_runtime.py
   source_key: quote_half_spread_points
-  location: environments/virtual/market/simulator_runtime.py:144 HARDCODED_LITERAL
+  location: environments/virtual/market/simulator_runtime.py:145 HARDCODED_LITERAL
   classification: C
   operational_impact: 합성 소스/측정 가정
   revalidation_scope: 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest

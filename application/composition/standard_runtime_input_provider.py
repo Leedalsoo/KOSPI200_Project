@@ -90,6 +90,7 @@ class StandardRuntimeInputProvider:
         self.track8_option_contract_source = track8_option_contract_source
         self.validation_only_s8_runtime_adapter = validation_only_s8_runtime_adapter
         self.validation_only_s9_runtime_adapter = validation_only_s9_runtime_adapter
+        self.validation_only_s5_policy_approved = False
         self.track9_position_lot_store = track9_position_lot_store
         self.option_master = option_master
         self.track9_option_contract_source = track9_option_contract_source
@@ -491,6 +492,9 @@ class StandardRuntimeInputProvider:
                     option_type=selection.option_type,
                     strike_rank=selection.strike_rank,
                     liquidity_score=selection.liquidity_score,
+                    gap_anchor_provenance=(
+                        "ASSUMED_SYNTHETIC" if self.validation_only_s5_policy_approved else None
+                    ),
                 )
             except (ValueError, TypeError, AttributeError) as exc:
                 track5_missing.append(str(exc))

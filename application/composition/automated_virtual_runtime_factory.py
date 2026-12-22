@@ -1,6 +1,7 @@
 """Authoritative composition for automated Virtual strategy execution."""
 from __future__ import annotations
 
+import json
 import logging
 from dataclasses import replace
 from datetime import datetime
@@ -77,6 +78,7 @@ from contracts.types import (
     ExecutionLeg,
     MultiLegExecutionPlan,
     OptionInstrumentIdentity,
+    SyntheticCashBasketIdentity,
 )
 from core.risk.risk_engine import RiskEngine
 from core.strategy.standard_registry import (
@@ -310,6 +312,33 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         if validation_only_track2_runtime_adapter is None:
             raise ValueError("U16_VALIDATION_TRACK2_SIDECAR_REQUIRED")
     registry = build_standard_strategy_registry(strategy_ids=selected_ids)
+    stage9_runtime_approval = None
+    if synthetic_runtime_sources is not None:
+        approval_path = (
+            Path(__file__).resolve().parents[2]
+            / "config" / "validation_only" / "A23_STAGE9_S3_S5_RUNTIME_APPROVAL_20261223.json"
+        )
+        if approval_path.is_file():
+            stage9_runtime_approval = json.loads(approval_path.read_text(encoding="utf-8"))
+            if (stage9_runtime_approval.get("approval_scope") != "SYNTHETIC_VALIDATION_ONLY"
+                    or stage9_runtime_approval.get("decision_source") != "EXPLICIT_USER_APPROVAL_IN_CHAT"):
+                raise ValueError("A23_STAGE9_RUNTIME_APPROVAL_SCOPE_INVALID")
+            if "Strategy_3_StatArb" in selected_ids:
+                s3_policy = stage9_runtime_approval.get("s3", {})
+                if s3_policy.get("runtime_identity_use_approved") is not True or s3_policy.get("virtual_runtime_eligible") is not True:
+                    raise ValueError("A23_STAGE9_S3_SYNTHETIC_RUNTIME_APPROVAL_REQUIRED")
+                s3_strategy = registry.get("Strategy_3_StatArb", "1.0")
+                s3_strategy.enabled = True
+                s3_strategy.capital_gate_min = Decimal("1")
+                s3_strategy.risk_limits_available = True
+            if "track5_gap_divergence" in selected_ids:
+                s5_policy = stage9_runtime_approval.get("s5", {})
+                if s5_policy.get("replacement_entry_policy_approved") is not True or s5_policy.get("validation_only_policy_approved") is not True:
+                    raise ValueError("A23_STAGE9_S5_SYNTHETIC_POLICY_APPROVAL_REQUIRED")
+                s5_strategy = registry.get("track5_gap_divergence", "2.0")
+                s5_strategy.runtime_config_verified = True
+                s5_strategy.risk_limits_available = True
+                s5_strategy.validation_only_policy_approved = True
     if validation_only_track2_runtime_adapter is not None:
         if synthetic_runtime_sources is None or selected_ids != {"track2_asymmetric_trap"}:
             raise ValueError("TRACK2_VALIDATION_REQUIRES_ISOLATED_SYNTHETIC_RUNTIME_AND_STRATEGY")
@@ -915,6 +944,11 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             for key in selected_keys
         ),
     )
+    if stage9_runtime_approval is not None:
+        if "Strategy_3_StatArb" in selected_ids:
+            provider.track3.validation_only_synthetic = True
+        if "track5_gap_divergence" in selected_ids:
+            provider.validation_only_s5_policy_approved = True
     if synthetic_runtime_sources is not None:
         provider.track9_event_source = synthetic_runtime_sources
         from environments.high_speed.synthetic_runtime_sources import (
@@ -993,8 +1027,30 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         if not observed_symbol:
             raise ValueError("TRACK3_WS_FUTURES_SYMBOL_REQUIRED")
         if synthetic_runtime_sources is not None:
+            if stage9_runtime_approval is None:
+                raise ValueError("A23_STAGE9_S3_APPROVAL_PROFILE_REQUIRED")
+            s3_policy = stage9_runtime_approval["s3"]
             market_tick = next(iter(evaluation.context.market_state.ticks.values()))
-            observed_identity = identity(evaluation, market_tick)
+            observed_identity = identity(evaluation, market_tick, asset_type="FUTURES")
+            cash_identity = SyntheticCashBasketIdentity(
+                instrument_id=str(s3_policy["cash_basket_identity"]),
+                symbol="KOSPI200_CASH_BASKET",
+                unit_multiplier=Decimal(str(s3_policy["cash_unit_multiplier"])),
+                identity_source=str(s3_policy["identity_source"]),
+            )
+            cash_price = Decimal(str(s3_policy["cash_proxy_price_krw"]))
+            futures_price = Decimal(str(getattr(bootstrap.bundle.market, "futures_price", 0) or getattr(market_tick, "price", 0)))
+            if futures_price <= 0:
+                raise ValueError("TRACK3_SYNTHETIC_FUTURES_QUOTE_REQUIRED")
+            # This quote is a declared synthetic validation fixture only. It is not
+            # sent to KIS or used to enable live/broker order submission.
+            bootstrap.bundle.market.register_replay_cash_basket_quote(
+                instrument_id=cash_identity.instrument_id,
+                bid=float(cash_price), ask=float(cash_price), last=float(cash_price),
+                timestamp=str(market_tick.timestamp),
+                unit_multiplier=float(cash_identity.unit_multiplier),
+                source=cash_identity.identity_source,
+            )
             class _SyntheticHedgeIdentitySource:
                 def current_identity(self):
                     return observed_identity
@@ -1011,6 +1067,12 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             side=canonical.side.value, quantity=canonical.qty,
             identity=observed_identity,
             hedge_identity_source=hedge_source,
+            cash_basket_identity=(cash_identity if synthetic_runtime_sources is not None else None),
+            futures_price=(futures_price if synthetic_runtime_sources is not None else None),
+            cash_price=(cash_price if synthetic_runtime_sources is not None else None),
+            cash_beta=(Decimal(str(stage9_runtime_approval["s3"]["cash_proxy_beta"]))
+                       if synthetic_runtime_sources is not None and stage9_runtime_approval is not None else Decimal("1")),
+            validation_only_synthetic=(synthetic_runtime_sources is not None and stage9_runtime_approval is not None),
         )
 
     def futures_identity_for_evaluation(evaluation):
@@ -1175,10 +1237,30 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                 asset_type="OPTION", leg_id_prefix="OPTION_EXIT",
             )
         if str(getattr(proposal, "asset_type", "")).upper() == "OPTION" and str(getattr(proposal, "side", "")).upper() == "BUY":
-            return strategy.build_execution_plan(
+            identity_source = str(getattr(canonical, "identity_source", "") or "")
+            instrument_id = str(getattr(canonical, "instrument_id", "") or "")
+            if not instrument_id or not identity_source.startswith("SYNTHETIC:"):
+                raise ValueError("TRACK5_SYNTHETIC_OPTION_IDENTITY_REQUIRED")
+            identity = OptionInstrumentIdentity(
+                instrument_id=instrument_id,
+                symbol=str(getattr(canonical, "symbol", "") or instrument_id),
+                expiry=str(getattr(canonical, "expiry", "") or ""),
+                option_type=str(getattr(getattr(canonical, "option_type", None), "value", getattr(canonical, "option_type", ""))),
+                strike=Decimal(str(getattr(canonical, "strike", 0))),
+                contract_multiplier=Decimal(str(getattr(canonical, "contract_multiplier", 0))),
+                identity_source=identity_source,
+            )
+            if identity.option_type != proposal.option_type or identity.strike != proposal.strike:
+                raise ValueError("TRACK5_OPTION_PROPOSAL_IDENTITY_MISMATCH")
+            plan = strategy.build_execution_plan(
                 f"{run_id}-{canonical.signal_id}",
                 proposal=proposal,
             )
+            return replace(
+                plan,
+                legs=tuple(replace(leg, instrument_identity=identity) for leg in plan.legs),
+            )
+
         futures_identity = futures_identity_for_evaluation(evaluation)
         return strategy.build_execution_plan(
             f"{run_id}-{canonical.signal_id}",

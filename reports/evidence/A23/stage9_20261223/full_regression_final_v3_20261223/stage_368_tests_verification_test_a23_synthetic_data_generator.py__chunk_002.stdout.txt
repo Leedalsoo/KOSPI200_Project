@@ -1,0 +1,4 @@
+........s.                                                               [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\verification\test_a23_synthetic_data_generator.py:158: directory symlinks are unavailable in this environment
+9 passed, 1 skipped in 0.31s

@@ -66,6 +66,7 @@ class PositionPnLExposureSnapshot:
     unrealized_pnl: Decimal | None
     daily_pnl: Decimal | None
     open_positions: int | None
+    cash_basket_exposure: Decimal | None = None
 
 
 @dataclass(frozen=True, slots=True)

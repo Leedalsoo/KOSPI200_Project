@@ -22,6 +22,7 @@ class Track5ExecutionInput:
     option_quantity: int = 1
     # Retained only for compatibility with legacy position reconciliation; new S5 entries never open futures.
     mini_futures_quantity: int = 0
+    gap_anchor_provenance: str | None = None
 
     def __post_init__(self) -> None:
         try:
@@ -59,12 +60,12 @@ class Track5State:
 class Track5GapDivergence:
     strategy_id = "track5_gap_divergence"
     version = "2.0"
-    # The former S5 entry policy is retired. Keep legacy lifecycle only for
-    # already-open positions; no replacement entry policy is currently approved.
+    # The replacement Option-only entry policy is approved for synthetic validation only.
+    # Production remains blocked by CURRENT_EXECUTION_POLICY_APPROVED.
     CURRENT_EXECUTION_POLICY_APPROVED = False
-    CURRENT_EXECUTION_POLICY_STATUS = "UNAPPROVED_REPLACEMENT_REQUIRED"
+    CURRENT_EXECUTION_POLICY_STATUS = "PRODUCTION_UNAPPROVED_SYNTHETIC_VALIDATION_ONLY_APPROVED"
     ENTRY_QUANTITY = 1  # one contract per order
-    MINI_FUTURES_QUANTITY = 1  # one contract per order; current S5 entry policy remains blocked
+    MINI_FUTURES_QUANTITY = 1  # legacy per-order cap; the replacement entry plan is Option-only
     # Signal quantity is a positive trigger marker; executable close quantity and identity
     # MUST come from authoritative remaining open lots in the runtime resolver.
     EXIT_PROPOSAL_QUANTITY = 1
@@ -84,6 +85,7 @@ class Track5GapDivergence:
         *,
         runtime_config_verified: bool = False,
         risk_limits_available: bool = False,
+        validation_only_policy_approved: bool = False,
         s5_trailing_target_floor: Decimal = Decimal("0.3"),
         s5_trailing_reversal_floor: Decimal = Decimal("0.1"),
         s5_profit_ratio_full_scale: Decimal = Decimal("1"),
@@ -96,6 +98,8 @@ class Track5GapDivergence:
         # S5 config remains PROVISIONAL and capital/premium/max-loss gates are unset.
         self.runtime_config_verified = runtime_config_verified
         self.risk_limits_available = risk_limits_available
+        # Explicit synthetic-validation approval does not change the production policy gate.
+        self.validation_only_policy_approved = bool(validation_only_policy_approved)
         self.s5_trailing_target_floor = s5_trailing_target_floor
         self.s5_trailing_reversal_floor = s5_trailing_reversal_floor
         self.s5_profit_ratio_full_scale = s5_profit_ratio_full_scale
@@ -200,7 +204,7 @@ class Track5GapDivergence:
         )
 
     def evaluate_gap(self, snapshot: AnalyticsSnapshot, execution_input: Track5ExecutionInput | None = None) -> Sequence[Signal]:
-        if not self.CURRENT_EXECUTION_POLICY_APPROVED:
+        if not self.validation_only_policy_approved:
             self.last_block_reason = "TRACK5_CURRENT_EXECUTION_POLICY_UNAPPROVED"
             return ()
         if not self.runtime_config_verified or not self.risk_limits_available:
@@ -214,6 +218,12 @@ class Track5GapDivergence:
         open_price, last, previous_close, expected_move, z_score, regime = required
         gap = self._metric(snapshot, "price.gap")
         if not isinstance(gap, Decimal):
+            return ()
+        if execution_input.gap_anchor_provenance != "ASSUMED_SYNTHETIC":
+            self.last_block_reason = "TRACK5_GAP_ANCHOR_UNVERIFIED"
+            return ()
+        if abs(gap) < Decimal("1.0"):
+            self.last_block_reason = "TRACK5_MIN_GAP_NOT_MET"
             return ()
 
         observed_at = getattr(snapshot, "as_of", None)
@@ -514,7 +524,7 @@ class Track5GapDivergence:
         if proposal.track_id != self.strategy_id:
             raise ValueError("TRACK5_STRATEGY_REQUIRED")
         if proposal.asset_type == "OPTION" and proposal.side == "BUY":
-            if not self.CURRENT_EXECUTION_POLICY_APPROVED:
+            if not self.validation_only_policy_approved:
                 raise ValueError("TRACK5_CURRENT_EXECUTION_POLICY_UNAPPROVED")
             if not self.runtime_config_verified or not self.risk_limits_available:
                 raise ValueError("TRACK5_CONFIG_OR_RISK_GATE_BLOCKED")

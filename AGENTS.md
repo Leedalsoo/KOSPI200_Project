@@ -2,14 +2,17 @@
 # Project200 Current Status
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
-- Stage 8 temporal natural-signal lifecycle: **7/9** strategy paths validated in validation-only scope (S1, S2, S4 isolated, S6, S7, S8, S9).
-- S3 remains BLOCKED_RUNTIME by approved No.1764 identity-owner/runtime-use prohibition; S5 remains BLOCKED because Track5 v2.0 replacement entry policy is unapproved.
-- Stage 8 focused tests: 18 passed / 0 failed. Full clean-checkout pytest: **2,347 passed / 0 failed / 1 skipped / 2,348 total**.
-- Full regression: 260 serial per-file stages, 300s timeout/stage, 0 timeouts; 2,348/2,348 node IDs partitioned; preserved fixtures 103/103 and external fixtures 7/7 SHA-verified.
-- The only skip is the directory-symlink test on Windows. No strategy source defect was reproduced by a failing test; no strategy gate was bypassed.
-- Test harness overlay wiring adds the six Stage 8 artifacts to `A20_OVERLAY_FILES`; operating strategy sources/configuration were not changed.
-- Safety: `max_order_qty=1`; global margin cap `0.50`; account capital/loss limits null/fail-closed; new entries 0; no live account/API/order/REAL_VTS/collection/scheduler activity.
-- Base checkout HEAD tested: `c55ebf0bd9349b587bf539db0be667fe4cf2e79a`; Stage 8 report and full regression evidence are under `reports/validation/` and `reports/evidence/A23/stage8_20261222/`.
+- Clean-checkout pytest: 2367 passed / 0 failed / 1 skipped.
+- Pytest stages: 381 serial file-level stages; timeout 180s/stage; timed out 0.
+- Fixtures: 103/103 copied; absent 0; SHA mismatch 0.
+- Applied runtime limits: max_order_qty=1; global margin=0.5; account capital/loss amounts null/fail-closed; new entries: 0; operational config mutated: True.
+- USER_PARAMETERS: 220 total; CONNECTED 25 / FILE_ONLY 195 / LOCAL_ONLY 0.
+- A21 structure baseline: A 2 / B 81 / C 0; A23 exact B81: CONNECTED 21 / FILE_ONLY 60.
+- FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
+- Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
+- Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
+- Tested code base HEAD: 0eb3397f4eb3693360919e75713b1fd138b0d667; committed overlay HEAD: NOT_COMMITTED; full regression evidence is recorded in the A23 Stage 9 report.
+- A23 Stage 9 natural Runtime: SYNTHETIC_VALIDATION_ONLY_PASS; strategy coverage 9/9; full pytest 2367 passed / 0 failed-or-error / 1 skipped / 2368 total; report reports/validation/A23_STAGE9_S3_S5_RUNTIME_NATURAL_SIGNAL_REPORT_20261223.md.
 <!-- PROJECT200_STATUS:END -->
 
 # A23 CURRENT GOVERNING RULES — 2026-12-16
@@ -4111,3 +4114,17 @@ A18: 사용자 수치 변경은 config/USER_PARAMETERS.yaml 한 곳에서만 수
 - Runtime invariant: each individual broker order is capped at one contract. Preserve the logical parent order/aggregate position quantity and split multi-contract intent into one-contract child orders; reconcile partial fills, fees, cancel/retry, restart recovery and pending closes without truncation. Global margin utilization remains 0.50.
 - Full pytest passing does not authorize Live. KIS/KRX official contract/quote/fill/account fee-margin evidence, account capital/loss limits and independent review remain separate gates. Keep NOT_READY_FOR_LIVE; no real order/API or REAL_VTS execution without explicit approval.
 - Commit/push: 7bbf89dc99c15129b930483d5f6dd4da8e6076fb; origin/Project200 verified at the same HEAD.
+
+## A23 Stage 9 latest governing result — 2026-12-23
+
+- Latest Notion authority: `[A23 Stage 8 계획] 시간 변화형 합성 시장데이터 기반 S1~S9 자연 신호 검증` and its `Stage9 decision override — 2026-12-23` section. This section records the implementation and verification outcome; do not let older Stage 8 `7/9` or prior pytest totals override it within the newly approved synthetic scope.
+- User approval is strictly `SYNTHETIC_VALIDATION_ONLY`: S3 may use `SYNTHETIC_CONTRACT:KOSPI200_CASH_BASKET` with `SYNTHETIC:DERIVED_SCENARIO` provenance in Virtual Runtime only; S5 Track5 replacement Option-only entry policy may be exercised in synthetic validation only. This is not Production/Live/REAL_VTS/KIS/API/broker authorization.
+- S3 natural time-series entry: Futures + Synthetic Cash Basket, 2/2 fills, one contract per order. Later converged synthetic observation emits `CLOSE_STAT_ARB`; close directions are checked by instrument identity (Futures BUY, Cash Basket SELL), not leg array index. Both close legs fill, group complete, final open lots and virtual account positions are zero. VSSF/Bridge cash identity scope accepts only the explicitly approved synthetic identity/provenance and validation entry/close purpose.
+- S5 natural synthetic gap entry and later natural option exit traverse the validation-only Virtual Runtime; Option-only one contract; final flat. Minimum gap 1.0 point and verified synthetic anchor provenance remain required.
+- Stage 8 coverage plus Stage 9 additions: strategy-specific synthetic natural Runtime lifecycle coverage 9/9; shared-Runtime strategy set S1/S2/S3/S5/S6/S7/S8/S9 individually covered 8/8; S4 remains isolated-only. Do not call this a single concurrent shared-account soak, actual market proof, or profitability test.
+- Focused Stage 8/9 + cash identity tests: 32 passed; staged runner partitioning self-tests: 4 passed; compileall and diff-check PASS.
+- Full staged clean-checkout pytest on D: **2,367 passed / 0 failed / 0 errors / 1 skipped / 2,368 total**, exit 0. Collected/partitioned 2,368/2,368 node IDs; 381 serial stages; max 10 node IDs/stage; 180-second stage timeout; 0 timeouts. JUnit aggregate agrees. Sole skip is `tests/verification/test_a23_synthetic_data_generator.py:158` because Windows directory symlinks are unavailable.
+- Preserved fixtures 103/103 and external fixtures 7/7 copied with SHA verification; absent 0, mismatch 0. Pytest worktree/temp/cache/basetemp/evidence all on D: (`D:\A23\repo`, `D:\A23\Temp`, `reports/evidence/A23/stage9_20261223/full_regression_final_v3_20261223/`). Original C: working folder and caches were not used as test destinations.
+- Evidence: `reports/validation/A23_STAGE9_S3_S5_RUNTIME_NATURAL_SIGNAL_REPORT_20261223.md`; full-run `result.json`, `stage_progress.json`, `stage_results.json`, `skip_audit.md`, overlay manifests and 381 JUnit files under `reports/evidence/A23/stage9_20261223/full_regression_final_v3_20261223/`.
+- Safety remains unchanged: `max_order_qty=1`, global margin cap 0.50, account capital/loss limits null/fail-closed, operational new entries 0. No Production/Live/REAL_VTS/KIS/API/broker order/new collection. S3 OM-03 timestamp provenance and S2 U17/official real-market/fee-margin/account evidence, 30 completed real round trips, market-day soak and independent review remain open. Overall `SYNTHETIC / NOT_READY_FOR_LIVE`.
+- Full regression passing is not Live approval. Preserve all historical evidence and use the staged serial runner for future full pytest; do not launch overlapping full-suite runners. Commit only explicitly reviewed paths and push non-force to `origin/Project200`.

@@ -5,7 +5,7 @@ from typing import Any, Dict, Optional
 from contracts.option_expiry import CanonicalOptionExpiryError, require_exact_option_expiry
 
 class CanonicalOrderSide(str, Enum): BUY="BUY"; SELL="SELL"
-class CanonicalAssetType(str, Enum): FUTURES="FUTURES"; OPTION="OPTION"
+class CanonicalAssetType(str, Enum): FUTURES="FUTURES"; OPTION="OPTION"; CASH_BASKET="CASH_BASKET"
 class CanonicalOptionType(str, Enum): CALL="CALL"; PUT="PUT"
 
 @dataclass(frozen=True)

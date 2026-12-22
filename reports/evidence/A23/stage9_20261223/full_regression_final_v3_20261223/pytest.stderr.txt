@@ -1,0 +1,761 @@
+===== STAGE 1/381 tests/a23/test_a23_registry_current_state.py__chunk_001 =====
+
+===== STAGE 2/381 tests/a23/test_applied_limits_ui_contract.py__chunk_001 =====
+
+===== STAGE 3/381 tests/a23/test_b81_parameter_disposition.py__chunk_001 =====
+
+===== STAGE 4/381 tests/a23/test_file_only_user_decision_triage.py__chunk_001 =====
+
+===== STAGE 5/381 tests/a23/test_order_quantity_limit.py__chunk_001 =====
+
+===== STAGE 6/381 tests/a23/test_order_quantity_limit.py__chunk_002 =====
+
+===== STAGE 7/381 tests/application/composition/test_a11_dynamic_risk_gate.py__chunk_001 =====
+
+===== STAGE 8/381 tests/application/composition/test_a11_dynamic_risk_gate.py__chunk_002 =====
+
+===== STAGE 9/381 tests/application/composition/test_a11_dynamic_risk_gate.py__chunk_003 =====
+
+===== STAGE 10/381 tests/application/composition/test_a11_order_lineage_audit.py__chunk_001 =====
+
+===== STAGE 11/381 tests/application/composition/test_a11_sequential_strategy_runtime.py__chunk_001 =====
+
+===== STAGE 12/381 tests/application/composition/test_a11_sequential_strategy_runtime.py__chunk_002 =====
+
+===== STAGE 13/381 tests/application/composition/test_a11_sequential_strategy_runtime.py__chunk_003 =====
+
+===== STAGE 14/381 tests/application/composition/test_a12_risk_peak_equity_progression.py__chunk_001 =====
+
+===== STAGE 15/381 tests/application/composition/test_authoritative_option_quote_freshness_provider.py__chunk_001 =====
+
+===== STAGE 16/381 tests/application/composition/test_fresh06_bridge_fake_broker_e2e.py__chunk_001 =====
+
+===== STAGE 17/381 tests/application/composition/test_fresh11_caller_edge_matrix_e2e.py__chunk_001 =====
+
+===== STAGE 18/381 tests/application/composition/test_fresh11_caller_edge_matrix_e2e.py__chunk_002 =====
+
+===== STAGE 19/381 tests/application/composition/test_fresh11_caller_edge_matrix_e2e.py__chunk_003 =====
+
+===== STAGE 20/381 tests/application/composition/test_fresh11_provider_wiring_offline.py__chunk_001 =====
+
+===== STAGE 21/381 tests/application/composition/test_fresh31_bridge_vssf_u19_cross_validation.py__chunk_001 =====
+
+===== STAGE 22/381 tests/application/composition/test_fresh62_no_lookahead_virtual_runtime_e2e.py__chunk_001 =====
+
+===== STAGE 23/381 tests/application/composition/test_fresh63_full_stream_virtual_market_replay.py__chunk_001 =====
+
+===== STAGE 24/381 tests/application/composition/test_freshness_impl_paths.py__chunk_001 =====
+
+===== STAGE 25/381 tests/application/composition/test_freshness_restart_recovery.py__chunk_001 =====
+
+===== STAGE 26/381 tests/application/composition/test_multi_leg_identity_asset_type_consistency.py__chunk_001 =====
+
+===== STAGE 27/381 tests/application/composition/test_pending_multi_leg_phase_separation.py__chunk_001 =====
+
+===== STAGE 28/381 tests/application/composition/test_q25_a1_3_strategy6_risk_gate.py__chunk_001 =====
+
+===== STAGE 29/381 tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py__chunk_001 =====
+
+===== STAGE 30/381 tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py__chunk_002 =====
+
+===== STAGE 31/381 tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py__chunk_003 =====
+
+===== STAGE 32/381 tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py__chunk_004 =====
+
+===== STAGE 33/381 tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py__chunk_005 =====
+
+===== STAGE 34/381 tests/application/composition/test_r4_positive_multileg_runtime_lifecycle.py__chunk_001 =====
+
+===== STAGE 35/381 tests/application/composition/test_r4_positive_runtime_order_lifecycle.py__chunk_001 =====
+
+===== STAGE 36/381 tests/application/composition/test_r4_strategy_decision_multileg_lifecycle.py__chunk_001 =====
+
+===== STAGE 37/381 tests/application/composition/test_s1_s9_freshness_admission_coverage.py__chunk_001 =====
+
+===== STAGE 38/381 tests/application/composition/test_s1_s9_freshness_admission_coverage.py__chunk_002 =====
+
+===== STAGE 39/381 tests/application/composition/test_s1_validation_only_runtime_input.py__chunk_001 =====
+
+===== STAGE 40/381 tests/application/composition/test_s2_s3_s5_callback_replay.py__chunk_001 =====
+
+===== STAGE 41/381 tests/application/composition/test_s4_u16_runtime_recovery_validation.py__chunk_001 =====
+
+===== STAGE 42/381 tests/application/composition/test_s6_callback_reservation_retry.py__chunk_001 =====
+
+===== STAGE 43/381 tests/application/composition/test_s7_position_group_terminal_close.py__chunk_001 =====
+
+===== STAGE 44/381 tests/application/composition/test_s7_sequential_pending_identity_reconciliation.py__chunk_001 =====
+
+===== STAGE 45/381 tests/application/composition/test_s8_current_natural_multicontract_partial_fill_runtime_e2e.py__chunk_001 =====
+
+===== STAGE 46/381 tests/application/composition/test_s8_current_natural_runtime_e2e.py__chunk_001 =====
+
+===== STAGE 47/381 tests/application/composition/test_s8_multi_partial_position_reconciliation.py__chunk_001 =====
+
+===== STAGE 48/381 tests/application/composition/test_s8_multi_partial_position_reconciliation.py__chunk_002 =====
+
+===== STAGE 49/381 tests/application/composition/test_s8_multi_partial_position_reconciliation.py__chunk_003 =====
+
+===== STAGE 50/381 tests/application/composition/test_s8_multi_partial_position_reconciliation.py__chunk_004 =====
+
+===== STAGE 51/381 tests/application/composition/test_s8_position_group_mark_to_market_refresh.py__chunk_001 =====
+
+===== STAGE 52/381 tests/application/composition/test_s8_s9_pending_reservation_release.py__chunk_001 =====
+
+===== STAGE 53/381 tests/application/composition/test_s9_entry_retry_lifecycle.py__chunk_001 =====
+
+===== STAGE 54/381 tests/application/composition/test_s9_entry_retry_lifecycle.py__chunk_002 =====
+
+===== STAGE 55/381 tests/application/composition/test_s9_fee_inclusive_natural_runtime_e2e.py__chunk_001 =====
+
+===== STAGE 56/381 tests/application/composition/test_s9_partial_reject_runtime_e2e.py__chunk_001 =====
+
+===== STAGE 57/381 tests/application/composition/test_s9_partial_reject_runtime_e2e.py__chunk_002 =====
+
+===== STAGE 58/381 tests/application/composition/test_strategy_spec_alignment_close_lots.py__chunk_001 =====
+
+===== STAGE 59/381 tests/application/composition/test_track2_execution_plan_adapter.py__chunk_001 =====
+
+===== STAGE 60/381 tests/application/composition/test_track2_group_pnl_mid_marks.py__chunk_001 =====
+
+===== STAGE 61/381 tests/application/composition/test_track2_group_pnl_mid_marks.py__chunk_002 =====
+
+===== STAGE 62/381 tests/application/composition/test_track2_monthly_option_contract_source.py__chunk_001 =====
+
+===== STAGE 63/381 tests/application/composition/test_track2_monthly_option_contract_source.py__chunk_002 =====
+
+===== STAGE 64/381 tests/application/composition/test_track2_monthly_option_contract_source.py__chunk_003 =====
+
+===== STAGE 65/381 tests/application/composition/test_track2_product_spec_runtime_identity.py__chunk_001 =====
+
+===== STAGE 66/381 tests/application/composition/test_track2_sequential_runtime_progression.py__chunk_001 =====
+
+===== STAGE 67/381 tests/application/composition/test_track2_sequential_runtime_progression.py__chunk_002 =====
+
+===== STAGE 68/381 tests/application/composition/test_track2_u16_runtime_coordinator.py__chunk_001 =====
+
+===== STAGE 69/381 tests/application/composition/test_track2_u16_runtime_coordinator.py__chunk_002 =====
+
+===== STAGE 70/381 tests/application/composition/test_track2_u16_runtime_coordinator.py__chunk_003 =====
+
+===== STAGE 71/381 tests/application/composition/test_track2_u19_ledger_snapshot_builder.py__chunk_001 =====
+
+===== STAGE 72/381 tests/application/composition/test_track2_u19_ledger_snapshot_builder.py__chunk_002 =====
+
+===== STAGE 73/381 tests/application/composition/test_track2_u19_ledger_snapshot_builder.py__chunk_003 =====
+
+===== STAGE 74/381 tests/application/composition/test_track4_attempt_id_upstream_lineage.py__chunk_001 =====
+
+===== STAGE 75/381 tests/application/composition/test_track4_mini_futures_runtime_identity.py__chunk_001 =====
+
+===== STAGE 76/381 tests/application/composition/test_track4_mini_futures_runtime_identity.py__chunk_002 =====
+
+===== STAGE 77/381 tests/application/composition/test_track4_mini_futures_runtime_identity.py__chunk_003 =====
+
+===== STAGE 78/381 tests/application/composition/test_track6_option_contract_source.py__chunk_001 =====
+
+===== STAGE 79/381 tests/application/composition/test_track6_per_leg_close_bridge.py__chunk_001 =====
+
+===== STAGE 80/381 tests/application/composition/test_track6_runtime_option_marks.py__chunk_001 =====
+
+===== STAGE 81/381 tests/application/composition/test_track6_validation_outbox_bridge.py__chunk_001 =====
+
+===== STAGE 82/381 tests/application/composition/test_track6_validation_outbox_bridge.py__chunk_002 =====
+
+===== STAGE 83/381 tests/application/composition/test_track6_virtual_bridge_cancel.py__chunk_001 =====
+
+===== STAGE 84/381 tests/application/composition/test_u19_aggregate_identity_digest.py__chunk_001 =====
+
+===== STAGE 85/381 tests/application/composition/test_u19_identity_persistence_boundary.py__chunk_001 =====
+
+===== STAGE 86/381 tests/application/composition/test_validation_only_accepted_runtime_raw_lineage_auditor.py__chunk_001 =====
+
+===== STAGE 87/381 tests/application/composition/test_validation_only_account_snapshot_assembler.py__chunk_001 =====
+
+===== STAGE 88/381 tests/application/composition/test_validation_only_account_snapshot_u19_reconciler.py__chunk_001 =====
+
+===== STAGE 89/381 tests/application/composition/test_validation_only_account_snapshot_u19_reconciler.py__chunk_002 =====
+
+===== STAGE 90/381 tests/application/composition/test_validation_only_account_snapshot_u19_reconciler.py__chunk_003 =====
+
+===== STAGE 91/381 tests/application/composition/test_validation_only_account_snapshot_u19_reconciler.py__chunk_004 =====
+
+===== STAGE 92/381 tests/application/composition/test_validation_only_account_snapshot_u19_reconciler.py__chunk_005 =====
+
+===== STAGE 93/381 tests/application/composition/test_validation_only_account_snapshot_u19_reconciler.py__chunk_006 =====
+
+===== STAGE 94/381 tests/application/composition/test_validation_only_account_snapshot_u19_reconciler.py__chunk_007 =====
+
+===== STAGE 95/381 tests/application/composition/test_validation_only_broker_evidence_packet.py__chunk_001 =====
+
+===== STAGE 96/381 tests/application/composition/test_validation_only_broker_evidence_packet_comparator.py__chunk_001 =====
+
+===== STAGE 97/381 tests/application/composition/test_validation_only_candidate_multileg_restart_integration.py__chunk_001 =====
+
+===== STAGE 98/381 tests/application/composition/test_validation_only_candidate_pnl_integration.py__chunk_001 =====
+
+===== STAGE 99/381 tests/application/composition/test_validation_only_candidate_runtime_scope.py__chunk_001 =====
+
+===== STAGE 100/381 tests/application/composition/test_validation_only_contract_inventory_crosswalk_auditor.py__chunk_001 =====
+
+===== STAGE 101/381 tests/application/composition/test_validation_only_contract_inventory_crosswalk_auditor.py__chunk_002 =====
+
+===== STAGE 102/381 tests/application/composition/test_validation_only_cross_source_alignment_auditor.py__chunk_001 =====
+
+===== STAGE 103/381 tests/application/composition/test_validation_only_evidence_timeline_auditor.py__chunk_001 =====
+
+===== STAGE 104/381 tests/application/composition/test_validation_only_freshness_producer.py__chunk_001 =====
+
+===== STAGE 105/381 tests/application/composition/test_validation_only_h0iocnt0_adapter_equivalence_auditor.py__chunk_001 =====
+
+===== STAGE 106/381 tests/application/composition/test_validation_only_h0iocnt0_record_identity_auditor.py__chunk_001 =====
+
+===== STAGE 107/381 tests/application/composition/test_validation_only_no_lookahead_anchor_reconciler.py__chunk_001 =====
+
+===== STAGE 108/381 tests/application/composition/test_validation_only_option_lineage_auditor.py__chunk_001 =====
+
+===== STAGE 109/381 tests/application/composition/test_validation_only_option_lineage_auditor.py__chunk_002 =====
+
+===== STAGE 110/381 tests/application/composition/test_validation_only_position_cost_basis_auditor.py__chunk_001 =====
+
+===== STAGE 111/381 tests/application/composition/test_validation_only_position_migration_auditor.py__chunk_001 =====
+
+===== STAGE 112/381 tests/application/composition/test_validation_only_rest_trade_cross_auditor.py__chunk_001 =====
+
+===== STAGE 113/381 tests/application/composition/test_validation_only_rest_ws_orderbook_alignment_auditor.py__chunk_001 =====
+
+===== STAGE 114/381 tests/application/composition/test_validation_only_rest_ws_orderbook_depth_auditor.py__chunk_001 =====
+
+===== STAGE 115/381 tests/application/composition/test_validation_only_runtime_auto_stop_switch.py__chunk_001 =====
+
+===== STAGE 116/381 tests/application/composition/test_validation_only_runtime_auto_stop_switch.py__chunk_002 =====
+
+===== STAGE 117/381 tests/application/composition/test_validation_only_runtime_auto_stop_switch.py__chunk_003 =====
+
+===== STAGE 118/381 tests/application/composition/test_validation_only_runtime_evidence_supervisor.py__chunk_001 =====
+
+===== STAGE 119/381 tests/application/composition/test_validation_only_runtime_invariant_checker.py__chunk_001 =====
+
+===== STAGE 120/381 tests/application/composition/test_validation_only_runtime_invariant_checker.py__chunk_002 =====
+
+===== STAGE 121/381 tests/application/composition/test_validation_only_runtime_ledger_comparator.py__chunk_001 =====
+
+===== STAGE 122/381 tests/application/composition/test_validation_only_runtime_provider_boundary.py__chunk_001 =====
+
+===== STAGE 123/381 tests/application/composition/test_validation_only_runtime_provider_boundary.py__chunk_002 =====
+
+===== STAGE 124/381 tests/application/composition/test_validation_only_runtime_provider_boundary.py__chunk_003 =====
+
+===== STAGE 125/381 tests/application/composition/test_validation_only_runtime_x2_virtual_admission.py__chunk_001 =====
+
+===== STAGE 126/381 tests/application/composition/test_validation_only_runtime_x2_virtual_admission.py__chunk_002 =====
+
+===== STAGE 127/381 tests/application/composition/test_validation_only_runtime_x2_virtual_admission.py__chunk_003 =====
+
+===== STAGE 128/381 tests/application/composition/test_validation_only_s2_identity_rehydration.py__chunk_001 =====
+
+===== STAGE 129/381 tests/application/composition/test_validation_only_s2_identity_rehydration.py__chunk_002 =====
+
+===== STAGE 130/381 tests/application/composition/test_validation_only_s2_identity_rehydration.py__chunk_003 =====
+
+===== STAGE 131/381 tests/application/composition/test_validation_only_s2_quote_only_replay.py__chunk_001 =====
+
+===== STAGE 132/381 tests/application/composition/test_validation_only_s2_quote_only_replay.py__chunk_002 =====
+
+===== STAGE 133/381 tests/application/composition/test_validation_only_s2_scenario_alternative_provider.py__chunk_001 =====
+
+===== STAGE 134/381 tests/application/composition/test_validation_only_s2_scenario_alternative_provider.py__chunk_002 =====
+
+===== STAGE 135/381 tests/application/composition/test_validation_only_s2_scenario_alternative_provider.py__chunk_003 =====
+
+===== STAGE 136/381 tests/application/composition/test_validation_only_s2_source_evidence_providers.py__chunk_001 =====
+
+===== STAGE 137/381 tests/application/composition/test_validation_only_s2_x2_latch_persistence.py__chunk_001 =====
+
+===== STAGE 138/381 tests/application/composition/test_validation_only_syn_evt_scenarios.py__chunk_001 =====
+
+===== STAGE 139/381 tests/application/composition/test_validation_only_three_source_orderbook_auditor.py__chunk_001 =====
+
+===== STAGE 140/381 tests/application/composition/test_validation_only_trade_orderbook_cross_auditor.py__chunk_001 =====
+
+===== STAGE 141/381 tests/application/composition/test_validation_only_vssf_runtime_evidence_adapter.py__chunk_001 =====
+
+===== STAGE 142/381 tests/application/composition/test_validation_only_vssf_runtime_evidence_adapter.py__chunk_002 =====
+
+===== STAGE 143/381 tests/application/run_hub/test_validation_only_s2_session_factory.py__chunk_001 =====
+
+===== STAGE 144/381 tests/application/run_hub/test_validation_only_s2_session_factory.py__chunk_002 =====
+
+===== STAGE 145/381 tests/application/run_hub/test_validation_only_s2_session_factory.py__chunk_003 =====
+
+===== STAGE 146/381 tests/application/test_a11_strategy_runtime_admission_lock.py__chunk_001 =====
+
+===== STAGE 147/381 tests/application/test_futures_identity_krx_runtime_guard.py__chunk_001 =====
+
+===== STAGE 148/381 tests/application/test_q25_s3_s4_mini_futures_validation_profile.py__chunk_001 =====
+
+===== STAGE 149/381 tests/application/test_q25_s3_s4_validation_only_profile.py__chunk_001 =====
+
+===== STAGE 150/381 tests/application/test_quote_only_strategy_evaluation.py__chunk_001 =====
+
+===== STAGE 151/381 tests/application/test_track2_option_iv_runtime_freshness.py__chunk_001 =====
+
+===== STAGE 152/381 tests/application/test_track2_option_iv_symbol_identity.py__chunk_001 =====
+
+===== STAGE 153/381 tests/application/test_track3_spread_leg_definition_block.py__chunk_001 =====
+
+===== STAGE 154/381 tests/application/test_track4_configured_hedge_cap.py__chunk_001 =====
+
+===== STAGE 155/381 tests/application/test_track4_greeks_identity_lineage.py__chunk_001 =====
+
+===== STAGE 156/381 tests/application/test_track4_greeks_realtime_source_runtime.py__chunk_001 =====
+
+===== STAGE 157/381 tests/application/test_track4_greeks_realtime_source_runtime.py__chunk_002 =====
+
+===== STAGE 158/381 tests/application/test_track4_standard_input_greeks_integration.py__chunk_001 =====
+
+===== STAGE 159/381 tests/application/test_track5_analytics_provider.py__chunk_001 =====
+
+===== STAGE 160/381 tests/application/test_track5_option_contract_source.py__chunk_001 =====
+
+===== STAGE 161/381 tests/application/test_track5_option_contract_source.py__chunk_002 =====
+
+===== STAGE 162/381 tests/application/test_track7_option_contract_source.py__chunk_001 =====
+
+===== STAGE 163/381 tests/application/test_track9_iv_unit_gate.py__chunk_001 =====
+
+===== STAGE 164/381 tests/application/test_track9_option_contract_source.py__chunk_001 =====
+
+===== STAGE 165/381 tests/application/test_track9_validation_only_contract_adapter.py__chunk_001 =====
+
+===== STAGE 166/381 tests/application/test_validation_registry_read_model.py__chunk_001 =====
+
+===== STAGE 167/381 tests/config/test_parameter_register_consistency.py__chunk_001 =====
+
+===== STAGE 168/381 tests/config/test_user_parameters.py__chunk_001 =====
+
+===== STAGE 169/381 tests/config/test_user_parameters.py__chunk_002 =====
+
+===== STAGE 170/381 tests/contracts/test_kis_option_product_spec.py__chunk_001 =====
+
+===== STAGE 171/381 tests/contracts/test_market_data_freshness_contract.py__chunk_001 =====
+
+===== STAGE 172/381 tests/contracts/test_market_data_freshness_contract.py__chunk_002 =====
+
+===== STAGE 173/381 tests/core/oms/test_fresh09_cancel_replace_reconcile_e2e.py__chunk_001 =====
+
+===== STAGE 174/381 tests/core/oms/test_fresh09_cold_start_recovery_offline.py__chunk_001 =====
+
+===== STAGE 175/381 tests/core/oms/test_freshness_impl_fill_cancel_race.py__chunk_001 =====
+
+===== STAGE 176/381 tests/core/oms/test_order_router_freshness_guard.py__chunk_001 =====
+
+===== STAGE 177/381 tests/core/test_a21_s6_parameter_sensitivity.py__chunk_001 =====
+
+===== STAGE 178/381 tests/core/test_a22_s2_parameter_sensitivity.py__chunk_001 =====
+
+===== STAGE 179/381 tests/core/test_a22_s3_parameter_sensitivity.py__chunk_001 =====
+
+===== STAGE 180/381 tests/core/test_a22_s5_parameter_sensitivity.py__chunk_001 =====
+
+===== STAGE 181/381 tests/core/test_a22_s7_parameter_sensitivity.py__chunk_001 =====
+
+===== STAGE 182/381 tests/core/test_a22_s8_parameter_sensitivity.py__chunk_001 =====
+
+===== STAGE 183/381 tests/core/test_q25_s07_track7_exit_policy.py__chunk_001 =====
+
+===== STAGE 184/381 tests/core/test_risk_engine_position_identity_isolation.py__chunk_001 =====
+
+===== STAGE 185/381 tests/core/test_standard_strategy_registry_selection.py__chunk_001 =====
+
+===== STAGE 186/381 tests/core/test_strategy_registry_required_source_diagnostics.py__chunk_001 =====
+
+===== STAGE 187/381 tests/core/test_track1_spec_alignment.py__chunk_001 =====
+
+===== STAGE 188/381 tests/core/test_track1_spec_alignment.py__chunk_002 =====
+
+===== STAGE 189/381 tests/core/test_track2_option_pnl_fail_closed.py__chunk_001 =====
+
+===== STAGE 190/381 tests/core/test_track2_spec_alignment.py__chunk_001 =====
+
+===== STAGE 191/381 tests/core/test_track2_synthetic_scenario_profile.py__chunk_001 =====
+
+===== STAGE 192/381 tests/core/test_track2_u16_repair_lifecycle.py__chunk_001 =====
+
+===== STAGE 193/381 tests/core/test_track2_u16_repair_lifecycle.py__chunk_002 =====
+
+===== STAGE 194/381 tests/core/test_track2_u16_repair_lifecycle.py__chunk_003 =====
+
+===== STAGE 195/381 tests/core/test_track2_u16_repair_lifecycle.py__chunk_004 =====
+
+===== STAGE 196/381 tests/core/test_track2_u18_exit_policy.py__chunk_001 =====
+
+===== STAGE 197/381 tests/core/test_track2_u18_exit_policy.py__chunk_002 =====
+
+===== STAGE 198/381 tests/core/test_track2_u19_recovery.py__chunk_001 =====
+
+===== STAGE 199/381 tests/core/test_track2_u19_recovery.py__chunk_002 =====
+
+===== STAGE 200/381 tests/core/test_track2_u19_recovery.py__chunk_003 =====
+
+===== STAGE 201/381 tests/core/test_track2_u19_recovery.py__chunk_004 =====
+
+===== STAGE 202/381 tests/core/test_track2_u19_recovery.py__chunk_005 =====
+
+===== STAGE 203/381 tests/core/test_track2_u21_quote_policy.py__chunk_001 =====
+
+===== STAGE 204/381 tests/core/test_track2_u21_quote_policy.py__chunk_002 =====
+
+===== STAGE 205/381 tests/core/test_track2_u21_quote_policy.py__chunk_003 =====
+
+===== STAGE 206/381 tests/core/test_track2_u21_quote_policy.py__chunk_004 =====
+
+===== STAGE 207/381 tests/core/test_track2_u21_quote_policy.py__chunk_005 =====
+
+===== STAGE 208/381 tests/core/test_track2_validation_only_controls.py__chunk_001 =====
+
+===== STAGE 209/381 tests/core/test_track2_validation_only_controls.py__chunk_002 =====
+
+===== STAGE 210/381 tests/core/test_track3_spec_alignment.py__chunk_001 =====
+
+===== STAGE 211/381 tests/core/test_track4_spec_alignment.py__chunk_001 =====
+
+===== STAGE 212/381 tests/core/test_track5_spec_alignment.py__chunk_001 =====
+
+===== STAGE 213/381 tests/core/test_track6_entry_cutoff_1100.py__chunk_001 =====
+
+===== STAGE 214/381 tests/core/test_track6_order_lifecycle.py__chunk_001 =====
+
+===== STAGE 215/381 tests/core/test_track6_order_lifecycle.py__chunk_002 =====
+
+===== STAGE 216/381 tests/core/test_track6_order_lifecycle.py__chunk_003 =====
+
+===== STAGE 217/381 tests/core/test_track6_per_leg_trailing.py__chunk_001 =====
+
+===== STAGE 218/381 tests/core/test_track6_per_leg_trailing.py__chunk_002 =====
+
+===== STAGE 219/381 tests/core/test_track6_spec_alignment.py__chunk_001 =====
+
+===== STAGE 220/381 tests/core/test_track7_aggregate_snapshot_contract.py__chunk_001 =====
+
+===== STAGE 221/381 tests/core/test_track7_aggregate_snapshot_contract.py__chunk_002 =====
+
+===== STAGE 222/381 tests/core/test_track7_aggregate_snapshot_contract.py__chunk_003 =====
+
+===== STAGE 223/381 tests/core/test_track7_aggregate_snapshot_contract.py__chunk_004 =====
+
+===== STAGE 224/381 tests/core/test_track7_aggregate_snapshot_contract.py__chunk_005 =====
+
+===== STAGE 225/381 tests/core/test_track7_callback_ack_failure.py__chunk_001 =====
+
+===== STAGE 226/381 tests/core/test_track7_entry_cutoff_1500.py__chunk_001 =====
+
+===== STAGE 227/381 tests/core/test_track7_restore_observation_precedence.py__chunk_001 =====
+
+===== STAGE 228/381 tests/core/test_track7_sequential_entry_lifecycle.py__chunk_001 =====
+
+===== STAGE 229/381 tests/core/test_track7_spec_alignment.py__chunk_001 =====
+
+===== STAGE 230/381 tests/core/test_track8_runtime_retry_policy.py__chunk_001 =====
+
+===== STAGE 231/381 tests/core/test_track8_sequential_entry_lifecycle.py__chunk_001 =====
+
+===== STAGE 232/381 tests/core/test_track8_spec_alignment.py__chunk_001 =====
+
+===== STAGE 233/381 tests/core/test_track8_spec_alignment.py__chunk_002 =====
+
+===== STAGE 234/381 tests/core/test_track9_independent_policy.py__chunk_001 =====
+
+===== STAGE 235/381 tests/core/test_track9_independent_strategy_recovery.py__chunk_001 =====
+
+===== STAGE 236/381 tests/core/test_track9_independent_strategy_recovery.py__chunk_002 =====
+
+===== STAGE 237/381 tests/core/test_track9_s1_put_insurance_gate.py__chunk_001 =====
+
+===== STAGE 238/381 tests/core/test_track9_s1_put_insurance_policy.py__chunk_001 =====
+
+===== STAGE 239/381 tests/core/test_track9_s1_put_insurance_policy.py__chunk_002 =====
+
+===== STAGE 240/381 tests/core/test_track9_s1_put_insurance_policy.py__chunk_003 =====
+
+===== STAGE 241/381 tests/environments/high_speed/test_a10_s6_s9_dynamic_risk_scenario_validation.py__chunk_001 =====
+
+===== STAGE 242/381 tests/environments/high_speed/test_a10_s6_s9_strategy_risk_market_regime_stress_20261204.py__chunk_001 =====
+
+===== STAGE 243/381 tests/environments/high_speed/test_a10_s6_s9_strategy_risk_profile_calibration.py__chunk_001 =====
+
+===== STAGE 244/381 tests/environments/high_speed/test_a11_a2_1_multiplier_reconciliation.py__chunk_001 =====
+
+===== STAGE 245/381 tests/environments/high_speed/test_s6_exit_slippage_stress_validation.py__chunk_001 =====
+
+===== STAGE 246/381 tests/environments/high_speed/test_s6_margin_stress_validation.py__chunk_001 =====
+
+===== STAGE 247/381 tests/environments/high_speed/test_s6_margin_stress_validation.py__chunk_002 =====
+
+===== STAGE 248/381 tests/environments/high_speed/test_s6_slippage_stress_validation.py__chunk_001 =====
+
+===== STAGE 249/381 tests/environments/high_speed/test_s6_tax_boundary_validation_20261202.py__chunk_001 =====
+
+===== STAGE 250/381 tests/environments/high_speed/test_s6_tax_boundary_validation_20261202.py__chunk_002 =====
+
+===== STAGE 251/381 tests/environments/high_speed/test_s7_fee_aware_risk_reserve.py__chunk_001 =====
+
+===== STAGE 252/381 tests/environments/high_speed/test_s7_validation_only_runtime_adapter.py__chunk_001 =====
+
+===== STAGE 253/381 tests/environments/high_speed/test_synthetic_runtime_sources_identity_quotes.py__chunk_001 =====
+
+===== STAGE 254/381 tests/environments/high_speed/test_track6_restart_budget_reconciliation.py__chunk_001 =====
+
+===== STAGE 255/381 tests/environments/high_speed/test_track6_validation_outbox_store.py__chunk_001 =====
+
+===== STAGE 256/381 tests/environments/high_speed/test_track6_validation_state_store.py__chunk_001 =====
+
+===== STAGE 257/381 tests/environments/high_speed/test_track6_validation_state_store.py__chunk_002 =====
+
+===== STAGE 258/381 tests/environments/high_speed/test_track6_validation_state_store.py__chunk_003 =====
+
+===== STAGE 259/381 tests/environments/high_speed/test_validation_only_dynamic_risk_engine.py__chunk_001 =====
+
+===== STAGE 260/381 tests/environments/high_speed/test_validation_only_dynamic_risk_engine.py__chunk_002 =====
+
+===== STAGE 261/381 tests/environments/high_speed/test_validation_only_dynamic_risk_engine.py__chunk_003 =====
+
+===== STAGE 262/381 tests/environments/high_speed/test_validation_only_dynamic_risk_engine.py__chunk_004 =====
+
+===== STAGE 263/381 tests/environments/high_speed/test_validation_only_dynamic_risk_engine.py__chunk_005 =====
+
+===== STAGE 264/381 tests/environments/high_speed/test_validation_only_option_fee_model.py__chunk_001 =====
+
+===== STAGE 265/381 tests/environments/high_speed/test_validation_only_option_risk_budget.py__chunk_001 =====
+
+===== STAGE 266/381 tests/environments/high_speed/test_validation_only_s5_seed_ingestion.py__chunk_001 =====
+
+===== STAGE 267/381 tests/environments/high_speed/test_validation_only_s8_runtime_adapter.py__chunk_001 =====
+
+===== STAGE 268/381 tests/environments/high_speed/test_validation_only_s8_runtime_adapter.py__chunk_002 =====
+
+===== STAGE 269/381 tests/environments/high_speed/test_validation_only_track2_runtime_adapter.py__chunk_001 =====
+
+===== STAGE 270/381 tests/environments/high_speed/test_validation_only_track6_execution.py__chunk_001 =====
+
+===== STAGE 271/381 tests/environments/high_speed/test_validation_only_track6_execution.py__chunk_002 =====
+
+===== STAGE 272/381 tests/environments/high_speed/test_validation_only_track6_freshness.py__chunk_001 =====
+
+===== STAGE 273/381 tests/environments/high_speed/test_validation_only_track6_gates.py__chunk_001 =====
+
+===== STAGE 274/381 tests/environments/high_speed/test_validation_only_track6_gates.py__chunk_002 =====
+
+===== STAGE 275/381 tests/environments/high_speed/test_validation_only_trading_calendar.py__chunk_001 =====
+
+===== STAGE 276/381 tests/environments/high_speed/test_validation_only_trading_calendar.py__chunk_002 =====
+
+===== STAGE 277/381 tests/environments/live/test_kis_execution_recovery_service.py__chunk_001 =====
+
+===== STAGE 278/381 tests/environments/live/test_kis_execution_recovery_service.py__chunk_002 =====
+
+===== STAGE 279/381 tests/environments/live/test_kis_futures_execution_consumer.py__chunk_001 =====
+
+===== STAGE 280/381 tests/environments/live/test_kis_futures_execution_recovery_transport.py__chunk_001 =====
+
+===== STAGE 281/381 tests/environments/live/test_kis_live_broker.py__chunk_001 =====
+
+===== STAGE 282/381 tests/environments/live/test_sqlite_settlement_store.py__chunk_001 =====
+
+===== STAGE 283/381 tests/environments/live/test_sqlite_settlement_store.py__chunk_002 =====
+
+===== STAGE 284/381 tests/environments/live/test_sqlite_settlement_store.py__chunk_003 =====
+
+===== STAGE 285/381 tests/environments/live/test_sqlite_settlement_store.py__chunk_004 =====
+
+===== STAGE 286/381 tests/environments/virtual/execution/test_vssf_command_context_identity_types.py__chunk_001 =====
+
+===== STAGE 287/381 tests/environments/virtual/test_s8_retry_timeout_reconciliation.py__chunk_001 =====
+
+===== STAGE 288/381 tests/environments/virtual/test_s9_synthetic_contract_multiplier_pnl.py__chunk_001 =====
+
+===== STAGE 289/381 tests/environments/virtual/test_simulator_runtime_cash_basket_quote_identity.py__chunk_001 =====
+
+===== STAGE 290/381 tests/environments/virtual/test_simulator_runtime_option_quote_identity.py__chunk_001 =====
+
+===== STAGE 291/381 tests/environments/virtual/test_validation_only_option_expiry_settlement.py__chunk_001 =====
+
+===== STAGE 292/381 tests/environments/virtual/test_validation_only_virtual_order_lifecycle.py__chunk_001 =====
+
+===== STAGE 293/381 tests/environments/virtual/test_virtual_position_lot_store_candidate_scope.py__chunk_001 =====
+
+===== STAGE 294/381 tests/environments/virtual/test_vssf_execution_adapter_group_leg_metadata.py__chunk_001 =====
+
+===== STAGE 295/381 tests/infrastructure/kis/test_batch4_collector_safety.py__chunk_001 =====
+
+===== STAGE 296/381 tests/infrastructure/kis/test_fresh14_real_manifest_raw_evidence.py__chunk_001 =====
+
+===== STAGE 297/381 tests/infrastructure/kis/test_kis_websocket_canonical_pipeline.py__chunk_001 =====
+
+===== STAGE 298/381 tests/infrastructure/kis/test_kis_websocket_canonical_pipeline.py__chunk_002 =====
+
+===== STAGE 299/381 tests/infrastructure/kis/test_krx_kis_option_identity_resolver.py__chunk_001 =====
+
+===== STAGE 300/381 tests/infrastructure/kis/test_market_data_source_capability_evidence.py__chunk_001 =====
+
+===== STAGE 301/381 tests/infrastructure/kis/test_realtime_raw_store_integrity.py__chunk_001 =====
+
+===== STAGE 302/381 tests/infrastructure/kis/test_realtime_raw_store_integrity.py__chunk_002 =====
+
+===== STAGE 303/381 tests/infrastructure/kis/test_rest_market_observation_timestamp_provenance.py__chunk_001 =====
+
+===== STAGE 304/381 tests/infrastructure/kis/test_rest_market_observation_timestamp_provenance.py__chunk_002 =====
+
+===== STAGE 305/381 tests/infrastructure/kis/test_track3_runtime_input_source.py__chunk_001 =====
+
+===== STAGE 306/381 tests/infrastructure/test_track2_market_metrics_source.py__chunk_001 =====
+
+===== STAGE 307/381 tests/infrastructure/test_track2_option_iv_source.py__chunk_001 =====
+
+===== STAGE 308/381 tests/interfaces/control_tower/test_user_parameters_ui.py__chunk_001 =====
+
+===== STAGE 309/381 tests/interfaces/control_tower/test_validation_evidence_ui_contract.py__chunk_001 =====
+
+===== STAGE 310/381 tests/scripts/test_a23_disk_preflight.py__chunk_001 =====
+
+===== STAGE 311/381 tests/scripts/test_a23_staged_pytest_partitioning.py__chunk_001 =====
+
+===== STAGE 312/381 tests/scripts/test_q25_strategy7_8_synthetic_assets.py__chunk_001 =====
+
+===== STAGE 313/381 tests/scripts/test_replay_execution_observer.py__chunk_001 =====
+
+===== STAGE 314/381 tests/scripts/test_replay_trace_contract.py__chunk_001 =====
+
+===== STAGE 315/381 tests/scripts/test_synthetic_3m_p5.py__chunk_001 =====
+
+===== STAGE 316/381 tests/scripts/test_synthetic_replay_adapter.py__chunk_001 =====
+
+===== STAGE 317/381 tests/scripts/test_synthetic_replay_adapter.py__chunk_002 =====
+
+===== STAGE 318/381 tests/scripts/test_virtual_runtime_replay_clock_contract.py__chunk_001 =====
+
+===== STAGE 319/381 tests/scripts/test_virtual_runtime_replay_determinism.py__chunk_001 =====
+
+===== STAGE 320/381 tests/scripts/test_virtual_runtime_replay_quote_isolation.py__chunk_001 =====
+
+===== STAGE 321/381 tests/support/test_data_registry.py__chunk_001 =====
+
+===== STAGE 322/381 tests/unit/analytics/test_option_iv_source_native_unit.py__chunk_001 =====
+
+===== STAGE 323/381 tests/validation_only/test_a14_preserved_orderbook_pair_diagnostic.py__chunk_001 =====
+
+===== STAGE 324/381 tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py__chunk_001 =====
+
+===== STAGE 325/381 tests/validation_only/test_a14_s1_s9_sequential_synthetic_portfolio.py__chunk_001 =====
+
+===== STAGE 326/381 tests/validation_only/test_a14_s3_synthetic_pnl_cost_sensitivity.py__chunk_001 =====
+
+===== STAGE 327/381 tests/validation_only/test_a14_s4_greeks_hedge_pnl_sensitivity.py__chunk_001 =====
+
+===== STAGE 328/381 tests/validation_only/test_a14_s4_s5_quant_policy_baseline.py__chunk_001 =====
+
+===== STAGE 329/381 tests/validation_only/test_a14_s5_d2_d8_assumed_boundaries.py__chunk_001 =====
+
+===== STAGE 330/381 tests/validation_only/test_a19_synthetic_broker_matrix.py__chunk_001 =====
+
+===== STAGE 331/381 tests/validation_only/test_a19_synthetic_broker_matrix.py__chunk_002 =====
+
+===== STAGE 332/381 tests/validation_only/test_a19_synthetic_broker_matrix.py__chunk_003 =====
+
+===== STAGE 333/381 tests/validation_only/test_s3_synthetic_basis_spread_model.py__chunk_001 =====
+
+===== STAGE 334/381 tests/validation_only/test_s3_synthetic_basis_spread_model.py__chunk_002 =====
+
+===== STAGE 335/381 tests/validation_only/test_s3_synthetic_basis_spread_model.py__chunk_003 =====
+
+===== STAGE 336/381 tests/validation_only/test_s3_synthetic_basis_spread_model.py__chunk_004 =====
+
+===== STAGE 337/381 tests/validation_only/test_s4_durable_checkpoint_contract.py__chunk_001 =====
+
+===== STAGE 338/381 tests/validation_only/test_s4_durable_checkpoint_contract.py__chunk_002 =====
+
+===== STAGE 339/381 tests/validation_only/test_s4_durable_checkpoint_contract.py__chunk_003 =====
+
+===== STAGE 340/381 tests/validation_only/test_s4_gamma_theta_decomposition.py__chunk_001 =====
+
+===== STAGE 341/381 tests/validation_only/test_s4_group_account_position_risk_projection.py__chunk_001 =====
+
+===== STAGE 342/381 tests/validation_only/test_s4_hedge_target_vs_actual_fill.py__chunk_001 =====
+
+===== STAGE 343/381 tests/validation_only/test_s4_hedge_target_vs_actual_fill.py__chunk_002 =====
+
+===== STAGE 344/381 tests/validation_only/test_s4_hedge_target_vs_actual_fill.py__chunk_003 =====
+
+===== STAGE 345/381 tests/validation_only/test_s4_hedge_target_vs_actual_fill.py__chunk_004 =====
+
+===== STAGE 346/381 tests/validation_only/test_s4_option_futures_pnl_attribution.py__chunk_001 =====
+
+===== STAGE 347/381 tests/validation_only/test_s4_pending_close_quantity_and_flat_confirmation.py__chunk_001 =====
+
+===== STAGE 348/381 tests/validation_only/test_s4_preclose_account_reconciliation.py__chunk_001 =====
+
+===== STAGE 349/381 tests/validation_only/test_s4_runtime_group_account_risk_reconciliation.py__chunk_001 =====
+
+===== STAGE 350/381 tests/validation_only/test_s4_runtime_snapshot_restore.py__chunk_001 =====
+
+===== STAGE 351/381 tests/validation_only/test_s4_runtime_snapshot_restore.py__chunk_002 =====
+
+===== STAGE 352/381 tests/validation_only/test_s6_annual_tax_ledger_validation.py__chunk_001 =====
+
+===== STAGE 353/381 tests/validation_only/test_s6_annual_tax_ledger_validation.py__chunk_002 =====
+
+===== STAGE 354/381 tests/validation_only/test_s9_validation_durable_state_store.py__chunk_001 =====
+
+===== STAGE 355/381 tests/validation_only/test_s9_validation_durable_state_store.py__chunk_002 =====
+
+===== STAGE 356/381 tests/verification/test_a23_s9_daily_open_close_lineage.py__chunk_001 =====
+
+===== STAGE 357/381 tests/verification/test_a23_stage3_iv_om03_synthetic.py__chunk_001 =====
+
+===== STAGE 358/381 tests/verification/test_a23_stage4_broker_execution_synthetic.py__chunk_001 =====
+
+===== STAGE 359/381 tests/verification/test_a23_stage4_broker_execution_synthetic.py__chunk_002 =====
+
+===== STAGE 360/381 tests/verification/test_a23_stage4_broker_execution_synthetic.py__chunk_003 =====
+
+===== STAGE 361/381 tests/verification/test_a23_stage4_broker_execution_synthetic.py__chunk_004 =====
+
+===== STAGE 362/381 tests/verification/test_a23_stage5_synthetic_scope.py__chunk_001 =====
+
+===== STAGE 363/381 tests/verification/test_a23_stage8_temporal_market_data.py__chunk_001 =====
+
+===== STAGE 364/381 tests/verification/test_a23_stage8_temporal_market_data.py__chunk_002 =====
+
+===== STAGE 365/381 tests/verification/test_a23_stage8_temporal_runtime_delivery.py__chunk_001 =====
+
+===== STAGE 366/381 tests/verification/test_a23_stage9_s3_s5_policy_approved_runtime.py__chunk_001 =====
+
+===== STAGE 367/381 tests/verification/test_a23_synthetic_data_generator.py__chunk_001 =====
+
+===== STAGE 368/381 tests/verification/test_a23_synthetic_data_generator.py__chunk_002 =====
+
+===== STAGE 369/381 tests/verification/test_q25_a5_s15b_observed_s1_call_alignment.py__chunk_001 =====
+
+===== STAGE 370/381 tests/verification/test_q25_a5_s15b_option_orderbook_supplement.py__chunk_001 =====
+
+===== STAGE 371/381 tests/verification/test_q25_a5_s15b_option_quote_supplement.py__chunk_001 =====
+
+===== STAGE 372/381 tests/verification/test_q25_a5_s15b_option_runtime_e2e.py__chunk_001 =====
+
+===== STAGE 373/381 tests/verification/test_q25_a8_r2_s1_base_strangle_e2e.py__chunk_001 =====
+
+===== STAGE 374/381 tests/verification/test_q25_a8_r9_s2_u18_stop_close_runtime_e2e.py__chunk_001 =====
+
+===== STAGE 375/381 tests/verification/test_q25_a8_r9_s2_u18_trailing_runtime_e2e.py__chunk_001 =====
+
+===== STAGE 376/381 tests/verification/test_q25_a8_r9_s2_u19_runtime_restart_e2e.py__chunk_001 =====
+
+===== STAGE 377/381 tests/verification/test_run_track2_market_calibrated_runtime_replay.py__chunk_001 =====
+
+===== STAGE 378/381 tests/verification/test_track2_market_calibrated_quote_scenario.py__chunk_001 =====
+
+===== STAGE 379/381 tests/verification/test_track2_quote_profile_binding.py__chunk_001 =====
+
+===== STAGE 380/381 tests/verification/test_track2_synthetic_quote_scenario.py__chunk_001 =====
+
+===== STAGE 381/381 tests/verification/test_validation_only_s15b_option_adapter.py__chunk_001 =====

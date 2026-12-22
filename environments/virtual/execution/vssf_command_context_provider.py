@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from decimal import Decimal
 from contracts.futures_identity_source_port import FuturesInstrumentIdentity
-from contracts.types import BrokerOrderCommand, OptionInstrumentIdentity
+from contracts.types import BrokerOrderCommand, OptionInstrumentIdentity, SyntheticCashBasketIdentity
 from contracts.option_expiry import CanonicalOptionExpiryError, require_exact_option_expiry
 from shared.contracts.canonical import CanonicalAssetType, CanonicalOptionType, CanonicalOrderCommand, CanonicalOrderSide
 
@@ -39,6 +39,16 @@ class CanonicalVSSFCommandContextProvider:
             if identity.instrument_id != order.instrument_id: raise VSSFCommandContextError("FUTURES_IDENTITY_REQUIRED")
             if identity.contract_multiplier is None or identity.contract_multiplier <= 0: raise VSSFCommandContextError("FUTURES_CONTRACT_MULTIPLIER_REQUIRED")
             option_type, strike, symbol, expiry = None, 0.0, order.broker_symbol or order.instrument_id, ""
+        elif asset_type == CanonicalAssetType.CASH_BASKET.value:
+            if (
+                not isinstance(identity, SyntheticCashBasketIdentity)
+                or order.strategy_id != "Strategy_3_StatArb"
+                or order.order_purpose not in {"TRACK3_SYNTHETIC_VALIDATION_ONLY", "CLOSE_STAT_ARB"}
+                or not str(identity.identity_source or "").startswith("SYNTHETIC:")
+                or identity.instrument_id != order.instrument_id
+            ):
+                raise VSSFCommandContextError("S3_SYNTHETIC_CASH_BASKET_IDENTITY_REQUIRED")
+            option_type, strike, symbol, expiry = None, 0.0, identity.symbol, ""
         else:
             raise VSSFCommandContextError("UNSUPPORTED_ASSET_TYPE")
         multiplier = getattr(identity, "contract_multiplier", None)

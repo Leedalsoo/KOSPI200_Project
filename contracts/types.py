@@ -84,6 +84,30 @@ class OptionInstrumentIdentity:
 
 
 @dataclass(frozen=True)
+class SyntheticCashBasketIdentity:
+    """Explicit synthetic-only S3 cash-basket identity; never a KIS/ETF identity."""
+
+    instrument_id: str
+    symbol: str
+    unit_multiplier: Decimal
+    identity_source: str
+
+    def __post_init__(self) -> None:
+        if self.instrument_id != "SYNTHETIC_CONTRACT:KOSPI200_CASH_BASKET":
+            raise ValueError("S3_SYNTHETIC_CASH_BASKET_NAMESPACE_REQUIRED")
+        if not self.symbol.strip():
+            raise ValueError("S3_SYNTHETIC_CASH_BASKET_SYMBOL_REQUIRED")
+        if self.unit_multiplier <= 0:
+            raise ValueError("S3_SYNTHETIC_CASH_BASKET_UNIT_MULTIPLIER_REQUIRED")
+        if self.identity_source != "SYNTHETIC:DERIVED_SCENARIO":
+            raise ValueError("S3_SYNTHETIC_CASH_BASKET_PROVENANCE_REQUIRED")
+
+    @property
+    def contract_multiplier(self) -> Decimal:
+        return self.unit_multiplier
+
+
+@dataclass(frozen=True)
 class ExecutionLeg:
     """One typed leg of a strategy-owned multi-leg execution plan.
 
@@ -100,7 +124,7 @@ class ExecutionLeg:
     position_role: str = "NONE"
     # Optional authoritative identity for close legs built from open-position lots.
     # Entry plans continue to resolve identity through the existing master/source.
-    instrument_identity: OptionInstrumentIdentity | FuturesInstrumentIdentity | None = None
+    instrument_identity: OptionInstrumentIdentity | FuturesInstrumentIdentity | SyntheticCashBasketIdentity | None = None
 
 
 @dataclass(frozen=True)
@@ -173,7 +197,7 @@ class OrderIntent:
     intent_type: str
     strategy_id: str | None = None
     risk_context: str | None = None
-    instrument_identity: OptionInstrumentIdentity | FuturesInstrumentIdentity | None = None
+    instrument_identity: OptionInstrumentIdentity | FuturesInstrumentIdentity | SyntheticCashBasketIdentity | None = None
     asset_type: str | None = None
     requested_price: Decimal | None = None
     order_type: str | None = None
@@ -196,7 +220,7 @@ class BrokerOrderCommand:
     order_type: str
     broker_symbol: str | None = None
     session_id: str | None = None
-    instrument_identity: OptionInstrumentIdentity | FuturesInstrumentIdentity | None = None
+    instrument_identity: OptionInstrumentIdentity | FuturesInstrumentIdentity | SyntheticCashBasketIdentity | None = None
     asset_type: str | None = None
     requested_price: Decimal | None = None
     strategy_id: str | None = None

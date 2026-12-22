@@ -54,6 +54,7 @@ from contracts.types import (
     ExecutionReport,
     MultiLegExecutionPlan,
     OptionInstrumentIdentity,
+    SyntheticCashBasketIdentity,
 )
 from core.oms.oms_fsm import OrderStateMachine
 from core.oms.order_router import StandardOrderRouter
@@ -1005,7 +1006,7 @@ class VirtualMultiLegExecutionBridge:
         )
         if asset_type is not None:
             requested_type = asset_type.strip().upper()
-            if requested_type not in {"OPTION", "FUTURES"}:
+            if requested_type not in {"OPTION", "FUTURES", "CASH_BASKET"}:
                 raise ValueError(f"UNSUPPORTED_CLOSE_ASSET_TYPE:{asset_type}")
             selected = []
             for lot in candidate_lots:
@@ -1016,6 +1017,8 @@ class VirtualMultiLegExecutionBridge:
                     kind = "OPTION"
                 elif isinstance(identity, FuturesInstrumentIdentity):
                     kind = "FUTURES"
+                elif isinstance(identity, SyntheticCashBasketIdentity):
+                    kind = "CASH_BASKET"
                 else:
                     raise ValueError(f"AUTHORITATIVE_INSTRUMENT_IDENTITY_TYPE_REQUIRED:{strategy_id}:{lot.instrument_id}")
                 if kind == requested_type:
@@ -1066,6 +1069,11 @@ class VirtualMultiLegExecutionBridge:
                 strike = str(identity.strike)
             elif isinstance(identity, FuturesInstrumentIdentity):
                 identity_kind = "FUTURES"
+                expiry = ""
+                option_type = None
+                strike = ""
+            elif isinstance(identity, SyntheticCashBasketIdentity):
+                identity_kind = "CASH_BASKET"
                 expiry = ""
                 option_type = None
                 strike = ""
@@ -1206,7 +1214,7 @@ class VirtualMultiLegExecutionBridge:
             self._track2_entry_progress_block_reasons = reasons
         reasons[str(group_id)] = str(reason)
 
-    def identity_for_leg(self, plan: MultiLegExecutionPlan, leg) -> OptionInstrumentIdentity | FuturesInstrumentIdentity:
+    def identity_for_leg(self, plan: MultiLegExecutionPlan, leg) -> OptionInstrumentIdentity | FuturesInstrumentIdentity | SyntheticCashBasketIdentity:
         stored_identity = getattr(leg, "instrument_identity", None)
         if stored_identity is not None:
             if not stored_identity.instrument_id:
@@ -1264,6 +1272,15 @@ class VirtualMultiLegExecutionBridge:
                         or Decimal(str(stored_identity.contract_multiplier)) != mini_spec.contract_multiplier
                     ):
                         raise ValueError("TRACK4_MINI_FUTURES_IDENTITY_REQUIRED")
+            elif isinstance(stored_identity, SyntheticCashBasketIdentity):
+                if (
+                    plan.strategy_id != "Strategy_3_StatArb"
+                    or plan.purpose not in {"TRACK3_SYNTHETIC_VALIDATION_ONLY", "CLOSE_STAT_ARB"}
+                    or not str(stored_identity.identity_source or "").startswith("SYNTHETIC:")
+                    or getattr(leg, "option_type", None) is not None
+                    or getattr(leg, "strike", None) is not None
+                ):
+                    raise ValueError("TRACK3_SYNTHETIC_CASH_BASKET_RUNTIME_SCOPE_REQUIRED")
             else:
                 raise ValueError("MULTI_LEG_STORED_INSTRUMENT_IDENTITY_TYPE_INVALID")
             return stored_identity
@@ -1590,7 +1607,11 @@ class VirtualMultiLegExecutionBridge:
             execution_metadata = {
                 "strategy_id": plan.strategy_id, "side": leg.side,
                 "position_role": leg.position_role,
-                "asset_type": "OPTION" if isinstance(identity, OptionInstrumentIdentity) else "FUTURES",
+                "asset_type": (
+                    "OPTION" if isinstance(identity, OptionInstrumentIdentity)
+                    else "CASH_BASKET" if isinstance(identity, SyntheticCashBasketIdentity)
+                    else "FUTURES"
+                ),
                 "option_type": getattr(identity, "option_type", None),
                 "contract_multiplier": identity.contract_multiplier,
             }
@@ -1770,6 +1791,7 @@ class VirtualMultiLegExecutionBridge:
                 prepared.append((leg, identity, client_order_id, broker_command, canonical, Decimal("0"), Decimal("0")))
                 continue
             is_futures = isinstance(identity, FuturesInstrumentIdentity)
+            is_cash_basket = isinstance(identity, SyntheticCashBasketIdentity)
             quote = None
             if is_futures:
                 futures_price = Decimal(str(getattr(self.bundle.market, "futures_price", "0")))
@@ -1777,6 +1799,23 @@ class VirtualMultiLegExecutionBridge:
                     raise ValueError("MULTI_LEG_AUTHORITATIVE_FUTURES_QUOTE_REQUIRED")
                 bid = ask = futures_price
                 execution_reference = futures_price
+            elif is_cash_basket:
+                if plan.strategy_id != "Strategy_3_StatArb" or plan.purpose not in {"TRACK3_SYNTHETIC_VALIDATION_ONLY", "CLOSE_STAT_ARB"}:
+                    raise ValueError("TRACK3_SYNTHETIC_CASH_BASKET_RUNTIME_SCOPE_REQUIRED")
+                quote = getattr(self.bundle.market, "cash_basket_quotes_by_instrument_id", {}).get(identity.instrument_id)
+                if (
+                    not isinstance(quote, dict)
+                    or quote.get("source") != "SYNTHETIC:DERIVED_SCENARIO"
+                    or str(quote.get("instrument_id", "")) != identity.instrument_id
+                    or quote.get("unit_multiplier") is None
+                    or Decimal(str(quote.get("unit_multiplier"))) != identity.unit_multiplier
+                ):
+                    raise ValueError("MULTI_LEG_SYNTHETIC_CASH_BASKET_QUOTE_REQUIRED")
+                bid = Decimal(str(quote.get("bid", "0")))
+                ask = Decimal(str(quote.get("ask", "0")))
+                execution_reference = ask if leg.side == "BUY" else bid
+                if bid <= 0 or ask < bid or execution_reference <= 0:
+                    raise ValueError("MULTI_LEG_SYNTHETIC_CASH_BASKET_QUOTE_INVALID")
             else:
                 option_quotes = getattr(self.bundle.market, "option_quotes", {})
                 if str(identity.instrument_id).startswith("SYNTHETIC_CONTRACT:"):
@@ -1818,7 +1857,7 @@ class VirtualMultiLegExecutionBridge:
                 side=leg.side, quantity=leg.quantity, order_type="LIMIT",
                 allow_quantity_split=leg.quantity > effective_max_order_qty(),
                 broker_symbol=identity.symbol, instrument_identity=identity,
-                asset_type="FUTURES" if is_futures else "OPTION", requested_price=requested_price,
+                asset_type="FUTURES" if is_futures else "CASH_BASKET" if is_cash_basket else "OPTION", requested_price=requested_price,
                 strategy_id=plan.strategy_id, order_purpose=plan.purpose or "MULTI_LEG",
                 track_id=plan.strategy_id, tag_id=leg.leg_id, group_id=plan.group_id,
                 leg_id=leg.leg_id, position_role=leg.position_role,
@@ -2255,11 +2294,25 @@ class VirtualMultiLegExecutionBridge:
                 item.execution_id for item in leg_reports if item.execution_id
             ))
             identity = self.identity_for_leg(group_plan, leg)
-            mark_source = "FUTURES_MARK" if isinstance(identity, FuturesInstrumentIdentity) else None
+            mark_source = (
+                "FUTURES_MARK" if isinstance(identity, FuturesInstrumentIdentity)
+                else "CASH_BASKET_SYNTHETIC_MARK" if isinstance(identity, SyntheticCashBasketIdentity)
+                else None
+            )
             mark_bid = mark_ask = None
             mark_observed_at = None
             if isinstance(identity, FuturesInstrumentIdentity):
                 current = current_futures
+            elif isinstance(identity, SyntheticCashBasketIdentity):
+                quote = getattr(self.bundle.market, "cash_basket_quotes_by_instrument_id", {}).get(identity.instrument_id)
+                if (not isinstance(quote, dict) or quote.get("source") != "SYNTHETIC:DERIVED_SCENARIO"
+                        or str(quote.get("instrument_id", "")) != identity.instrument_id
+                        or quote.get("unit_multiplier") is None
+                        or Decimal(str(quote.get("unit_multiplier"))) != identity.unit_multiplier):
+                    raise ValueError("MULTI_LEG_SYNTHETIC_CASH_BASKET_MARK_NOT_FOUND")
+                current = float(quote.get("last", quote.get("mid", "0")))
+                if current <= 0:
+                    raise ValueError("MULTI_LEG_SYNTHETIC_CASH_BASKET_MARK_INVALID")
             else:
                 if str(identity.instrument_id).startswith("SYNTHETIC_CONTRACT:"):
                     quote = option_quotes_by_id.get(identity.instrument_id)
@@ -2298,7 +2351,7 @@ class VirtualMultiLegExecutionBridge:
             if position_state is None:
                 raise ValueError("MULTI_LEG_POSITION_STATE_REQUIRED")
             position_snapshot = position_state.snapshot().get(identity.instrument_id)
-            if isinstance(identity, FuturesInstrumentIdentity):
+            if isinstance(identity, (FuturesInstrumentIdentity, SyntheticCashBasketIdentity)):
                 multiplier = identity.contract_multiplier
             else:
                 if position_snapshot is None:

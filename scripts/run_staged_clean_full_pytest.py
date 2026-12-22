@@ -7,6 +7,7 @@ import os
 import time
 import xml.etree.ElementTree as ET
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -33,6 +34,58 @@ def sha256(path: Path) -> str:
 
 def run(command: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(command, cwd=cwd, env=env, text=True, capture_output=True, check=False)
+
+
+def partition_nodeids(nodeids: list[str], *, max_nodes_per_stage: int = 10) -> list[tuple[str, list[str]]]:
+    if max_nodes_per_stage < 1:
+        raise ValueError("MAX_NODES_PER_STAGE_MUST_BE_POSITIVE")
+    grouped: dict[str, list[str]] = {}
+    for nodeid in nodeids:
+        if not nodeid.startswith("tests/") or "::" not in nodeid:
+            raise ValueError(f"UNSUPPORTED_NODEID: {nodeid}")
+        path = nodeid.split("::", 1)[0]
+        grouped.setdefault(path, []).append(nodeid)
+    stages: list[tuple[str, list[str]]] = []
+    for path in sorted(grouped):
+        items = grouped[path]
+        for offset in range(0, len(items), max_nodes_per_stage):
+            chunk_number = offset // max_nodes_per_stage + 1
+            label = f"{path}__chunk_{chunk_number:03d}"
+            stages.append((label, items[offset:offset + max_nodes_per_stage]))
+    return stages
+
+
+def build_pytest_env(temp_root: Path) -> dict[str, str]:
+    temp_root.mkdir(parents=True, exist_ok=True)
+    pycache_root = temp_root / "PythonCache"
+    pycache_root.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["TEMP"] = str(temp_root)
+    env["TMP"] = str(temp_root)
+    env["PYTHONPYCACHEPREFIX"] = str(pycache_root)
+    return env
+
+
+def terminate_process_tree(proc: subprocess.Popen[str]) -> None:
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True, text=True, check=False)
+    else:
+        try:
+            os.killpg(proc.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True, text=True, check=False)
+        else:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        proc.kill()
+        proc.wait()
 
 
 A20_OVERLAY_FILES = [
@@ -119,7 +172,7 @@ def overlay_working_tree(repo: Path, clone_path: Path, output_dir: Path) -> list
     tracked_paths = {line.strip() for line in changed.stdout.splitlines() if line.strip()}
     untracked = run(["git", "ls-files", "--others", "--exclude-standard"], repo)
     tracked_paths.update(line.strip() for line in untracked.stdout.splitlines() if line.strip())
-    allowed_roots = ("interfaces/control_tower/", "application/", "contracts/", "core/", "environments/", "config/", "scripts/", "tests/", "docs/", "README.md", "AGENTS.md")
+    allowed_roots = ("interfaces/control_tower/", "application/", "contracts/", "core/", "environments/", "shared/", "config/", "scripts/", "tests/", "docs/", "README.md", "AGENTS.md")
     paths = set(A20_OVERLAY_FILES)
     paths.update(path for path in tracked_paths if path.startswith(allowed_roots))
     registry_path = repo / "status" / "validation_registry.v1.json"
@@ -165,8 +218,11 @@ def main() -> int:
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--fixture-source", type=Path, default=Path(r"C:\Users\white\Desktop\MovingProject\_A17_FINAL_20261207"))
     parser.add_argument("--output-dir", type=Path, default=None)
-    parser.add_argument("--stage-timeout", type=int, default=300)
+    parser.add_argument("--stage-timeout", type=int, default=180)
+    parser.add_argument("--nodes-per-stage", type=int, default=10)
     args = parser.parse_args()
+    if args.stage_timeout < 1 or args.nodes_per_stage < 1:
+        parser.error("--stage-timeout and --nodes-per-stage must be positive")
     repo = args.repo.resolve()
     a23_root = Path(os.environ.get("PROJECT200_A23_ROOT", r"D:\A23")).resolve()
     temp_root = Path(os.environ.get("PROJECT200_TEMP_ROOT", str(a23_root / "Temp"))).resolve()
@@ -224,7 +280,7 @@ def main() -> int:
         return 2
 
     overlay = overlay_working_tree(repo, clone_path, output_dir)
-    code_overlay = [item for item in overlay if item["path"].startswith(("application/", "interfaces/", "scripts/", "tests/"))]
+    code_overlay = [item for item in overlay if item["path"].startswith(("application/", "interfaces/", "scripts/", "tests/", "contracts/", "core/", "environments/", "shared/", "config/"))]
     code_overlay_sha256 = hashlib.sha256(json.dumps(code_overlay, sort_keys=True).encode("utf-8")).hexdigest()
 
     copied: list[dict[str, str]] = []
@@ -305,7 +361,7 @@ def main() -> int:
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "head": checked_head,
         "branch": "Project200",
-        "environment": "fresh local clone at recorded HEAD + SHA-verified A22 working-tree source overlay + SHA-verified preserved fixture copies",
+        "environment": "fresh local clone at recorded HEAD + SHA-verified working-tree source overlay + SHA-verified preserved fixture copies",
         "fixture_source": str(fixture_source),
         "fixtures_expected": len(entries),
         "fixtures_copied": len(copied),
@@ -326,9 +382,10 @@ def main() -> int:
         result["pytest_exit_code"] = 2
         result["pytest_summary"] = "NOT_RUN_FIXTURE_PREFLIGHT_FAILED"
     else:
+        env = build_pytest_env(temp_root)
         collect_command = [sys.executable, "-m", "pytest", "--collect-only", "-q"]
         collect_started = datetime.now(timezone.utc).isoformat()
-        collected = run(collect_command, clone_path)
+        collected = run(collect_command, clone_path, env=env)
         collect_finished = datetime.now(timezone.utc).isoformat()
         (output_dir / "pytest_nodeids.txt").write_text(collected.stdout, encoding="utf-8")
         if collected.returncode:
@@ -336,48 +393,38 @@ def main() -> int:
             result["pytest_summary"] = "NOT_RUN_NODEID_COLLECTION_FAILED"
         else:
             nodeids = [line.strip() for line in collected.stdout.splitlines() if line.strip().startswith("tests/") and "::" in line]
-            groups: dict[str, list[str]] = {}
-            for nodeid in nodeids:
-                parts = Path(nodeid.split("::", 1)[0]).parts
-                if len(parts) < 2:
-                    raise RuntimeError(f"UNSUPPORTED_NODEID: {nodeid}")
-                group = Path(nodeid.split("::", 1)[0]).as_posix()
-                groups.setdefault(group, []).append(nodeid)
-            if not nodeids or sum(len(v) for v in groups.values()) != len(nodeids):
+            groups = partition_nodeids(nodeids, max_nodes_per_stage=args.nodes_per_stage)
+            if not nodeids or sum(len(expected) for _, expected in groups) != len(nodeids):
                 raise RuntimeError(f"NODEID_PARTITION_MISMATCH: collected={len(nodeids)}")
-            env = os.environ.copy()
-            env["TEMP"] = str(temp_root)
-            env["TMP"] = str(temp_root)
             stages = []
             out_parts = []
             err_parts = []
             aggregate = ET.Element("testsuites")
             progress = output_dir / "stage_progress.json"
-            for index, (group, expected) in enumerate(sorted(groups.items()), 1):
-                slug = group.replace("/", "_")
+            for index, (group, expected) in enumerate(groups, 1):
+                slug = group.replace("/", "_").replace("\\", "_").replace(":", "_")
                 out_path = output_dir / f"stage_{index:02d}_{slug}.stdout.txt"
                 err_path = output_dir / f"stage_{index:02d}_{slug}.stderr.txt"
                 junit_path = output_dir / f"stage_{index:02d}_{slug}.junit.xml"
                 base_temp = Path(tempfile.mkdtemp(prefix=f"p{index:03d}-", dir=temp_root))
-                command = [sys.executable, "-m", "pytest", "-q", "-rs", "--basetemp", str(base_temp), "--junitxml", str(junit_path), group]
+                command = [sys.executable, "-m", "pytest", "-q", "-rs", "--basetemp", str(base_temp), "--junitxml", str(junit_path), *expected]
                 started = datetime.now(timezone.utc).isoformat()
                 tick = time.monotonic()
                 timed_out = False
                 with out_path.open("w", encoding="utf-8") as out, err_path.open("w", encoding="utf-8") as err:
-                    proc = subprocess.Popen(command, cwd=clone_path, env=env, text=True, stdout=out, stderr=err)
+                    proc = subprocess.Popen(
+                        command, cwd=clone_path, env=env, text=True, stdout=out, stderr=err,
+                        creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
+                        start_new_session=(os.name != "nt"),
+                    )
                     while proc.poll() is None:
                         elapsed = time.monotonic() - tick
                         progress.write_text(json.dumps({"active_stage": group, "stage": index, "stages": len(groups), "elapsed_seconds": round(elapsed, 1), "timeout_seconds": args.stage_timeout, "completed": len(stages)}, indent=2) + "\n", encoding="utf-8")
                         if elapsed > args.stage_timeout:
                             timed_out = True
-                            proc.terminate()
-                            try:
-                                proc.wait(timeout=10)
-                            except subprocess.TimeoutExpired:
-                                proc.kill()
-                                proc.wait()
+                            terminate_process_tree(proc)
                             break
-                        time.sleep(2)
+                        time.sleep(0.5)
                     exit_code = proc.returncode if proc.returncode is not None else 124
                 out_text = out_path.read_text(encoding="utf-8", errors="replace")
                 err_text = err_path.read_text(encoding="utf-8", errors="replace")
@@ -408,9 +455,10 @@ def main() -> int:
             result["pytest_exit_code"] = exit_code
             result["pytest_summary"] = f"{passed} passed / {totals['failures']+totals['errors']} failed-or-error / {totals['skipped']} skipped / {totals['tests']} total"
             result["pytest_counts"] = {"passed": passed, "failed": totals["failures"], "errors": totals["errors"], "skipped": totals["skipped"], "total": totals["tests"]}
-            result["nodeid_collection"] = {"command": collect_command, "started_utc": collect_started, "finished_utc": collect_finished, "count": len(nodeids), "partitioned": sum(len(v) for v in groups.values()), "stage_count": len(groups)}
+            result["nodeid_collection"] = {"command": collect_command, "started_utc": collect_started, "finished_utc": collect_finished, "count": len(nodeids), "partitioned": sum(len(expected) for _, expected in groups), "stage_count": len(groups)}
             result["pytest_stages"] = stages
             result["stage_timeout_seconds"] = args.stage_timeout
+            result["nodes_per_stage"] = args.nodes_per_stage
             result["count_mismatch"] = count_mismatch
             result["pytest_skips"] = [line.strip() for line in ("\n".join(out_parts+err_parts)).splitlines() if "SKIPPED" in line or "SKIP" in line]
             skip_rows = [f"| {line} | - | collected skip |" for line in result["pytest_skips"]]
@@ -422,7 +470,7 @@ def main() -> int:
             result["skip_audit_sha256"] = sha256(skip_report)
             result["stage_progress_path"] = str(progress)
             result["stage_results_path"] = str(output_dir / "stage_results.json")
-            result["environment"] = "D-drive clean clone; SHA-verified working-tree overlay and preserved fixtures; serial per-test-file pytest subprocesses; per-stage 300-second timeout"
+            result["environment"] = f"D-drive clean clone; SHA-verified working-tree overlay and preserved fixtures; serial node-batched pytest subprocesses (max {args.nodes_per_stage} node IDs/stage); per-stage {args.stage_timeout}-second timeout; TEMP/TMP/PYTHONPYCACHEPREFIX/basetemp/output on D:"
     result["fixtures"] = copied
     (output_dir / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False, indent=2))

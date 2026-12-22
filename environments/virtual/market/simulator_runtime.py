@@ -46,6 +46,7 @@ class VirtualMarketSimulatorRuntime:
         self.last_tick = None
         self._option_quotes = {}
         self._option_quotes_by_instrument_id = {}
+        self._cash_basket_quotes_by_instrument_id = {}
         self._authoritative_option_quote_provider = None
         self._last_validation_only_replay_timestamp = None
         self._active_validation_only_replay_invocation = "UNSCOPED"
@@ -186,6 +187,49 @@ class VirtualMarketSimulatorRuntime:
             "timestamp": timestamp,
             "contract_multiplier": float(contract_multiplier),
         }
+
+    def register_replay_cash_basket_quote(
+        self, *, instrument_id: str, bid: float, ask: float, last: float,
+        timestamp: str, unit_multiplier: float, source: str = "SYNTHETIC:DERIVED_SCENARIO",
+    ) -> None:
+        """Register one identity-scoped synthetic cash-basket quote for Virtual Runtime.
+
+        Cash-basket quotes are validation-only and deliberately require explicit
+        synthetic provenance; they are never sourced from broker or production feeds.
+        """
+        from decimal import InvalidOperation
+
+        key = str(instrument_id or "").strip()
+        if not key:
+            raise ValueError("VMS_REPLAY_CASH_BASKET_INSTRUMENT_ID_REQUIRED")
+        if source != "SYNTHETIC:DERIVED_SCENARIO":
+            raise ValueError("VMS_REPLAY_CASH_BASKET_SYNTHETIC_SOURCE_REQUIRED")
+        try:
+            observed_at = datetime.fromisoformat(str(timestamp))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("VMS_REPLAY_CASH_BASKET_TIMESTAMP_INVALID") from exc
+        if observed_at.tzinfo is None or observed_at.utcoffset() is None:
+            raise ValueError("VMS_REPLAY_CASH_BASKET_TIMESTAMP_UNVERIFIED")
+        try:
+            bid_value, ask_value, last_value, multiplier = (
+                Decimal(str(value)) for value in (bid, ask, last, unit_multiplier)
+            )
+        except (InvalidOperation, ValueError) as exc:
+            raise ValueError("VMS_REPLAY_CASH_BASKET_NUMERIC_VALUE_INVALID") from exc
+        if not all(value.is_finite() and value > 0 for value in (bid_value, ask_value, last_value, multiplier)):
+            raise ValueError("VMS_REPLAY_CASH_BASKET_POSITIVE_VALUES_REQUIRED")
+        if ask_value < bid_value:
+            raise ValueError("VMS_REPLAY_CASH_BASKET_BID_ASK_INVALID")
+        quote = {
+            "instrument_id": key, "bid": float(bid_value), "ask": float(ask_value),
+            "last": float(last_value), "timestamp": observed_at.isoformat(),
+            "unit_multiplier": float(multiplier), "source": source,
+        }
+        self._cash_basket_quotes_by_instrument_id[key] = quote
+
+    @property
+    def cash_basket_quotes_by_instrument_id(self):
+        return {key: dict(value) for key, value in self._cash_basket_quotes_by_instrument_id.items()}
 
     def subscribe_index_price_observation(self, callback) -> None:
         if not callable(callback):

@@ -1,0 +1,46 @@
+{
+  "schema_version": "a23-stage9-s3-s5-runtime-approval-v1",
+  "decision_date": "2026-12-23",
+  "decision_source": "EXPLICIT_USER_APPROVAL_IN_CHAT",
+  "approval_scope": "SYNTHETIC_VALIDATION_ONLY",
+  "s3": {
+    "runtime_identity_use_approved": true,
+    "virtual_runtime_eligible": true,
+    "production_runtime_eligible": false,
+    "live_enabled": false,
+    "real_vts_enabled": false,
+    "broker_order_submission_enabled": false,
+    "cash_basket_identity": "SYNTHETIC_CONTRACT:KOSPI200_CASH_BASKET",
+    "identity_source": "SYNTHETIC:DERIVED_SCENARIO",
+    "futures_multiplier_krw_per_point": "250000",
+    "cash_proxy_price_krw": "50000",
+    "cash_proxy_beta": "1.00",
+    "cash_unit_multiplier": "1",
+    "cash_quantity_formula": "ROUND_HALF_UP(futures_price * futures_multiplier * futures_quantity / (cash_proxy_price * cash_beta * cash_unit_multiplier))",
+    "max_order_quantity": 1,
+    "source_baseline": "reports/synth/A14_S3_SYNTHETIC_PNL_COST_SENSITIVITY_20261207.json"
+  },
+  "s5": {
+    "replacement_entry_policy_approved": true,
+    "validation_only_policy_approved": true,
+    "production_entry_approved": false,
+    "policy_version": "A14-S4-S5-QP-20261207-v1 + A23 user approval 2026-12-23",
+    "entry_structure": "OPTION_ONLY_ONE_CONTRACT",
+    "minimum_gap_points": "1.0",
+    "gap_anchor_provenance": "ASSUMED_SYNTHETIC",
+    "policy_baseline": "config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json",
+    "d3_d8_scope": "EXISTING_SYNTHETIC_VALIDATION_BASELINE_RETAINED",
+    "live_enabled": false,
+    "real_vts_enabled": false,
+    "broker_order_submission_enabled": false
+  },
+  "global_safety": {
+    "new_entries_outside_synthetic_validation": 0,
+    "real_account_access": false,
+    "kis_api_calls": false,
+    "live_orders": false,
+    "new_market_data_collection": false,
+    "scheduler_changes": false,
+    "raw_canonical_manifest_data_modified": false
+  }
+}

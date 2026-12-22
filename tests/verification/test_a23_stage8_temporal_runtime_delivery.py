@@ -14,6 +14,7 @@ from application.composition.runtime_strategy_to_decision_adapter import Runtime
 import pytest
 
 from contracts.market_data_freshness import FreshnessStatus, FreshnessVerdict
+from contracts.types import OptionInstrumentIdentity
 from core.option.option_master import InMemoryOptionContractMaster
 from core.decision.decision_arbiter import DecisionArbiter
 from core.strategy.contracts import SignalKind
@@ -21,6 +22,7 @@ from core.strategy.canonical_signal_adapter import RuntimeSignalContext, signal_
 from core.strategy.contracts import AnalyticsMetric, AnalyticsSnapshot, AnalyticsStatus, StrategyContext, StrategyInput
 from core.strategy.track4_gamma_scalping import Track4MarketInput
 from core.strategy.track3_statistical_arbitrage import Track3MarketInput
+from core.strategy.track5_gap_divergence import Track5ExecutionInput
 from environments.high_speed.synthetic_runtime_sources import SyntheticRuntimeSources
 from environments.virtual.market.simulator_runtime import ReferenceCanonicalMarketTick
 
@@ -210,16 +212,16 @@ def test_runtime_decision_adapter_rejects_duplicate_signal_identity():
         )
 
 
-def test_s3_natural_signal_is_blocked_before_runtime_order_without_spread_leg_definition():
+def test_s3_natural_signal_delivers_approved_two_leg_plan_without_broker_submission():
     dataset = json.loads(DATASET.read_text(encoding="utf-8-sig"))
     row = next(item for item in dataset["rows"] if item["strategy_name"] == "S3" and item["event_index"] == 3)
     observed = datetime.fromisoformat(row["event_time"])
     market = row["market"]
     loop = _loop("A23-STAGE8-S3-SPREAD-LEG-BLOCK", ("Strategy_3_StatArb", "1.0"))
     strategy = loop.strategy_hub._orchestrator._registry.get("Strategy_3_StatArb", "1.0")
-    strategy.enabled = True
-    strategy.capital_gate_min = 1.0
-    strategy.risk_limits_available = True
+    assert strategy.enabled is True
+    assert strategy.capital_gate_min == Decimal("1")
+    assert strategy.risk_limits_available is True
     strategy.base_round_trip_cost = 10000.0
 
     tick = ReferenceCanonicalMarketTick(
@@ -273,14 +275,42 @@ def test_s3_natural_signal_is_blocked_before_runtime_order_without_spread_leg_de
         instrument_identity=identity,
     )
     assert canonical.timestamp == observed.isoformat()
-    vssf = loop.multi_leg_bridge.bundle.execution._authoritative_execute.__self__.vssf_runtime
-    with pytest.raises(ValueError, match="TRACK3_SPREAD_LEG_DEFINITION_UNRESOLVED"):
-        loop.multi_leg_plan_resolver(
-            SimpleNamespace(context=context, result=SimpleNamespace(execution_proposal=signal.execution_proposal)),
-            canonical,
-        )
+    plan = loop.multi_leg_plan_resolver(
+        SimpleNamespace(context=context, result=SimpleNamespace(execution_proposal=signal.execution_proposal)),
+        canonical,
+    )
+    assert plan.strategy_id == "Strategy_3_StatArb"
+    assert plan.purpose == "TRACK3_SYNTHETIC_VALIDATION_ONLY"
+    assert len(plan.legs) == 2
+    assert plan.legs[0].side == canonical.side.value
+    assert plan.legs[1].side == ("BUY" if canonical.side.value == "SELL" else "SELL")
+    assert plan.legs[1].instrument_identity.instrument_id == "SYNTHETIC_CONTRACT:KOSPI200_CASH_BASKET"
+    assert loop.multi_leg_bridge.identity_for_leg(plan, plan.legs[1]) == plan.legs[1].instrument_identity
+    bridge = loop.multi_leg_bridge
+    cash_identity = plan.legs[1].instrument_identity
+    bridge.bundle.market.register_replay_cash_basket_quote(
+        instrument_id=cash_identity.instrument_id, bid=49999.0, ask=50001.0, last=50000.0,
+        timestamp=observed.isoformat(), unit_multiplier=float(cash_identity.unit_multiplier),
+        source="SYNTHETIC:DERIVED_SCENARIO",
+    )
+    prepared_commands = []
+
+    def stop_before_router(_plan, prepared):
+        prepared_commands.extend(item[3] for item in prepared)
+        raise ValueError("A23_STAGE9_S3_PRE_SUBMIT_VALIDATION_ONLY")
+
+    bridge.validation_order_gate = stop_before_router
+    preflight_result = bridge.execute(plan)
+    assert preflight_result.routed_legs == 0
+    assert preflight_result.filled_legs == 0
+    assert len(prepared_commands) == 2
+    assert [command.asset_type for command in prepared_commands] == ["FUTURES", "CASH_BASKET"]
+    assert prepared_commands[1].instrument_identity == cash_identity
+    assert prepared_commands[1].quantity == plan.legs[1].quantity
+    assert all(report.rejected_reason == "A23_STAGE9_S3_PRE_SUBMIT_VALIDATION_ONLY" for report in preflight_result.reports)
+    vssf = bridge.bundle.execution._authoritative_execute.__self__.vssf_runtime
     assert vssf.metrics["order_commands"] == 0
-    assert loop.multi_leg_bridge.position_lot_store.open_lots() == ()
+    assert bridge.position_lot_store.open_lots() == ()
 
 
 def test_s4_temporal_natural_signal_reaches_virtual_runtime_and_closes_flat():
@@ -328,3 +358,368 @@ def test_s4_temporal_natural_signal_reaches_virtual_runtime_and_closes_flat():
     assert loop.multi_leg_bridge.position_lot_store.open_lots() == ()
     assert loop.multi_leg_bridge.pending_legs == {}
     assert loop.multi_leg_bridge.bundle.execution._authoritative_execute.__self__.vssf_runtime.account.positions == {}
+
+
+def test_s5_natural_gap_signal_delivers_approved_option_only_plan_to_runtime_without_broker_submission():
+    loop = _loop("A23-STAGE9-S5-RUNTIME-APPROVAL", ("track5_gap_divergence", "2.0"))
+    strategy = loop.strategy_hub._orchestrator._registry.get("track5_gap_divergence", "2.0")
+    assert strategy.validation_only_policy_approved is True
+    assert strategy.runtime_config_verified is True
+    assert strategy.risk_limits_available is True
+
+    observed = datetime.fromisoformat("2026-11-02T09:10:00+09:00")
+    tick = ReferenceCanonicalMarketTick(
+        timestamp=observed.isoformat(), underlying_price=102.7,
+        underlying_symbol="SYNTHETIC_KOSPI200", instrument_id="SYNTHETIC_KOSPI200",
+        seq_id=3, validation_only=True, scenario_id="A23_STAGE9_S5_TEMPORAL",
+    )
+    loop.multi_leg_bridge.bundle.market.publish_replay_tick(tick)
+    values = {
+        "price.open": Decimal("101.2"), "price.gap": Decimal("1.2"),
+        "price.last": Decimal("102.7"), "price.previous_close": Decimal("100"),
+        "volatility.expected_move": Decimal("1.5"), "stats.z_score": Decimal("2.0"),
+        "regime.market": "NORMAL",
+    }
+    metrics = {key: AnalyticsMetric(
+        metric_key=key, value=value, status=AnalyticsStatus.AVAILABLE,
+        unit="ASSUMED_SYNTHETIC", as_of=observed,
+        calculation_version="A23_STAGE9_S5_POLICY_V1", provenance=("ASSUMED_SYNTHETIC",),
+    ) for key, value in values.items()}
+    analytics = AnalyticsSnapshot(
+        run_id="A23-STAGE9-S5-RUNTIME", instrument_identity=None, as_of=observed,
+        timeframe="tick", window=1, analytics_version="A23_STAGE9_S5_POLICY_V1", metrics=metrics,
+    )
+    payload = Track5ExecutionInput(
+        expiry="20261105", atm_strike=Decimal("100"), selected_strike=Decimal("110"),
+        option_type="CALL", strike_rank=2, liquidity_score=Decimal("1"),
+        gap_anchor_provenance="ASSUMED_SYNTHETIC",
+    )
+    context = StrategyContext(
+        market_state=SimpleNamespace(ticks={"synthetic": tick}),
+        strategy_id=strategy.strategy_id, input=StrategyInput(payload=payload), analytics=analytics,
+    )
+    run = loop.strategy_hub.run({strategy.strategy_id: context})
+    assert not run.failures
+    signal = next(item for item in run.signals if item.execution_proposal is not None)
+    identity = OptionInstrumentIdentity(
+        instrument_id="SYNTHETIC_CONTRACT:S5:20261105:CALL:110",
+        symbol="SYNTHETIC_S5_CALL_110", expiry="20261105", option_type="CALL",
+        strike=Decimal("110"), contract_multiplier=Decimal("250000"),
+        identity_source="SYNTHETIC:DERIVED_SCENARIO",
+    )
+    canonical = signal_to_canonical(
+        signal, RuntimeSignalContext("A23-S5-RUNTIME", strategy.strategy_id, 102.7, observed.isoformat()),
+        instrument_identity=identity,
+    )
+    plan = loop.multi_leg_plan_resolver(
+        SimpleNamespace(context=context, result=SimpleNamespace(execution_proposal=signal.execution_proposal)),
+        canonical,
+    )
+    assert plan.purpose == "TRACK5_OPTION_ONLY_ENTRY"
+    assert len(plan.legs) == 1
+    assert plan.legs[0].side == "BUY" and plan.legs[0].quantity == 1
+    assert plan.legs[0].instrument_identity == identity
+    assert loop.multi_leg_bridge.identity_for_leg(plan, plan.legs[0]) == identity
+    vssf = loop.multi_leg_bridge.bundle.execution._authoritative_execute.__self__.vssf_runtime
+    assert vssf.metrics["order_commands"] == 0
+
+def test_s5_natural_option_entry_reaches_virtual_runtime_and_fills_one_lot():
+    observed = datetime.fromisoformat("2026-11-02T09:10:00+09:00")
+    loop = _loop("A23-STAGE9-S5-VIRTUAL-FILL", ("track5_gap_divergence", "2.0"))
+    strategy = loop.strategy_hub._orchestrator._registry.get("track5_gap_divergence", "2.0")
+    strategy.runtime_config_verified = True
+    strategy.risk_limits_available = True
+    strategy.validation_only_policy_approved = True
+    tick = ReferenceCanonicalMarketTick(
+        timestamp=observed.isoformat(), underlying_price=102.7,
+        underlying_symbol="SYNTHETIC_KOSPI200", instrument_id="SYNTHETIC_KOSPI200",
+        seq_id=4, validation_only=True, scenario_id="A23_STAGE9_S5_VIRTUAL_FILL",
+    )
+    loop.multi_leg_bridge.bundle.market.publish_replay_tick(tick)
+    values = {
+        "price.open": Decimal("101.2"), "price.gap": Decimal("1.2"),
+        "price.last": Decimal("102.7"), "price.previous_close": Decimal("100"),
+        "volatility.expected_move": Decimal("1.5"), "stats.z_score": Decimal("2.0"),
+        "regime.market": "NORMAL",
+    }
+    metrics = {key: AnalyticsMetric(
+        metric_key=key, value=value, status=AnalyticsStatus.AVAILABLE,
+        unit="ASSUMED_SYNTHETIC", as_of=observed,
+        calculation_version="A23_STAGE9_S5_POLICY_V1", provenance=("ASSUMED_SYNTHETIC",),
+    ) for key, value in values.items()}
+    analytics = AnalyticsSnapshot(
+        run_id="A23-STAGE9-S5-VIRTUAL-FILL", instrument_identity=None, as_of=observed,
+        timeframe="tick", window=1, analytics_version="A23_STAGE9_S5_POLICY_V1", metrics=metrics,
+    )
+    payload = Track5ExecutionInput(
+        expiry="20261105", atm_strike=Decimal("100"), selected_strike=Decimal("110"),
+        option_type="CALL", strike_rank=2, liquidity_score=Decimal("1"),
+        gap_anchor_provenance="ASSUMED_SYNTHETIC",
+    )
+    context = StrategyContext(
+        market_state=SimpleNamespace(ticks={"synthetic": tick}), strategy_id=strategy.strategy_id,
+        input=StrategyInput(payload=payload), analytics=analytics,
+    )
+    run = loop.strategy_hub.run({strategy.strategy_id: context})
+    assert not run.failures
+    signal = next(item for item in run.signals if item.execution_proposal is not None)
+    identity = OptionInstrumentIdentity(
+        instrument_id="SYNTHETIC_CONTRACT:S5:20261105:CALL:110",
+        symbol="SYNTHETIC_S5_CALL_110", expiry="20261105", option_type="CALL",
+        strike=Decimal("110"), contract_multiplier=Decimal("250000"),
+        identity_source="SYNTHETIC:DERIVED_SCENARIO",
+    )
+    canonical = signal_to_canonical(
+        signal, RuntimeSignalContext("A23-S5-VIRTUAL-FILL", strategy.strategy_id, 102.7, observed.isoformat()),
+        instrument_identity=identity,
+    )
+    plan = loop.multi_leg_plan_resolver(
+        SimpleNamespace(context=context, result=SimpleNamespace(execution_proposal=signal.execution_proposal)),
+        canonical,
+    )
+    assert plan.purpose == "TRACK5_OPTION_ONLY_ENTRY"
+    assert len(plan.legs) == 1 and plan.legs[0].quantity == 1
+    bridge = loop.multi_leg_bridge
+    from core.option.option_master import KisOptionContractIdentity
+    bridge.option_master.register_contract_identity(KisOptionContractIdentity(
+        shrn_iscd=identity.instrument_id, stnd_iscd=identity.symbol, expiry=identity.expiry,
+        option_type=identity.option_type, strike=identity.strike,
+        contract_multiplier=identity.contract_multiplier, instrument_family="STANDARD",
+        product_series="MONTHLY", expiry_source="SYNTHETIC:DERIVED_SCENARIO",
+    ))
+    bridge.bundle.market.register_replay_option_quote(
+        symbol=identity.instrument_id, option_type=identity.option_type,
+        strike=float(identity.strike), expiry=identity.expiry, bid=10.9, ask=11.0, last=10.95,
+        timestamp=observed.isoformat(), contract_multiplier=250000,
+        source="SYNTHETIC:DERIVED_SCENARIO",
+    )
+    vssf = bridge.bundle.execution._authoritative_execute.__self__.vssf_runtime
+
+    event_time = observed
+
+    def freshness(_plan, _leg, resolved_identity, command):
+        digest = sha256(f"{event_time.isoformat()}|{resolved_identity.instrument_id}|A23_STAGE9_S5".encode()).hexdigest()
+        return FreshnessVerdict(
+            status=FreshnessStatus.FRESH, reason="A23_STAGE9_ASSUMED_SYNTHETIC",
+            policy_version="A23-STAGE9-S5-TEMPORAL-v1", source="SYNTHETIC:DERIVED_SCENARIO",
+            tr_id="A23_STAGE9_VIRTUAL_ONLY", environment="VIRTUAL_VALIDATION_ONLY",
+            instrument_id=command.instrument_id, symbol=command.broker_symbol,
+            source_instant=event_time, received_at=event_time, evidence_sha256=digest,
+        )
+
+    bridge.freshness_verdict_provider = freshness
+    result = bridge.execute(plan)
+    assert result.filled_legs == 1
+    assert result.group_complete is True
+    assert result.position_flat is False
+    assert result.reports[0].filled_quantity == 1
+    assert result.reports[0].execution_timestamp == observed
+    assert strategy.state.is_active is True
+    assert vssf.metrics["order_commands"] == 1
+
+    exit_signal = None
+    for minute, seq_id in ((11, 5), (12, 6)):
+        event_time = observed.replace(minute=minute)
+        exit_tick = ReferenceCanonicalMarketTick(
+            timestamp=event_time.isoformat(), underlying_price=99.8,
+            underlying_symbol="SYNTHETIC_KOSPI200", instrument_id="SYNTHETIC_KOSPI200",
+            seq_id=seq_id, validation_only=True, scenario_id="A23_STAGE9_S5_VIRTUAL_EXIT",
+        )
+        bridge.bundle.market.publish_replay_tick(exit_tick)
+        exit_values = dict(values)
+        exit_values["price.last"] = Decimal("99.8")
+        exit_metrics = {key: AnalyticsMetric(
+            metric_key=key, value=value, status=AnalyticsStatus.AVAILABLE,
+            unit="ASSUMED_SYNTHETIC", as_of=event_time,
+            calculation_version="A23_STAGE9_S5_POLICY_V1", provenance=("ASSUMED_SYNTHETIC",),
+        ) for key, value in exit_values.items()}
+        exit_analytics = AnalyticsSnapshot(
+            run_id="A23-STAGE9-S5-VIRTUAL-EXIT", instrument_identity=None, as_of=event_time,
+            timeframe="tick", window=1, analytics_version="A23_STAGE9_S5_POLICY_V1", metrics=exit_metrics,
+        )
+        exit_context = StrategyContext(
+            market_state=SimpleNamespace(ticks={"synthetic": exit_tick}), strategy_id=strategy.strategy_id,
+            input=StrategyInput(payload=payload), analytics=exit_analytics,
+        )
+        exit_run = loop.strategy_hub.run({strategy.strategy_id: exit_context})
+        assert not exit_run.failures
+        proposals = [item for item in exit_run.signals if item.execution_proposal is not None]
+        if proposals:
+            exit_signal = proposals[0]
+
+    assert exit_signal is not None
+    assert exit_signal.execution_proposal.tag_id == "GAP_DIVERGENCE_OPTION_SECOND_EXIT"
+    canonical_exit = signal_to_canonical(
+        exit_signal, RuntimeSignalContext("A23-S5-VIRTUAL-EXIT", strategy.strategy_id, 99.8, event_time.isoformat()),
+        instrument_identity=identity,
+    )
+    exit_plan = loop.multi_leg_plan_resolver(
+        SimpleNamespace(context=exit_context, result=SimpleNamespace(execution_proposal=exit_signal.execution_proposal)),
+        canonical_exit,
+    )
+    assert exit_plan.purpose == "TRACK5_GAP_HEDGE_OPTION_EXIT"
+    assert len(exit_plan.legs) == 1 and exit_plan.legs[0].side == "SELL" and exit_plan.legs[0].quantity == 1
+    bridge.bundle.market.register_replay_option_quote(
+        symbol=identity.instrument_id, option_type=identity.option_type, strike=float(identity.strike),
+        expiry=identity.expiry, bid=9.8, ask=9.9, last=9.85, timestamp=event_time.isoformat(),
+        contract_multiplier=250000, source="SYNTHETIC:DERIVED_SCENARIO",
+    )
+    exit_result = bridge.execute(exit_plan)
+    assert exit_result.filled_legs == 1
+    assert exit_result.group_complete is True
+    assert exit_result.position_flat is True
+    assert exit_result.reports[0].filled_quantity == 1
+    assert exit_result.reports[0].execution_timestamp == event_time
+    assert bridge.position_lot_store.open_lots() == ()
+    assert strategy.state.is_active is False
+    assert vssf.metrics["order_commands"] == 2
+
+
+
+
+def test_s3_natural_signal_executes_both_approved_synthetic_legs_in_virtual_runtime():
+    observed = datetime.fromisoformat("2026-11-02T09:10:00+09:00")
+    loop = _loop("A23-STAGE9-S3-VIRTUAL-RUNTIME", ("Strategy_3_StatArb", "1.0"))
+    strategy = loop.strategy_hub._orchestrator._registry.get("Strategy_3_StatArb", "1.0")
+    assert strategy.enabled is True
+    assert strategy.capital_gate_min == Decimal("1")
+    assert strategy.risk_limits_available is True
+    strategy.base_round_trip_cost = 10000.0
+
+    tick = ReferenceCanonicalMarketTick(
+        timestamp=observed.isoformat(), underlying_price=0.2,
+        underlying_symbol="SYNTHETIC_KOSPI200", instrument_id="SYNTHETIC_KOSPI200",
+        seq_id=3, validation_only=True, scenario_id="A23_STAGE9_S3_VIRTUAL_RUNTIME",
+    )
+    loop.multi_leg_bridge.bundle.market.publish_replay_tick(tick)
+    loop.multi_leg_bridge.bundle.market._futures_price = Decimal("0.2")
+    payload = Track3MarketInput(
+        spread_history=(0.5, 1.2, 2.2), active_vol=1.0, base_vol=1.0,
+        time_str=observed.strftime("%H:%M:%S"), current_price=0.2,
+        contract_multiplier=250000.0, regime="NORMAL", date_str="20261102",
+        spread_identity_verified=True, futures_identity_verified=True, cost_model_verified=True,
+    )
+    values = {
+        "spread.z_score": 2.2, "spread.std": 10.0, "volatility.ratio": 1.0,
+        "microstructure.spread": 0.1, "price.change_rate": 0.0, "market.gap_pct": 0.0,
+        "cost.fees": 0.0, "portfolio.current_pnl": 0.0, "portfolio.options_pnl": 0.0,
+        "portfolio.premium_spent": 100000.0, "market.current_regime": "NORMAL",
+    }
+    metrics = {key: AnalyticsMetric(
+        metric_key=key, value=value, status=AnalyticsStatus.AVAILABLE,
+        unit="ASSUMED_SYNTHETIC", as_of=observed,
+        calculation_version="A23_STAGE9_S3_POLICY_V1", provenance=("ASSUMED_SYNTHETIC",),
+    ) for key, value in values.items()}
+    analytics = AnalyticsSnapshot(
+        run_id="A23-STAGE9-S3-VIRTUAL-RUNTIME", instrument_identity=None, as_of=observed,
+        timeframe="tick", window=1, analytics_version="A23_STAGE9_S3_POLICY_V1", metrics=metrics,
+    )
+    context = StrategyContext(
+        market_state=SimpleNamespace(ticks={"synthetic": tick}),
+        strategy_id=strategy.strategy_id, input=StrategyInput(payload=payload), analytics=analytics,
+    )
+    run = loop.strategy_hub.run({strategy.strategy_id: context})
+    assert not run.failures
+    signal = next(item for item in run.signals if item.execution_proposal is not None)
+    evaluation = SimpleNamespace(context=context, result=SimpleNamespace(execution_proposal=signal.execution_proposal))
+    identity = loop.identity_provider(evaluation, tick, asset_type="FUTURES")
+    canonical = signal_to_canonical(
+        signal, RuntimeSignalContext("A23-S3-VIRTUAL-RUNTIME", strategy.strategy_id, 0.2, observed.isoformat()),
+        instrument_identity=identity,
+    )
+    plan = loop.multi_leg_plan_resolver(evaluation, canonical)
+    assert plan.purpose == "TRACK3_SYNTHETIC_VALIDATION_ONLY"
+    assert len(plan.legs) == 2
+    assert [leg.quantity for leg in plan.legs] == [1, 1]
+
+    bridge = loop.multi_leg_bridge
+    vssf = bridge.bundle.execution._authoritative_execute.__self__.vssf_runtime
+    vssf.order_book.update_bid_ask(0.2, 0.2, identity.instrument_id)
+    event_time = observed
+
+    def freshness(_plan, _leg, resolved_identity, command):
+        digest = sha256(f"{event_time.isoformat()}|{command.instrument_id}|A23_STAGE9_S3_VIRTUAL_RUNTIME".encode()).hexdigest()
+        return FreshnessVerdict(
+            status=FreshnessStatus.FRESH, reason="A23_STAGE9_ASSUMED_SYNTHETIC",
+            policy_version="A23-STAGE9-S3-TEMPORAL-v1", source="SYNTHETIC:DERIVED_SCENARIO",
+            tr_id="A23_STAGE9_VIRTUAL_ONLY", environment="VIRTUAL_VALIDATION_ONLY",
+            instrument_id=command.instrument_id, symbol=command.broker_symbol,
+            source_instant=event_time, received_at=event_time, evidence_sha256=digest,
+        )
+
+    bridge.freshness_verdict_provider = freshness
+    result = bridge.execute(plan)
+    assert result.routed_legs == 2
+    assert result.filled_legs == 2
+    assert result.group_complete is True
+    assert result.position_flat is False
+    assert len(result.reports) == 2
+    assert all(report.status == "FILLED" and report.filled_quantity == 1 for report in result.reports)
+    assert all(report.execution_timestamp == observed for report in result.reports)
+    assert {lot.instrument_id for lot in bridge.position_lot_store.open_lots()} == {
+        plan.legs[0].instrument_identity.instrument_id,
+        plan.legs[1].instrument_identity.instrument_id,
+    }
+    assert vssf.metrics["order_commands"] == 2
+
+    # A later, converged synthetic spread observation must generate a natural close signal.
+    exit_at = datetime.fromisoformat("2026-11-02T09:25:00+09:00")
+    event_time = exit_at
+    exit_tick = ReferenceCanonicalMarketTick(
+        timestamp=exit_at.isoformat(), underlying_price=0.2,
+        underlying_symbol="SYNTHETIC_KOSPI200", instrument_id="SYNTHETIC_KOSPI200",
+        seq_id=4, validation_only=True, scenario_id="A23_STAGE9_S3_VIRTUAL_RUNTIME",
+    )
+    bridge.bundle.market.publish_replay_tick(exit_tick)
+    bridge.bundle.market._futures_price = Decimal("0.2")
+    cash_identity = plan.legs[1].instrument_identity
+    bridge.bundle.market.register_replay_cash_basket_quote(
+        instrument_id=cash_identity.instrument_id, bid=49999.0, ask=50001.0, last=50000.0,
+        timestamp=exit_at.isoformat(), unit_multiplier=float(cash_identity.unit_multiplier),
+        source="SYNTHETIC:DERIVED_SCENARIO",
+    )
+    vssf.order_book.update_bid_ask(0.2, 0.2, identity.instrument_id)
+    exit_values = dict(values)
+    exit_values.update({"spread.z_score": 0.1, "portfolio.current_pnl": 50000.0})
+    exit_metrics = {key: AnalyticsMetric(
+        metric_key=key, value=value, status=AnalyticsStatus.AVAILABLE,
+        unit="ASSUMED_SYNTHETIC", as_of=exit_at,
+        calculation_version="A23_STAGE9_S3_POLICY_V1", provenance=("ASSUMED_SYNTHETIC",),
+    ) for key, value in exit_values.items()}
+    exit_analytics = AnalyticsSnapshot(
+        run_id="A23-STAGE9-S3-VIRTUAL-RUNTIME", instrument_identity=None, as_of=exit_at,
+        timeframe="tick", window=1, analytics_version="A23_STAGE9_S3_POLICY_V1", metrics=exit_metrics,
+    )
+    exit_payload = Track3MarketInput(
+        spread_history=(0.5, 1.2, 0.1), active_vol=1.0, base_vol=1.0,
+        time_str=exit_at.strftime("%H:%M:%S"), current_price=0.2,
+        contract_multiplier=250000.0, regime="NORMAL", date_str="20261102",
+        spread_identity_verified=True, futures_identity_verified=True, cost_model_verified=True,
+    )
+    exit_context = StrategyContext(
+        market_state=SimpleNamespace(ticks={"synthetic": exit_tick}),
+        strategy_id=strategy.strategy_id, input=StrategyInput(payload=exit_payload), analytics=exit_analytics,
+    )
+    exit_run = loop.strategy_hub.run({strategy.strategy_id: exit_context})
+    assert not exit_run.failures
+    exit_signal = next(item for item in exit_run.signals if item.execution_proposal is not None)
+    assert exit_signal.execution_proposal.tag_id == "CLOSE_STAT_ARB"
+    exit_evaluation = SimpleNamespace(context=exit_context, result=SimpleNamespace(execution_proposal=exit_signal.execution_proposal))
+    exit_canonical = signal_to_canonical(
+        exit_signal, RuntimeSignalContext("A23-S3-VIRTUAL-RUNTIME-CLOSE", strategy.strategy_id, 0.2, exit_at.isoformat()),
+        instrument_identity=identity,
+    )
+    exit_plan = loop.multi_leg_plan_resolver(exit_evaluation, exit_canonical)
+    exit_sides = {leg.instrument_identity.instrument_id: leg.side for leg in exit_plan.legs}
+    assert exit_sides[identity.instrument_id] == "BUY"
+    assert exit_sides[cash_identity.instrument_id] == "SELL"
+    exit_result = bridge.execute(exit_plan)
+    assert exit_result.routed_legs == 2
+    assert exit_result.filled_legs == 2
+    assert exit_result.group_complete is True
+    assert exit_result.position_flat is True
+    assert all(report.status == "FILLED" and report.filled_quantity == 1 for report in exit_result.reports)
+    assert all(report.execution_timestamp == exit_at for report in exit_result.reports)
+    assert bridge.position_lot_store.open_lots() == ()
+    assert vssf.account.positions == {}
+    assert vssf.metrics["order_commands"] == 4

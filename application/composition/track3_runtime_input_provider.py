@@ -16,8 +16,11 @@ class Track3RuntimeInputProvider:
 
     strategy_id = "Strategy_3_StatArb"
 
-    def __init__(self, source: Track3RuntimeInputSource | None = None) -> None:
+    def __init__(
+        self, source: Track3RuntimeInputSource | None = None, *, validation_only_synthetic: bool = False
+    ) -> None:
         self.source = source
+        self.validation_only_synthetic = bool(validation_only_synthetic)
 
     def build(
         self,
@@ -84,6 +87,9 @@ class Track3RuntimeInputProvider:
             options_legs=payload.options_legs,
             contract_multiplier=payload.contract_multiplier,
             date_str=format_trading_date(observed_at.date()),
+            spread_identity_verified=self.validation_only_synthetic,
+            futures_identity_verified=self.validation_only_synthetic,
+            cost_model_verified=self.validation_only_synthetic,
         )
         analytics = build_track3_analytics_snapshot(
             data,
@@ -120,7 +126,9 @@ class Track3RuntimeInputProvider:
             "track3": "AVAILABLE",
             "source": payload.source,
             "common_analytics": common_analytics_status,
-            "authoritative_futures_identity": "UNAVAILABLE",
+            "authoritative_futures_identity": (
+                "SYNTHETIC_VALIDATION_ONLY" if self.validation_only_synthetic else "UNAVAILABLE"
+            ),
             "execution_totals": (
                 "AVAILABLE"
                 if payload.total_fees is not None and payload.premium_spent is not None

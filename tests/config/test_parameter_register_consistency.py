@@ -227,17 +227,17 @@ def test_null_account_risk_and_fail_closed_are_preserved_read_only():
     assert _register()["operational_config_mutated"] is False
 
 
-def test_a17_delegated_decisions_cover_remaining_261_items():
+def test_a17_delegated_decisions_cover_remaining_260_items_after_s5_approval():
     data = _register()
     pending = [item for item in data["items"] if item.get("user_decision_required")]
     allowed = {"DECIDE_NOW", "KEEP_CURRENT", "MEASURE_LATER", "NO_CONVENTION_KEEP_SPEC", "NEEDS_USER_FACT"}
-    assert len(pending) == 261
+    assert len(pending) == 260
     assert all(item.get("delegated_decision") in allowed for item in pending)
     assert all(item.get("user_input") == "" for item in pending)
     assert all(item.get("decision_rationale_ko") and item.get("decision_limitation_ko") for item in pending)
     assert all("adopted_value_delegated" in item for item in pending)
     counts = {name: sum(item["delegated_decision"] == name for item in pending) for name in allowed}
-    assert counts == {"DECIDE_NOW": 40, "KEEP_CURRENT": 131, "MEASURE_LATER": 0, "NO_CONVENTION_KEEP_SPEC": 84, "NEEDS_USER_FACT": 6}
+    assert counts == {"DECIDE_NOW": 39, "KEEP_CURRENT": 131, "MEASURE_LATER": 0, "NO_CONVENTION_KEEP_SPEC": 84, "NEEDS_USER_FACT": 6}
     assert sum(item.get("classification") == "C" for item in data["items"]) == 200
     for item in pending:
         category = item["delegated_decision"]
@@ -252,6 +252,16 @@ def test_a17_delegated_decisions_cover_remaining_261_items():
             assert item["adopted_value_delegated"] == "per_order"
         else:
             assert item["decision_source_label"] == "USER_DELEGATED_QUANT_CONVENTION"
+
+
+def test_s5_replacement_policy_approval_is_validation_only_and_recorded():
+    items = _register()["items"]
+    item = next(x for x in items if x["id"] == "S5-ENTRY-QUANTITY-TRACK5-GAP-DIVERGENCE-995")
+    assert item["delegated_decision"] == "APPROVED_SYNTHETIC_VALIDATION_ONLY"
+    assert item["user_decision_required"] is False
+    assert item["current_vs_adopted"] == "SAME"
+    assert item["adopted_value_delegated"] == 1
+    assert "2026-12-23" in item["notes"]
 
 
 def test_a17_delegated_risk_policy_is_monotonic_and_documentation_only():

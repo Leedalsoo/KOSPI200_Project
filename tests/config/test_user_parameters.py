@@ -109,6 +109,24 @@ def test_c_reference_is_immutable_and_matches_schema():
         assert set(row) == {"id", "value", "unit", "source"}
 
 
+def test_s5_approved_synthetic_entry_quantity_matches_fixed_code_baseline():
+    import ast
+
+    user = yaml.safe_load(USER.read_text(encoding="utf-8"))
+    schema = yaml.safe_load(SCHEMA.read_text(encoding="utf-8"))
+    spec = schema["parameters"]["S5.ENTRY_QUANTITY__code"]
+    assert user["S5"]["ENTRY_QUANTITY__code"] == 1
+    assert spec["baseline_value"] == 1
+    assert spec["sync_mode"] == "blocked"
+    source = (ROOT / "core" / "strategy" / "track5_gap_divergence.py").read_text(encoding="utf-8")
+    module = ast.parse(source)
+    strategy = next(node for node in module.body if isinstance(node, ast.ClassDef) and node.name == "Track5GapDivergence")
+    quantity = next(node.value for node in strategy.body if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "ENTRY_QUANTITY" for t in node.targets))
+    assert isinstance(quantity, ast.Constant) and quantity.value == 1
+    assert spec["t4_status"] == "BLOCKED_BEHAVIOR_CHANGE"
+    assert "synthetic validation only" in spec["t4_evidence"]
+
+
 def test_initial_sync_dry_run_reports_zero_diff_without_source_mutation():
     env = dict(os.environ, PYTHONUTF8="1")
     manifest = ROOT / "config" / "strategies" / "strategy-manifest.v1.json"
