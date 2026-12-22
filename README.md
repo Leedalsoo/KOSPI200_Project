@@ -11,7 +11,7 @@
 - FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
 - Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Tested code base HEAD: 0eb3397f4eb3693360919e75713b1fd138b0d667; committed overlay HEAD: NOT_COMMITTED; full regression evidence is recorded in the A23 Stage 9 report.
+- Tested code base HEAD: 0eb3397f4eb3693360919e75713b1fd138b0d667; committed overlay HEAD: 17197bc79988d6b1de9769a4dc4086ffb6e7b11b; full regression evidence is recorded in the A23 Stage 9 report.
 - A23 Stage 9 natural Runtime: SYNTHETIC_VALIDATION_ONLY_PASS; strategy coverage 9/9; full pytest 2367 passed / 0 failed-or-error / 1 skipped / 2368 total; report reports/validation/A23_STAGE9_S3_S5_RUNTIME_NATURAL_SIGNAL_REPORT_20261223.md.
 <!-- PROJECT200_STATUS:END -->
 
