@@ -1,4 +1,4 @@
-﻿# A23 Stage 7 — Final Clean-Checkout Verification (2026-12-22)
+# A23 Stage 7 — Final Clean-Checkout Verification (2026-12-22)
 
 ## Final verdict
 
@@ -53,7 +53,12 @@ This is an environment limitation, not a product/test failure. No other skips, f
 
 ## Git disposition
 
-At test time, local and remote `Project200` both pointed to `f5dfe1021d19bc578ea5e80b09770abb76038ea0`. Stage 3–5 source/config/test changes were included in the SHA-verified clean-checkout overlay. The root working tree was not cleaned or reset. Intended changes are to be explicitly staged and committed only after this report and registry are synchronized; push must be non-force fast-forward and followed by a local/remote HEAD equality check.
+At test time, local and remote `Project200` both pointed to `f5dfe1021d19bc578ea5e80b09770abb76038ea0`. The verified Stage 3?5 implementation/config/test and Stage 7 evidence were explicitly committed and pushed non-force fast-forward:
+
+- Implementation + Stage 7 evidence commit: `50e0f994701549b92c0e41348416ebecc144b8f5`.
+- Post-push baseline synchronization commit: `57eb50f70820e8c98c58e22e5530f3ce8b39e295`.
+- Final `origin/Project200` and local HEAD: `57eb50f70820e8c98c58e22e5530f3ce8b39e295` (equal).
+- Pre-existing untracked historical evidence directories remain untouched. No reset, rebase, force push, or cleanup was used.
 ## Post-run registry and documentation integrity check
 
 After the full pytest run, the registry was updated with the Stage 3–6 evidence and the 2,329/1/0 Stage 7 result. The registry renderer and current-state tests then completed: **23 passed / 0 failed**. The touched source adapters and synthetic generators also passed `py_compile`; `git diff --check` passed.

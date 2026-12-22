@@ -4230,7 +4230,7 @@
       "stage7_full_regression": {
         "result": "ALL_TESTS_PASSED",
         "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
-        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+        "report_sha256": "a6eda13457fdd39ec42e2182ea596fd3f956f0be1b4ab5464b56b602c99718bf"
       }
     },
     {
@@ -4269,7 +4269,7 @@
       "stage7_full_regression": {
         "result": "ALL_TESTS_PASSED",
         "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
-        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+        "report_sha256": "a6eda13457fdd39ec42e2182ea596fd3f956f0be1b4ab5464b56b602c99718bf"
       }
     },
     {
@@ -4302,7 +4302,7 @@
       "stage7_full_regression": {
         "result": "ALL_TESTS_PASSED",
         "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
-        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+        "report_sha256": "a6eda13457fdd39ec42e2182ea596fd3f956f0be1b4ab5464b56b602c99718bf"
       }
     },
     {
@@ -4333,7 +4333,7 @@
       "stage7_full_regression": {
         "result": "ALL_TESTS_PASSED",
         "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
-        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+        "report_sha256": "a6eda13457fdd39ec42e2182ea596fd3f956f0be1b4ab5464b56b602c99718bf"
       }
     },
     {
@@ -4364,7 +4364,7 @@
       "stage7_full_regression": {
         "result": "ALL_TESTS_PASSED",
         "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
-        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+        "report_sha256": "a6eda13457fdd39ec42e2182ea596fd3f956f0be1b4ab5464b56b602c99718bf"
       }
     },
     {
@@ -4395,7 +4395,7 @@
       "stage7_full_regression": {
         "result": "ALL_TESTS_PASSED",
         "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
-        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+        "report_sha256": "a6eda13457fdd39ec42e2182ea596fd3f956f0be1b4ab5464b56b602c99718bf"
       }
     },
     {
@@ -4434,7 +4434,7 @@
       "stage7_full_regression": {
         "result": "ALL_TESTS_PASSED",
         "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
-        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+        "report_sha256": "a6eda13457fdd39ec42e2182ea596fd3f956f0be1b4ab5464b56b602c99718bf"
       }
     },
     {
@@ -4467,7 +4467,7 @@
       "stage7_full_regression": {
         "result": "ALL_TESTS_PASSED",
         "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
-        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+        "report_sha256": "a6eda13457fdd39ec42e2182ea596fd3f956f0be1b4ab5464b56b602c99718bf"
       }
     },
     {
@@ -4498,7 +4498,7 @@
       "stage7_full_regression": {
         "result": "ALL_TESTS_PASSED",
         "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
-        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+        "report_sha256": "a6eda13457fdd39ec42e2182ea596fd3f956f0be1b4ab5464b56b602c99718bf"
       }
     },
     {
@@ -4550,7 +4550,7 @@
       "stage7_full_regression": {
         "result": "ALL_TESTS_PASSED",
         "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
-        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+        "report_sha256": "a6eda13457fdd39ec42e2182ea596fd3f956f0be1b4ab5464b56b602c99718bf"
       }
     },
     {
@@ -4581,7 +4581,7 @@
       "stage7_full_regression": {
         "result": "ALL_TESTS_PASSED",
         "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
-        "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179"
+        "report_sha256": "a6eda13457fdd39ec42e2182ea596fd3f956f0be1b4ab5464b56b602c99718bf"
       }
     },
     {
@@ -4698,7 +4698,7 @@
       "full_pytest": "2329 passed / 0 failed / 0 errors / 1 skipped / 2330 total",
       "independent_review": "DEFERRED_BY_USER",
       "report_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
-      "report_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179",
+      "report_sha256": "a6eda13457fdd39ec42e2182ea596fd3f956f0be1b4ab5464b56b602c99718bf",
       "evidence_bundle_path": "reports/evidence/A23/stage7_20261222/A23_STAGE7_EVIDENCE_20261222.zip",
       "evidence_bundle_sha256": "8cdad25d1f1ce21b04f2f0a37b4c4b2a5f478a9d9b7f1673b7e78cc7944ef5c0"
     },
@@ -5362,7 +5362,7 @@
       "external_fixture_files_copied": 7,
       "single_skip_reason": "tests/verification/test_a23_synthetic_data_generator.py:158 ? directory symlinks unavailable in Windows environment.",
       "report_markdown_path": "reports/validation/A23_STAGE7_FINAL_VERIFICATION_20261222.md",
-      "report_markdown_sha256": "cbd6fdccc9efd427e44a8a42b25643f167bdefd9f28efd862cd99d6124b81179",
+      "report_markdown_sha256": "a6eda13457fdd39ec42e2182ea596fd3f956f0be1b4ab5464b56b602c99718bf",
       "post_run_registry_tests": "23 passed / 0 failed",
       "committed_overlay_head": "50e0f994701549b92c0e41348416ebecc144b8f5"
     },
