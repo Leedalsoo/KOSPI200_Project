@@ -2,16 +2,14 @@
 # Project200 Current Status
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
-- Clean-checkout pytest: 2329 passed / 0 failed / 1 skipped.
-- Pytest stages: 258 serial file-level stages; timeout 300s/stage; timed out 0.
-- Fixtures: 103/103 copied; absent 0; SHA mismatch 0.
-- Applied runtime limits: max_order_qty=1; global margin=0.5; account capital/loss amounts null/fail-closed; new entries: 0; operational config mutated: True.
-- USER_PARAMETERS: 220 total; CONNECTED 25 / FILE_ONLY 195 / LOCAL_ONLY 0.
-- A21 structure baseline: A 2 / B 81 / C 0; A23 exact B81: CONNECTED 21 / FILE_ONLY 60.
-- FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
-- Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
-- Stage 5: DRAFT / Stage 7: COMPLETE_SYNTHETIC_VALIDATION / independent review: DEFERRED_BY_USER.
-- Tested code base HEAD: f5dfe1021d19bc578ea5e80b09770abb76038ea0; committed overlay HEAD: 50e0f994701549b92c0e41348416ebecc144b8f5; full regression evidence is recorded in the Stage 7 report.
+- Stage 8 temporal natural-signal lifecycle: **7/9** strategy paths validated in validation-only scope (S1, S2, S4 isolated, S6, S7, S8, S9).
+- S3 remains BLOCKED_RUNTIME by approved No.1764 identity-owner/runtime-use prohibition; S5 remains BLOCKED because Track5 v2.0 replacement entry policy is unapproved.
+- Stage 8 focused tests: 18 passed / 0 failed. Full clean-checkout pytest: **2,347 passed / 0 failed / 1 skipped / 2,348 total**.
+- Full regression: 260 serial per-file stages, 300s timeout/stage, 0 timeouts; 2,348/2,348 node IDs partitioned; preserved fixtures 103/103 and external fixtures 7/7 SHA-verified.
+- The only skip is the directory-symlink test on Windows. No strategy source defect was reproduced by a failing test; no strategy gate was bypassed.
+- Test harness overlay wiring adds the six Stage 8 artifacts to `A20_OVERLAY_FILES`; operating strategy sources/configuration were not changed.
+- Safety: `max_order_qty=1`; global margin cap `0.50`; account capital/loss limits null/fail-closed; new entries 0; no live account/API/order/REAL_VTS/collection/scheduler activity.
+- Base checkout HEAD tested: `c55ebf0bd9349b587bf539db0be667fe4cf2e79a`; Stage 8 report and full regression evidence are under `reports/validation/` and `reports/evidence/A23/stage8_20261222/`.
 <!-- PROJECT200_STATUS:END -->
 
 # A23 CURRENT GOVERNING RULES — 2026-12-16

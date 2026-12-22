@@ -105,6 +105,12 @@ A20_OVERLAY_FILES = [
     "docs/CURRENT_STATUS.md",
     "README.md",
     "AGENTS.md",
+    "config/synthetic/a23_stage8_temporal_strategy_scenarios_v1.json",
+    "verification/a23_stage8_temporal_market_data.py",
+    "tests/verification/test_a23_stage8_temporal_market_data.py",
+    "tests/verification/test_a23_stage8_temporal_runtime_delivery.py",
+    "reports/evidence/A23/stage8_20261222/temporal_market_data.json",
+    "reports/validation/A23_STAGE8_TEMPORAL_NATURAL_SIGNAL_REPORT_20261222.md",
 ]
 
 

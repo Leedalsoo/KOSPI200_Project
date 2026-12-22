@@ -1,0 +1,384 @@
+{
+  "schema_version": "a23-stage8-temporal-scenarios-v1",
+  "generator_version": "A23_STAGE8_TEMPORAL_MARKET_GENERATOR_V1",
+  "seed": 20261222,
+  "classification": "ASSUMED_SYNTHETIC",
+  "timezone": "Asia/Seoul",
+  "anchor_date": "2026-11-02",
+  "event_interval_minutes": 5,
+  "event_phases": [
+    "T1_PRECONDITION",
+    "T2_REASSESS_ENTRY",
+    "T3_ENTRY_CONDITION_WINDOW",
+    "T4_HOLD_REASSESS",
+    "T5_EXIT_REASSESS",
+    "T6_EXIT_CONDITION_WINDOW"
+  ],
+  "market_path": {
+    "underlying_price": [
+      100.0,
+      100.8,
+      102.7,
+      103.2,
+      101.6,
+      99.8
+    ],
+    "option_mid": [
+      10.0,
+      10.3,
+      10.9,
+      11.4,
+      10.2,
+      9.4
+    ],
+    "volume": [
+      100,
+      135,
+      245,
+      285,
+      340,
+      430
+    ],
+    "bid_qty": [
+      80,
+      100,
+      160,
+      180,
+      150,
+      120
+    ],
+    "ask_qty": [
+      90,
+      95,
+      100,
+      110,
+      160,
+      210
+    ],
+    "iv_put": [
+      20.0,
+      20.2,
+      19.0,
+      19.2,
+      20.5,
+      20.4
+    ],
+    "iv_call": [
+      19.5,
+      19.6,
+      20.1,
+      20.3,
+      20.1,
+      19.8
+    ],
+    "spread_z": [
+      0.5,
+      1.2,
+      2.2,
+      1.0,
+      0.5,
+      0.1
+    ],
+    "active_vol_ratio": [
+      1.0,
+      1.08,
+      1.35,
+      1.42,
+      1.22,
+      0.95
+    ],
+    "delta": [
+      0.05,
+      0.04,
+      0.12,
+      0.14,
+      0.1,
+      0.03
+    ],
+    "gap_points": [
+      0.4,
+      0.8,
+      1.2,
+      1.4,
+      0.6,
+      0.1
+    ],
+    "volume_zscore": [
+      0.2,
+      1.0,
+      4.2,
+      3.5,
+      2.0,
+      1.0
+    ],
+    "orderbook_imbalance": [
+      0.1,
+      0.3,
+      0.8,
+      0.7,
+      0.4,
+      0.1
+    ],
+    "futures_basis": [
+      0.1,
+      0.2,
+      0.5,
+      0.5,
+      0.2,
+      0.1
+    ],
+    "poc_price": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+    ],
+    "bbw_ready": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      false
+    ],
+    "portfolio_pnl": [
+      0,
+      0,
+      0,
+      50000,
+      40000,
+      35000
+    ],
+    "premium_spent": [
+      10000,
+      10000,
+      10000,
+      10000,
+      10000,
+      10000
+    ],
+    "s6_put_bid": [
+      1.0,
+      1.0,
+      1.0,
+      2.0,
+      1.8,
+      1.5
+    ],
+    "s6_put_ask": [
+      1.1,
+      1.1,
+      1.1,
+      2.1,
+      1.9,
+      1.6
+    ],
+    "s6_call_bid": [
+      1.0,
+      1.0,
+      1.0,
+      1.1,
+      1.0,
+      0.9
+    ],
+    "s6_call_ask": [
+      1.1,
+      1.1,
+      1.1,
+      1.2,
+      1.1,
+      1.0
+    ],
+    "s8_dte": [
+      15,
+      15,
+      14,
+      14,
+      13,
+      13
+    ],
+    "s8_call_mark": [
+      1.0,
+      1.0,
+      2.0,
+      1.8,
+      1.5,
+      1.2
+    ],
+    "s8_put_mark": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "s7_put_mark": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.5,
+      0.4
+    ],
+    "s7_call_mark": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "is_new_week_start": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ],
+    "is_expiry_day": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "strategies": [
+    {
+      "strategy_id": "TRACK1_TAIL_DEFENSE",
+      "name": "S1",
+      "time_profile": "INTRADAY",
+      "focus": [
+        "underlying_reference_crossing",
+        "option_quote",
+        "position_state"
+      ],
+      "gate": "HEDGE_TRIGGER_DISTANCE_PT_UNCONFIRMED"
+    },
+    {
+      "strategy_id": "track2_asymmetric_trap",
+      "name": "S2",
+      "time_profile": "INTRADAY",
+      "focus": [
+        "price",
+        "volume",
+        "orderbook_imbalance",
+        "futures_basis",
+        "put_call_iv",
+        "poc"
+      ],
+      "gate": "U17_REAL_CONTRACT_IV_PENDING"
+    },
+    {
+      "strategy_id": "Strategy_3_StatArb",
+      "name": "S3",
+      "time_profile": "INTRADAY",
+      "focus": [
+        "spread_zscore",
+        "entry_exit_state",
+        "tick_count"
+      ],
+      "policy_reference": {
+        "entry_abs_z": 2.0,
+        "exit_abs_z": 0.2,
+        "stop_abs_z": 3.5,
+        "max_ticks": 300
+      },
+      "gate": "CAPITAL_AND_RISK_GATES_FAIL_CLOSED"
+    },
+    {
+      "strategy_id": "track4_gamma_scalping",
+      "name": "S4",
+      "time_profile": "ISOLATED_SYNTHETIC",
+      "focus": [
+        "greeks",
+        "delta_hedge",
+        "equity_price",
+        "owned_lot"
+      ],
+      "gate": "ISOLATED_ONLY_SHARED_RUNTIME_EXCLUDED"
+    },
+    {
+      "strategy_id": "track5_gap_divergence",
+      "name": "S5",
+      "time_profile": "INTRADAY_GAP",
+      "focus": [
+        "previous_close",
+        "official_open",
+        "gap_points",
+        "option_premium",
+        "D2_D8_policy"
+      ],
+      "policy_reference_file": "config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json",
+      "gate": "A23_STAGE5_REPORT_POLICY_STATUS_CONFLICT_REQUIRES_RECONCILIATION"
+    },
+    {
+      "strategy_id": "track6_daily_tail_insurance",
+      "name": "S6",
+      "time_profile": "INTRADAY_0900_1510",
+      "focus": [
+        "active_base_vol_ratio",
+        "listed_contract",
+        "option_mark",
+        "fill_state",
+        "trailing",
+        "expiry_cutoff"
+      ],
+      "gate": "AUTHORITATIVE_CONTRACT_AND_MARK_REQUIRED_FOR_REAL"
+    },
+    {
+      "strategy_id": "track7_volatility_skew_weekly_insurance",
+      "name": "S7",
+      "time_profile": "WEEKLY",
+      "focus": [
+        "new_week_start",
+        "weekly_expiry",
+        "put_call_volatility_skew",
+        "option_marks",
+        "per_leg_exit"
+      ],
+      "gate": "WEEKLY_CALENDAR_AND_CONTRACT_PROVENANCE_PENDING"
+    },
+    {
+      "strategy_id": "track8_macro_regime_monthly_strangle",
+      "name": "S8",
+      "time_profile": "MONTHLY",
+      "focus": [
+        "monthly_expiry",
+        "dte",
+        "macro_regime",
+        "iv",
+        "call_put_marks",
+        "per_leg_exit"
+      ],
+      "gate": "DTE_AUTHORITY_RECONCILIATION_REQUIRED"
+    },
+    {
+      "strategy_id": "track9_event_overnight_insurance",
+      "name": "S9",
+      "time_profile": "OVERNIGHT_NEXT_TRADING_DAY",
+      "focus": [
+        "1500_kst_entry",
+        "atm_pair",
+        "official_close_open",
+        "next_day_exit"
+      ],
+      "gate": "OFFICIAL_CLOSE_OPEN_AND_CONTRACT_REAL_PENDING"
+    }
+  ],
+  "safety": {
+    "real_market_data_included": false,
+    "real_preserved_mixed": false,
+    "orders_enabled": false,
+    "new_entries_allowed": 0,
+    "max_order_qty": 1,
+    "global_margin_cap": 0.5,
+    "capital_and_loss_limits": null,
+    "purpose": "TEMPORAL_MARKET_INPUT_GENERATION_ONLY_NOT_STRATEGY_SIGNAL_OR_PNL_EVIDENCE"
+  }
+}
