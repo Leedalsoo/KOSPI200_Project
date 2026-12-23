@@ -11,7 +11,7 @@
 - FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
 - Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Tested code base HEAD: 6d20f1eb465de80b1638d11148166d74c68021df; committed overlay HEAD: 17197bc79988d6b1de9769a4dc4086ffb6e7b11b; full regression evidence is recorded in the latest A23 Stage 10 report.
+- Tested code base HEAD: 6d20f1eb465de80b1638d11148166d74c68021df; committed overlay HEAD: e89a4b7952dc2ad5fe21b335f56e4a8c972ddbc8; full regression evidence is recorded in the latest A23 Stage 10 report.
 - A23 Stage 9 natural Runtime: SYNTHETIC_VALIDATION_ONLY_PASS; strategy coverage 9/9; full pytest 2370 passed / 0 failed-or-error / 1 skipped / 2371 total; report reports/validation/A23_STAGE9_S3_S5_RUNTIME_NATURAL_SIGNAL_REPORT_20261223.md.
 - A23 Stage 10 S4 shared Runtime hedge flow: SYNTHETIC_SHARED_RUNTIME_HEDGE_FLOW_PASS_PARTIAL; natural MINI-futures hedge entry/close; co-selected TRACK1_TAIL_DEFENSE; full S4 option lifecycle INCOMPLETE; report reports/validation/A23_STAGE10_S4_SHARED_RUNTIME_HEDGE_REPORT_20261223.md.
 <!-- PROJECT200_STATUS:END -->

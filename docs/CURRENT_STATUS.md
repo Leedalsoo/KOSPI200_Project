@@ -3,7 +3,7 @@
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
 
 - Tested code HEAD: `6d20f1eb465de80b1638d11148166d74c68021df`
-- Generated UTC: 2026-12-23T02:56:52.731040+00:00
+- Generated UTC: 2026-12-23T02:57:17.878632+00:00
 
 ## Strategy validation evidence
 
