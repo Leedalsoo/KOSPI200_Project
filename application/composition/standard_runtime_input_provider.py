@@ -66,7 +66,7 @@ from application.composition.track8_analytics_provider import build_track8_analy
 class StandardRuntimeInputProvider:
     """Build standard inputs from observable VMS/VSSF sources only."""
 
-    def __init__(self, market: Any, *, track9_fee_ledger: Track9FeeLedger | None = None, track9_margin_read_model: Track9MarginReadModel | None = None, track9_position_execution_source: Track9PositionExecutionReadModel | None = None, track9_event_source: Track9EventSource | None = None, track9_event_risk_source: Track9EventRiskSource | None = None, run_id: str | None = None, track7_order_timeout_source: Any | None = None, track7_support_resistance_source: Any | None = None, option_expiry_source: OptionExpirySource | None = None, trading_calendar: Any | None = None, option_master: Any | None = None, option_orderbook_source: OptionOrderBookSource | None = None, track9_iv_event_materializer: Track9IVEventMaterializer | None = None, track9_atm_iv_source: Track9ATMIVSource | None = None, volume_profile_source: VolumeProfileSource | None = None, basis_source: BasisSource | None = None, track2_metrics_source: Track2MarketMetricsSource | None = None, track2_option_iv_source: Track2OptionIVSource | None = None, track2_option_iv_max_age_seconds: int | None = None, track2_option_iv_max_pair_skew_seconds: int | None = None, track3_runtime_input_source: Any | None = None, track6_option_contract_source: Track6OptionContractSource | None = None, track6_option_mark_max_age_seconds: int | None = None, track7_option_contract_source: Track7OptionContractSource | None = None, track8_option_contract_source: Track8OptionContractSource | None = None, track9_option_contract_source: Track9OptionContractSource | None = None, risk_guard_status_source: RiskGuardStatusSource | None = None, track4_greeks_provider: Track4KisGreeksProvider | None = None, kospi200_daily_source: KOSPI200DailySource | None = None, track6_volatility_source: Track6VolatilitySource | None = None, track1_fence_type_source: Any | None = None, track1_position_lot_store: Any | None = None, track1_option_delta_source: Any | None = None, strategy_keys: tuple[str, ...] | None = None, validation_only_s8_runtime_adapter: Any | None = None, validation_only_s9_runtime_adapter: Any | None = None, track9_position_lot_store: Any | None = None, track6_first_rank: int | None = None) -> None:
+    def __init__(self, market: Any, *, track9_fee_ledger: Track9FeeLedger | None = None, track9_margin_read_model: Track9MarginReadModel | None = None, track9_position_execution_source: Track9PositionExecutionReadModel | None = None, track9_event_source: Track9EventSource | None = None, track9_event_risk_source: Track9EventRiskSource | None = None, run_id: str | None = None, track7_order_timeout_source: Any | None = None, track7_support_resistance_source: Any | None = None, option_expiry_source: OptionExpirySource | None = None, trading_calendar: Any | None = None, option_master: Any | None = None, option_orderbook_source: OptionOrderBookSource | None = None, track9_iv_event_materializer: Track9IVEventMaterializer | None = None, track9_atm_iv_source: Track9ATMIVSource | None = None, volume_profile_source: VolumeProfileSource | None = None, basis_source: BasisSource | None = None, track2_metrics_source: Track2MarketMetricsSource | None = None, track2_option_iv_source: Track2OptionIVSource | None = None, track2_option_iv_max_age_seconds: int | None = None, track2_option_iv_max_pair_skew_seconds: int | None = None, track3_runtime_input_source: Any | None = None, track6_option_contract_source: Track6OptionContractSource | None = None, track6_option_mark_max_age_seconds: int | None = None, track7_option_contract_source: Track7OptionContractSource | None = None, track8_option_contract_source: Track8OptionContractSource | None = None, track9_option_contract_source: Track9OptionContractSource | None = None, risk_guard_status_source: RiskGuardStatusSource | None = None, track4_greeks_provider: Track4KisGreeksProvider | None = None, track4_position_source: Any | None = None, track4_max_hedge_qty: int | None = None, kospi200_daily_source: KOSPI200DailySource | None = None, track6_volatility_source: Track6VolatilitySource | None = None, track1_fence_type_source: Any | None = None, track1_position_lot_store: Any | None = None, track1_option_delta_source: Any | None = None, strategy_keys: tuple[str, ...] | None = None, validation_only_s8_runtime_adapter: Any | None = None, validation_only_s9_runtime_adapter: Any | None = None, track9_position_lot_store: Any | None = None, track6_first_rank: int | None = None) -> None:
         self.risk_guard_status_source = risk_guard_status_source
         self.strategy_keys = frozenset(strategy_keys or ())
         self.market_condition_sensor = MarketConditionSensor()
@@ -92,6 +92,8 @@ class StandardRuntimeInputProvider:
         self.validation_only_s9_runtime_adapter = validation_only_s9_runtime_adapter
         self.validation_only_s5_policy_approved = False
         self.track9_position_lot_store = track9_position_lot_store
+        self.track4_position_source = track4_position_source
+        self.track4_max_hedge_qty = track4_max_hedge_qty
         self.option_master = option_master
         self.track9_option_contract_source = track9_option_contract_source
         self.option_orderbook_source = option_orderbook_source
@@ -293,9 +295,32 @@ class StandardRuntimeInputProvider:
                     "TRACK4_COMMON_ANALYTICS_INPUTS_UNAVAILABLE",
                 )
             else:
+                try:
+                    track4_position = (
+                        self.track4_position_source.snapshot(option_instrument_id=str(getattr(tick, "instrument_id", "")))
+                        if self.track4_position_source is not None else None
+                    )
+                except (ValueError, TypeError, AttributeError) as exc:
+                    contexts["track4_gamma_scalping"] = self._unavailable(
+                        "track4_gamma_scalping",
+                        ("s4_owned_option_lot", "s4_filled_hedge_position", "s4_pending_hedge_orders"),
+                        str(exc) or "TRACK4_EXECUTION_READ_MODEL_UNAVAILABLE",
+                    )
+                    return contexts
+                underlying_history = tuple(getattr(self.data.market, "underlying_history", ()))
+                track4_prices = tuple(Decimal(str(price)) for _observed, price in underlying_history)
+                if self.track4_position_source is not None and (
+                    track4_position is None or track4_position.owned_option_quantity <= 0
+                ):
+                    contexts["track4_gamma_scalping"] = self._unavailable(
+                        "track4_gamma_scalping",
+                        ("s4_owned_option_lot", "s4_filled_hedge_position", "s4_pending_hedge_orders"),
+                        "TRACK4_OWNED_OPTION_POSITION_OR_EXECUTION_READ_MODEL_UNAVAILABLE",
+                    )
+                    return contexts
                 track4_payload = Track4MarketInput(
                     observed_at=d.as_of,
-                    current_price=d.price,
+                    current_price=d.underlying_price,
                     active_vol=d.active_vol,
                     base_vol=d.base_vol,
                     time_str=d.as_of.strftime("%H:%M:%S"),
@@ -303,8 +328,12 @@ class StandardRuntimeInputProvider:
                     current_gamma=d.option_gamma,
                     current_pnl=common.current_pnl,
                     current_equity=common.budget,
-                    price_history=d.prices,
+                    price_history=track4_prices,
                     current_theta=None,
+                    max_hedge_qty=self.track4_max_hedge_qty,
+                    actual_hedge_qty=(track4_position.actual_hedge_qty if track4_position is not None else None),
+                    pending_hedge_qty=(track4_position.pending_hedge_qty if track4_position is not None else None),
+                    owned_option_quantity=(track4_position.owned_option_quantity if track4_position is not None else None),
                 )
                 contexts["track4_gamma_scalping"] = StrategyContext(
                     market_state,
@@ -433,9 +462,32 @@ class StandardRuntimeInputProvider:
                 "TRACK4_COMMON_ANALYTICS_INPUTS_UNAVAILABLE",
             )
         else:
+            try:
+                track4_position = (
+                    self.track4_position_source.snapshot(option_instrument_id=str(getattr(tick, "instrument_id", "")))
+                    if self.track4_position_source is not None else None
+                )
+            except (ValueError, TypeError, AttributeError) as exc:
+                contexts["track4_gamma_scalping"] = self._unavailable(
+                    "track4_gamma_scalping",
+                    ("s4_owned_option_lot", "s4_filled_hedge_position", "s4_pending_hedge_orders"),
+                    str(exc) or "TRACK4_EXECUTION_READ_MODEL_UNAVAILABLE",
+                )
+                return contexts
+            underlying_history = tuple(getattr(self.data.market, "underlying_history", ()))
+            track4_prices = tuple(Decimal(str(price)) for _observed, price in underlying_history)
+            if self.track4_position_source is not None and (
+                track4_position is None or track4_position.owned_option_quantity <= 0
+            ):
+                contexts["track4_gamma_scalping"] = self._unavailable(
+                    "track4_gamma_scalping",
+                    ("s4_owned_option_lot", "s4_filled_hedge_position", "s4_pending_hedge_orders"),
+                    "TRACK4_OWNED_OPTION_POSITION_OR_EXECUTION_READ_MODEL_UNAVAILABLE",
+                )
+                return contexts
             track4_payload = Track4MarketInput(
                 observed_at=d.as_of,
-                current_price=d.price,
+                current_price=d.underlying_price,
                 active_vol=d.active_vol,
                 base_vol=d.base_vol,
                 time_str=d.as_of.strftime("%H:%M:%S"),
@@ -443,8 +495,12 @@ class StandardRuntimeInputProvider:
                 current_gamma=d.option_gamma,
                 current_pnl=common.current_pnl,
                 current_equity=common.budget,
-                price_history=d.prices,
+                price_history=track4_prices,
                 current_theta=None,
+                max_hedge_qty=self.track4_max_hedge_qty,
+                actual_hedge_qty=(track4_position.actual_hedge_qty if track4_position is not None else None),
+                pending_hedge_qty=(track4_position.pending_hedge_qty if track4_position is not None else None),
+                owned_option_quantity=(track4_position.owned_option_quantity if track4_position is not None else None),
             )
             contexts["track4_gamma_scalping"] = StrategyContext(
                 market_state,

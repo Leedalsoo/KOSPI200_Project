@@ -2,8 +2,8 @@
 
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
 
-- Tested code HEAD: `0eb3397f4eb3693360919e75713b1fd138b0d667`
-- Generated UTC: 2026-12-22T21:57:39.196422+00:00
+- Tested code HEAD: `6d20f1eb465de80b1638d11148166d74c68021df`
+- Generated UTC: 2026-12-23T02:56:52.731040+00:00
 
 ## Strategy validation evidence
 
@@ -52,12 +52,13 @@
 - Independent review: DEFERRED_BY_USER
 - Account capital: None / new entries: 0
 - Operational risk values: max_order_qty=1; max_margin_utilization_ratio=0.50; capital_and_loss_amounts=null_fail_closed / operational config mutated: True
-- Clean-checkout pytest: 2367 passed / 0 failed / 1 skipped
-- Pytest HEAD: `0eb3397f4eb3693360919e75713b1fd138b0d667`; environment: D-drive clean clone; SHA-verified working-tree overlay and preserved fixtures; serial node-batched pytest subprocesses (max 10 node IDs/stage); per-stage 180-second timeout; TEMP/TMP/PYTHONPYCACHEPREFIX/basetemp/output on D:
-- Pytest stages: 381 serial file-level stages; timeout 180s/stage; timed out 0.
+- Clean-checkout pytest: 2370 passed / 0 failed / 1 skipped
+- Pytest HEAD: `6d20f1eb465de80b1638d11148166d74c68021df`; environment: D-drive clean checkout; SHA-verified working-tree overlay and preserved fixtures; serial node-batched pytest subprocesses (max 10 node IDs/stage); per-stage 180-second timeout; TEMP/TMP/PYTHONPYCACHEPREFIX/basetemp/output on D:
+- Pytest stages: 382 serial file-level stages; timeout 180s/stage; timed out 0.
 - Fixtures: 103/103 copied; absent=0; SHA mismatch=0
-- Skip audit: [reports/evidence/A23/stage9_20261223/full_regression_final_v3_20261223/skip_audit.md](../reports/evidence/A23/stage9_20261223/full_regression_final_v3_20261223/skip_audit.md)
+- Skip audit: [reports/evidence/A23/stage10_20261223/full_regression_verified_20261223/skip_audit.md](../reports/evidence/A23/stage10_20261223/full_regression_verified_20261223/skip_audit.md)
 - A23 Stage 9 natural Runtime: SYNTHETIC_VALIDATION_ONLY_PASS; strategy coverage 9/9; shared Runtime 8/8; S3/S5 added; report [reports/validation/A23_STAGE9_S3_S5_RUNTIME_NATURAL_SIGNAL_REPORT_20261223.md](../reports/validation/A23_STAGE9_S3_S5_RUNTIME_NATURAL_SIGNAL_REPORT_20261223.md).
+- A23 Stage 10 S4 shared Runtime hedge flow: SYNTHETIC_SHARED_RUNTIME_HEDGE_FLOW_PASS_PARTIAL; natural MINI-futures hedge entry/close; co-selected TRACK1_TAIL_DEFENSE; full option lifecycle INCOMPLETE; report [reports/validation/A23_STAGE10_S4_SHARED_RUNTIME_HEDGE_REPORT_20261223.md](../reports/validation/A23_STAGE10_S4_SHARED_RUNTIME_HEDGE_REPORT_20261223.md).
 - Shared natural-signal runtime: PLUMBING_ONLY (0/8); market-day soak=BLOCKED_DATA_INSUFFICIENT
 - U7 analysis: [report](../reports/validation/A20_U7_SINGLE_RUNTIME_NATURAL_SIGNAL_GAP_ANALYSIS_20261209.md)
         "- A23 B81 parameter disposition: [report](../reports/validation/A23_B81_PARAMETER_DISPOSITION_20261216.md)",

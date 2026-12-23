@@ -79,6 +79,7 @@ def _context(loop, strategy, row, actual_hedge_qty: int):
         max_hedge_qty=1,
         actual_hedge_qty=actual_hedge_qty,
         pending_hedge_qty=0,
+        owned_option_quantity=1,
     )
     values = {
         "volatility.active": market["active_vol_ratio"],

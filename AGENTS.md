@@ -2,8 +2,8 @@
 # Project200 Current Status
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
-- Clean-checkout pytest: 2367 passed / 0 failed / 1 skipped.
-- Pytest stages: 381 serial file-level stages; timeout 180s/stage; timed out 0.
+- Clean-checkout pytest: 2370 passed / 0 failed / 1 skipped.
+- Pytest stages: 382 serial file-level stages; timeout 180s/stage; timed out 0.
 - Fixtures: 103/103 copied; absent 0; SHA mismatch 0.
 - Applied runtime limits: max_order_qty=1; global margin=0.5; account capital/loss amounts null/fail-closed; new entries: 0; operational config mutated: True.
 - USER_PARAMETERS: 220 total; CONNECTED 25 / FILE_ONLY 195 / LOCAL_ONLY 0.
@@ -11,8 +11,9 @@
 - FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
 - Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Tested code base HEAD: 0eb3397f4eb3693360919e75713b1fd138b0d667; committed overlay HEAD: 17197bc79988d6b1de9769a4dc4086ffb6e7b11b; full regression evidence is recorded in the A23 Stage 9 report.
-- A23 Stage 9 natural Runtime: SYNTHETIC_VALIDATION_ONLY_PASS; strategy coverage 9/9; full pytest 2367 passed / 0 failed-or-error / 1 skipped / 2368 total; report reports/validation/A23_STAGE9_S3_S5_RUNTIME_NATURAL_SIGNAL_REPORT_20261223.md.
+- Tested code base HEAD: 6d20f1eb465de80b1638d11148166d74c68021df; committed overlay HEAD: 17197bc79988d6b1de9769a4dc4086ffb6e7b11b; full regression evidence is recorded in the latest A23 Stage 10 report.
+- A23 Stage 9 natural Runtime: SYNTHETIC_VALIDATION_ONLY_PASS; strategy coverage 9/9; full pytest 2370 passed / 0 failed-or-error / 1 skipped / 2371 total; report reports/validation/A23_STAGE9_S3_S5_RUNTIME_NATURAL_SIGNAL_REPORT_20261223.md.
+- A23 Stage 10 S4 shared Runtime hedge flow: SYNTHETIC_SHARED_RUNTIME_HEDGE_FLOW_PASS_PARTIAL; natural MINI-futures hedge entry/close; co-selected TRACK1_TAIL_DEFENSE; full S4 option lifecycle INCOMPLETE; report reports/validation/A23_STAGE10_S4_SHARED_RUNTIME_HEDGE_REPORT_20261223.md.
 <!-- PROJECT200_STATUS:END -->
 
 # A23 CURRENT GOVERNING RULES — 2026-12-16
@@ -27,6 +28,22 @@
 - Control Tower applied-limit panel is read-only evidence display. It does not expose order actions or safety-switch controls.
 - Hard stops: no KIS/KRX API, authentication, token, `.env`, new collection, REAL_VTS, live account/order, scheduler, raw-source mutation, safety-switch UI, delete, reset/rebase, or force push. Account capital and loss/day/week risk amounts remain null/fail-closed; new entries remain 0; live orders remain disabled.
 - Overall status remains `SYNTHETIC / NOT_READY_FOR_LIVE`. Synthetic/virtual results are plumbing validation only; independent review has not been performed. Commit/push only after final A23 verification; use explicit staging and non-force fast-forward push.
+
+# A23 STAGE 10 — S4 SHARED RUNTIME HEDGE FLOW (2026-12-23)
+
+- User instruction supersedes the A14 S4 isolated-only boundary for **synthetic shared-Runtime hedge-flow validation only**. Approval: `config/validation_only/A23_STAGE10_S4_SHARED_RUNTIME_APPROVAL_20261223.json`.
+- Verified natural flow: S4 co-selected with `TRACK1_TAIL_DEFENSE` in the same Standard Runtime; synthetic owned-option precondition → natural delta hedge signal → MINI-futures SELL 1 fill → delta returns inside deadband → MINI-futures BUY 1 close fill → futures hedge flat; no pending hedge orders.
+- The validation-only factory enables S4 only when the Stage 10 approval file and synthetic runtime sources are present. Default/Production Runtime, REAL_VTS, Live and real broker submission remain disabled.
+- `ValidationOnlyS4RuntimePositionSource` projects exact run-scoped synthetic option lots, filled MINI-futures lots and outstanding pending hedge quantities. Multi-option aggregate Greeks are unsupported and fail closed. S4 input uses underlying-price history and exact instrument-matched Greeks.
+- S4 is no longer isolated-only for the **MINI-futures hedge subflow**. It is not a full strategy-lifecycle pass: option basecamp remains NON_EXECUTION, option entry is not implemented, and terminal option exit is not approved. The test seeds a pre-existing synthetic option lot and removes it outside the strategy after verifying the futures hedge close.
+- Prior decision boundaries preserved: No.1784 keeps basecamp as NON_EXECUTION and forbids inventing option legs; No.1824 leaves fill-event ownership/partial-fill/ACK-replay contracts open (Stage 10 verifies full fills only); No.1855 keeps S4 plan attempt_id unset. No A14 production/Live approval is inferred.
+- Focused S4/Stage 8 regression: 223 passed across four batches; post-run S4 + approval + parameter-register verification: 13 passed; `compileall` PASS.
+- D-drive clean-checkout full pytest: **2,370 passed / 0 failed / 0 errors / 1 skipped / 2,371 total**; 382 serial stages, max 10 node IDs/stage, 180s timeout, 0 timeouts; fixtures 103/103 copied, absent 0, SHA mismatch 0. The only skip is the Windows directory-symlink limitation at `tests/verification/test_a23_synthetic_data_generator.py:158`.
+- Compact evidence: `reports/evidence/A23/stage10_20261223/full_regression_verified_20261223/`; result SHA-256 `02fd2ca41cc19c8cbcdc251b0e5c29e07552b1d4aa796a0ff19085f179f0846b`; aggregate JUnit SHA-256 `932531581d13687898ca9aaf42e8ec2e01d5f541f49b2cc18f880e76ec922d26`.
+- Report: `reports/validation/A23_STAGE10_S4_SHARED_RUNTIME_HEDGE_REPORT_20261223.md`; SHA-256 `9e95fd6b84c8bb23e76b26d4e16f1d41ad6dfd385c555dc089459fe7287d10aa`.
+- Safety remains `SYNTHETIC / NOT_READY_FOR_LIVE`; no KIS/KRX API, credentials, `.env`, real account, REAL_VTS, Live, external broker orders, scheduler or new collection. Account capital/loss values remain null/fail-closed.
+
+---
 
 # A23 SINGLE-LOT REDESIGN STATUS ? 2026-12-18
 

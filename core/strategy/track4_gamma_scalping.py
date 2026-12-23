@@ -35,6 +35,8 @@ class Track4MarketInput:
     # The caller must reconcile identity/status; None means unavailable or ambiguous.
     actual_hedge_qty: int | None = None
     pending_hedge_qty: int | None = None
+    # Exact S4-owned option inventory matching the Greeks instrument.
+    owned_option_quantity: int | None = None
 
 
 @dataclass
@@ -72,7 +74,7 @@ class Track4GammaScalping:
         return None
 
     def on_execution_result(self, purpose: str, result: object) -> None:
-        if purpose not in {"UNWIND_FUT_HEDGE", "PROFIT_TAKEN_TRAILING_STOP"} or not self._exit_pending:
+        if purpose not in {"UNWIND_FUT_HEDGE", "PROFIT_TAKEN_TRAILING_STOP", "GAMMA_REBALANCE_CLOSE"} or not self._exit_pending:
             return
         if not bool(getattr(result, "group_complete", False)) or int(getattr(result, "pending_legs", 0) or 0) > 0:
             return
@@ -157,10 +159,13 @@ class Track4GammaScalping:
                 ),
             ),)
         self.state.is_active = True
-        if abs(delta) <= deadband or max_hedge_qty is None or max_hedge_qty <= 0:
+        if max_hedge_qty is None or max_hedge_qty <= 0:
             return ()
-        target_abs_qty = min(delta_to_mini_futures_qty(abs(delta)), max_hedge_qty)
-        target_signed_qty = -target_abs_qty if delta > 0 else target_abs_qty
+        if abs(delta) <= deadband:
+            target_signed_qty = 0
+        else:
+            target_abs_qty = min(delta_to_mini_futures_qty(abs(delta)), max_hedge_qty)
+            target_signed_qty = -target_abs_qty if delta > 0 else target_abs_qty
         self.state.active_hedge_qty = target_signed_qty
         # Keep the target visible while an order is unresolved, but never stack
         # another order until its terminal report has been reconciled.
@@ -171,16 +176,21 @@ class Track4GammaScalping:
         if adjustment == 0:
             return ()
         hedge_side = "BUY" if adjustment > 0 else "SELL"
-        # Preserve the full target; progress toward it one confirmed contract at a time.
+        # A move into the deadband is an actual hedge close, not a no-op.
+        # Route it through the open-lot close path so the fill reduces the owned lot.
+        closing_to_flat = target_signed_qty == 0 and actual_hedge_qty != 0
         qty = min(abs(adjustment), effective_max_order_qty())
+        if closing_to_flat:
+            self._exit_pending = True
+        tag = "GAMMA_REBALANCE_CLOSE" if closing_to_flat else "GAMMA_REBALANCE"
         return (Signal(
             self.strategy_id,
             hedge_side,
             1.0,
-            f"GAMMA_REBALANCE target_qty={target_signed_qty} adjustment={adjustment} order_qty={qty} delta={delta} band={deadband}",
+            f"{tag} target_qty={target_signed_qty} adjustment={adjustment} order_qty={qty} delta={delta} band={deadband}",
             execution_proposal=StrategyExecutionProposal(
                 proposed_quantity=qty, asset_type="FUTURES", requested_price=None, side=hedge_side,
-                track_id=self.strategy_id, tag_id="GAMMA_REBALANCE", option_type=None, strike=None
+                track_id=self.strategy_id, tag_id=tag, option_type=None, strike=None
             ),
         ),)
 
@@ -224,6 +234,8 @@ class Track4GammaScalping:
         data = context.input.payload if context.input is not None else None
         analytics = context.analytics
         if not isinstance(data, Track4MarketInput) or analytics is None or context.strategy_id != self.strategy_id or self._exit_pending:
+            return ()
+        if not isinstance(data.owned_option_quantity, int) or isinstance(data.owned_option_quantity, bool) or data.owned_option_quantity <= 0:
             return ()
         metrics = validate_strategy_features(self.feature_requirements(), analytics)
         if any(metric.status is not AnalyticsStatus.AVAILABLE or metric.value is None for metric in metrics):

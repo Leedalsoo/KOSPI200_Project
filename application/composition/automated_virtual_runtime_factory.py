@@ -26,6 +26,9 @@ from application.composition.option_expiry_source import KisOptionMasterExpirySo
 from application.composition.standard_runtime_input_provider import (
     StandardRuntimeInputProvider,
 )
+from application.composition.validation_only_s4_runtime_position_source import (
+    ValidationOnlyS4RuntimePositionSource,
+)
 from application.composition.track2_execution_plan_adapter import (
     Track2ExecutionPlanAdapter,
 )
@@ -313,6 +316,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             raise ValueError("U16_VALIDATION_TRACK2_SIDECAR_REQUIRED")
     registry = build_standard_strategy_registry(strategy_ids=selected_ids)
     stage9_runtime_approval = None
+    s4_runtime_approval = None
     if synthetic_runtime_sources is not None:
         approval_path = (
             Path(__file__).resolve().parents[2]
@@ -339,6 +343,34 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                 s5_strategy.runtime_config_verified = True
                 s5_strategy.risk_limits_available = True
                 s5_strategy.validation_only_policy_approved = True
+        if "track4_gamma_scalping" in selected_ids:
+            s4_approval_path = (
+                Path(__file__).resolve().parents[2]
+                / "config" / "validation_only" / "A23_STAGE10_S4_SHARED_RUNTIME_APPROVAL_20261223.json"
+            )
+            if not s4_approval_path.is_file():
+                raise ValueError("A23_STAGE10_S4_SHARED_RUNTIME_APPROVAL_REQUIRED")
+            s4_runtime_approval = json.loads(s4_approval_path.read_text(encoding="utf-8"))
+            s4_policy = s4_runtime_approval.get("s4", {})
+            if (
+                s4_runtime_approval.get("approval_scope") != "SHARED_RUNTIME_SYNTHETIC_VALIDATION_ONLY"
+                or s4_runtime_approval.get("decision_source") != "EXPLICIT_USER_APPROVAL_IN_CHAT"
+                or s4_policy.get("virtual_runtime_eligible") is not True
+                or s4_policy.get("production_runtime_eligible") is not False
+                or s4_policy.get("live_enabled") is not False
+                or s4_policy.get("real_vts_enabled") is not False
+                or s4_policy.get("broker_order_submission_enabled") is not False
+                or s4_policy.get("virtual_runtime_order_execution_enabled") is not True
+                or s4_policy.get("real_broker_order_submission_enabled") is not False
+                or s4_policy.get("co_selection_supported") is not True
+                or s4_policy.get("shared_runtime_strategy_selection") != "ALLOW_OTHER_APPROVED_STRATEGIES"
+                or int(s4_policy.get("max_hedge_quantity", 0)) != 1
+            ):
+                raise ValueError("A23_STAGE10_S4_SHARED_RUNTIME_APPROVAL_SCOPE_INVALID")
+            s4_strategy = registry.get("track4_gamma_scalping", "1.0")
+            s4_strategy.enabled = True
+            s4_strategy.capital_gate_min = Decimal("1")
+            s4_strategy.risk_limits_available = True
     if validation_only_track2_runtime_adapter is not None:
         if synthetic_runtime_sources is None or selected_ids != {"track2_asymmetric_trap"}:
             raise ValueError("TRACK2_VALIDATION_REQUIRES_ISOLATED_SYNTHETIC_RUNTIME_AND_STRATEGY")
@@ -915,6 +947,11 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         track2_option_iv_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else track2_option_iv_source),
         track2_option_iv_max_age_seconds=(0 if synthetic_runtime_sources is not None else None),
         track4_greeks_provider=track4_greeks_provider,
+        track4_position_source=(
+            ValidationOnlyS4RuntimePositionSource(multi_leg_bridge, run_id=run_id)
+            if s4_runtime_approval is not None else None
+        ),
+        track4_max_hedge_qty=(int(s4_runtime_approval["s4"]["max_hedge_quantity"]) if s4_runtime_approval is not None else None),
         option_orderbook_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else historical_observation_option_source),
         volume_profile_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else track2_volume_profile_source),
         basis_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else track2_basis_source),
@@ -1126,6 +1163,12 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             return multi_leg_bridge.build_close_plan_from_open_lots(
                 strategy_id="track4_gamma_scalping",
                 purpose=tag,
+            )
+        if tag == "GAMMA_REBALANCE_CLOSE":
+            return multi_leg_bridge.build_close_plan_from_open_lots(
+                strategy_id="track4_gamma_scalping",
+                purpose=tag,
+                asset_type="FUTURES",
             )
         return build_futures_single_leg_plan(
             "track4_gamma_scalping", evaluation, canonical,

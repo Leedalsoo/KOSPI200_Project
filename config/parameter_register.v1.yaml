@@ -18485,7 +18485,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: equity_threshold
-  location: core/strategy/track4_gamma_scalping.py:52 HARDCODED
+  location: core/strategy/track4_gamma_scalping.py:54 HARDCODED
   classification: B
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20311,7 +20311,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_basecamp_low_vol_ratio
-  location: core/strategy/track4_gamma_scalping.py:112 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:114 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20333,7 +20333,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_basecamp_high_vol_ratio
-  location: core/strategy/track4_gamma_scalping.py:115 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:117 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20355,7 +20355,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_basecamp_strike_offset
-  location: core/strategy/track4_gamma_scalping.py:114 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:116 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20377,7 +20377,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_profit_activation_krw
-  location: core/strategy/track4_gamma_scalping.py:193 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:203 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20399,7 +20399,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_ratio_2x_threshold
-  location: core/strategy/track4_gamma_scalping.py:196 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:206 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20421,7 +20421,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_ratio_1_3x_threshold
-  location: core/strategy/track4_gamma_scalping.py:196 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:206 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20443,7 +20443,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_retain_2x
-  location: core/strategy/track4_gamma_scalping.py:196 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:206 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20465,7 +20465,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_retain_1_3x
-  location: core/strategy/track4_gamma_scalping.py:196 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:206 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20487,7 +20487,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_retain_base
-  location: core/strategy/track4_gamma_scalping.py:196 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:206 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest

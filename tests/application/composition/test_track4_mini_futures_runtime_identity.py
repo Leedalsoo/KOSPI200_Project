@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
@@ -30,14 +30,20 @@ def _loop(strategy_key: tuple[str, str], run_id: str):
     )
     if bootstrap.automated_loop is not None:
         bootstrap.bundle.market.unsubscribe(bootstrap.automated_loop.on_tick)
-    return attach_standard_automated_loop(
+    selected_keys = (
+        strategy_key if strategy_key and isinstance(strategy_key[0], tuple)
+        else (strategy_key,)
+    )
+    loop = attach_standard_automated_loop(
         bootstrap,
-        strategy_keys=(strategy_key,),
+        strategy_keys=selected_keys,
         run_id=run_id,
         synthetic_runtime_sources=sources,
         track4_greeks_provider=sources,
         risk_guard_status_source=sources,
     )
+    loop._s4_test_sources = sources
+    return loop
 
 
 def test_track4_virtual_runtime_binds_synthetic_mini_futures_identity() -> None:
@@ -1293,3 +1299,131 @@ def test_s4_same_run_restart_reuses_client_order_id_without_restored_vssf_report
     assert second_vssf.execution_engine._seq == 0
     assert first_vssf.execution_engine.reports == []
     assert second_vssf.execution_engine.reports == []
+
+
+
+def test_s4_shared_runtime_natural_hedge_entry_and_deadband_close():
+    from datetime import timedelta
+    from contracts.position_provenance import PositionLotProvenance, PositionRole
+    from contracts.types import CanonicalFuturesQuote, OptionInstrumentIdentity
+    from environments.virtual.market.canonical import ReferenceCanonicalMarketTick
+
+    run_id = "S4-SHARED-RUNTIME-NATURAL-ENTRY-CLOSE"
+    loop = _loop((
+        ("TRACK1_TAIL_DEFENSE", "1.0"),
+        ("track4_gamma_scalping", "1.0"),
+    ), run_id)
+    sources = loop._s4_test_sources
+    bridge = loop.multi_leg_bridge
+    market = bridge.bundle.market
+    vssf = bridge.bundle.execution._authoritative_execute.__self__.vssf_runtime
+    strategy = loop.strategy_hub._orchestrator._registry.get("track4_gamma_scalping", "1.0")
+    assert loop.strategy_hub._orchestrator._registry.get("TRACK1_TAIL_DEFENSE", "1.2.0") is not None
+    assert strategy.enabled is True
+    assert strategy.capital_gate_min == Decimal("1")
+    assert strategy.risk_limits_available is True
+
+    option_id = "SYNTHETIC_CONTRACT:S4-CALL-350-20261210"
+    option_identity = OptionInstrumentIdentity(
+        instrument_id=option_id, symbol=option_id, expiry="20261210",
+        option_type="CALL", strike=Decimal("350"),
+        contract_multiplier=Decimal("250000"), identity_source="SYNTHETIC:DERIVED_SCENARIO",
+    )
+    seed_at = datetime.fromisoformat("2026-12-23T09:00:00+09:00")
+    bridge.position_lot_store.apply_execution(PositionLotProvenance(
+        run_id=run_id, instrument_id=option_id, strategy_id="track4_gamma_scalping",
+        group_id=f"{run_id}-SYNTHETIC-OWNED-OPTION", leg_id="synthetic-option-call",
+        client_order_id="S4-SYNTHETIC-SEED-OPTION", execution_id="S4-SYNTHETIC-SEED-OPTION-FILL",
+        side="BUY", opened_quantity=1, remaining_quantity=1, execution_timestamp=seed_at,
+        instrument_identity=option_identity, contract_multiplier=Decimal("250000"),
+        identity_source="SYNTHETIC:DERIVED_SCENARIO", position_role=PositionRole.NONE,
+    ))
+    market._futures_price = Decimal("352")
+    vssf.order_book.update_bid_ask(10, 10, option_id)
+    observed = {"at": datetime.fromisoformat("2026-12-23T09:00:00+09:00")}
+
+    def freshness(_plan, _leg, resolved_identity, command):
+        at = observed["at"]
+        return FreshnessVerdict(
+            status=FreshnessStatus.FRESH, reason="S4_SYNTHETIC_DERIVED_SCENARIO",
+            policy_version="A23-STAGE10-S4-SYNTHETIC-v1",
+            source="SYNTHETIC:DERIVED_SCENARIO", tr_id="S4-SYNTHETIC-VIRTUAL",
+            environment="VIRTUAL_VALIDATION_ONLY", instrument_id=command.instrument_id,
+            symbol=command.broker_symbol, source_instant=at, received_at=at,
+            evidence_sha256=sha256(f"{at.isoformat()}|{resolved_identity.instrument_id}|S4".encode()).hexdigest(),
+        )
+
+    bridge.freshness_verdict_provider = freshness
+    market.begin_validation_only_replay_invocation("S4-SHARED-RUNTIME-NATURAL-001")
+    ticks = (
+        (1, "2026-12-23T09:00:01+09:00", 350.0, 10.0, 0.80),
+        (2, "2026-12-23T09:00:02+09:00", 351.0, 10.1, 0.80),
+        (3, "2026-12-23T09:00:03+09:00", 352.0, 10.2, 0.00),
+        (4, "2026-12-23T09:00:04+09:00", 353.0, 10.3, 0.00),
+    )
+    for seq, timestamp, underlying, premium, delta in ticks:
+        tick = ReferenceCanonicalMarketTick(
+            timestamp=timestamp, underlying_price=underlying, underlying_symbol="SYNTHETIC_KOSPI200",
+            strike_price=350.0, option_type="CALL", contract_multiplier=250000.0,
+            bid_price=premium-0.05, ask_price=premium+0.05, last_price=premium,
+            volume=100, seq_id=seq, expiry="20261210", symbol=option_id,
+            instrument_id=option_id, delta=delta, gamma=0.01,
+            validation_only=True, scenario_id="A23-STAGE10-S4", scenario_group_id="S4-GAMMA-HEDGE",
+            scenario_regime="SYNTHETIC", dte_trading_days=10,
+        )
+        observed["at"] = datetime.fromisoformat(timestamp)
+        market.publish_authoritative_futures_quote(CanonicalFuturesQuote(
+            instrument_id="KOSPI200_FUTURES", observed_at=observed["at"],
+            bid_price=Decimal("352"), ask_price=Decimal("352"),
+            last_price=Decimal("352"), source="SYNTHETIC:DERIVED_SCENARIO",
+        ))
+        sources.set_tick(tick)
+        market.publish_replay_tick(tick)
+        for _client_id, (pending_plan, pending_leg, pending_command) in tuple(bridge.pending_legs.items()):
+            pending_identity = pending_leg.instrument_identity
+            if isinstance(pending_identity, FuturesInstrumentIdentity):
+                quote_at = observed["at"] + timedelta(milliseconds=100)
+                market.publish_authoritative_futures_quote(CanonicalFuturesQuote(
+                    instrument_id=pending_identity.instrument_id, observed_at=quote_at,
+                    bid_price=Decimal("352"), ask_price=Decimal("352"),
+                    last_price=Decimal("352"), source="SYNTHETIC:DERIVED_SCENARIO",
+                ))
+                vssf.order_book.update_bid_ask(352, 352, pending_identity.instrument_id)
+                for quote_key in (getattr(pending_command, "instrument_id", None), getattr(pending_command, "symbol", None)):
+                    if quote_key:
+                        vssf.order_book.update_bid_ask(352, 352, quote_key)
+        bridge.process_pending_quotes()
+
+    open_lots = bridge.position_lot_store.open_lots()
+    futures_lots = tuple(lot for lot in open_lots if isinstance(lot.instrument_identity, FuturesInstrumentIdentity))
+    option_lots = tuple(lot for lot in open_lots if isinstance(lot.instrument_identity, OptionInstrumentIdentity))
+    assert len(futures_lots) == 0
+    assert len(option_lots) == 1
+    assert futures_lots == ()
+    assert vssf.account.positions.get("SYNTHETIC_KOSPI200_FUTURES") is None
+    assert strategy._exit_pending is False
+    assert strategy.state.active_hedge_qty == 0
+    filled_reports = tuple(
+        report for group_reports in bridge.groups.values() for report in group_reports
+        if report.status == "FILLED" and report.execution_id
+    )
+    assert len(filled_reports) == 2
+    assert any(report.leg_id.startswith("futures-") for report in filled_reports)
+    assert any(report.leg_id.startswith("close-") for report in filled_reports)
+    assert all(report.filled_quantity == 1 for report in filled_reports)
+    assert bridge.pending_legs == {}
+    assert vssf.metrics["executions_issued"] == 2
+
+    # The synthetic option lot is a pre-existing inventory precondition, not an S4 option-entry signal.
+    bridge.position_lot_store.apply_execution(PositionLotProvenance(
+        run_id=run_id, instrument_id=option_id, strategy_id="track4_gamma_scalping",
+        group_id=f"{run_id}-SYNTHETIC-OWNED-OPTION", leg_id="synthetic-option-cleanup",
+        client_order_id="S4-SYNTHETIC-SEED-CLEANUP", execution_id="S4-SYNTHETIC-SEED-CLEANUP-FILL",
+        side="SELL", opened_quantity=1, remaining_quantity=1,
+        execution_timestamp=datetime.fromisoformat("2026-12-23T09:00:05+09:00"),
+        instrument_identity=option_identity, contract_multiplier=Decimal("250000"),
+        identity_source="SYNTHETIC:DERIVED_SCENARIO", position_role=PositionRole.NONE,
+    ))
+    assert bridge.position_lot_store.open_lots() == ()
+    assert vssf.account.positions == {}
+

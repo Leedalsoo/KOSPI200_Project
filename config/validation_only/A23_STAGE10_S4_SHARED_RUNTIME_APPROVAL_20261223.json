@@ -1,0 +1,44 @@
+{
+  "schema_version": "a23-stage10-s4-shared-runtime-approval-v1",
+  "decision_date": "2026-12-23",
+  "decision_source": "EXPLICIT_USER_APPROVAL_IN_CHAT",
+  "approval_scope": "SHARED_RUNTIME_SYNTHETIC_VALIDATION_ONLY",
+  "s4": {
+    "virtual_runtime_eligible": true,
+    "shared_runtime_enabled": true,
+    "production_runtime_eligible": false,
+    "real_vts_enabled": false,
+    "live_enabled": false,
+    "broker_order_submission_enabled": false,
+    "max_hedge_quantity": 1,
+    "owned_option_lot_required": true,
+    "greeks_identity_must_match_owned_option_lot": true,
+    "aggregate_multi_option_greeks_supported": false,
+    "option_entry_policy_approved": false,
+    "option_terminal_exit_policy_approved": false,
+    "identity_source": "SYNTHETIC:DERIVED_SCENARIO",
+    "validation_boundary": "S4_NATURAL_MINI_FUTURES_HEDGE_ENTRY_AND_DEADBAND_CLOSE_ONLY",
+    "virtual_runtime_order_execution_enabled": true,
+    "real_broker_order_submission_enabled": false,
+    "attempt_id_policy_changed": false,
+    "fill_event_owner_contract_changed": false,
+    "partial_fill_policy_approved": false,
+    "co_selection_supported": true,
+    "shared_runtime_strategy_selection": "ALLOW_OTHER_APPROVED_STRATEGIES"
+  },
+  "global_safety": {
+    "real_account_access": false,
+    "kis_api_calls": false,
+    "live_orders": false,
+    "real_vts": false,
+    "new_market_data_collection": false,
+    "scheduler_changes": false,
+    "raw_canonical_manifest_data_modified": false
+  },
+  "related_prior_decisions": [
+    "Notion No.1784",
+    "Notion No.1824",
+    "Notion No.1855",
+    "Notion No.2016"
+  ]
+}

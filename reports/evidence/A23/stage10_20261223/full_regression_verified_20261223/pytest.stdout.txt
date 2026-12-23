@@ -1,0 +1,1529 @@
+===== STAGE 1/382 tests/a23/test_a23_registry_current_state.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.12s
+
+===== STAGE 2/382 tests/a23/test_applied_limits_ui_contract.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.87s
+
+===== STAGE 3/382 tests/a23/test_b81_parameter_disposition.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.11s
+
+===== STAGE 4/382 tests/a23/test_file_only_user_decision_triage.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.11s
+
+===== STAGE 5/382 tests/a23/test_order_quantity_limit.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.74s
+
+===== STAGE 6/382 tests/a23/test_order_quantity_limit.py__chunk_002 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.40s
+
+===== STAGE 7/382 tests/application/composition/test_a11_dynamic_risk_gate.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.90s
+
+===== STAGE 8/382 tests/application/composition/test_a11_dynamic_risk_gate.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 1.86s
+
+===== STAGE 9/382 tests/application/composition/test_a11_dynamic_risk_gate.py__chunk_003 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 1.47s
+
+===== STAGE 10/382 tests/application/composition/test_a11_order_lineage_audit.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.15s
+
+===== STAGE 11/382 tests/application/composition/test_a11_sequential_strategy_runtime.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 4.24s
+
+===== STAGE 12/382 tests/application/composition/test_a11_sequential_strategy_runtime.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 4.15s
+
+===== STAGE 13/382 tests/application/composition/test_a11_sequential_strategy_runtime.py__chunk_003 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 1.63s
+
+===== STAGE 14/382 tests/application/composition/test_a12_risk_peak_equity_progression.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 1.48s
+
+===== STAGE 15/382 tests/application/composition/test_authoritative_option_quote_freshness_provider.py__chunk_001 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 0.41s
+
+===== STAGE 16/382 tests/application/composition/test_fresh06_bridge_fake_broker_e2e.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.42s
+
+===== STAGE 17/382 tests/application/composition/test_fresh11_caller_edge_matrix_e2e.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.52s
+
+===== STAGE 18/382 tests/application/composition/test_fresh11_caller_edge_matrix_e2e.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.52s
+
+===== STAGE 19/382 tests/application/composition/test_fresh11_caller_edge_matrix_e2e.py__chunk_003 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.48s
+
+===== STAGE 20/382 tests/application/composition/test_fresh11_provider_wiring_offline.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.47s
+
+===== STAGE 21/382 tests/application/composition/test_fresh31_bridge_vssf_u19_cross_validation.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 4.02s
+
+===== STAGE 22/382 tests/application/composition/test_fresh62_no_lookahead_virtual_runtime_e2e.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 2.14s
+
+===== STAGE 23/382 tests/application/composition/test_fresh63_full_stream_virtual_market_replay.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 3.41s
+
+===== STAGE 24/382 tests/application/composition/test_freshness_impl_paths.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.43s
+
+===== STAGE 25/382 tests/application/composition/test_freshness_restart_recovery.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.19s
+
+===== STAGE 26/382 tests/application/composition/test_multi_leg_identity_asset_type_consistency.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.49s
+
+===== STAGE 27/382 tests/application/composition/test_pending_multi_leg_phase_separation.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.26s
+
+===== STAGE 28/382 tests/application/composition/test_q25_a1_3_strategy6_risk_gate.py__chunk_001 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 1.34s
+
+===== STAGE 29/382 tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 14.88s
+
+===== STAGE 30/382 tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 14.66s
+
+===== STAGE 31/382 tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py__chunk_003 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 27.92s
+
+===== STAGE 32/382 tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py__chunk_004 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 36.87s
+
+===== STAGE 33/382 tests/application/composition/test_q25_a8_r9_strategyhub_shared_runtime_e2e.py__chunk_005 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 14.64s
+
+===== STAGE 34/382 tests/application/composition/test_r4_positive_multileg_runtime_lifecycle.py__chunk_001 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 45.09s
+
+===== STAGE 35/382 tests/application/composition/test_r4_positive_runtime_order_lifecycle.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 5.30s
+
+===== STAGE 36/382 tests/application/composition/test_r4_strategy_decision_multileg_lifecycle.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 9.60s
+
+===== STAGE 37/382 tests/application/composition/test_s1_s9_freshness_admission_coverage.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.52s
+
+===== STAGE 38/382 tests/application/composition/test_s1_s9_freshness_admission_coverage.py__chunk_002 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.25s
+
+===== STAGE 39/382 tests/application/composition/test_s1_validation_only_runtime_input.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.43s
+
+===== STAGE 40/382 tests/application/composition/test_s2_s3_s5_callback_replay.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.40s
+
+===== STAGE 41/382 tests/application/composition/test_s4_u16_runtime_recovery_validation.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 2.22s
+
+===== STAGE 42/382 tests/application/composition/test_s6_callback_reservation_retry.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.72s
+
+===== STAGE 43/382 tests/application/composition/test_s7_position_group_terminal_close.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.76s
+
+===== STAGE 44/382 tests/application/composition/test_s7_sequential_pending_identity_reconciliation.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 3.03s
+
+===== STAGE 45/382 tests/application/composition/test_s8_current_natural_multicontract_partial_fill_runtime_e2e.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 3.81s
+
+===== STAGE 46/382 tests/application/composition/test_s8_current_natural_runtime_e2e.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 8.82s
+
+===== STAGE 47/382 tests/application/composition/test_s8_multi_partial_position_reconciliation.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 1.11s
+
+===== STAGE 48/382 tests/application/composition/test_s8_multi_partial_position_reconciliation.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.64s
+
+===== STAGE 49/382 tests/application/composition/test_s8_multi_partial_position_reconciliation.py__chunk_003 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.65s
+
+===== STAGE 50/382 tests/application/composition/test_s8_multi_partial_position_reconciliation.py__chunk_004 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.48s
+
+===== STAGE 51/382 tests/application/composition/test_s8_position_group_mark_to_market_refresh.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.49s
+
+===== STAGE 52/382 tests/application/composition/test_s8_s9_pending_reservation_release.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.68s
+
+===== STAGE 53/382 tests/application/composition/test_s9_entry_retry_lifecycle.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.67s
+
+===== STAGE 54/382 tests/application/composition/test_s9_entry_retry_lifecycle.py__chunk_002 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.42s
+
+===== STAGE 55/382 tests/application/composition/test_s9_fee_inclusive_natural_runtime_e2e.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 5.39s
+
+===== STAGE 56/382 tests/application/composition/test_s9_partial_reject_runtime_e2e.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 19.71s
+
+===== STAGE 57/382 tests/application/composition/test_s9_partial_reject_runtime_e2e.py__chunk_002 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 3.04s
+
+===== STAGE 58/382 tests/application/composition/test_strategy_spec_alignment_close_lots.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.42s
+
+===== STAGE 59/382 tests/application/composition/test_track2_execution_plan_adapter.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.21s
+
+===== STAGE 60/382 tests/application/composition/test_track2_group_pnl_mid_marks.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.68s
+
+===== STAGE 61/382 tests/application/composition/test_track2_group_pnl_mid_marks.py__chunk_002 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.41s
+
+===== STAGE 62/382 tests/application/composition/test_track2_monthly_option_contract_source.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.50s
+
+===== STAGE 63/382 tests/application/composition/test_track2_monthly_option_contract_source.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.63s
+
+===== STAGE 64/382 tests/application/composition/test_track2_monthly_option_contract_source.py__chunk_003 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.30s
+
+===== STAGE 65/382 tests/application/composition/test_track2_product_spec_runtime_identity.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.43s
+
+===== STAGE 66/382 tests/application/composition/test_track2_sequential_runtime_progression.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.68s
+
+===== STAGE 67/382 tests/application/composition/test_track2_sequential_runtime_progression.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.74s
+
+===== STAGE 68/382 tests/application/composition/test_track2_u16_runtime_coordinator.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 1.82s
+
+===== STAGE 69/382 tests/application/composition/test_track2_u16_runtime_coordinator.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.50s
+
+===== STAGE 70/382 tests/application/composition/test_track2_u16_runtime_coordinator.py__chunk_003 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.92s
+
+===== STAGE 71/382 tests/application/composition/test_track2_u19_ledger_snapshot_builder.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 18.65s
+
+===== STAGE 72/382 tests/application/composition/test_track2_u19_ledger_snapshot_builder.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 26.24s
+
+===== STAGE 73/382 tests/application/composition/test_track2_u19_ledger_snapshot_builder.py__chunk_003 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 13.61s
+
+===== STAGE 74/382 tests/application/composition/test_track4_attempt_id_upstream_lineage.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 1.86s
+
+===== STAGE 75/382 tests/application/composition/test_track4_mini_futures_runtime_identity.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 11.74s
+
+===== STAGE 76/382 tests/application/composition/test_track4_mini_futures_runtime_identity.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 11.20s
+
+===== STAGE 77/382 tests/application/composition/test_track4_mini_futures_runtime_identity.py__chunk_003 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 7.22s
+
+===== STAGE 78/382 tests/application/composition/test_track6_option_contract_source.py__chunk_001 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.43s
+
+===== STAGE 79/382 tests/application/composition/test_track6_per_leg_close_bridge.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.31s
+
+===== STAGE 80/382 tests/application/composition/test_track6_runtime_option_marks.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.42s
+
+===== STAGE 81/382 tests/application/composition/test_track6_validation_outbox_bridge.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 1.52s
+
+===== STAGE 82/382 tests/application/composition/test_track6_validation_outbox_bridge.py__chunk_002 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.72s
+
+===== STAGE 83/382 tests/application/composition/test_track6_virtual_bridge_cancel.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 7.80s
+
+===== STAGE 84/382 tests/application/composition/test_u19_aggregate_identity_digest.py__chunk_001 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 3.18s
+
+===== STAGE 85/382 tests/application/composition/test_u19_identity_persistence_boundary.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 1.84s
+
+===== STAGE 86/382 tests/application/composition/test_validation_only_accepted_runtime_raw_lineage_auditor.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.29s
+
+===== STAGE 87/382 tests/application/composition/test_validation_only_account_snapshot_assembler.py__chunk_001 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 1.50s
+
+===== STAGE 88/382 tests/application/composition/test_validation_only_account_snapshot_u19_reconciler.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 29.50s
+
+===== STAGE 89/382 tests/application/composition/test_validation_only_account_snapshot_u19_reconciler.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 41.13s
+
+===== STAGE 90/382 tests/application/composition/test_validation_only_account_snapshot_u19_reconciler.py__chunk_003 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 48.80s
+
+===== STAGE 91/382 tests/application/composition/test_validation_only_account_snapshot_u19_reconciler.py__chunk_004 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 54.69s
+
+===== STAGE 92/382 tests/application/composition/test_validation_only_account_snapshot_u19_reconciler.py__chunk_005 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 50.03s
+
+===== STAGE 93/382 tests/application/composition/test_validation_only_account_snapshot_u19_reconciler.py__chunk_006 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 51.25s
+
+===== STAGE 94/382 tests/application/composition/test_validation_only_account_snapshot_u19_reconciler.py__chunk_007 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 12.59s
+
+===== STAGE 95/382 tests/application/composition/test_validation_only_broker_evidence_packet.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.46s
+
+===== STAGE 96/382 tests/application/composition/test_validation_only_broker_evidence_packet_comparator.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.29s
+
+===== STAGE 97/382 tests/application/composition/test_validation_only_candidate_multileg_restart_integration.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 1.93s
+
+===== STAGE 98/382 tests/application/composition/test_validation_only_candidate_pnl_integration.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.28s
+
+===== STAGE 99/382 tests/application/composition/test_validation_only_candidate_runtime_scope.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.55s
+
+===== STAGE 100/382 tests/application/composition/test_validation_only_contract_inventory_crosswalk_auditor.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.47s
+
+===== STAGE 101/382 tests/application/composition/test_validation_only_contract_inventory_crosswalk_auditor.py__chunk_002 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.19s
+
+===== STAGE 102/382 tests/application/composition/test_validation_only_cross_source_alignment_auditor.py__chunk_001 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 0.43s
+
+===== STAGE 103/382 tests/application/composition/test_validation_only_evidence_timeline_auditor.py__chunk_001 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 0.43s
+
+===== STAGE 104/382 tests/application/composition/test_validation_only_freshness_producer.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 1.52s
+
+===== STAGE 105/382 tests/application/composition/test_validation_only_h0iocnt0_adapter_equivalence_auditor.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.26s
+
+===== STAGE 106/382 tests/application/composition/test_validation_only_h0iocnt0_record_identity_auditor.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.34s
+
+===== STAGE 107/382 tests/application/composition/test_validation_only_no_lookahead_anchor_reconciler.py__chunk_001 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.40s
+
+===== STAGE 108/382 tests/application/composition/test_validation_only_option_lineage_auditor.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.46s
+
+===== STAGE 109/382 tests/application/composition/test_validation_only_option_lineage_auditor.py__chunk_002 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.33s
+
+===== STAGE 110/382 tests/application/composition/test_validation_only_position_cost_basis_auditor.py__chunk_001 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 0.36s
+
+===== STAGE 111/382 tests/application/composition/test_validation_only_position_migration_auditor.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.29s
+
+===== STAGE 112/382 tests/application/composition/test_validation_only_rest_trade_cross_auditor.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.32s
+
+===== STAGE 113/382 tests/application/composition/test_validation_only_rest_ws_orderbook_alignment_auditor.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.26s
+
+===== STAGE 114/382 tests/application/composition/test_validation_only_rest_ws_orderbook_depth_auditor.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.33s
+
+===== STAGE 115/382 tests/application/composition/test_validation_only_runtime_auto_stop_switch.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 5.51s
+
+===== STAGE 116/382 tests/application/composition/test_validation_only_runtime_auto_stop_switch.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 4.47s
+
+===== STAGE 117/382 tests/application/composition/test_validation_only_runtime_auto_stop_switch.py__chunk_003 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 4.38s
+
+===== STAGE 118/382 tests/application/composition/test_validation_only_runtime_evidence_supervisor.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 1.90s
+
+===== STAGE 119/382 tests/application/composition/test_validation_only_runtime_invariant_checker.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.47s
+
+===== STAGE 120/382 tests/application/composition/test_validation_only_runtime_invariant_checker.py__chunk_002 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 0.37s
+
+===== STAGE 121/382 tests/application/composition/test_validation_only_runtime_ledger_comparator.py__chunk_001 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 0.46s
+
+===== STAGE 122/382 tests/application/composition/test_validation_only_runtime_provider_boundary.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.97s
+
+===== STAGE 123/382 tests/application/composition/test_validation_only_runtime_provider_boundary.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.95s
+
+===== STAGE 124/382 tests/application/composition/test_validation_only_runtime_provider_boundary.py__chunk_003 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.65s
+
+===== STAGE 125/382 tests/application/composition/test_validation_only_runtime_x2_virtual_admission.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 4.95s
+
+===== STAGE 126/382 tests/application/composition/test_validation_only_runtime_x2_virtual_admission.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 5.13s
+
+===== STAGE 127/382 tests/application/composition/test_validation_only_runtime_x2_virtual_admission.py__chunk_003 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 2.53s
+
+===== STAGE 128/382 tests/application/composition/test_validation_only_s2_identity_rehydration.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.86s
+
+===== STAGE 129/382 tests/application/composition/test_validation_only_s2_identity_rehydration.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.83s
+
+===== STAGE 130/382 tests/application/composition/test_validation_only_s2_identity_rehydration.py__chunk_003 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.54s
+
+===== STAGE 131/382 tests/application/composition/test_validation_only_s2_quote_only_replay.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.91s
+
+===== STAGE 132/382 tests/application/composition/test_validation_only_s2_quote_only_replay.py__chunk_002 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 1.37s
+
+===== STAGE 133/382 tests/application/composition/test_validation_only_s2_scenario_alternative_provider.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.71s
+
+===== STAGE 134/382 tests/application/composition/test_validation_only_s2_scenario_alternative_provider.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 1.12s
+
+===== STAGE 135/382 tests/application/composition/test_validation_only_s2_scenario_alternative_provider.py__chunk_003 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.24s
+
+===== STAGE 136/382 tests/application/composition/test_validation_only_s2_source_evidence_providers.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 2.09s
+
+===== STAGE 137/382 tests/application/composition/test_validation_only_s2_x2_latch_persistence.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 11.97s
+
+===== STAGE 138/382 tests/application/composition/test_validation_only_syn_evt_scenarios.py__chunk_001 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 1.31s
+
+===== STAGE 139/382 tests/application/composition/test_validation_only_three_source_orderbook_auditor.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.29s
+
+===== STAGE 140/382 tests/application/composition/test_validation_only_trade_orderbook_cross_auditor.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.26s
+
+===== STAGE 141/382 tests/application/composition/test_validation_only_vssf_runtime_evidence_adapter.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.50s
+
+===== STAGE 142/382 tests/application/composition/test_validation_only_vssf_runtime_evidence_adapter.py__chunk_002 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.28s
+
+===== STAGE 143/382 tests/application/run_hub/test_validation_only_s2_session_factory.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 1.23s
+
+===== STAGE 144/382 tests/application/run_hub/test_validation_only_s2_session_factory.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 2.48s
+
+===== STAGE 145/382 tests/application/run_hub/test_validation_only_s2_session_factory.py__chunk_003 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 3.21s
+
+===== STAGE 146/382 tests/application/test_a11_strategy_runtime_admission_lock.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 3.26s
+
+===== STAGE 147/382 tests/application/test_futures_identity_krx_runtime_guard.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.12s
+
+===== STAGE 148/382 tests/application/test_q25_s3_s4_mini_futures_validation_profile.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.36s
+
+===== STAGE 149/382 tests/application/test_q25_s3_s4_validation_only_profile.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.38s
+
+===== STAGE 150/382 tests/application/test_quote_only_strategy_evaluation.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.33s
+
+===== STAGE 151/382 tests/application/test_track2_option_iv_runtime_freshness.py__chunk_001 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 0.37s
+
+===== STAGE 152/382 tests/application/test_track2_option_iv_symbol_identity.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.21s
+
+===== STAGE 153/382 tests/application/test_track3_spread_leg_definition_block.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.38s
+
+===== STAGE 154/382 tests/application/test_track4_configured_hedge_cap.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.33s
+
+===== STAGE 155/382 tests/application/test_track4_greeks_identity_lineage.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.19s
+
+===== STAGE 156/382 tests/application/test_track4_greeks_realtime_source_runtime.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.37s
+
+===== STAGE 157/382 tests/application/test_track4_greeks_realtime_source_runtime.py__chunk_002 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.32s
+
+===== STAGE 158/382 tests/application/test_track4_standard_input_greeks_integration.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.37s
+
+===== STAGE 159/382 tests/application/test_track5_analytics_provider.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.38s
+
+===== STAGE 160/382 tests/application/test_track5_option_contract_source.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.40s
+
+===== STAGE 161/382 tests/application/test_track5_option_contract_source.py__chunk_002 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.21s
+
+===== STAGE 162/382 tests/application/test_track7_option_contract_source.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.13s
+
+===== STAGE 163/382 tests/application/test_track9_iv_unit_gate.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.17s
+
+===== STAGE 164/382 tests/application/test_track9_option_contract_source.py__chunk_001 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.35s
+
+===== STAGE 165/382 tests/application/test_track9_validation_only_contract_adapter.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.23s
+
+===== STAGE 166/382 tests/application/test_validation_registry_read_model.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.31s
+
+===== STAGE 167/382 tests/config/test_parameter_register_consistency.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 12.99s
+
+===== STAGE 168/382 tests/config/test_user_parameters.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 4.01s
+
+===== STAGE 169/382 tests/config/test_user_parameters.py__chunk_002 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 3.66s
+
+===== STAGE 170/382 tests/contracts/test_kis_option_product_spec.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.21s
+
+===== STAGE 171/382 tests/contracts/test_market_data_freshness_contract.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.28s
+
+===== STAGE 172/382 tests/contracts/test_market_data_freshness_contract.py__chunk_002 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.11s
+
+===== STAGE 173/382 tests/core/oms/test_fresh09_cancel_replace_reconcile_e2e.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.74s
+
+===== STAGE 174/382 tests/core/oms/test_fresh09_cold_start_recovery_offline.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.20s
+
+===== STAGE 175/382 tests/core/oms/test_freshness_impl_fill_cancel_race.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.17s
+
+===== STAGE 176/382 tests/core/oms/test_order_router_freshness_guard.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.41s
+
+===== STAGE 177/382 tests/core/test_a21_s6_parameter_sensitivity.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.36s
+
+===== STAGE 178/382 tests/core/test_a22_s2_parameter_sensitivity.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.24s
+
+===== STAGE 179/382 tests/core/test_a22_s3_parameter_sensitivity.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.27s
+
+===== STAGE 180/382 tests/core/test_a22_s5_parameter_sensitivity.py__chunk_001 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 0.46s
+
+===== STAGE 181/382 tests/core/test_a22_s7_parameter_sensitivity.py__chunk_001 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.61s
+
+===== STAGE 182/382 tests/core/test_a22_s8_parameter_sensitivity.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.47s
+
+===== STAGE 183/382 tests/core/test_q25_s07_track7_exit_policy.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.42s
+
+===== STAGE 184/382 tests/core/test_risk_engine_position_identity_isolation.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.72s
+
+===== STAGE 185/382 tests/core/test_standard_strategy_registry_selection.py__chunk_001 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 0.37s
+
+===== STAGE 186/382 tests/core/test_strategy_registry_required_source_diagnostics.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.37s
+
+===== STAGE 187/382 tests/core/test_track1_spec_alignment.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.38s
+
+===== STAGE 188/382 tests/core/test_track1_spec_alignment.py__chunk_002 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.20s
+
+===== STAGE 189/382 tests/core/test_track2_option_pnl_fail_closed.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.17s
+
+===== STAGE 190/382 tests/core/test_track2_spec_alignment.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.22s
+
+===== STAGE 191/382 tests/core/test_track2_synthetic_scenario_profile.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.24s
+
+===== STAGE 192/382 tests/core/test_track2_u16_repair_lifecycle.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.34s
+
+===== STAGE 193/382 tests/core/test_track2_u16_repair_lifecycle.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.34s
+
+===== STAGE 194/382 tests/core/test_track2_u16_repair_lifecycle.py__chunk_003 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.34s
+
+===== STAGE 195/382 tests/core/test_track2_u16_repair_lifecycle.py__chunk_004 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 0.26s
+
+===== STAGE 196/382 tests/core/test_track2_u18_exit_policy.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.33s
+
+===== STAGE 197/382 tests/core/test_track2_u18_exit_policy.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.33s
+
+===== STAGE 198/382 tests/core/test_track2_u19_recovery.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.36s
+
+===== STAGE 199/382 tests/core/test_track2_u19_recovery.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.36s
+
+===== STAGE 200/382 tests/core/test_track2_u19_recovery.py__chunk_003 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 3.71s
+
+===== STAGE 201/382 tests/core/test_track2_u19_recovery.py__chunk_004 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 1.37s
+
+===== STAGE 202/382 tests/core/test_track2_u19_recovery.py__chunk_005 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 4.63s
+
+===== STAGE 203/382 tests/core/test_track2_u21_quote_policy.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.35s
+
+===== STAGE 204/382 tests/core/test_track2_u21_quote_policy.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.35s
+
+===== STAGE 205/382 tests/core/test_track2_u21_quote_policy.py__chunk_003 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.35s
+
+===== STAGE 206/382 tests/core/test_track2_u21_quote_policy.py__chunk_004 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.35s
+
+===== STAGE 207/382 tests/core/test_track2_u21_quote_policy.py__chunk_005 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.16s
+
+===== STAGE 208/382 tests/core/test_track2_validation_only_controls.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.37s
+
+===== STAGE 209/382 tests/core/test_track2_validation_only_controls.py__chunk_002 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 0.34s
+
+===== STAGE 210/382 tests/core/test_track3_spec_alignment.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.22s
+
+===== STAGE 211/382 tests/core/test_track4_spec_alignment.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.22s
+
+===== STAGE 212/382 tests/core/test_track5_spec_alignment.py__chunk_001 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.34s
+
+===== STAGE 213/382 tests/core/test_track6_entry_cutoff_1100.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.18s
+
+===== STAGE 214/382 tests/core/test_track6_order_lifecycle.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.34s
+
+===== STAGE 215/382 tests/core/test_track6_order_lifecycle.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.35s
+
+===== STAGE 216/382 tests/core/test_track6_order_lifecycle.py__chunk_003 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.16s
+
+===== STAGE 217/382 tests/core/test_track6_per_leg_trailing.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.70s
+
+===== STAGE 218/382 tests/core/test_track6_per_leg_trailing.py__chunk_002 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.27s
+
+===== STAGE 219/382 tests/core/test_track6_spec_alignment.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.25s
+
+===== STAGE 220/382 tests/core/test_track7_aggregate_snapshot_contract.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.53s
+
+===== STAGE 221/382 tests/core/test_track7_aggregate_snapshot_contract.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.53s
+
+===== STAGE 222/382 tests/core/test_track7_aggregate_snapshot_contract.py__chunk_003 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.54s
+
+===== STAGE 223/382 tests/core/test_track7_aggregate_snapshot_contract.py__chunk_004 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.54s
+
+===== STAGE 224/382 tests/core/test_track7_aggregate_snapshot_contract.py__chunk_005 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 2.61s
+
+===== STAGE 225/382 tests/core/test_track7_callback_ack_failure.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.30s
+
+===== STAGE 226/382 tests/core/test_track7_entry_cutoff_1500.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.30s
+
+===== STAGE 227/382 tests/core/test_track7_restore_observation_precedence.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.44s
+
+===== STAGE 228/382 tests/core/test_track7_sequential_entry_lifecycle.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.42s
+
+===== STAGE 229/382 tests/core/test_track7_spec_alignment.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.42s
+
+===== STAGE 230/382 tests/core/test_track8_runtime_retry_policy.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.53s
+
+===== STAGE 231/382 tests/core/test_track8_sequential_entry_lifecycle.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.35s
+
+===== STAGE 232/382 tests/core/test_track8_spec_alignment.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.52s
+
+===== STAGE 233/382 tests/core/test_track8_spec_alignment.py__chunk_002 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.20s
+
+===== STAGE 234/382 tests/core/test_track9_independent_policy.py__chunk_001 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 0.31s
+
+===== STAGE 235/382 tests/core/test_track9_independent_strategy_recovery.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.40s
+
+===== STAGE 236/382 tests/core/test_track9_independent_strategy_recovery.py__chunk_002 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.30s
+
+===== STAGE 237/382 tests/core/test_track9_s1_put_insurance_gate.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.18s
+
+===== STAGE 238/382 tests/core/test_track9_s1_put_insurance_policy.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.35s
+
+===== STAGE 239/382 tests/core/test_track9_s1_put_insurance_policy.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.35s
+
+===== STAGE 240/382 tests/core/test_track9_s1_put_insurance_policy.py__chunk_003 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.30s
+
+===== STAGE 241/382 tests/environments/high_speed/test_a10_s6_s9_dynamic_risk_scenario_validation.py__chunk_001 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.27s
+
+===== STAGE 242/382 tests/environments/high_speed/test_a10_s6_s9_strategy_risk_market_regime_stress_20261204.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.30s
+
+===== STAGE 243/382 tests/environments/high_speed/test_a10_s6_s9_strategy_risk_profile_calibration.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.24s
+
+===== STAGE 244/382 tests/environments/high_speed/test_a11_a2_1_multiplier_reconciliation.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.15s
+
+===== STAGE 245/382 tests/environments/high_speed/test_s6_exit_slippage_stress_validation.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.31s
+
+===== STAGE 246/382 tests/environments/high_speed/test_s6_margin_stress_validation.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.32s
+
+===== STAGE 247/382 tests/environments/high_speed/test_s6_margin_stress_validation.py__chunk_002 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.14s
+
+===== STAGE 248/382 tests/environments/high_speed/test_s6_slippage_stress_validation.py__chunk_001 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 0.25s
+
+===== STAGE 249/382 tests/environments/high_speed/test_s6_tax_boundary_validation_20261202.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.31s
+
+===== STAGE 250/382 tests/environments/high_speed/test_s6_tax_boundary_validation_20261202.py__chunk_002 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.20s
+
+===== STAGE 251/382 tests/environments/high_speed/test_s7_fee_aware_risk_reserve.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.13s
+
+===== STAGE 252/382 tests/environments/high_speed/test_s7_validation_only_runtime_adapter.py__chunk_001 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.81s
+
+===== STAGE 253/382 tests/environments/high_speed/test_synthetic_runtime_sources_identity_quotes.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.21s
+
+===== STAGE 254/382 tests/environments/high_speed/test_track6_restart_budget_reconciliation.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.28s
+
+===== STAGE 255/382 tests/environments/high_speed/test_track6_validation_outbox_store.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 1.00s
+
+===== STAGE 256/382 tests/environments/high_speed/test_track6_validation_state_store.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.86s
+
+===== STAGE 257/382 tests/environments/high_speed/test_track6_validation_state_store.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 2.59s
+
+===== STAGE 258/382 tests/environments/high_speed/test_track6_validation_state_store.py__chunk_003 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.47s
+
+===== STAGE 259/382 tests/environments/high_speed/test_validation_only_dynamic_risk_engine.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.33s
+
+===== STAGE 260/382 tests/environments/high_speed/test_validation_only_dynamic_risk_engine.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.33s
+
+===== STAGE 261/382 tests/environments/high_speed/test_validation_only_dynamic_risk_engine.py__chunk_003 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.61s
+
+===== STAGE 262/382 tests/environments/high_speed/test_validation_only_dynamic_risk_engine.py__chunk_004 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 2.90s
+
+===== STAGE 263/382 tests/environments/high_speed/test_validation_only_dynamic_risk_engine.py__chunk_005 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 1.12s
+
+===== STAGE 264/382 tests/environments/high_speed/test_validation_only_option_fee_model.py__chunk_001 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.26s
+
+===== STAGE 265/382 tests/environments/high_speed/test_validation_only_option_risk_budget.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.18s
+
+===== STAGE 266/382 tests/environments/high_speed/test_validation_only_s5_seed_ingestion.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.24s
+
+===== STAGE 267/382 tests/environments/high_speed/test_validation_only_s8_runtime_adapter.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.41s
+
+===== STAGE 268/382 tests/environments/high_speed/test_validation_only_s8_runtime_adapter.py__chunk_002 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.18s
+
+===== STAGE 269/382 tests/environments/high_speed/test_validation_only_track2_runtime_adapter.py__chunk_001 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 0.41s
+
+===== STAGE 270/382 tests/environments/high_speed/test_validation_only_track6_execution.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.96s
+
+===== STAGE 271/382 tests/environments/high_speed/test_validation_only_track6_execution.py__chunk_002 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 0.61s
+
+===== STAGE 272/382 tests/environments/high_speed/test_validation_only_track6_freshness.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.18s
+
+===== STAGE 273/382 tests/environments/high_speed/test_validation_only_track6_gates.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.56s
+
+===== STAGE 274/382 tests/environments/high_speed/test_validation_only_track6_gates.py__chunk_002 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 0.42s
+
+===== STAGE 275/382 tests/environments/high_speed/test_validation_only_trading_calendar.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.49s
+
+===== STAGE 276/382 tests/environments/high_speed/test_validation_only_trading_calendar.py__chunk_002 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.42s
+
+===== STAGE 277/382 tests/environments/live/test_kis_execution_recovery_service.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 8.45s
+
+===== STAGE 278/382 tests/environments/live/test_kis_execution_recovery_service.py__chunk_002 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.21s
+
+===== STAGE 279/382 tests/environments/live/test_kis_futures_execution_consumer.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.21s
+
+===== STAGE 280/382 tests/environments/live/test_kis_futures_execution_recovery_transport.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.18s
+
+===== STAGE 281/382 tests/environments/live/test_kis_live_broker.py__chunk_001 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.44s
+
+===== STAGE 282/382 tests/environments/live/test_sqlite_settlement_store.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 14.05s
+
+===== STAGE 283/382 tests/environments/live/test_sqlite_settlement_store.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 15.41s
+
+===== STAGE 284/382 tests/environments/live/test_sqlite_settlement_store.py__chunk_003 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 15.63s
+
+===== STAGE 285/382 tests/environments/live/test_sqlite_settlement_store.py__chunk_004 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 12.17s
+
+===== STAGE 286/382 tests/environments/virtual/execution/test_vssf_command_context_identity_types.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.20s
+
+===== STAGE 287/382 tests/environments/virtual/test_s8_retry_timeout_reconciliation.py__chunk_001 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.33s
+
+===== STAGE 288/382 tests/environments/virtual/test_s9_synthetic_contract_multiplier_pnl.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.16s
+
+===== STAGE 289/382 tests/environments/virtual/test_simulator_runtime_cash_basket_quote_identity.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.26s
+
+===== STAGE 290/382 tests/environments/virtual/test_simulator_runtime_option_quote_identity.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.21s
+
+===== STAGE 291/382 tests/environments/virtual/test_validation_only_option_expiry_settlement.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.39s
+
+===== STAGE 292/382 tests/environments/virtual/test_validation_only_virtual_order_lifecycle.py__chunk_001 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.30s
+
+===== STAGE 293/382 tests/environments/virtual/test_virtual_position_lot_store_candidate_scope.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.13s
+
+===== STAGE 294/382 tests/environments/virtual/test_vssf_execution_adapter_group_leg_metadata.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.20s
+
+===== STAGE 295/382 tests/infrastructure/kis/test_batch4_collector_safety.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.28s
+
+===== STAGE 296/382 tests/infrastructure/kis/test_fresh14_real_manifest_raw_evidence.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.22s
+
+===== STAGE 297/382 tests/infrastructure/kis/test_kis_websocket_canonical_pipeline.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.45s
+
+===== STAGE 298/382 tests/infrastructure/kis/test_kis_websocket_canonical_pipeline.py__chunk_002 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.32s
+
+===== STAGE 299/382 tests/infrastructure/kis/test_krx_kis_option_identity_resolver.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.16s
+
+===== STAGE 300/382 tests/infrastructure/kis/test_market_data_source_capability_evidence.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.12s
+
+===== STAGE 301/382 tests/infrastructure/kis/test_realtime_raw_store_integrity.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.37s
+
+===== STAGE 302/382 tests/infrastructure/kis/test_realtime_raw_store_integrity.py__chunk_002 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.35s
+
+===== STAGE 303/382 tests/infrastructure/kis/test_rest_market_observation_timestamp_provenance.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.33s
+
+===== STAGE 304/382 tests/infrastructure/kis/test_rest_market_observation_timestamp_provenance.py__chunk_002 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.17s
+
+===== STAGE 305/382 tests/infrastructure/kis/test_track3_runtime_input_source.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.21s
+
+===== STAGE 306/382 tests/infrastructure/test_track2_market_metrics_source.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.12s
+
+===== STAGE 307/382 tests/infrastructure/test_track2_option_iv_source.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.18s
+
+===== STAGE 308/382 tests/interfaces/control_tower/test_user_parameters_ui.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 7.57s
+
+===== STAGE 309/382 tests/interfaces/control_tower/test_validation_evidence_ui_contract.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.18s
+
+===== STAGE 310/382 tests/scripts/test_a23_disk_preflight.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.13s
+
+===== STAGE 311/382 tests/scripts/test_a23_staged_pytest_partitioning.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.17s
+
+===== STAGE 312/382 tests/scripts/test_q25_strategy7_8_synthetic_assets.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.14s
+
+===== STAGE 313/382 tests/scripts/test_replay_execution_observer.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.21s
+
+===== STAGE 314/382 tests/scripts/test_replay_trace_contract.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.22s
+
+===== STAGE 315/382 tests/scripts/test_synthetic_3m_p5.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.21s
+
+===== STAGE 316/382 tests/scripts/test_synthetic_replay_adapter.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.41s
+
+===== STAGE 317/382 tests/scripts/test_synthetic_replay_adapter.py__chunk_002 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.18s
+
+===== STAGE 318/382 tests/scripts/test_virtual_runtime_replay_clock_contract.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.15s
+
+===== STAGE 319/382 tests/scripts/test_virtual_runtime_replay_determinism.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 5.51s
+
+===== STAGE 320/382 tests/scripts/test_virtual_runtime_replay_quote_isolation.py__chunk_001 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.74s
+
+===== STAGE 321/382 tests/support/test_data_registry.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.28s
+
+===== STAGE 322/382 tests/unit/analytics/test_option_iv_source_native_unit.py__chunk_001 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 0.25s
+
+===== STAGE 323/382 tests/validation_only/test_a14_preserved_orderbook_pair_diagnostic.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.17s
+
+===== STAGE 324/382 tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.19s
+
+===== STAGE 325/382 tests/validation_only/test_a14_s1_s9_sequential_synthetic_portfolio.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.21s
+
+===== STAGE 326/382 tests/validation_only/test_a14_s3_synthetic_pnl_cost_sensitivity.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.56s
+
+===== STAGE 327/382 tests/validation_only/test_a14_s4_greeks_hedge_pnl_sensitivity.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.21s
+
+===== STAGE 328/382 tests/validation_only/test_a14_s4_s5_quant_policy_baseline.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.24s
+
+===== STAGE 329/382 tests/validation_only/test_a14_s5_d2_d8_assumed_boundaries.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.26s
+
+===== STAGE 330/382 tests/validation_only/test_a19_synthetic_broker_matrix.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.29s
+
+===== STAGE 331/382 tests/validation_only/test_a19_synthetic_broker_matrix.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.29s
+
+===== STAGE 332/382 tests/validation_only/test_a19_synthetic_broker_matrix.py__chunk_003 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.17s
+
+===== STAGE 333/382 tests/validation_only/test_a23_stage10_s4_shared_runtime.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 0.31s
+
+===== STAGE 334/382 tests/validation_only/test_s3_synthetic_basis_spread_model.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.29s
+
+===== STAGE 335/382 tests/validation_only/test_s3_synthetic_basis_spread_model.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.29s
+
+===== STAGE 336/382 tests/validation_only/test_s3_synthetic_basis_spread_model.py__chunk_003 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.30s
+
+===== STAGE 337/382 tests/validation_only/test_s3_synthetic_basis_spread_model.py__chunk_004 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.11s
+
+===== STAGE 338/382 tests/validation_only/test_s4_durable_checkpoint_contract.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 7.37s
+
+===== STAGE 339/382 tests/validation_only/test_s4_durable_checkpoint_contract.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 7.88s
+
+===== STAGE 340/382 tests/validation_only/test_s4_durable_checkpoint_contract.py__chunk_003 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 8.52s
+
+===== STAGE 341/382 tests/validation_only/test_s4_gamma_theta_decomposition.py__chunk_001 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.27s
+
+===== STAGE 342/382 tests/validation_only/test_s4_group_account_position_risk_projection.py__chunk_001 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 0.28s
+
+===== STAGE 343/382 tests/validation_only/test_s4_hedge_target_vs_actual_fill.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 2.04s
+
+===== STAGE 344/382 tests/validation_only/test_s4_hedge_target_vs_actual_fill.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.54s
+
+===== STAGE 345/382 tests/validation_only/test_s4_hedge_target_vs_actual_fill.py__chunk_003 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.64s
+
+===== STAGE 346/382 tests/validation_only/test_s4_hedge_target_vs_actual_fill.py__chunk_004 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.41s
+
+===== STAGE 347/382 tests/validation_only/test_s4_option_futures_pnl_attribution.py__chunk_001 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 0.40s
+
+===== STAGE 348/382 tests/validation_only/test_s4_pending_close_quantity_and_flat_confirmation.py__chunk_001 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 0.44s
+
+===== STAGE 349/382 tests/validation_only/test_s4_preclose_account_reconciliation.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.21s
+
+===== STAGE 350/382 tests/validation_only/test_s4_runtime_group_account_risk_reconciliation.py__chunk_001 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 0.31s
+
+===== STAGE 351/382 tests/validation_only/test_s4_runtime_snapshot_restore.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 1.68s
+
+===== STAGE 352/382 tests/validation_only/test_s4_runtime_snapshot_restore.py__chunk_002 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 5.34s
+
+===== STAGE 353/382 tests/validation_only/test_s6_annual_tax_ledger_validation.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.30s
+
+===== STAGE 354/382 tests/validation_only/test_s6_annual_tax_ledger_validation.py__chunk_002 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.26s
+
+===== STAGE 355/382 tests/validation_only/test_s9_validation_durable_state_store.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 7.45s
+
+===== STAGE 356/382 tests/validation_only/test_s9_validation_durable_state_store.py__chunk_002 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 0.60s
+
+===== STAGE 357/382 tests/verification/test_a23_s9_daily_open_close_lineage.py__chunk_001 exit=0 timeout=False =====
+........                                                                 [100%]
+8 passed in 0.26s
+
+===== STAGE 358/382 tests/verification/test_a23_stage3_iv_om03_synthetic.py__chunk_001 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 0.43s
+
+===== STAGE 359/382 tests/verification/test_a23_stage4_broker_execution_synthetic.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.33s
+
+===== STAGE 360/382 tests/verification/test_a23_stage4_broker_execution_synthetic.py__chunk_002 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.33s
+
+===== STAGE 361/382 tests/verification/test_a23_stage4_broker_execution_synthetic.py__chunk_003 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.32s
+
+===== STAGE 362/382 tests/verification/test_a23_stage4_broker_execution_synthetic.py__chunk_004 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 0.54s
+
+===== STAGE 363/382 tests/verification/test_a23_stage5_synthetic_scope.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.26s
+
+===== STAGE 364/382 tests/verification/test_a23_stage8_temporal_market_data.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.54s
+
+===== STAGE 365/382 tests/verification/test_a23_stage8_temporal_market_data.py__chunk_002 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.42s
+
+===== STAGE 366/382 tests/verification/test_a23_stage8_temporal_runtime_delivery.py__chunk_001 exit=0 timeout=False =====
+.......                                                                  [100%]
+7 passed in 6.66s
+
+===== STAGE 367/382 tests/verification/test_a23_stage9_s3_s5_policy_approved_runtime.py__chunk_001 exit=0 timeout=False =====
+.........                                                                [100%]
+9 passed in 0.49s
+
+===== STAGE 368/382 tests/verification/test_a23_synthetic_data_generator.py__chunk_001 exit=0 timeout=False =====
+..........                                                               [100%]
+10 passed in 0.32s
+
+===== STAGE 369/382 tests/verification/test_a23_synthetic_data_generator.py__chunk_002 exit=0 timeout=False =====
+........s.                                                               [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\verification\test_a23_synthetic_data_generator.py:158: directory symlinks are unavailable in this environment
+9 passed, 1 skipped in 0.32s
+
+===== STAGE 370/382 tests/verification/test_q25_a5_s15b_observed_s1_call_alignment.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.26s
+
+===== STAGE 371/382 tests/verification/test_q25_a5_s15b_option_orderbook_supplement.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.25s
+
+===== STAGE 372/382 tests/verification/test_q25_a5_s15b_option_quote_supplement.py__chunk_001 exit=0 timeout=False =====
+.....                                                                    [100%]
+5 passed in 0.29s
+
+===== STAGE 373/382 tests/verification/test_q25_a5_s15b_option_runtime_e2e.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 1.65s
+
+===== STAGE 374/382 tests/verification/test_q25_a8_r2_s1_base_strangle_e2e.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 1.71s
+
+===== STAGE 375/382 tests/verification/test_q25_a8_r9_s2_u18_stop_close_runtime_e2e.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 2.61s
+
+===== STAGE 376/382 tests/verification/test_q25_a8_r9_s2_u18_trailing_runtime_e2e.py__chunk_001 exit=0 timeout=False =====
+.                                                                        [100%]
+1 passed in 2.66s
+
+===== STAGE 377/382 tests/verification/test_q25_a8_r9_s2_u19_runtime_restart_e2e.py__chunk_001 exit=0 timeout=False =====
+..                                                                       [100%]
+2 passed in 5.74s
+
+===== STAGE 378/382 tests/verification/test_run_track2_market_calibrated_runtime_replay.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.67s
+
+===== STAGE 379/382 tests/verification/test_track2_market_calibrated_quote_scenario.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.20s
+
+===== STAGE 380/382 tests/verification/test_track2_quote_profile_binding.py__chunk_001 exit=0 timeout=False =====
+...                                                                      [100%]
+3 passed in 0.22s
+
+===== STAGE 381/382 tests/verification/test_track2_synthetic_quote_scenario.py__chunk_001 exit=0 timeout=False =====
+....                                                                     [100%]
+4 passed in 0.23s
+
+===== STAGE 382/382 tests/verification/test_validation_only_s15b_option_adapter.py__chunk_001 exit=0 timeout=False =====
+......                                                                   [100%]
+6 passed in 0.27s

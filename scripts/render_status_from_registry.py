@@ -50,6 +50,7 @@ def render(r,head):
     skip_link='../'+skip_path if skip_path else 'NOT_PROVIDED'
     natural=facts.get('single_runtime_natural_signal',{})
     stage9=facts.get('a23_stage9_natural_signal',{})
+    stage10=facts.get('a23_stage10_s4_shared_runtime_hedge',{})
     return f'''# Project200 Current Status
 
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
@@ -82,6 +83,7 @@ def render(r,head):
 - Pytest stages: {pytest.get('stage_count','NOT_PROVIDED')} serial file-level stages; timeout {pytest.get('stage_timeout_seconds','NOT_PROVIDED')}s/stage; timed out {pytest.get('stage_timeouts','NOT_PROVIDED')}.\n- Fixtures: {pytest.get('fixture_copied','NOT_PROVIDED')}/{pytest.get('fixture_expected','NOT_PROVIDED')} copied; absent={len(pytest.get('fixture_absent',[]))}; SHA mismatch={len(pytest.get('fixture_sha_mismatch',[]))}
 - Skip audit: [{pytest.get('skip_audit_report','NOT_PROVIDED')}]({skip_link})
 - A23 Stage 9 natural Runtime: {stage9.get('verdict','NOT_PROVIDED')}; strategy coverage {stage9.get('strategy_natural_runtime_coverage','NOT_PROVIDED')}; shared Runtime {stage9.get('shared_runtime_strategy_coverage','NOT_PROVIDED')}; S3/S5 added; report [{stage9.get('report_path','NOT_PROVIDED')}]({ '../'+stage9.get('report_path','NOT_PROVIDED')}).
+- A23 Stage 10 S4 shared Runtime hedge flow: {stage10.get('verdict','NOT_PROVIDED')}; natural MINI-futures hedge entry/close; co-selected {', '.join(stage10.get('co_selected_with', [])) or 'NONE'}; full option lifecycle {stage10.get('full_s4_lifecycle','NOT_PROVIDED')}; report [{stage10.get('report_path','NOT_PROVIDED')}]({ '../'+stage10.get('report_path','NOT_PROVIDED')}).
 - Shared natural-signal runtime: {natural.get('verdict','NOT_PROVIDED')} ({natural.get('completed_shared_strategies','NOT_PROVIDED')}/{natural.get('target_shared_strategies','NOT_PROVIDED')}); market-day soak={natural.get('market_day_soak','NOT_PROVIDED')}
 - U7 analysis: [report](../{natural.get('report_path','NOT_PROVIDED')})
         "- A23 B81 parameter disposition: [report](../{facts.get('a23_b81',{}).get('report_path','NOT_PROVIDED')})",
@@ -125,8 +127,9 @@ def main():
         f"- FILE_ONLY 195 new user facts required: {triage.get('requires_new_user_input_count','NOT_PROVIDED')} ({', '.join(triage.get('requires_new_user_input',[]))}).",
         f"- Decision cards: {u5.get('unique_decision_cards','NOT_PROVIDED')} unique; {u5.get('applied_decisions',0)} applied; {u5.get('pending_decisions','NOT_PROVIDED')} pending; {u5.get('blocked_decisions',0)} blocked; {u5.get('unresolved_mismatches','NOT_PROVIDED')} unresolved mismatches.",
         f"- Stage 5: {gates.get('stage5',{}).get('status','NOT_PROVIDED')} / Stage 7: {gates.get('stage7',{}).get('status','NOT_PROVIDED')} / independent review: {gates.get('independent_review',{}).get('status','NOT_PROVIDED')}.",
-        f"- Tested code base HEAD: {pytest.get('head', r.get('generated_head','NOT_PROVIDED'))}; committed overlay HEAD: {pytest.get('committed_overlay_head','NOT_COMMITTED')}; full regression evidence is recorded in the A23 Stage 9 report.",
+        f"- Tested code base HEAD: {pytest.get('head', r.get('generated_head','NOT_PROVIDED'))}; committed overlay HEAD: {pytest.get('committed_overlay_head','NOT_COMMITTED')}; full regression evidence is recorded in the latest A23 Stage 10 report.",
         f"- A23 Stage 9 natural Runtime: {facts.get('a23_stage9_natural_signal',{}).get('verdict','NOT_PROVIDED')}; strategy coverage {facts.get('a23_stage9_natural_signal',{}).get('strategy_natural_runtime_coverage','NOT_PROVIDED')}; full pytest {pytest.get('summary','NOT_PROVIDED')}; report {facts.get('a23_stage9_natural_signal',{}).get('report_path','NOT_PROVIDED')}.",
+        f"- A23 Stage 10 S4 shared Runtime hedge flow: {facts.get('a23_stage10_s4_shared_runtime_hedge',{}).get('verdict','NOT_PROVIDED')}; natural MINI-futures hedge entry/close; co-selected {', '.join(facts.get('a23_stage10_s4_shared_runtime_hedge',{}).get('co_selected_with', [])) or 'NONE'}; full S4 option lifecycle {facts.get('a23_stage10_s4_shared_runtime_hedge',{}).get('full_s4_lifecycle','NOT_PROVIDED')}; report {facts.get('a23_stage10_s4_shared_runtime_hedge',{}).get('report_path','NOT_PROVIDED')}.",
     ])
     for name in ['README.md','AGENTS.md']: update_summary(ROOT/name,summary)
     print(f'GENERATED={OUTPUT.relative_to(ROOT)}'); print(f'HEAD={head} REGISTRY_HEAD={r.get("generated_head")} RELATION={relation}')

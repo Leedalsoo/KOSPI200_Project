@@ -1,5 +1,21 @@
 > 이 문서는 이력 문서이며 현행 기준이 아니다. 현행 상태는 [CURRENT_STATUS_20261207.md](CURRENT_STATUS_20261207.md)를 참조한다.
 
+# A23 STAGE 10 — S4 SHARED RUNTIME HEDGE FLOW (2026-12-23)
+
+- User instruction supersedes the A14 S4 isolated-only boundary for **synthetic shared-Runtime hedge-flow validation only**. Approval: `config/validation_only/A23_STAGE10_S4_SHARED_RUNTIME_APPROVAL_20261223.json`.
+- Verified natural flow: S4 co-selected with `TRACK1_TAIL_DEFENSE` in the same Standard Runtime; synthetic owned-option precondition → natural delta hedge signal → MINI-futures SELL 1 fill → delta returns inside deadband → MINI-futures BUY 1 close fill → futures hedge flat; no pending hedge orders.
+- The validation-only factory enables S4 only when the Stage 10 approval file and synthetic runtime sources are present. Default/Production Runtime, REAL_VTS, Live and real broker submission remain disabled.
+- `ValidationOnlyS4RuntimePositionSource` projects exact run-scoped synthetic option lots, filled MINI-futures lots and outstanding pending hedge quantities. Multi-option aggregate Greeks are unsupported and fail closed. S4 input uses underlying-price history and exact instrument-matched Greeks.
+- S4 is no longer isolated-only for the **MINI-futures hedge subflow**. It is not a full strategy-lifecycle pass: option basecamp remains NON_EXECUTION, option entry is not implemented, and terminal option exit is not approved. The test seeds a pre-existing synthetic option lot and removes it outside the strategy after verifying the futures hedge close.
+- Prior decision boundaries preserved: No.1784 keeps basecamp as NON_EXECUTION and forbids inventing option legs; No.1824 leaves fill-event ownership/partial-fill/ACK-replay contracts open (Stage 10 verifies full fills only); No.1855 keeps S4 plan attempt_id unset. No A14 production/Live approval is inferred.
+- Focused S4/Stage 8 regression: 223 passed across four batches; post-run S4 + approval + parameter-register verification: 13 passed; `compileall` PASS.
+- D-drive clean-checkout full pytest: **2,370 passed / 0 failed / 0 errors / 1 skipped / 2,371 total**; 382 serial stages, max 10 node IDs/stage, 180s timeout, 0 timeouts; fixtures 103/103 copied, absent 0, SHA mismatch 0. The only skip is the Windows directory-symlink limitation at `tests/verification/test_a23_synthetic_data_generator.py:158`.
+- Compact evidence: `reports/evidence/A23/stage10_20261223/full_regression_verified_20261223/`; result SHA-256 `02fd2ca41cc19c8cbcdc251b0e5c29e07552b1d4aa796a0ff19085f179f0846b`; aggregate JUnit SHA-256 `932531581d13687898ca9aaf42e8ec2e01d5f541f49b2cc18f880e76ec922d26`.
+- Report: `reports/validation/A23_STAGE10_S4_SHARED_RUNTIME_HEDGE_REPORT_20261223.md`; SHA-256 `9e95fd6b84c8bb23e76b26d4e16f1d41ad6dfd385c555dc089459fe7287d10aa`.
+- Safety remains `SYNTHETIC / NOT_READY_FOR_LIVE`; no KIS/KRX API, credentials, `.env`, real account, REAL_VTS, Live, external broker orders, scheduler or new collection. Account capital/loss values remain null/fail-closed.
+
+---
+
 # A14 CURRENT GOVERNING STATUS ? 2026-12-07
 
 - Authority: latest user decisions No.2015/2016. S4 is enabled only in `ISOLATED_SYNTHETIC_VALIDATION`; shared/default/Production Runtime, REAL_VTS, Live and order submission remain disabled. Account/capital gates remain null/closed.
