@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
   "generated_at_utc": "2026-12-22T22:32:19.543987+00:00",
-  "generated_head": "39ae05191a942ab3327ee626b608f86762046c66",
-  "current_head": "39ae05191a942ab3327ee626b608f86762046c66",
+  "generated_head": "e14ced8530cd3b7f445a2630a16825017aa34941",
+  "current_head": "e14ced8530cd3b7f445a2630a16825017aa34941",
   "authority": "origin/Project200",
   "parameter_file_sha256": "981d7518da2a58b23110a7d734f87534bb1a68a93fad2582a4a880a771ddb756",
   "parameter_schema_sha256": "799fe07b12c46ac57e6331a9ffa25b0a6e295517cf97cd935fda1463be94b00b",
@@ -5114,7 +5114,7 @@
       "nodeids_collected": 2388,
       "nodeids_partitioned": 2388,
       "pytest_exit_code": 0,
-      "committed_overlay_head": "39ae05191a942ab3327ee626b608f86762046c66",
+      "committed_overlay_head": "e14ced8530cd3b7f445a2630a16825017aa34941",
       "stage_results_path": "reports/evidence/A23/stage11_20261223/full_regression_verified_final_20261223/stage_results.json",
       "stage_results_sha256": "e491e3f89ebfbc2e4b4401d0048c06f52a0dc3fa917fc02fcaf07c3c206f1d3c",
       "count_mismatch": false
@@ -5232,7 +5232,7 @@
       "focused_tests": "26 passed (parameter register + Stage 8 S4 natural Runtime + Stage 11 lifecycle/shared Runtime); Ruff F401/F821/F841 PASS; compileall PASS; git diff --check PASS",
       "full_regression": "2387 passed / 0 failed-or-error / 1 skipped / 2388 total",
       "report_path": "reports/validation/A23_STAGE11_S4_OPTION_LIFECYCLE_REPORT_20261223.md",
-      "report_sha256": "ad7779514f51da12c3b6d3fbf9ca0467a771cbe12b0ee83c8e6423eb9087b45b",
+      "report_sha256": "780d282ae09199516540762b95ef00bcf0357f4a54787cf5a6c732bfce739264",
       "full_regression_result_path": "reports/evidence/A23/stage11_20261223/full_regression_verified_final_20261223/result.json",
       "full_regression_result_sha256": "27652faf10c3a6ff5f294f095f459e2b6488c4a51665235a15f5d22d0e107be4",
       "full_regression_junit_sha256": "1ace943c8605b0877727a7c510475cfbdc5749bc4cf9904c2bd415251e3e398f",
@@ -5241,7 +5241,9 @@
       "full_regression_stages": 385,
       "full_regression_timeouts": 0,
       "full_regression_exit_code": 0,
-      "full_regression_fixture_integrity": "103/103 copied; absent 0; SHA mismatch 0"
+      "full_regression_fixture_integrity": "103/103 copied; absent 0; SHA mismatch 0",
+      "git_commit": "e14ced8530cd3b7f445a2630a16825017aa34941",
+      "git_branch": "Project200"
     }
   },
   "parameter_connectivity": {

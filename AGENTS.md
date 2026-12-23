@@ -11,7 +11,7 @@
 - FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
 - Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Tested code base HEAD: 39ae05191a942ab3327ee626b608f86762046c66; committed overlay HEAD: 39ae05191a942ab3327ee626b608f86762046c66; full regression evidence is recorded in the latest A23 Stage 11 report.
+- Tested code base HEAD: 39ae05191a942ab3327ee626b608f86762046c66; committed overlay HEAD: e14ced8530cd3b7f445a2630a16825017aa34941; full regression evidence is recorded in the latest A23 Stage 11 report.
 - A23 Stage 9 natural Runtime: SYNTHETIC_VALIDATION_ONLY_PASS; strategy coverage 9/9; full pytest 2370 passed / 0 failed-or-error / 1 skipped / 2371 total; report reports/validation/A23_STAGE9_S3_S5_RUNTIME_NATURAL_SIGNAL_REPORT_20261223.md.
 - A23 Stage 10 historical S4 hedge snapshot: SYNTHETIC_SHARED_RUNTIME_HEDGE_FLOW_PASS_PARTIAL; natural MINI-futures hedge entry/close; co-selected TRACK1_TAIL_DEFENSE; option lifecycle was INCOMPLETE at Stage 10 and is superseded by Stage 11; report reports/validation/A23_STAGE10_S4_SHARED_RUNTIME_HEDGE_REPORT_20261223.md.
 - A23 Stage 11 S4 option lifecycle: SYNTHETIC_SHARED_RUNTIME_S4_OPTION_LIFECYCLE_PASS; synthetic-only long ATM straddle, aggregate Greeks, MINI hedge, and 15:10 terminal close; production eligible=False; report reports/validation/A23_STAGE11_S4_OPTION_LIFECYCLE_REPORT_20261223.md.
