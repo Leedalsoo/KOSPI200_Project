@@ -40,9 +40,7 @@ def render(r,head):
         rows.append(f'| {sid} | {s2} | {s3} | {s4} | {real} | {rt if rt is not None else "NOT_PROVIDED"}/30 |')
     facts=r.get('global_facts',{}); pytest=facts.get('last_full_pytest',{})
     conn=r.get('parameter_connectivity',{}); audit=r.get('parameter_injection_audit',{}).get('a21_followup',{})
-    u5=facts.get('a21_u5',{}); p2=facts.get('a22_p2',{}); gates=r.get('gates',{})
-    files=pytest.get('code_overlay_files',[]); verified=overlay_verified(files)
-    same=head==r.get('generated_head'); relation='MATCH' if same else ('CODE_OVERLAY_VERIFIED' if verified or docs_only_advance(r.get('generated_head'),head) else 'STALE')
+    u5=facts.get('a21_u5',{}); gates=r.get('gates',{})
     defects='\n'.join(f"- **{d.get('id')} ({d.get('severity')})** {d.get('status')}; synthetic: {d.get('synthetic_status','NOT_CLASSIFIED')}; real evidence: {d.get('real_evidence_status','NOT_CLASSIFIED')}; affected: {', '.join(d.get('affected_strategies',[])) or 'UNVERIFIED'}." for d in r.get('defects',[])) or '- NOT_PROVIDED'
     mismatches='\n'.join(f"- **{m.get('id')} {m.get('strategy')} {m.get('field')}** values: {' vs '.join(m.get('observed_values',[]))}; {m.get('decision_status','UNVERIFIED')}." for m in r.get('open_mismatches',[])) or '- NOT_PROVIDED'
     resolved="\n".join(f"- **{m.get('id')} {m.get('strategy')} {m.get('field')}** selected: {m.get('selected_value','UNVERIFIED')}; {m.get('decision_status','UNVERIFIED')} ({m.get('decision_date','date not recorded')})." for m in r.get('resolved_mismatches',[])) or "- NONE"
@@ -51,6 +49,7 @@ def render(r,head):
     natural=facts.get('single_runtime_natural_signal',{})
     stage9=facts.get('a23_stage9_natural_signal',{})
     stage10=facts.get('a23_stage10_s4_shared_runtime_hedge',{})
+    stage11=facts.get('a23_stage11_s4_option_lifecycle',{})
     return f'''# Project200 Current Status
 
 > SYNTHETIC / NOT_READY_FOR_LIVE. This document is generated from status/validation_registry.v1.json.
@@ -84,6 +83,7 @@ def render(r,head):
 - Skip audit: [{pytest.get('skip_audit_report','NOT_PROVIDED')}]({skip_link})
 - A23 Stage 9 natural Runtime: {stage9.get('verdict','NOT_PROVIDED')}; strategy coverage {stage9.get('strategy_natural_runtime_coverage','NOT_PROVIDED')}; shared Runtime {stage9.get('shared_runtime_strategy_coverage','NOT_PROVIDED')}; S3/S5 added; report [{stage9.get('report_path','NOT_PROVIDED')}]({ '../'+stage9.get('report_path','NOT_PROVIDED')}).
 - A23 Stage 10 S4 shared Runtime hedge flow: {stage10.get('verdict','NOT_PROVIDED')}; natural MINI-futures hedge entry/close; co-selected {', '.join(stage10.get('co_selected_with', [])) or 'NONE'}; full option lifecycle {stage10.get('full_s4_lifecycle','NOT_PROVIDED')}; report [{stage10.get('report_path','NOT_PROVIDED')}]({ '../'+stage10.get('report_path','NOT_PROVIDED')}).
+- A23 Stage 11 S4 option lifecycle: {stage11.get('verdict','NOT_PROVIDED')}; synthetic long-ATM-straddle entry, aggregate CALL+PUT Greeks, MINI hedge, and 15:10 terminal close; production eligible={stage11.get('production_runtime_eligible',False)}; report [{stage11.get('report_path','NOT_PROVIDED')}]({ '../'+stage11.get('report_path','NOT_PROVIDED')}).
 - Shared natural-signal runtime: {natural.get('verdict','NOT_PROVIDED')} ({natural.get('completed_shared_strategies','NOT_PROVIDED')}/{natural.get('target_shared_strategies','NOT_PROVIDED')}); market-day soak={natural.get('market_day_soak','NOT_PROVIDED')}
 - U7 analysis: [report](../{natural.get('report_path','NOT_PROVIDED')})
         "- A23 B81 parameter disposition: [report](../{facts.get('a23_b81',{}).get('report_path','NOT_PROVIDED')})",
@@ -127,9 +127,10 @@ def main():
         f"- FILE_ONLY 195 new user facts required: {triage.get('requires_new_user_input_count','NOT_PROVIDED')} ({', '.join(triage.get('requires_new_user_input',[]))}).",
         f"- Decision cards: {u5.get('unique_decision_cards','NOT_PROVIDED')} unique; {u5.get('applied_decisions',0)} applied; {u5.get('pending_decisions','NOT_PROVIDED')} pending; {u5.get('blocked_decisions',0)} blocked; {u5.get('unresolved_mismatches','NOT_PROVIDED')} unresolved mismatches.",
         f"- Stage 5: {gates.get('stage5',{}).get('status','NOT_PROVIDED')} / Stage 7: {gates.get('stage7',{}).get('status','NOT_PROVIDED')} / independent review: {gates.get('independent_review',{}).get('status','NOT_PROVIDED')}.",
-        f"- Tested code base HEAD: {pytest.get('head', r.get('generated_head','NOT_PROVIDED'))}; committed overlay HEAD: {pytest.get('committed_overlay_head','NOT_COMMITTED')}; full regression evidence is recorded in the latest A23 Stage 10 report.",
-        f"- A23 Stage 9 natural Runtime: {facts.get('a23_stage9_natural_signal',{}).get('verdict','NOT_PROVIDED')}; strategy coverage {facts.get('a23_stage9_natural_signal',{}).get('strategy_natural_runtime_coverage','NOT_PROVIDED')}; full pytest {pytest.get('summary','NOT_PROVIDED')}; report {facts.get('a23_stage9_natural_signal',{}).get('report_path','NOT_PROVIDED')}.",
-        f"- A23 Stage 10 S4 shared Runtime hedge flow: {facts.get('a23_stage10_s4_shared_runtime_hedge',{}).get('verdict','NOT_PROVIDED')}; natural MINI-futures hedge entry/close; co-selected {', '.join(facts.get('a23_stage10_s4_shared_runtime_hedge',{}).get('co_selected_with', [])) or 'NONE'}; full S4 option lifecycle {facts.get('a23_stage10_s4_shared_runtime_hedge',{}).get('full_s4_lifecycle','NOT_PROVIDED')}; report {facts.get('a23_stage10_s4_shared_runtime_hedge',{}).get('report_path','NOT_PROVIDED')}.",
+        f"- Tested code base HEAD: {pytest.get('head', r.get('generated_head','NOT_PROVIDED'))}; committed overlay HEAD: {pytest.get('committed_overlay_head','NOT_COMMITTED')}; full regression evidence is recorded in the latest A23 Stage 11 report.",
+        f"- A23 Stage 9 natural Runtime: {facts.get('a23_stage9_natural_signal',{}).get('verdict','NOT_PROVIDED')}; strategy coverage {facts.get('a23_stage9_natural_signal',{}).get('strategy_natural_runtime_coverage','NOT_PROVIDED')}; full pytest {facts.get('a23_stage9_natural_signal',{}).get('full_pytest','NOT_PROVIDED')}; report {facts.get('a23_stage9_natural_signal',{}).get('report_path','NOT_PROVIDED')}.",
+        f"- A23 Stage 10 historical S4 hedge snapshot: {facts.get('a23_stage10_s4_shared_runtime_hedge',{}).get('verdict','NOT_PROVIDED')}; natural MINI-futures hedge entry/close; co-selected {', '.join(facts.get('a23_stage10_s4_shared_runtime_hedge',{}).get('co_selected_with', [])) or 'NONE'}; option lifecycle was INCOMPLETE at Stage 10 and is superseded by Stage 11; report {facts.get('a23_stage10_s4_shared_runtime_hedge',{}).get('report_path','NOT_PROVIDED')}.",
+        f"- A23 Stage 11 S4 option lifecycle: {facts.get('a23_stage11_s4_option_lifecycle',{}).get('verdict','NOT_PROVIDED')}; synthetic-only long ATM straddle, aggregate Greeks, MINI hedge, and 15:10 terminal close; production eligible={facts.get('a23_stage11_s4_option_lifecycle',{}).get('production_runtime_eligible',False)}; report {facts.get('a23_stage11_s4_option_lifecycle',{}).get('report_path','NOT_PROVIDED')}.",
     ])
     for name in ['README.md','AGENTS.md']: update_summary(ROOT/name,summary)
     print(f'GENERATED={OUTPUT.relative_to(ROOT)}'); print(f'HEAD={head} REGISTRY_HEAD={r.get("generated_head")} RELATION={relation}')

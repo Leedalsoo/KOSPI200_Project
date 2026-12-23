@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
@@ -15,7 +15,7 @@ from contracts.futures_contract_spec import FuturesProductType
 from contracts.futures_identity_source_port import FuturesInstrumentIdentity
 from application.composition.virtual_multi_leg_execution import VirtualMultiLegExecutionBridge
 from contracts.market_data_freshness import FreshnessStatus, FreshnessVerdict
-from core.option.option_master import InMemoryOptionContractMaster
+from core.option.option_master import InMemoryOptionContractMaster, KisOptionContractIdentity
 from core.strategy.strategy_execution_proposal import StrategyExecutionProposal
 from core.strategy.track4_gamma_scalping import Track4GammaScalping, Track4MarketInput
 from environments.high_speed.synthetic_runtime_sources import SyntheticRuntimeSources
@@ -649,8 +649,8 @@ def test_track4_close_plan_scopes_open_lots_to_one_group_and_aggregates_actual_q
         )
 
 
-def test_track4_option_proposal_has_no_runtime_plan_resolver_route():
-    """Characterize the current S4 boundary: option-entry proposals are not routed."""
+def test_track4_option_proposal_rejects_unapproved_execution_tag():
+    """Only the explicitly approved Stage 11 S4 option lifecycle tags are routable."""
     loop = _loop(("track4_gamma_scalping", "1.0"), "S4-SYNTHETIC-OPTION-ROUTE-BOUNDARY")
     tick = SimpleNamespace(
         underlying_symbol="SYNTHETIC_KOSPI200",
@@ -682,8 +682,63 @@ def test_track4_option_proposal_has_no_runtime_plan_resolver_route():
         track_id="track4_gamma_scalping",
     )
 
-    assert loop.multi_leg_plan_resolver(evaluation, canonical) is None
+    with pytest.raises(ValueError, match="S4_OPTION_EXECUTION_TAG_UNSUPPORTED"):
+        loop.multi_leg_plan_resolver(evaluation, canonical)
     assert loop.multi_leg_bridge.position_lot_store.open_lots() == ()
+
+
+def test_track4_stage11_approved_option_entry_plan_uses_authoritative_synthetic_straddle_pair():
+    loop = _loop(("track4_gamma_scalping", "1.0"), "S4-STAGE11-OPTION-ENTRY-PLAN")
+    master = loop.standard_runtime_input_provider.option_master
+    expiry = "20261210"
+    strike = Decimal("350")
+    for option_type in ("CALL", "PUT"):
+        master.register_contract_identity(KisOptionContractIdentity(
+            shrn_iscd=f"SYNTHETIC_CONTRACT:S4-{option_type}-350-{expiry}",
+            stnd_iscd=None,
+            expiry=expiry,
+            option_type=option_type,
+            strike=strike,
+            info_type="SYNTHETIC",
+            contract_multiplier=Decimal("250000"),
+        ))
+    tick = SimpleNamespace(
+        underlying_symbol="SYNTHETIC_KOSPI200",
+        symbol="SYNTHETIC_KOSPI200",
+        instrument_id="SYNTHETIC_KOSPI200",
+        timestamp="2026-10-08T09:00:49+09:00",
+        expiry=expiry,
+    )
+    proposal = StrategyExecutionProposal(
+        proposed_quantity=1, asset_type="OPTION", requested_price=None, side="BUY",
+        track_id="track4_gamma_scalping", tag_id="S4_OPTION_ENTRY",
+        option_type="CALL", strike=strike,
+    )
+    evaluation = SimpleNamespace(
+        context=SimpleNamespace(
+            strategy_id="track4_gamma_scalping",
+            market_state=SimpleNamespace(ticks={"synthetic": tick}),
+            input=SimpleNamespace(payload=SimpleNamespace(option_expiry=expiry)),
+        ),
+        result=SimpleNamespace(execution_proposal=proposal),
+    )
+    canonical = SimpleNamespace(
+        side=SimpleNamespace(value="BUY"), qty=1,
+        tag_id="S4_OPTION_ENTRY", track_id="track4_gamma_scalping",
+        symbol=f"SYNTHETIC_CONTRACT:S4-CALL-350-{expiry}",
+    )
+
+    plan = loop.multi_leg_plan_resolver(evaluation, canonical)
+
+    assert plan is not None
+    assert plan.purpose == "S4_OPTION_ENTRY"
+    assert plan.group_id == "S4-STAGE11-OPTION-ENTRY-PLAN-track4_gamma_scalping-FUTURES-HEDGE"
+    assert {(leg.option_type, leg.side, leg.quantity) for leg in plan.legs} == {
+        ("CALL", "BUY", 1), ("PUT", "BUY", 1),
+    }
+    assert {leg.instrument_identity.option_type for leg in plan.legs} == {"CALL", "PUT"}
+    assert all(leg.instrument_identity.identity_source == "SYNTHETIC:DERIVED_SCENARIO" for leg in plan.legs)
+    assert len({leg.instrument_identity.contract_multiplier for leg in plan.legs}) == 1
 
 
 def test_track4_strategy_emits_futures_hedge_without_owned_option_lot_evidence() -> None:
@@ -846,7 +901,6 @@ def test_s4_repeated_same_hedge_intent_reuses_bridge_client_order_id_across_tick
 
     # A caller-supplied non-empty attempt_id participates in the Bridge ID digest.
     # This pure probe does not execute another order or define who owns the ID.
-    from dataclasses import replace
 
     first_explicit_attempt = replace(
         first_plan, attempt_id=scenario["first_explicit_attempt_id"]
@@ -1318,6 +1372,9 @@ def test_s4_shared_runtime_natural_hedge_entry_and_deadband_close():
     market = bridge.bundle.market
     vssf = bridge.bundle.execution._authoritative_execute.__self__.vssf_runtime
     strategy = loop.strategy_hub._orchestrator._registry.get("track4_gamma_scalping", "1.0")
+    loop.standard_runtime_input_provider.track4_position_source.require_straddle_pair = False
+    loop.standard_runtime_input_provider.track4_validation_only_straddle_greeks_provider = None
+    loop.standard_runtime_input_provider.track4_option_entry_enabled = False
     assert loop.strategy_hub._orchestrator._registry.get("TRACK1_TAIL_DEFENSE", "1.2.0") is not None
     assert strategy.enabled is True
     assert strategy.capital_gate_min == Decimal("1")

@@ -2085,10 +2085,14 @@ summary:
   known_mismatches:
   - id: S9-ENTRY-TIME
     status: RESOLVED_BY_USER_DECISION
-    values: manifest ENTRY_TIME 15:00 KST = executable ENTRY_EVALUATION_TIME 15:00:00 KST
-    resolution: USER_CONFIRMED_15_00_KST on 2026-12-13; legacy manifest value aligned to the existing executable policy. No executable behavior change.
+    values: manifest ENTRY_TIME 15:00 KST = executable ENTRY_EVALUATION_TIME 15:00:00
+      KST
+    resolution: USER_CONFIRMED_15_00_KST on 2026-12-13; legacy manifest value aligned
+      to the existing executable policy. No executable behavior change.
     behavior_preserving: true
-    evidence: config/strategies/strategy-manifest.v1.json:strategies.track9_event_overnight_insurance.parameters.ENTRY_TIME; core/strategy/track9_independent_policy.py:93; tests/core/test_track9_independent_policy.py; tests/config/test_parameter_register_consistency.py; user instruction 2026-12-13
+    evidence: config/strategies/strategy-manifest.v1.json:strategies.track9_event_overnight_insurance.parameters.ENTRY_TIME;
+      core/strategy/track9_independent_policy.py:93; tests/core/test_track9_independent_policy.py;
+      tests/config/test_parameter_register_consistency.py; user instruction 2026-12-13
   - id: S3-EXIT-PROFILE-SCOPE
     status: SCOPE_DIFFERENT
     values: 'runtime manifest/code/spec: z_exit=0.2, max_holding_ticks=300 evaluation
@@ -2109,7 +2113,8 @@ summary:
     resolution: USER_DECISION_2026-12-15 - apply the recommended 0.10 manifest value
       to match the existing code fallback; no other S7 values or execution gates changed.
     evidence: config/strategies/strategy-manifest.v1.json; core/strategy/track7_volatility_skew_weekly_insurance.py:66,
-      CONFIGURABLE_PARAMETERS; core/strategy/standard_registry.py:64-85; S7 focused regression 104 passed.
+      CONFIGURABLE_PARAMETERS; core/strategy/standard_registry.py:64-85; S7 focused
+      regression 104 passed.
     behavior_preserving: true
   - id: S3-ENABLED-GATE-SCOPE
     status: SCOPE_DIFFERENT
@@ -2991,7 +2996,8 @@ items:
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: 'Logical strategy target=5; individual broker order cap=1; execution must split into one-contract child orders.'
+  notes: Logical strategy target=5; individual broker order cap=1; execution must
+    split into one-contract child orders.
   delegated_decision: DECIDE_NOW
   adopted_value_delegated: 5
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -3165,7 +3171,8 @@ items:
   adopted_value_delegated: 0.1
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
   decision_rationale_ko: 이익 활성화 후 되돌림 허용폭은 manifest 주입값 20%보다 작은 10%를 권고해 이익 반환을 줄인다.
-  decision_limitation_ko: After the USER response, the manifest is aligned to the existing 0.10 code fallback.
+  decision_limitation_ko: After the USER response, the manifest is aligned to the
+    existing 0.10 code fallback.
   current_vs_adopted: CHANGED_CANDIDATE
   delegated_decider: CHATGPT_DELEGATED
 - id: S8-ENABLED
@@ -3451,16 +3458,20 @@ items:
   source_key: strategies.track9_event_overnight_insurance.parameters.ENTRY_TIME
   location: config/strategies/strategy-manifest.v1.json:strategies.track9_event_overnight_insurance.parameters.ENTRY_TIME
   classification: B
-  operational_impact: Aligned with the existing executable policy at 15:00; operational activation remains separately gated.
+  operational_impact: Aligned with the existing executable policy at 15:00; operational
+    activation remains separately gated.
   revalidation_scope: S9 exact entry-time regression and S9 strategy regression.
   user_decision_required: false
   user_input: 15:00 KST
-  notes: Explicit user decision on 2026-12-13. Legacy manifest ENTRY_TIME aligned to the existing 15:00 executable policy; executable behavior unchanged.
+  notes: Explicit user decision on 2026-12-13. Legacy manifest ENTRY_TIME aligned
+    to the existing 15:00 executable policy; executable behavior unchanged.
   delegated_decision: USER_CONFIRMED_15_00
   adopted_value_delegated: 15:00 KST
   decision_source_label: USER_EXPLICIT_DECISION
-  decision_rationale_ko: User explicitly confirmed S9 entry evaluation at 15:00 KST, matching the existing executable policy and prior user decision.
-  decision_limitation_ko: Resolves time alignment only; does not approve operational activation, account risk limits, or live trading.
+  decision_rationale_ko: User explicitly confirmed S9 entry evaluation at 15:00 KST,
+    matching the existing executable policy and prior user decision.
+  decision_limitation_ko: Resolves time alignment only; does not approve operational
+    activation, account risk limits, or live trading.
   current_vs_adopted: MATCHED_USER_DECISION
   delegated_decider: USER
 - id: S9-TRAILING-PROFIT-GIVEBACK
@@ -14437,7 +14448,7 @@ items:
 - id: S8-ENTRY-QUANTITY-PER-LEG
   strategy: S8
   description_ko: entry_quantity_per_leg 설정값
-  current_value: "1"
+  current_value: '1'
   unit: 계약
   source: CHATGPT_DEFAULT
   source_path: config/validation_only/q25_s8_v3/normal/partial_fill_profile.json
@@ -17887,7 +17898,8 @@ items:
   revalidation_scope: 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: A23 applied GLOBAL-01 max_order_qty=1 at runtime and all submit boundaries; 코드 기본값/상수; 값 이동은 별도 사용자 요청 전 금지
+  notes: A23 applied GLOBAL-01 max_order_qty=1 at runtime and all submit boundaries;
+    코드 기본값/상수; 값 이동은 별도 사용자 요청 전 금지
   delegated_decision: DECIDE_NOW
   adopted_value_delegated: 1
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -17912,7 +17924,8 @@ items:
   revalidation_scope: 공통 설정 영향 분석 후 관련 T1~T8 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: A23 applied GLOBAL-02 runtime cap=0.50; A17 delegated 0.30 remains documentation-only; 코드 기본값/상수; 값 이동은 별도 사용자 요청 전 금지
+  notes: A23 applied GLOBAL-02 runtime cap=0.50; A17 delegated 0.30 remains documentation-only;
+    코드 기본값/상수; 값 이동은 별도 사용자 요청 전 금지
   delegated_decision: DECIDE_NOW
   adopted_value_delegated: 0.3
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -17921,9 +17934,9 @@ items:
   current_vs_adopted: CHANGED_CANDIDATE
   delegated_decider: CHATGPT_DELEGATED
   a23_decision_card: GLOBAL-02
-  a23_applied_value: 0.50
+  a23_applied_value: 0.5
   a23_decision_status: APPLIED
-  a17_documentation_value: 0.30
+  a17_documentation_value: 0.3
 - id: GLOBAL-VOL-SPIKE-THRESHOLD-MULTIPLIER
   strategy: GLOBAL
   description_ko: vol_spike_threshold_multiplier 설정값
@@ -18485,7 +18498,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: equity_threshold
-  location: core/strategy/track4_gamma_scalping.py:54 HARDCODED
+  location: core/strategy/track4_gamma_scalping.py:58 HARDCODED
   classification: B
   operational_impact: 전략 런타임 기본값/manifest; 운영 활성화는 별도 gate
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -18513,11 +18526,13 @@ items:
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: false
   user_input: ''
-  notes: "S5 Option-only replacement entry approved 2026-12-23 for synthetic validation only; production/Live remains blocked."
+  notes: S5 Option-only replacement entry approved 2026-12-23 for synthetic validation
+    only; production/Live remains blocked.
   delegated_decision: APPROVED_SYNTHETIC_VALIDATION_ONLY
   adopted_value_delegated: 1
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
-  decision_rationale_ko: "2026-12-23 사용자 승인에 따라 S5 Option-only 교체 진입 정책을 합성 검증 전용으로 적용하며, 진입 수량은 1계약으로 고정한다."
+  decision_rationale_ko: 2026-12-23 사용자 승인에 따라 S5 Option-only 교체 진입 정책을 합성 검증 전용으로
+    적용하며, 진입 수량은 1계약으로 고정한다.
   decision_limitation_ko: 1계약도 손실·증거금 부담이 작다는 뜻은 아니며 실제 자본 확인 전 운영 적용하지 않는다.
   current_vs_adopted: SAME
   delegated_decider: CHATGPT_DELEGATED
@@ -19662,7 +19677,8 @@ items:
   adopted_value_delegated: '0.10'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
   decision_rationale_ko: 코드 기본 0.10은 보수적 되돌림 제한으로 유지한다.
-  decision_limitation_ko: The manifest and code fallback are aligned at 0.10 by the USER decision.
+  decision_limitation_ko: The manifest and code fallback are aligned at 0.10 by the
+    USER decision.
   current_vs_adopted: SAME
   delegated_decider: CHATGPT_DELEGATED
 - id: S7-PER-LEG-STOP-MULTIPLE
@@ -19679,7 +19695,8 @@ items:
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction
+    test covers this parameter.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: Decimal('0.50')
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -19701,7 +19718,8 @@ items:
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction
+    test covers this parameter.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: Decimal('2.0')
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -19723,7 +19741,8 @@ items:
   revalidation_scope: S2 고정 매트릭스 및 S2 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected USER_PARAMETERS value; baseline 3.0 preserved; direction test added.
+  notes: Manifest-injected USER_PARAMETERS value; baseline 3.0 preserved; direction
+    test added.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: '3.0'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20207,7 +20226,8 @@ items:
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected USER_PARAMETERS value; baseline 20 preserved; direction test added.
+  notes: Manifest-injected USER_PARAMETERS value; baseline 20 preserved; direction
+    test added.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '20'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20229,7 +20249,8 @@ items:
   revalidation_scope: S3 고정 매트릭스 및 S3 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected USER_PARAMETERS value; baseline 40 preserved; direction test added.
+  notes: Manifest-injected USER_PARAMETERS value; baseline 40 preserved; direction
+    test added.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '40'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20311,7 +20332,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_basecamp_low_vol_ratio
-  location: core/strategy/track4_gamma_scalping.py:114 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:159 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20333,7 +20354,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_basecamp_high_vol_ratio
-  location: core/strategy/track4_gamma_scalping.py:117 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:162 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20355,7 +20376,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_basecamp_strike_offset
-  location: core/strategy/track4_gamma_scalping.py:116 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:161 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20377,7 +20398,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_profit_activation_krw
-  location: core/strategy/track4_gamma_scalping.py:203 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:248 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20399,7 +20420,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_ratio_2x_threshold
-  location: core/strategy/track4_gamma_scalping.py:206 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:251 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20421,7 +20442,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_ratio_1_3x_threshold
-  location: core/strategy/track4_gamma_scalping.py:206 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:251 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20443,7 +20464,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_retain_2x
-  location: core/strategy/track4_gamma_scalping.py:206 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:251 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20465,7 +20486,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_retain_1_3x
-  location: core/strategy/track4_gamma_scalping.py:206 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:251 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20487,7 +20508,7 @@ items:
   source: CHATGPT_DEFAULT
   source_path: core/strategy/track4_gamma_scalping.py
   source_key: s4_trailing_retain_base
-  location: core/strategy/track4_gamma_scalping.py:206 HARDCODED_LITERAL
+  location: core/strategy/track4_gamma_scalping.py:251 HARDCODED_LITERAL
   classification: B
   operational_impact: 전략 런타임 기본값/게이트
   revalidation_scope: S4 고정 매트릭스 및 S4 관련 회귀 + 전체 pytest
@@ -20603,7 +20624,8 @@ items:
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected USER_PARAMETERS value; baseline 0.3 preserved; direction test added.
+  notes: Manifest-injected USER_PARAMETERS value; baseline 0.3 preserved; direction
+    test added.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: '0.3'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20625,7 +20647,8 @@ items:
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected USER_PARAMETERS value; baseline 0.1 preserved; direction test added.
+  notes: Manifest-injected USER_PARAMETERS value; baseline 0.1 preserved; direction
+    test added.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: '0.1'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20647,7 +20670,8 @@ items:
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected USER_PARAMETERS value; baseline 1 preserved; direction test added.
+  notes: Manifest-injected USER_PARAMETERS value; baseline 1 preserved; direction
+    test added.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: '1.0'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20669,7 +20693,8 @@ items:
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected USER_PARAMETERS value; baseline 0.3 preserved; direction test added.
+  notes: Manifest-injected USER_PARAMETERS value; baseline 0.3 preserved; direction
+    test added.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: '0.3'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20691,7 +20716,8 @@ items:
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected USER_PARAMETERS value; baseline 0.67 preserved; direction test added.
+  notes: Manifest-injected USER_PARAMETERS value; baseline 0.67 preserved; direction
+    test added.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: '0.67'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20713,7 +20739,8 @@ items:
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected USER_PARAMETERS value; baseline 0.8 preserved; direction test added.
+  notes: Manifest-injected USER_PARAMETERS value; baseline 0.8 preserved; direction
+    test added.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: '0.80'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20735,7 +20762,8 @@ items:
   revalidation_scope: S5 고정 매트릭스 및 S5 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected USER_PARAMETERS value; baseline 1 preserved; direction test added.
+  notes: Manifest-injected USER_PARAMETERS value; baseline 1 preserved; direction
+    test added.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '1'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20801,7 +20829,8 @@ items:
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction
+    test covers this parameter.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '10'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20823,7 +20852,8 @@ items:
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction
+    test covers this parameter.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '15:00:00'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20845,7 +20875,8 @@ items:
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Alias of the canonical manifest entry cutoff; direction test verifies delayed sequential CALL follow-up entry.
+  notes: Alias of the canonical manifest entry cutoff; direction test verifies delayed
+    sequential CALL follow-up entry.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '15:00:00'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20867,7 +20898,8 @@ items:
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction
+    test covers this parameter.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '1510'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20889,7 +20921,8 @@ items:
   revalidation_scope: S7 고정 매트릭스 및 S7 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction
+    test covers this parameter.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: Decimal('1.3')
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20911,7 +20944,8 @@ items:
   revalidation_scope: S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction
+    test covers this parameter.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: Decimal('0.50')
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20933,7 +20967,8 @@ items:
   revalidation_scope: S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction
+    test covers this parameter.
   delegated_decision: NO_CONVENTION_KEEP_SPEC
   adopted_value_delegated: Decimal('2.0')
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20955,7 +20990,8 @@ items:
   revalidation_scope: S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction
+    test covers this parameter.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '3'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION
@@ -20977,7 +21013,8 @@ items:
   revalidation_scope: S8 고정 매트릭스 및 S8 관련 회귀 + 전체 pytest
   user_decision_required: true
   user_input: ''
-  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction test covers this parameter.
+  notes: Manifest-injected from USER_PARAMETERS at unchanged current value; A22 direction
+    test covers this parameter.
   delegated_decision: KEEP_CURRENT
   adopted_value_delegated: '600'
   decision_source_label: USER_DELEGATED_QUANT_CONVENTION

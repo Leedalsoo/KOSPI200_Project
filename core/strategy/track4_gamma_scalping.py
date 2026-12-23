@@ -37,6 +37,9 @@ class Track4MarketInput:
     pending_hedge_qty: int | None = None
     # Exact S4-owned option inventory matching the Greeks instrument.
     owned_option_quantity: int | None = None
+    option_expiry: str | None = None
+    owned_option_strike: Decimal | None = None
+    owned_option_expiry: str | None = None
 
 
 @dataclass
@@ -45,6 +48,7 @@ class Track4State:
     active_hedge_qty: int = 0
     scalp_high_pnl: Decimal = Decimal("0")
     is_active: bool = False
+    option_entry_strike: Decimal | None = None
 
 
 class Track4GammaScalping:
@@ -58,14 +62,46 @@ class Track4GammaScalping:
         enabled: bool = False,
         capital_gate_min: Decimal | None = None,
         risk_limits_available: bool = False,
+        validation_only_option_policy: dict | None = None,
     ):
         self.equity_threshold = equity_threshold
         self.enabled = enabled
         self.capital_gate_min = capital_gate_min
         self.risk_limits_available = risk_limits_available
+        self.validation_only_option_policy = None
+        if validation_only_option_policy is not None:
+            policy = dict(validation_only_option_policy)
+            if (
+                policy.get("validation_only") is not True
+                or policy.get("option_structure") != "LONG_ATM_STRADDLE"
+                or policy.get("same_expiry_strike_multiplier_required") is not True
+                or policy.get("option_master_identity_required") is not True
+                or policy.get("terminal_exit_scope") != "ALL_S4_OWNED_OPTION_AND_MINI_FUTURES_LOTS_IN_ONE_GROUP"
+                or policy.get("multi_option_greeks_supported") is not True
+                or policy.get("multi_option_greeks_scope") != "EXACT_ONE_CALL_ONE_PUT_SAME_STRIKE_EXPIRY_MULTIPLIER"
+                or policy.get("partial_fill_behavior") != "FAIL_CLOSED_RECONCILIATION_NO_BLIND_RETRY"
+                or tuple(policy.get("option_legs", ())) != ("CALL", "PUT")
+                or int(policy.get("option_quantity_each", 0)) != 1
+                or Decimal(str(policy.get("entry_iv_to_base_vol_ratio_max", 0))) <= 0
+                or Decimal(str(policy.get("entry_iv_to_base_vol_ratio_max", 0))) >= 1
+                or policy.get("entry_cutoff") != "15:00:00"
+                or policy.get("force_close_time") != "15:10:00"
+                or policy.get("synthetic_active_iv_source") != "SYNTHETIC_OPTION_IV_PAIR_MEAN"
+                or Decimal(str(policy.get("synthetic_base_vol_reference", 0))) <= 0
+                or int(policy.get("max_order_quantity", 0)) != 1
+                or int(policy.get("synthetic_quote_freshness_seconds", 0)) != 5
+                or int(policy.get("synthetic_pair_max_skew_seconds", 0)) != 1
+                or policy.get("partial_fill_policy_approved") is not False
+                or policy.get("attempt_id_policy_changed") is not False
+                or policy.get("fill_event_owner_contract_changed") is not False
+                or policy.get("no_overnight") is not True
+            ):
+                raise ValueError("S4_VALIDATION_ONLY_OPTION_POLICY_INVALID")
+            self.validation_only_option_policy = policy
         self.state = Track4State()
         self._exit_pending = False
         self._hedge_exit_latched = False
+        self._option_entry_pending = False
 
     def initialize(self, context: StrategyContext) -> None:
         self.reset()
@@ -74,7 +110,12 @@ class Track4GammaScalping:
         return None
 
     def on_execution_result(self, purpose: str, result: object) -> None:
-        if purpose not in {"UNWIND_FUT_HEDGE", "PROFIT_TAKEN_TRAILING_STOP", "GAMMA_REBALANCE_CLOSE"} or not self._exit_pending:
+        if purpose == "S4_OPTION_ENTRY":
+            if bool(getattr(result, "group_complete", False)) and int(getattr(result, "pending_legs", 0) or 0) == 0:
+                self._option_entry_pending = False
+                self.state.is_active = not bool(getattr(result, "position_flat", False))
+            return
+        if purpose not in {"UNWIND_FUT_HEDGE", "PROFIT_TAKEN_TRAILING_STOP", "GAMMA_REBALANCE_CLOSE", "S4_OPTION_TERMINAL_EXIT"} or not self._exit_pending:
             return
         if not bool(getattr(result, "group_complete", False)) or int(getattr(result, "pending_legs", 0) or 0) > 0:
             return
@@ -83,6 +124,10 @@ class Track4GammaScalping:
             self.state.scalp_high_pnl = Decimal("0")
             self.state.is_active = False
             self._hedge_exit_latched = False
+            if purpose == "S4_OPTION_TERMINAL_EXIT":
+                self.state.basecamp_active = False
+                self.state.option_entry_strike = None
+                self._option_entry_pending = False
         else:
             # Continue a confirmed multi-contract unwind with a new one-lot order
             # only after the previous order is terminal and reconciled.
@@ -235,7 +280,13 @@ class Track4GammaScalping:
         analytics = context.analytics
         if not isinstance(data, Track4MarketInput) or analytics is None or context.strategy_id != self.strategy_id or self._exit_pending:
             return ()
-        if not isinstance(data.owned_option_quantity, int) or isinstance(data.owned_option_quantity, bool) or data.owned_option_quantity <= 0:
+        if (
+            not isinstance(data.owned_option_quantity, int)
+            or isinstance(data.owned_option_quantity, bool)
+            or data.owned_option_quantity < 0
+        ):
+            return ()
+        if self.validation_only_option_policy is None and data.owned_option_quantity <= 0:
             return ()
         metrics = validate_strategy_features(self.feature_requirements(), analytics)
         if any(metric.status is not AnalyticsStatus.AVAILABLE or metric.value is None for metric in metrics):
@@ -246,9 +297,72 @@ class Track4GammaScalping:
         deadband = Decimal(str(analytics.get("price.tick_deadband").value))
         equity = Decimal(str(analytics.get("portfolio.equity").value))
         current_pnl = Decimal(str(analytics.get("portfolio.current_pnl").value))
+        # Preserve the shared strategy's running peak even when the approved
+        # validation-only option lifecycle suppresses the legacy trailing exit.
+        self.state.scalp_high_pnl = max(self.state.scalp_high_pnl, current_pnl)
         premium_metric = analytics.get("portfolio.premium_spent")
         premium_spent = None if premium_metric is None or premium_metric.value is None else Decimal(str(premium_metric.value))
-        signals = list(self.evaluate_basecamp(data, active_vol=active_vol, base_vol=base_vol))
+        if self.validation_only_option_policy is not None:
+            if data.owned_option_quantity == 0:
+                if (
+                    self._option_entry_pending or self.state.basecamp_active
+                    or data.time_str >= min(
+                        str(self.validation_only_option_policy["entry_cutoff"]),
+                        MarketSessionPolicy.text(MarketSessionPolicy.MARKET_CUTOFF),
+                    )
+                    or data.base_vol <= 0
+                    or active_vol <= 0
+                    or base_vol <= 0
+                    or data.actual_hedge_qty != 0
+                    or data.pending_hedge_qty != 0
+                ):
+                    return ()
+                entry_ratio = active_vol / base_vol
+                threshold = Decimal(str(self.validation_only_option_policy["entry_iv_to_base_vol_ratio_max"]))
+                if entry_ratio > threshold:
+                    return ()
+                strike = self.atm_strike(data.current_price)
+                self.state.basecamp_active = True
+                self.state.option_entry_strike = strike
+                self._option_entry_pending = True
+                return (Signal(
+                    self.strategy_id, "BUY", 1.0,
+                    f"S4_OPTION_ENTRY long_atm_straddle iv_base_ratio={entry_ratio}",
+                    execution_proposal=StrategyExecutionProposal(
+                        proposed_quantity=1, asset_type="OPTION", requested_price=None,
+                        side="BUY", track_id=self.strategy_id, tag_id="S4_OPTION_ENTRY",
+                        option_type="CALL", strike=strike,
+                    ),
+                ),)
+            self._option_entry_pending = False
+            self.state.basecamp_active = True
+            self.state.is_active = True
+            if self.state.option_entry_strike is None and data.owned_option_strike is not None:
+                self.state.option_entry_strike = Decimal(str(data.owned_option_strike))
+            force_close_time = str(self.validation_only_option_policy["force_close_time"])
+            if data.time_str >= force_close_time:
+                if (
+                    self.state.option_entry_strike is None
+                    or not isinstance(data.pending_hedge_qty, int)
+                    or isinstance(data.pending_hedge_qty, bool)
+                    or data.pending_hedge_qty != 0
+                ):
+                    return ()
+                self._exit_pending = True
+                return (Signal(
+                    self.strategy_id, "SELL", 1.0,
+                    "S4_OPTION_TERMINAL_EXIT close_all_owned_options_and_mini_hedges",
+                    execution_proposal=StrategyExecutionProposal(
+                        proposed_quantity=1, asset_type="OPTION", requested_price=None,
+                        side="SELL", track_id=self.strategy_id, tag_id="S4_OPTION_TERMINAL_EXIT",
+                        option_type="CALL", strike=self.state.option_entry_strike,
+                    ),
+                ),)
+            signals = []
+        else:
+            signals = list(self.evaluate_basecamp(data, active_vol=active_vol, base_vol=base_vol))
+        # Keep the existing MINI-hedge trailing exit active in validation-only
+        # shared Runtime; it does not replace the scheduled all-leg option exit.
         trailing = self.evaluate_profit_trailing(
             data, current_pnl=current_pnl, premium_spent=premium_spent,
             actual_hedge_qty=data.actual_hedge_qty, pending_hedge_qty=data.pending_hedge_qty,
@@ -266,3 +380,4 @@ class Track4GammaScalping:
         self.state = Track4State()
         self._exit_pending = False
         self._hedge_exit_latched = False
+        self._option_entry_pending = False

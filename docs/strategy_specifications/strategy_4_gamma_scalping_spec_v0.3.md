@@ -6,6 +6,21 @@
 - 권한: 사용자 위임에 따른 시장 표준 기준 제안이며, Decision Log에는 초안 제안만 가능하다. 본 문서는 사용자 승인 명세가 아니다.
 
 
+
+
+
+## Stage 11 — 2026-12-23 synthetic-only option lifecycle approval
+
+This addendum is a narrow validation-only approval. It supersedes the earlier no-option-route / NON_EXECUTION boundary only when the A23 Stage 11 approval file and synthetic runtime sources are both present. The original draft remains unapproved for Production.
+
+- Long ATM straddle only: BUY 1 CALL + BUY 1 PUT, with exact expiry/strike/multiplier identities from the synthetic Option Master.
+- Entry signal: mean IV of the exact fresh synthetic CALL/PUT pair divided by synthetic base-vol reference 0.30 must be <= 0.85; no new entry at or after 15:00:00.
+- Synthetic Greeks: aggregate CALL+PUT delta and gamma; both legs must have matching expiry, strike, multiplier, scenario ID/group, quote age <= 5s, and timestamp skew <= 1s.
+- MINI futures hedge: existing S4 hedge/deadband path; one contract maximum per execution leg; option and hedge legs share the S4 execution group.
+- Final exit: 15:10:00; close all S4-owned options and any remaining MINI hedge; no overnight.
+- Partial fill, ACK/replay, and fill-event ownership remain unresolved. Incomplete pairs fail closed; no blind retry. attempt_id remains unchanged/unset.
+- No REAL_VTS, Production, Live, or real broker order submission. The synthetic base-vol reference is a test fixture, not a real volatility/account limit.
+
 > **2026-11-29 No.1918 validation-only supplement (not an approval of S4 operating policy):** the Virtual Bridge now rejects a supplied non-null BrokerOrderCommand `group_id` / `leg_id` that differs from the active execution plan before applying any fill projection, even when the ExecutionReport omits those lineage fields. Optional absent command fields remain compatible. This closes a command/plan consistency gap only; authoritative broker identity precedence, retry/repair ownership, durable checkpoint/ACK, and Production readiness remain OPEN. S4 remains DRAFT / UNVERIFIED / UNAPPROVED / DISABLED. See [No.1918](https://app.notion.com/p/4275f4f6eaa181d89da8db2880e2e690).
 
 

@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
   "generated_at_utc": "2026-12-22T22:32:19.543987+00:00",
-  "generated_head": "e89a4b7952dc2ad5fe21b335f56e4a8c972ddbc8",
-  "current_head": "e89a4b7952dc2ad5fe21b335f56e4a8c972ddbc8",
+  "generated_head": "39ae05191a942ab3327ee626b608f86762046c66",
+  "current_head": "39ae05191a942ab3327ee626b608f86762046c66",
   "authority": "origin/Project200",
   "parameter_file_sha256": "981d7518da2a58b23110a7d734f87534bb1a68a93fad2582a4a880a771ddb756",
   "parameter_schema_sha256": "799fe07b12c46ac57e6331a9ffa25b0a6e295517cf97cd935fda1463be94b00b",
@@ -2030,7 +2030,7 @@
       "synthetic_stage4": {
         "verdict": "PLUMBING_ONLY",
         "source_label": "SYNTHETIC_ACCOUNT",
-        "scope": "isolated-only"
+        "scope": "HISTORICAL_ISOLATED_ONLY_AT_A14_STAGE4; superseded for approved synthetic shared Runtime by A23 Stage 11"
       },
       "real_preserved": {
         "verdict": "BLOCKED_DATA_INSUFFICIENT",
@@ -2044,7 +2044,7 @@
         "verdict": "PSB_UNVERIFIED",
         "profitability_claim": false
       },
-      "user_decision_status": "ISOLATED_SYNTHETIC_VALIDATION_ONLY",
+      "user_decision_status": "SYNTHETIC_SHARED_RUNTIME_LONG_ATM_STRADDLE_MINI_HEDGE_LIFECYCLE_VALIDATION_ONLY",
       "parameter_ids": [
         "GLOBAL.CLOSE",
         "GLOBAL.ENTRY_WINDOW_END",
@@ -2375,7 +2375,29 @@
           "verification": "FILE_HASH_ONLY"
         }
       ],
-      "parameter_revalidation": "No parameter change for this strategy in this user-response pass."
+      "parameter_revalidation": "No parameter change for this strategy in this user-response pass.",
+      "synthetic_stage11": {
+        "verdict": "SYNTHETIC_SHARED_RUNTIME_S4_OPTION_LIFECYCLE_PASS",
+        "scope": "SYNTHETIC_VALIDATION_ONLY",
+        "option_structure": "LONG_ATM_STRADDLE",
+        "option_legs": {
+          "CALL": "BUY 1",
+          "PUT": "BUY 1"
+        },
+        "contract_identity": "authoritative synthetic Option Master; exact same expiry/strike/multiplier",
+        "entry_rule": "mean paired synthetic IV / synthetic base-vol reference 0.30 <= 0.85; cutoff 15:00 KST",
+        "greeks": "exact CALL+PUT pair; same scenario/group; quote age <= 5s; timestamp skew <= 1s",
+        "hedge": "shared Standard Runtime MINI-futures delta/deadband path",
+        "terminal_exit": "15:10 KST; close all S4-owned option and MINI hedge lots; no overnight",
+        "partial_fill": "NOT_APPROVED; fail closed pending reconciliation; no blind retry",
+        "attempt_id": "UNCHANGED; remains unset",
+        "fill_event_owner_ack_replay": "UNCHANGED; unresolved",
+        "production_runtime_eligible": false,
+        "real_vts_enabled": false,
+        "live_enabled": false,
+        "real_broker_order_submission_enabled": false,
+        "production_ready": false
+      }
     },
     "S5": {
       "synthetic_stage2": {
@@ -5060,291 +5082,42 @@
       "final_flat": true
     },
     "last_full_pytest": {
-      "head": "6d20f1eb465de80b1638d11148166d74c68021df",
-      "environment": "D-drive clean checkout; SHA-verified working-tree overlay and preserved fixtures; serial node-batched pytest subprocesses (max 10 node IDs/stage); per-stage 180-second timeout; TEMP/TMP/PYTHONPYCACHEPREFIX/basetemp/output on D:",
-      "passed": 2370,
+      "head": "39ae05191a942ab3327ee626b608f86762046c66",
+      "environment": "D-drive clean checkout at Project200 HEAD + SHA-verified working-tree overlay and preserved fixtures; serial pytest subprocesses; max 10 node IDs/stage; 180-second stage timeout; TEMP/TMP/PYTHONPYCACHEPREFIX/basetemp/output all on D:",
+      "passed": 2387,
       "failed": 0,
       "errors": 0,
       "skipped": 1,
-      "total": 2371,
+      "total": 2388,
       "fixture_expected": 103,
       "fixture_copied": 103,
       "fixture_absent": [],
       "fixture_sha_mismatch": [],
-      "summary": "2370 passed / 0 failed-or-error / 1 skipped / 2371 total",
-      "report_path": "reports/evidence/A23/stage10_20261223/full_regression_verified_20261223/result.json",
-      "report_sha256": "02fd2ca41cc19c8cbcdc251b0e5c29e07552b1d4aa796a0ff19085f179f0846b",
-      "skip_audit_report": "reports/evidence/A23/stage10_20261223/full_regression_verified_20261223/skip_audit.md",
+      "summary": "2387 passed / 0 failed-or-error / 1 skipped / 2388 total",
+      "report_path": "reports/evidence/A23/stage11_20261223/full_regression_verified_final_20261223/result.json",
+      "report_sha256": "27652faf10c3a6ff5f294f095f459e2b6488c4a51665235a15f5d22d0e107be4",
+      "junit_report_path": "reports/evidence/A23/stage11_20261223/full_regression_verified_final_20261223/junit.xml",
+      "junit_report_sha256": "1ace943c8605b0877727a7c510475cfbdc5749bc4cf9904c2bd415251e3e398f",
+      "skip_audit_report": "reports/evidence/A23/stage11_20261223/full_regression_verified_final_20261223/skip_audit.md",
       "skip_audit_sha256": "379446b81979706086b5eca896c1d8ab06c427e45293ed432c63dfb22df763bd",
       "skip_details": [
         "SKIPPED [1] tests\\verification\\test_a23_synthetic_data_generator.py:158: directory symlinks are unavailable in this environment"
       ],
-      "overlay_file_count": 90,
-      "overlay_sha256": "babded2f08b6e0c211f10fd09cfb6ac4511cea4d25b6e1a619149c9c76c278a3",
-      "code_overlay_files": [
-        {
-          "path": "application/composition/automated_virtual_runtime_factory.py",
-          "sha256": "b46e744b9b641a70c527b37097b1738159c55c2b4c9b7803203ef35bc78206ec"
-        },
-        {
-          "path": "application/composition/standard_runtime_input_provider.py",
-          "sha256": "129c351b41aad4b6661e3f6c295fcd9cb898e53ffea710ebe4ce29688bacf115"
-        },
-        {
-          "path": "application/composition/validation_only_s4_runtime_position_source.py",
-          "sha256": "09ead22e0954fc3b1dfadd0ff7f37dcdf9922c9ad46abce6db37f21d7540aca7"
-        },
-        {
-          "path": "application/validation_registry_read_model.py",
-          "sha256": "2c44d99a73659f761788bc49eee40e2f9e6571942072ba1bc30c9e9139fa989e"
-        },
-        {
-          "path": "config/USER_PARAMETERS.yaml",
-          "sha256": "981d7518da2a58b23110a7d734f87534bb1a68a93fad2582a4a880a771ddb756"
-        },
-        {
-          "path": "config/USER_PARAMETERS.yaml.sha256",
-          "sha256": "f5206d9f226efaaf670e98d3a0a1c0187c96fb9e4546e789b686c0339a3fe7ba"
-        },
-        {
-          "path": "config/parameter_register.v1.yaml",
-          "sha256": "5eb2f92f1e28fcb8f16f53f70f87f778101e8b46ff63f29b830416edf4b5a9c7"
-        },
-        {
-          "path": "config/parameter_register.v1.yaml.sha256",
-          "sha256": "170d14669db9005a20e64eb8f3c412804832b2bf2fa2dcdc785b6a6f09440d0a"
-        },
-        {
-          "path": "config/strategies/strategy-manifest.v1.json",
-          "sha256": "cd1a705fbe63565300dddb6d143b667225641d204551f1360087ebc7e5fc58d4"
-        },
-        {
-          "path": "config/strategies/strategy-manifest.v1.json.sha256",
-          "sha256": "e33f774abc44b0935b3c1bc528efa1d4abceec2ac857d22760f38c8e1f8f347d"
-        },
-        {
-          "path": "config/synthetic/a23_stage8_temporal_strategy_scenarios_v1.json",
-          "sha256": "29118dd53813d00acde3f77eb2a0e2e762e32af680c8d55f4a38e33db90bcc5d"
-        },
-        {
-          "path": "config/user_parameters.schema.yaml",
-          "sha256": "799fe07b12c46ac57e6331a9ffa25b0a6e295517cf97cd935fda1463be94b00b"
-        },
-        {
-          "path": "config/user_parameters.schema.yaml.sha256",
-          "sha256": "0ab99d3edd4a0e0fed4e9dc4647efc55f6c5498eb7e33ba862fd6cf8c4335f9e"
-        },
-        {
-          "path": "config/validation_only/A23_STAGE10_S4_SHARED_RUNTIME_APPROVAL_20261223.json",
-          "sha256": "aae99640c17f3ff780c6f4f90939d8b4d9c119527e21700776272bdc6a404967"
-        },
-        {
-          "path": "config/validation_only/A23_STAGE10_S4_SHARED_RUNTIME_APPROVAL_20261223.json.sha256",
-          "sha256": "113d7978b0b4c50511c381e47d6a07641c64088b51c6cc76c0b4cde6a60b510c"
-        },
-        {
-          "path": "contracts/order_quantity_limit.py",
-          "sha256": "b91b9521c7ac9f0ca5b334d83d249bd36ea248575a3eea3acdf35381e86a17f9"
-        },
-        {
-          "path": "core/strategy/track2_asymmetric_trap.py",
-          "sha256": "df3fd9025c36a7e02c0007c2b344d36b28a88a758732280919f0b1203cea33b6"
-        },
-        {
-          "path": "core/strategy/track3_statistical_arbitrage.py",
-          "sha256": "896ebc1ffd6d9665d7d16112a5216451da8becbc95254b44f9395a6842e80be7"
-        },
-        {
-          "path": "core/strategy/track4_gamma_scalping.py",
-          "sha256": "0b5aaa7733f861b61b5d9998e32485d5431bf182e2280ba0f8c338c06f031fc7"
-        },
-        {
-          "path": "core/strategy/track5_gap_divergence.py",
-          "sha256": "04b961cec23a164f53306f5b0e4739959b6f940f4d8484cfb81300d664fa2fe0"
-        },
-        {
-          "path": "core/strategy/track6_daily_tail_insurance.py",
-          "sha256": "8dd3e624733bec73de77feb449f500750a3c42f4c0516322e6790a317cd5899a"
-        },
-        {
-          "path": "core/strategy/track7_volatility_skew_weekly_insurance.py",
-          "sha256": "e03ae4da82340088fba75768e38a93bb94c10d52f3f5a34c75b9548223f6600e"
-        },
-        {
-          "path": "core/strategy/track8_macro_regime_monthly_strangle.py",
-          "sha256": "571660dfb9ff95f4a23db92371ef2e37011b49acb9c84c6f7213f248a869d055"
-        },
-        {
-          "path": "interfaces/control_tower/web/app.js",
-          "sha256": "96d85b9d661f5a6aa6c14d26eaa7e54fb5595deb97e1824d3c6f58dd577caee6"
-        },
-        {
-          "path": "interfaces/control_tower/web/index.html",
-          "sha256": "e292de62213469471f4766c79b30dc63b4e13d2110f9109a36cec9f4ae589121"
-        },
-        {
-          "path": "interfaces/control_tower/web/user_parameters.js",
-          "sha256": "4dd2d26662d29a09468b19211cf10f0dbb223e8db8ea04655b3fc3098d5a6bdc"
-        },
-        {
-          "path": "scripts/build_validation_registry.py",
-          "sha256": "a676db329efa5006c1d14fbd84e3ba8283398e02a606c4a0a9c16684a9eaa1a9"
-        },
-        {
-          "path": "scripts/render_status_from_registry.py",
-          "sha256": "3f6fc82f12703768bd2a77299c1c9f0593fbc96a2ec29873a3e1abf7a06ecfc5"
-        },
-        {
-          "path": "scripts/run_clean_full_pytest.py",
-          "sha256": "6ac58d5c2b01aade4ebdfb24a2ff1adb05ed5caf8007a9117d7410bf95d3818e"
-        },
-        {
-          "path": "scripts/run_staged_clean_full_pytest.py",
-          "sha256": "d7c9e268049a7a8222d5281b1183128bac2d2f0b1efe33cb9901897013f17bd3"
-        },
-        {
-          "path": "tests/a23/test_a23_registry_current_state.py",
-          "sha256": "24855929fc62e185f8e81b67f0de3483a2daf7ea6b37449b031ec588e7e6a4f8"
-        },
-        {
-          "path": "tests/a23/test_applied_limits_ui_contract.py",
-          "sha256": "fb6dac79f3e7a49a377b42cc433ce52d4e31c3800d0ddaea3e2d062d4ad334e0"
-        },
-        {
-          "path": "tests/a23/test_b81_parameter_disposition.py",
-          "sha256": "393e9304a18038fc8aa2cfee09fceb4a523b0610792a2c51b58278cfa4c0a2b9"
-        },
-        {
-          "path": "tests/a23/test_file_only_user_decision_triage.py",
-          "sha256": "b7418815a162a398a7b77788c7fe887997de08d98506179a15a72aa2d589c866"
-        },
-        {
-          "path": "tests/a23/test_order_quantity_limit.py",
-          "sha256": "f27717ac75a7b76368922e0cedf39a23896483030a764af7110f54d9e44e6a77"
-        },
-        {
-          "path": "tests/application/composition/test_s9_fee_inclusive_natural_runtime_e2e.py",
-          "sha256": "b21e8fdb75d43b9b2c39613326a5c3bd656f31db2ab729062b4ee7ddad8c678a"
-        },
-        {
-          "path": "tests/application/composition/test_track4_mini_futures_runtime_identity.py",
-          "sha256": "248ed6aaf552a242e60f2882ca4f92b5369d4cf9c26de06d271853e4c6c112e0"
-        },
-        {
-          "path": "tests/application/composition/test_validation_only_s2_quote_only_replay.py",
-          "sha256": "1c08baa2b31fb9713ad06efa013ed582509cb92773d7f0931d5a9dacf2e5cded"
-        },
-        {
-          "path": "tests/application/test_validation_registry_read_model.py",
-          "sha256": "de639c0b6f9b60f2e488987254dcd8448e24d37bdc9929b285e44d3b35f12908"
-        },
-        {
-          "path": "tests/config/test_parameter_register_consistency.py",
-          "sha256": "d3d714aa807c62cd4eb94a3a7684bf258745699569ce42fcca9abba667ece0a8"
-        },
-        {
-          "path": "tests/core/test_a21_s6_parameter_sensitivity.py",
-          "sha256": "04a0f775dca58a8dfe55217701a9c0250d8a1a6d7f0c23ecaae9aa5f3b657e39"
-        },
-        {
-          "path": "tests/core/test_a22_s2_parameter_sensitivity.py",
-          "sha256": "3215c1964c214ad252a47dcb571665ba8205abd230400a3efd9899eb60d9d67f"
-        },
-        {
-          "path": "tests/core/test_a22_s3_parameter_sensitivity.py",
-          "sha256": "57481a85721dc02ff87859445dc70edc4949b844ea8643b56d1ac005590a4515"
-        },
-        {
-          "path": "tests/core/test_a22_s5_parameter_sensitivity.py",
-          "sha256": "6572003fa47236f9b93e4407b91999e2d3afbdb9bf85e2d6d9588a8ca1f5b13b"
-        },
-        {
-          "path": "tests/core/test_a22_s7_parameter_sensitivity.py",
-          "sha256": "5b70f4c5245216f30585d43339600a9a49bc7785599365bc10219ab8ebc55633"
-        },
-        {
-          "path": "tests/core/test_a22_s8_parameter_sensitivity.py",
-          "sha256": "533f75d72909ad60f0de2f5287077cc6b8a513aff765b0f700d9892897a84d17"
-        },
-        {
-          "path": "tests/core/test_standard_strategy_registry_selection.py",
-          "sha256": "80b61dc3cd8f258611c6874fe2c79daad250449a952e0a72cb3814286d9fe585"
-        },
-        {
-          "path": "tests/environments/high_speed/test_a10_s6_s9_strategy_risk_market_regime_stress_20261204.py",
-          "sha256": "ed986e2c1c651edc724bfc5f3e2c9b1f67782e821c671ee00e1ae335634d6275"
-        },
-        {
-          "path": "tests/environments/high_speed/test_a10_s6_s9_strategy_risk_profile_calibration.py",
-          "sha256": "b1ec2b8a3372113277bc7d69e2c4499318be811158f579f67da2e5b825d6bbef"
-        },
-        {
-          "path": "tests/environments/high_speed/test_s7_validation_only_runtime_adapter.py",
-          "sha256": "efc1ca9cace666d734fed6f130f0f622264b19b23675e8d16cc2b00cca59274d"
-        },
-        {
-          "path": "tests/environments/high_speed/test_validation_only_s8_runtime_adapter.py",
-          "sha256": "f3954899e6acc7606f7633a6bc8f282a57a57ffdc1d66f691fba3b8485160ee5"
-        },
-        {
-          "path": "tests/interfaces/control_tower/test_validation_evidence_ui_contract.py",
-          "sha256": "42873fe60a7d1a4b41851160c4a7a98bef4b50c89448b8eca4723b2233ad6e05"
-        },
-        {
-          "path": "tests/validation_only/test_a14_s1_s2_s7_s8_cost_slippage_sensitivity.py",
-          "sha256": "6437d03b1a3dda24d9c91138c0ef3194215839ff29266fe4775ae9092469fb63"
-        },
-        {
-          "path": "tests/validation_only/test_a14_s3_synthetic_pnl_cost_sensitivity.py",
-          "sha256": "9ebaef06da6a54f2beee20b3c8d1b6d422506c0f4fb7e1a8caf9322face8dd25"
-        },
-        {
-          "path": "tests/validation_only/test_a14_s4_greeks_hedge_pnl_sensitivity.py",
-          "sha256": "30938a5fa030e8c1f72e0fe3abc6d52cce21687cbbd6671cb4eb79ab6cc2b728"
-        },
-        {
-          "path": "tests/validation_only/test_a14_s5_d2_d8_assumed_boundaries.py",
-          "sha256": "4380b1a6e41ccc4a9684206ef6b54892b85020b4df9cc0c69302bbb85da545a4"
-        },
-        {
-          "path": "tests/validation_only/test_a23_stage10_s4_shared_runtime.py",
-          "sha256": "0ff78abdd2fa978b46e4caa11f2b19027c4c49f9a7779bb0cd5da52c47a313c1"
-        },
-        {
-          "path": "tests/validation_only/test_s3_synthetic_basis_spread_model.py",
-          "sha256": "27bcfeb4251ca813688503cf7e39b765374aef97695dbba943c9736098e55cce"
-        },
-        {
-          "path": "tests/verification/test_a23_stage8_temporal_market_data.py",
-          "sha256": "a7e893c00437389d16e7d9de4e57a5bd13657a879a5e526c41febc1c7cbdbf7d"
-        },
-        {
-          "path": "tests/verification/test_a23_stage8_temporal_runtime_delivery.py",
-          "sha256": "11f448bedd75a94da7d92afa3bfc94d9b274fcf005434e8b53b83c1db9354385"
-        },
-        {
-          "path": "tests/verification/test_q25_a8_r2_s1_base_strangle_e2e.py",
-          "sha256": "905f5c5ecddf47491dd3110572ed40342e8c196cfcc5a5e93dbabc1a64e89afa"
-        },
-        {
-          "path": "tests/verification/test_q25_a8_r9_s2_u18_stop_close_runtime_e2e.py",
-          "sha256": "4e29dd141c37f9eb75c66e6ae5b5d047e97f7cef59070dec43296a65ee5d212d"
-        }
-      ],
-      "code_overlay_file_count": 62,
-      "code_overlay_sha256": "5928dd4427c380fa8713cc600593e7539fefffa5d2f4dd52f5b5ae92ab3c92ca",
-      "stage_count": 382,
+      "overlay_file_count": 95,
+      "overlay_sha256": "dc06079bf79d213f45d5c53d0bfe8189f68218e6c65c0ed735b134b7c71edb1c",
+      "code_overlay_file_count": 66,
+      "code_overlay_sha256": "c8a3ae5e330556f430ceafc82ed4c406e8728a7439ad2316e1d7ff90b6370d53",
+      "stage_count": 385,
       "stage_timeout_seconds": 180,
       "stage_timeouts": 0,
       "nodes_per_stage": 10,
-      "nodeids_collected": 2371,
-      "nodeids_partitioned": 2371,
+      "nodeids_collected": 2388,
+      "nodeids_partitioned": 2388,
       "pytest_exit_code": 0,
-      "committed_overlay_head": "e89a4b7952dc2ad5fe21b335f56e4a8c972ddbc8",
-      "junit_report_path": "reports/evidence/A23/stage10_20261223/full_regression_verified_20261223/junit.xml",
-      "junit_report_sha256": "932531581d13687898ca9aaf42e8ec2e01d5f541f49b2cc18f880e76ec922d26",
-      "stage_results_path": "reports/evidence/A23/stage10_20261223/full_regression_verified_20261223/stage_results.json",
-      "stage_results_sha256": "ba783cdba1cb6af2bc574e5c9711c511a6607bc09d1920d5ce38814f48137347"
+      "committed_overlay_head": "39ae05191a942ab3327ee626b608f86762046c66",
+      "stage_results_path": "reports/evidence/A23/stage11_20261223/full_regression_verified_final_20261223/stage_results.json",
+      "stage_results_sha256": "e491e3f89ebfbc2e4b4401d0048c06f52a0dc3fa917fc02fcaf07c3c206f1d3c",
+      "count_mismatch": false
     },
     "a23_stage9_natural_signal": {
       "verdict": "SYNTHETIC_VALIDATION_ONLY_PASS",
@@ -5377,7 +5150,7 @@
         "scope": "SYNTHETIC_VALIDATION_ONLY"
       },
       "focused_tests": "32 passed",
-      "full_pytest": "2367 passed / 0 failed-or-error / 1 skipped / 2368 total",
+      "full_pytest": "2370 passed / 0 failed-or-error / 1 skipped / 2371 total",
       "safety": "Production/Live/REAL_VTS/KIS/API/broker orders remain disabled; NOT_READY_FOR_LIVE"
     },
     "a23_stage10_s4_shared_runtime_hedge": {
@@ -5423,7 +5196,52 @@
       "full_pytest_timeouts": 0,
       "full_pytest_exit_code": 0,
       "full_pytest_fixture_integrity": "103/103 copied; absent 0; SHA mismatch 0",
-      "focused_post_run_regression": "13 passed"
+      "focused_post_run_regression": "13 passed",
+      "report_sha256_verified": true
+    },
+    "a23_stage11_s4_option_lifecycle": {
+      "verdict": "SYNTHETIC_SHARED_RUNTIME_S4_OPTION_LIFECYCLE_PASS",
+      "decision_source": "EXPLICIT_USER_APPROVAL_IN_CHAT_2026-12-23",
+      "supersedes": "A23_STAGE10_S4_OPTION_LIFECYCLE_INCOMPLETE_FOR_SYNTHETIC_VALIDATION_ONLY",
+      "approval_path": "config/validation_only/A23_STAGE11_S4_OPTION_LIFECYCLE_APPROVAL_20261223.json",
+      "approval_sha256": "16f1f974fd6c63d527cc5f9c258ed552a0b1b0332104fa6b41cbfc279f48f436",
+      "scope": "SYNTHETIC_VALIDATION_ONLY",
+      "co_selected_with": [
+        "TRACK1_TAIL_DEFENSE"
+      ],
+      "option_structure": "LONG_ATM_STRADDLE",
+      "option_legs": {
+        "CALL": "BUY 1",
+        "PUT": "BUY 1"
+      },
+      "contract_constraints": "same exact expiry, strike, and contract multiplier from authoritative synthetic Option Master",
+      "entry_rule": "mean synthetic CALL/PUT IV divided by synthetic base-vol reference <= 0.85; entry cutoff 15:00:00",
+      "synthetic_active_iv_source": "SYNTHETIC_OPTION_IV_PAIR_MEAN",
+      "synthetic_base_vol_reference": "0.30",
+      "synthetic_greeks": "CALL+PUT delta/gamma sum; exact matching pair; same scenario id/group; pair quote age <= 5s; pair timestamp skew <= 1s; active IV is the mean of the exact synthetic option IV pair",
+      "max_order_quantity_each_leg": 1,
+      "terminal_exit": "15:10:00; close all S4-owned option legs and MINI hedge lots in the same group; no overnight",
+      "end_state": "S4 open lots 0; pending legs 0; option entry, MINI hedge entry/close, and terminal option close filled",
+      "partial_fill_policy": "NOT_APPROVED; incomplete pair fails closed and requires reconciliation; no blind retry",
+      "attempt_id_policy": "UNCHANGED; unresolved attempt_id remains unset",
+      "fill_event_owner_contract": "UNCHANGED; unresolved ownership/ACK/replay contract remains open",
+      "production_runtime_eligible": false,
+      "real_vts_enabled": false,
+      "live_enabled": false,
+      "real_broker_order_submission_enabled": false,
+      "focused_tests": "26 passed (parameter register + Stage 8 S4 natural Runtime + Stage 11 lifecycle/shared Runtime); Ruff F401/F821/F841 PASS; compileall PASS; git diff --check PASS",
+      "full_regression": "2387 passed / 0 failed-or-error / 1 skipped / 2388 total",
+      "report_path": "reports/validation/A23_STAGE11_S4_OPTION_LIFECYCLE_REPORT_20261223.md",
+      "report_sha256": "ad7779514f51da12c3b6d3fbf9ca0467a771cbe12b0ee83c8e6423eb9087b45b",
+      "full_regression_result_path": "reports/evidence/A23/stage11_20261223/full_regression_verified_final_20261223/result.json",
+      "full_regression_result_sha256": "27652faf10c3a6ff5f294f095f459e2b6488c4a51665235a15f5d22d0e107be4",
+      "full_regression_junit_sha256": "1ace943c8605b0877727a7c510475cfbdc5749bc4cf9904c2bd415251e3e398f",
+      "full_regression_skip_audit_sha256": "379446b81979706086b5eca896c1d8ab06c427e45293ed432c63dfb22df763bd",
+      "full_regression_stage_results_sha256": "e491e3f89ebfbc2e4b4401d0048c06f52a0dc3fa917fc02fcaf07c3c206f1d3c",
+      "full_regression_stages": 385,
+      "full_regression_timeouts": 0,
+      "full_regression_exit_code": 0,
+      "full_regression_fixture_integrity": "103/103 copied; absent 0; SHA mismatch 0"
     }
   },
   "parameter_connectivity": {

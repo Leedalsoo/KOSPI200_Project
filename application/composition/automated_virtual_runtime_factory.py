@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import hashlib as _hashlib
 import logging
 from dataclasses import replace
 from datetime import datetime
@@ -28,6 +29,10 @@ from application.composition.standard_runtime_input_provider import (
 )
 from application.composition.validation_only_s4_runtime_position_source import (
     ValidationOnlyS4RuntimePositionSource,
+)
+from application.composition.validation_only_s4_option_lifecycle import (
+    build_s4_long_straddle_entry_plan,
+    build_s4_terminal_exit_plan,
 )
 from application.composition.track2_execution_plan_adapter import (
     Track2ExecutionPlanAdapter,
@@ -317,6 +322,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
     registry = build_standard_strategy_registry(strategy_ids=selected_ids)
     stage9_runtime_approval = None
     s4_runtime_approval = None
+    s4_option_policy = None
     if synthetic_runtime_sources is not None:
         approval_path = (
             Path(__file__).resolve().parents[2]
@@ -371,6 +377,68 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             s4_strategy.enabled = True
             s4_strategy.capital_gate_min = Decimal("1")
             s4_strategy.risk_limits_available = True
+            s4_option_approval_path = (
+                Path(__file__).resolve().parents[2]
+                / "config" / "validation_only"
+                / "A23_STAGE11_S4_OPTION_LIFECYCLE_APPROVAL_20261223.json"
+            )
+            if s4_option_approval_path.is_file():
+                s4_option_sidecar_path = s4_option_approval_path.with_suffix(
+                    s4_option_approval_path.suffix + ".sha256"
+                )
+                expected_approval_sha = (
+                    s4_option_sidecar_path.read_text(encoding="utf-8").split()[0]
+                    if s4_option_sidecar_path.is_file() else ""
+                )
+                actual_approval_sha = _hashlib.sha256(s4_option_approval_path.read_bytes()).hexdigest()
+                if expected_approval_sha != actual_approval_sha:
+                    raise ValueError("A23_STAGE11_S4_OPTION_LIFECYCLE_APPROVAL_SHA256_MISMATCH")
+                s4_option_approval = json.loads(s4_option_approval_path.read_text(encoding="utf-8"))
+                s4_option_policy = s4_option_approval.get("s4", {})
+                safety = s4_option_approval.get("global_safety", {})
+                if (
+                    s4_option_approval.get("approval_scope") != "SHARED_RUNTIME_SYNTHETIC_OPTION_LIFECYCLE_VALIDATION_ONLY"
+                    or s4_option_approval.get("decision_source") != "EXPLICIT_USER_APPROVAL_IN_CHAT"
+                    or s4_option_policy.get("validation_only") is not True
+                    or s4_option_policy.get("option_entry_policy_approved") is not True
+                    or s4_option_policy.get("option_terminal_exit_policy_approved") is not True
+                    or s4_option_policy.get("production_runtime_eligible") is not False
+                    or s4_option_policy.get("real_vts_enabled") is not False
+                    or s4_option_policy.get("live_enabled") is not False
+                    or s4_option_policy.get("real_broker_order_submission_enabled") is not False
+                    or s4_option_policy.get("option_structure") != "LONG_ATM_STRADDLE"
+                    or s4_option_policy.get("same_expiry_strike_multiplier_required") is not True
+                    or s4_option_policy.get("option_master_identity_required") is not True
+                    or s4_option_policy.get("terminal_exit_scope") != "ALL_S4_OWNED_OPTION_AND_MINI_FUTURES_LOTS_IN_ONE_GROUP"
+                    or s4_option_policy.get("multi_option_greeks_supported") is not True
+                    or s4_option_policy.get("multi_option_greeks_scope") != "EXACT_ONE_CALL_ONE_PUT_SAME_STRIKE_EXPIRY_MULTIPLIER"
+                    or s4_option_policy.get("partial_fill_behavior") != "FAIL_CLOSED_RECONCILIATION_NO_BLIND_RETRY"
+                    or tuple(s4_option_policy.get("option_legs", ())) != ("CALL", "PUT")
+                    or int(s4_option_policy.get("option_quantity_each", 0)) != 1
+                    or int(s4_option_policy.get("max_order_quantity", 0)) != 1
+                    or s4_option_policy.get("entry_cutoff") != "15:00:00"
+                    or s4_option_policy.get("force_close_time") != "15:10:00"
+                    or s4_option_policy.get("synthetic_active_iv_source") != "SYNTHETIC_OPTION_IV_PAIR_MEAN"
+                    or Decimal(str(s4_option_policy.get("synthetic_base_vol_reference", 0))) <= 0
+                    or int(s4_option_policy.get("synthetic_quote_freshness_seconds", 0)) != 5
+                    or int(s4_option_policy.get("synthetic_pair_max_skew_seconds", 0)) != 1
+                    or s4_option_policy.get("partial_fill_policy_approved") is not False
+                    or s4_option_policy.get("no_overnight") is not True
+                    or s4_option_policy.get("attempt_id_policy_changed") is not False
+                    or s4_option_policy.get("fill_event_owner_contract_changed") is not False
+                    or safety.get("real_account_access") is not False
+                    or safety.get("kis_api_calls") is not False
+                    or safety.get("live_orders") is not False
+                    or safety.get("real_vts") is not False
+                    or safety.get("new_market_data_collection") is not False
+                    or safety.get("scheduler_changes") is not False
+                    or safety.get("raw_canonical_manifest_data_modified") is not False
+                    or safety.get("account_capital_and_loss_limits") != "NULL_FAIL_CLOSED"
+                ):
+                    raise ValueError("A23_STAGE11_S4_OPTION_LIFECYCLE_APPROVAL_INVALID")
+                s4_option_policy = dict(s4_option_policy)
+                s4_option_policy["entry_iv_to_base_vol_ratio_max"] = str(s4_option_policy["entry_iv_to_base_vol_ratio_max"])
+                s4_strategy.validation_only_option_policy = s4_option_policy
     if validation_only_track2_runtime_adapter is not None:
         if synthetic_runtime_sources is None or selected_ids != {"track2_asymmetric_trap"}:
             raise ValueError("TRACK2_VALIDATION_REQUIRES_ISOLATED_SYNTHETIC_RUNTIME_AND_STRATEGY")
@@ -666,7 +734,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                 if same_target:
                     identity = observed_identity
                     break
-        if identity is None and (validation_only_track6_execution_gate is not None or validation_only_s8_runtime_adapter is not None or validation_only_s7_runtime_adapter is not None or validation_only_s9_runtime_adapter is not None):
+        if identity is None and (validation_only_track6_execution_gate is not None or validation_only_s8_runtime_adapter is not None or validation_only_s7_runtime_adapter is not None or validation_only_s9_runtime_adapter is not None or s4_option_policy is not None):
             # Execution validation may only route an identity already present in the
             # manifest-adapted dataset Option Master. Never invoke the synthetic
             # fallback identity generator for an unlisted contract.
@@ -694,7 +762,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             option_type=identity.option_type,
             strike=identity.strike,
             contract_multiplier=identity.contract_multiplier,
-            identity_source=("SYNTHETIC:DERIVED_SCENARIO" if any(item is not None for item in (validation_only_s7_runtime_adapter, validation_only_s8_runtime_adapter, validation_only_s9_runtime_adapter)) else "OPTION_MASTER"),
+            identity_source=("SYNTHETIC:DERIVED_SCENARIO" if any(item is not None for item in (validation_only_s7_runtime_adapter, validation_only_s8_runtime_adapter, validation_only_s9_runtime_adapter)) or s4_option_policy is not None else "OPTION_MASTER"),
         )
 
     def context_builder(tick, state):
@@ -948,10 +1016,16 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         track2_option_iv_max_age_seconds=(0 if synthetic_runtime_sources is not None else None),
         track4_greeks_provider=track4_greeks_provider,
         track4_position_source=(
-            ValidationOnlyS4RuntimePositionSource(multi_leg_bridge, run_id=run_id)
+            ValidationOnlyS4RuntimePositionSource(
+                multi_leg_bridge, run_id=run_id,
+                require_straddle_pair=(s4_option_policy is not None),
+            )
             if s4_runtime_approval is not None else None
         ),
         track4_max_hedge_qty=(int(s4_runtime_approval["s4"]["max_hedge_quantity"]) if s4_runtime_approval is not None else None),
+        track4_option_entry_enabled=(s4_option_policy is not None),
+        track4_option_entry_base_vol=(Decimal(str(s4_option_policy["synthetic_base_vol_reference"])) if s4_option_policy is not None else None),
+        track4_validation_only_straddle_greeks_provider=(synthetic_runtime_sources if s4_option_policy is not None else None),
         option_orderbook_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else historical_observation_option_source),
         volume_profile_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else track2_volume_profile_source),
         basis_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else track2_basis_source),
@@ -1156,9 +1230,34 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
 
     def resolve_track4(evaluation, canonical):
         proposal = getattr(evaluation.result, "execution_proposal", None)
-        if proposal is None or str(getattr(proposal, "asset_type", "")).upper() != "FUTURES":
+        if proposal is None:
             return None
+        asset_type = str(getattr(proposal, "asset_type", "")).upper()
         tag = str(getattr(proposal, "tag_id", "") or "").upper()
+        if asset_type == "OPTION":
+            if s4_option_policy is None:
+                raise ValueError("S4_OPTION_EXECUTION_REQUIRES_STAGE11_SYNTHETIC_APPROVAL")
+            if tag == "S4_OPTION_ENTRY":
+                payload = getattr(getattr(evaluation.context, "input", None), "payload", None)
+                expiry = getattr(payload, "option_expiry", None)
+                strike = Decimal(str(getattr(proposal, "strike", 0)))
+                canonical_symbol = str(getattr(canonical, "symbol", "") or "")
+                if (
+                    not expiry or strike <= 0
+                    or not canonical_symbol.startswith("SYNTHETIC_CONTRACT:")
+                ):
+                    raise ValueError("S4_OPTION_ENTRY_SYNTHETIC_CANONICAL_IDENTITY_REQUIRED")
+                return build_s4_long_straddle_entry_plan(
+                    option_master=bootstrap.bundle.option_master,
+                    run_id=run_id,
+                    expiry=str(expiry),
+                    strike=strike,
+                )
+            if tag == "S4_OPTION_TERMINAL_EXIT":
+                return build_s4_terminal_exit_plan(multi_leg_bridge=multi_leg_bridge)
+            raise ValueError(f"S4_OPTION_EXECUTION_TAG_UNSUPPORTED:{tag}")
+        if asset_type != "FUTURES":
+            return None
         if tag in {"UNWIND_FUT_HEDGE", "PROFIT_TAKEN_TRAILING_STOP"}:
             return multi_leg_bridge.build_close_plan_from_open_lots(
                 strategy_id="track4_gamma_scalping",

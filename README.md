@@ -2,8 +2,8 @@
 # Project200 Current Status
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
-- Clean-checkout pytest: 2370 passed / 0 failed / 1 skipped.
-- Pytest stages: 382 serial file-level stages; timeout 180s/stage; timed out 0.
+- Clean-checkout pytest: 2387 passed / 0 failed / 1 skipped.
+- Pytest stages: 385 serial file-level stages; timeout 180s/stage; timed out 0.
 - Fixtures: 103/103 copied; absent 0; SHA mismatch 0.
 - Applied runtime limits: max_order_qty=1; global margin=0.5; account capital/loss amounts null/fail-closed; new entries: 0; operational config mutated: True.
 - USER_PARAMETERS: 220 total; CONNECTED 25 / FILE_ONLY 195 / LOCAL_ONLY 0.
@@ -11,10 +11,25 @@
 - FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
 - Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
 - Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Tested code base HEAD: 6d20f1eb465de80b1638d11148166d74c68021df; committed overlay HEAD: e89a4b7952dc2ad5fe21b335f56e4a8c972ddbc8; full regression evidence is recorded in the latest A23 Stage 10 report.
+- Tested code base HEAD: 39ae05191a942ab3327ee626b608f86762046c66; committed overlay HEAD: 39ae05191a942ab3327ee626b608f86762046c66; full regression evidence is recorded in the latest A23 Stage 11 report.
 - A23 Stage 9 natural Runtime: SYNTHETIC_VALIDATION_ONLY_PASS; strategy coverage 9/9; full pytest 2370 passed / 0 failed-or-error / 1 skipped / 2371 total; report reports/validation/A23_STAGE9_S3_S5_RUNTIME_NATURAL_SIGNAL_REPORT_20261223.md.
-- A23 Stage 10 S4 shared Runtime hedge flow: SYNTHETIC_SHARED_RUNTIME_HEDGE_FLOW_PASS_PARTIAL; natural MINI-futures hedge entry/close; co-selected TRACK1_TAIL_DEFENSE; full S4 option lifecycle INCOMPLETE; report reports/validation/A23_STAGE10_S4_SHARED_RUNTIME_HEDGE_REPORT_20261223.md.
+- A23 Stage 10 historical S4 hedge snapshot: SYNTHETIC_SHARED_RUNTIME_HEDGE_FLOW_PASS_PARTIAL; natural MINI-futures hedge entry/close; co-selected TRACK1_TAIL_DEFENSE; option lifecycle was INCOMPLETE at Stage 10 and is superseded by Stage 11; report reports/validation/A23_STAGE10_S4_SHARED_RUNTIME_HEDGE_REPORT_20261223.md.
+- A23 Stage 11 S4 option lifecycle: SYNTHETIC_SHARED_RUNTIME_S4_OPTION_LIFECYCLE_PASS; synthetic-only long ATM straddle, aggregate Greeks, MINI hedge, and 15:10 terminal close; production eligible=False; report reports/validation/A23_STAGE11_S4_OPTION_LIFECYCLE_REPORT_20261223.md.
 <!-- PROJECT200_STATUS:END -->
+
+# A23 STAGE 11 — S4 SYNTHETIC OPTION LIFECYCLE (2026-12-23)
+
+- Governance precedence: every pre-Stage-11 S4 ISOLATED_SYNTHETIC_VALIDATION-only, shared-Runtime-prohibited, NON_EXECUTION, or DRAFT/UNAPPROVED/DISABLED statement elsewhere in this file is a dated historical snapshot, not the current S4 rule. Only the narrowly scoped Stage 11 synthetic shared-Runtime lifecycle above is current; Production/REAL_VTS/Live/real orders remain prohibited.
+
+- Decision: the user's explicit approval supersedes the prior S4 NON_EXECUTION / no-option-route boundary only inside the validation-only shared Runtime. It does not authorize Production, REAL_VTS, Live, or real broker orders.
+- Entry: buy one ATM CALL and one ATM PUT; both contracts must come from the authoritative synthetic Option Master and match exact expiry, strike, and multiplier. No short or naked option leg is allowed.
+- Natural entry condition: use the mean IV from the fresh synthetic CALL/PUT pair divided by the synthetic base-vol reference 0.30; enter only when the ratio is at most 0.85, before 15:00:00. The base-vol reference is a deterministic synthetic test input, not a market/account fact.
+- Greeks: sum CALL+PUT delta and gamma only when both quotes share the same expiry, strike, multiplier, scenario ID/group, are no more than 5 seconds old, and their timestamps differ by no more than 1 second. Missing or mismatched pair data fails closed.
+- Hedge: existing S4 MINI-futures hedge/deadband path remains in the same Standard Runtime and execution group. The per-leg quantity remains one.
+- Terminal exit: at 15:10:00, close every S4-owned option leg and any remaining MINI hedge lot in the same group. No overnight position is permitted.
+- Incomplete pair/partial fill: remains unapproved and fails closed pending reconciliation. No blind retry, no change to the unresolved attempt_id policy, and no change to the unresolved fill-event/ACK/replay ownership contract.
+- The prior NON_EXECUTION behavior remains the default outside this explicit synthetic approval. No account capital/loss limits, Production eligibility, REAL_VTS, Live, or real broker submission are enabled.
+- Evidence: tests/validation_only/test_a23_stage11_s4_option_lifecycle.py, tests/validation_only/test_a23_stage11_s4_shared_runtime_lifecycle.py, and reports/validation/A23_STAGE11_S4_OPTION_LIFECYCLE_REPORT_20261223.md.
 
 # A23 CURRENT GOVERNING RULES — 2026-12-16
 
@@ -29,18 +44,18 @@
 - Hard stops: no KIS/KRX API, authentication, token, `.env`, new collection, REAL_VTS, live account/order, scheduler, raw-source mutation, safety-switch UI, delete, reset/rebase, or force push. Account capital and loss/day/week risk amounts remain null/fail-closed; new entries remain 0; live orders remain disabled.
 - Overall status remains `SYNTHETIC / NOT_READY_FOR_LIVE`. Synthetic/virtual results are plumbing validation only; independent review has not been performed. Commit/push only after final A23 verification; use explicit staging and non-force fast-forward push.
 
-# A23 STAGE 10 — S4 SHARED RUNTIME HEDGE FLOW (2026-12-23)
+# A23 STAGE 10 HISTORICAL SNAPSHOT — S4 SHARED RUNTIME HEDGE FLOW (2026-12-23)
 
 - User instruction supersedes the A14 S4 isolated-only boundary for **synthetic shared-Runtime hedge-flow validation only**. Approval: `config/validation_only/A23_STAGE10_S4_SHARED_RUNTIME_APPROVAL_20261223.json`.
 - Verified natural flow: S4 co-selected with `TRACK1_TAIL_DEFENSE` in the same Standard Runtime; synthetic owned-option precondition → natural delta hedge signal → MINI-futures SELL 1 fill → delta returns inside deadband → MINI-futures BUY 1 close fill → futures hedge flat; no pending hedge orders.
 - The validation-only factory enables S4 only when the Stage 10 approval file and synthetic runtime sources are present. Default/Production Runtime, REAL_VTS, Live and real broker submission remain disabled.
 - `ValidationOnlyS4RuntimePositionSource` projects exact run-scoped synthetic option lots, filled MINI-futures lots and outstanding pending hedge quantities. Multi-option aggregate Greeks are unsupported and fail closed. S4 input uses underlying-price history and exact instrument-matched Greeks.
-- S4 is no longer isolated-only for the **MINI-futures hedge subflow**. It is not a full strategy-lifecycle pass: option basecamp remains NON_EXECUTION, option entry is not implemented, and terminal option exit is not approved. The test seeds a pre-existing synthetic option lot and removes it outside the strategy after verifying the futures hedge close.
+- Stage 10 was a partial pass at that point: only the MINI-futures hedge subflow was connected; option basecamp was NON_EXECUTION and option entry/terminal exit were not yet implemented. This option limitation is superseded by the explicit Stage 11 approval and implementation above. The test seeded a pre-existing synthetic option lot and removed it outside the strategy after verifying the futures hedge close.
 - Prior decision boundaries preserved: No.1784 keeps basecamp as NON_EXECUTION and forbids inventing option legs; No.1824 leaves fill-event ownership/partial-fill/ACK-replay contracts open (Stage 10 verifies full fills only); No.1855 keeps S4 plan attempt_id unset. No A14 production/Live approval is inferred.
 - Focused S4/Stage 8 regression: 223 passed across four batches; post-run S4 + approval + parameter-register verification: 13 passed; `compileall` PASS.
 - D-drive clean-checkout full pytest: **2,370 passed / 0 failed / 0 errors / 1 skipped / 2,371 total**; 382 serial stages, max 10 node IDs/stage, 180s timeout, 0 timeouts; fixtures 103/103 copied, absent 0, SHA mismatch 0. The only skip is the Windows directory-symlink limitation at `tests/verification/test_a23_synthetic_data_generator.py:158`.
 - Compact evidence: `reports/evidence/A23/stage10_20261223/full_regression_verified_20261223/`; result SHA-256 `02fd2ca41cc19c8cbcdc251b0e5c29e07552b1d4aa796a0ff19085f179f0846b`; aggregate JUnit SHA-256 `932531581d13687898ca9aaf42e8ec2e01d5f541f49b2cc18f880e76ec922d26`.
-- Report: `reports/validation/A23_STAGE10_S4_SHARED_RUNTIME_HEDGE_REPORT_20261223.md`; SHA-256 `9e95fd6b84c8bb23e76b26d4e16f1d41ad6dfd385c555dc089459fe7287d10aa`.
+- Report: `reports/validation/A23_STAGE10_S4_SHARED_RUNTIME_HEDGE_REPORT_20261223.md`; SHA-256 `1a6a71c7a4a9b02e548d288e7ad2e0597e508c5a981c0adfe06487aa3fe80a81`.
 - Safety remains `SYNTHETIC / NOT_READY_FOR_LIVE`; no KIS/KRX API, credentials, `.env`, real account, REAL_VTS, Live, external broker orders, scheduler or new collection. Account capital/loss values remain null/fail-closed.
 
 ---
@@ -85,9 +100,9 @@
 - R3: 23 behavior-change candidates; 2 OPEN_MISMATCH remain; OM-01 (S9 entry time) resolved by explicit user decision at 15:00 KST; 24 unique cards; 1 decision applied.
 - Overall remains NOT_READY_FOR_LIVE. No KIS/KRX API, auth/token, REAL_VTS, live account, order, scheduler, or operational capital/risk action.
 
-# A14 CURRENT GOVERNING STATUS ? 2026-12-07
+# A14 HISTORICAL STATUS ? 2026-12-07
 
-- Authority: latest user decisions No.2015/2016. S4 is enabled only in `ISOLATED_SYNTHETIC_VALIDATION`; shared/default/Production Runtime, REAL_VTS, Live and order submission remain disabled. Account/capital gates remain null/closed.
+- Historical No.2015/2016 scope: S4 was then isolated-only. Superseded for current synthetic shared Runtime by A23 Stage 10/11 approvals (2026-12-23); current S4 rules are the Stage 11 policy above. Production, REAL_VTS, Live and real broker orders remain disabled.
 - S5 D2-D8 are user-approved for SYNTHETIC validation only. Policy source: `config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json`; no production authorization.
 - Stage 2-4 synthetic evidence is strategy-scoped and separate from REAL_PRESERVED. Stage 4 shared ledger: 8 strategies, S4 excluded; peak reserve 3,997,766/5,000,000 KRW, net 314,250 KRW, max DD 303,000 KRW, 42 IDs, flat (SYNTHETIC_ACCOUNT only).
 - Focused S4/S5/isolated profiles: 128 + 46 passed; combined S2/S4/S5 regression: 656 passed. Full pytest at current code baseline: 2,134 passed / 0 failed / 0 errors / 0 skipped (240.66s). Compileall and diff-check PASS.
@@ -98,18 +113,18 @@
 
 ---
 
-# A14 latest user decision ? 2026-12-07 (supersedes earlier pending/disabled notes)
+# A14 HISTORICAL user decision ? 2026-12-07 (supersedes earlier pending/disabled notes)
 
-- Notion No.2015 is the latest user decision: S4 enabled only in `ISOLATED_SYNTHETIC_VALIDATION`; S5 D2-D8 policy values approved for SYNTHETIC validation only.
-- S4 shared/default/Production Runtime, REAL_VTS, Live and order submission remain disabled. `capital_gate_min=null`, `risk_limits_available=false`; no account risk or pair capacity is authorized.
+- Historical No.2015 decision: S4 was then limited to ISOLATED_SYNTHETIC_VALIDATION. Superseded for current synthetic shared Runtime by A23 Stage 10/11; S5 D2-D8 approval remains synthetic-only.
+- Historical Stage 4 decision: S4 shared/default/Production Runtime was disabled at that time. A23 Stage 10/11 later supersedes only the synthetic shared-Runtime scope; Production/REAL_VTS/Live/real orders remain disabled and account-risk gates remain null/fail-closed.
 - S5 policy source of truth: `config/validation_only/A14_S4_S5_QUANT_POLICY_BASELINE_20261207.json`. D2 gap >=1.0pt; D3 0.5pt adverse x2 before 1.0pt advance, hedge 1; D4 premium stop -25%, target +50%, trailing activate +30% / peak retrace 20%; D5 daily whipsaw 2 / no same-episode re-entry; D6 30-minute observation / close all at official session end / no overnight; D7 quote age <=2s / spread-to-mid <=10% / top depth sufficient / BUY ask and SELL bid / no midpoint; D8 reconcile before new entry / no blind retry.
 - This supersedes prior A14 statements that S4 remained DISABLED and S5 D2-D8 awaited user decision. It does not resolve S2 U17 or actual broker fill/depth/account fee/margin evidence. `NOT_READY_FOR_LIVE` remains.
 - No Zone C actions; no API/auth/token/.env/REAL_VTS/live/account/order/new collection/scheduler/operational setting changes. Account capital and KRW risk remain null/fail-closed; `operational_config_mutated=false`.
 
 - Follow-up verification (2026-12-07): S4/S5 focused set 128 passed / 0 failed / 0 skipped; S5 D2-D8 boundary/cost cases 10+4+108+3+7+5+1; final full pytest 2,134 passed / 0 failed / 0 errors / 0 skipped (240.66s). `compileall` and `git diff --check` PASS.
-- S5 runner reads the approved policy JSON directly and writes a separate `A14_S5_D2_D8_POLICY_BASELINE_20261207.json`; previous S5/portfolio evidence is preserved. S4 enabled object remains isolated with null/closed capital-risk gates. Detailed report: `reports/synth/A14_S4_S5_STAGE2_4_USER_POLICY_VALIDATION_20261207.md`.
+- S5 runner reads the approved policy JSON directly and writes a separate `A14_S5_D2_D8_POLICY_BASELINE_20261207.json`; previous S5/portfolio evidence is preserved. At this historical A14 stage, S4 remained isolated with null/closed capital-risk gates; A23 Stage 10/11 later supersedes the isolated-only scope for synthetic shared Runtime. Detailed report: `reports/synth/A14_S4_S5_STAGE2_4_USER_POLICY_VALIDATION_20261207.md`.
 
-- Stage 4 follow-up: sequential S1-S9 synthetic shared-ledger rerun now anchors S5 to the user-approved policy output; S4 remains isolated and excluded from shared/default runtime. 8 active shared strategies, peak reserve 3,997,766/5,000,000 KRW, gross 330,000, costs 15,750, net 314,250, max DD 303,000, 42 execution IDs, flat. SYNTHETIC_ACCOUNT only.
+- Stage 4 follow-up: sequential S1-S9 synthetic shared-ledger rerun now anchors S5 to the user-approved policy output; At this historical Stage 4 snapshot, S4 remained isolated and excluded from shared/default runtime; A23 Stage 10/11 later supersedes that scope for synthetic shared Runtime. 8 active shared strategies, peak reserve 3,997,766/5,000,000 KRW, gross 330,000, costs 15,750, net 314,250, max DD 303,000, 42 execution IDs, flat. SYNTHETIC_ACCOUNT only.
 - Stage 4 verdict: `VALIDATION_ONLY_PASS(scope=S1-S9-sequential-synthetic-shared-portfolio-ledger; S4-isolated-only; S5-user-policy-synthetic)`. This is not actual strategy PnL or broker-fill proof.
 
 ---
@@ -120,11 +135,11 @@
 - Full pytest 2,107 passed / 0 failed / 0 skipped (249.58s); compileall and git diff --check PASS.
 - This is NOT a claim that all Stage 2-4 tasks passed. S1/S2/S6/S7/S8/S9 have synthetic natural-signal/runtime evidence; S3/S4/S5 remain partial. Stage 3 cost sensitivity remains partial for S1/S2/S7/S8 and pending for S3/S4/S5. Unified S1-S9 sequential synthetic portfolio integration remains pending.
 - A14 Stage 2-4 must continue with synthetic assumptions; missing REAL_PRESERVED data is not a blocker. Keep synthetic and real evidence separate.
-- S4 operational DISABLED; S5 D2-D8 unset; S2 U17 official IV basis unresolved; S9 multiplier 100,000 synthetic fixture only. Account risk null/fail-closed, 0 new pairs, operational_config_mutated=false. NOT_READY_FOR_LIVE.
+- At this historical A14 point S4 operational status was DISABLED; A23 Stage 10/11 later approves only the synthetic shared-Runtime S4 lifecycle; S5 D2-D8 unset; S2 U17 official IV basis unresolved; S9 multiplier 100,000 synthetic fixture only. Account risk null/fail-closed, 0 new pairs, operational_config_mutated=false. NOT_READY_FOR_LIVE.
 
 ---
 
-# A14 CURRENT GOVERNING STATUS — CORRECTED 2026-12-07
+# A14 HISTORICAL STATUS — CORRECTED 2026-12-07
 
 - 사용자 정정: 실계좌 전 2~4단계는 실제 시장 데이터 부족만으로 BLOCKED 처리하지 않는다. 부족 입력은 ASSUMED_SYNTHETIC / SYNTHETIC으로 보완해 신호·재생, 비용·위험, 가상 통합 검증을 수행한다.
 - A13 T1-T8 합성 배관 검증은 완료됐으나, A14 Stage 2-4의 손익 재생·비용/위험 민감도·다전략 통합 검증 완료를 의미하지 않는다.
@@ -137,7 +152,7 @@
 
 ---
 
-# A14 CURRENT GOVERNING STATUS — 2026-12-06 KST
+# A14 HISTORICAL STATUS — 2026-12-06 KST
 
 - A14 Zone G audit: Stage 1 inventory/quality/public-rule/assumption review completed with PARTIAL data-quality verdicts. Report: reports/synth/A14_PRELIVE_REAL_DATA_AUDIT_20261206.md; Notion No.2007.
 - Stages 2-4: S1-S9 adjudicated BLOCKED due insufficient verified real-market inputs. No actual-market signal/PnL/profitability metrics produced; A13 synthetic results remain plumbing-only and are not mixed with REAL performance metrics.
@@ -3930,14 +3945,14 @@ Follow the latest A14/Notion decision: do not mark missing actual-market inputs 
 
 A14 2026-12-07 validation-only results: S3 basis PnL/cost/borrow/spread sensitivity 486 cases; S5 D2-D8 temporary assumption boundaries and cost sensitivity 108 cases plus lifecycle guards; S4 isolated Greeks/hedge PnL sensitivity while operationally DISABLED; S1/S2/S7/S8 execution-cost envelopes; S1-S9 sequential shared synthetic ledger with S4 skipped. See `reports/synth/A14_SYNTHETIC_STAGE2_4_PROGRESS_20261207.md` and linked A14 per-stage evidence. S2 U17 remains unresolved, S5 D2-D8 remain unset as user decisions, operational capital/risk remain null/fail-closed, 0 new pairs, and `operational_config_mutated=false`. No KIS/REAL_VTS/Live, credentials, real-account/order/provider API, collector, scheduler, or operational-setting changes. Overall `NOT_READY_FOR_LIVE`.
 
-# A14 CURRENT GOVERNING STATUS — 2026-12-07 STAGE 1 ADDENDUM
+# A14 HISTORICAL STATUS — 2026-12-07 STAGE 1 ADDENDUM
 
 - Preserved-data audit addendum: `reports/synth/A14_STAGE1_PRESERVED_DATA_QUALITY_ADDENDUM_20261207.md`.
 - Read-only H0IOASP0 CALL/PUT snapshot diagnostic: `reports/synth/A14_S6_S9_PRESERVED_ORDERBOOK_PAIR_DIAGNOSTIC_20261207.json`; 323 raw frames / 18 contracts / 5 same-strike pairs; top-level one-lot quantity present 5/5; hypothetical ask-to-bid spread 1.55–2.60 points (median 2.40). No multiplier, broker fill, strategy signal or PnL inferred.
 - KIS VTS source environment and official event-time semantics remain unverified. REAL_PRESERVED inputs are not automatically verified live-market evidence. Broker execution identity remains 0; no REAL_DATA_PASS for strategy performance.
 - S1–S9 actual Stage 2–4 input sufficiency remains 부족. This does not stop separate SYNTHETIC validation; do not mix provenance or performance metrics.
 - Next Stage 2–4 acceptance criteria fixed in the Stage 1 addendum: at least 30 REAL_PRESERVED closed round trips before PnL distribution; conservative ask/bid fills; synthetic 0/1/2 tick adverse sensitivity only; separate SYNTHETIC_ACCOUNT integration; no parameter retuning on evaluation data.
-- S4 operational DISABLED; S5 D2–D8 undecided; S2 U17 official IV basis unresolved; S9 100,000 multiplier synthetic fixture only. Account capital/risk null/fail-closed; 0 new pairs; `operational_config_mutated=false`.
+- At this historical A14 point S4 operational status was DISABLED; A23 Stage 10/11 later approves only the synthetic shared-Runtime S4 lifecycle; S5 D2–D8 undecided; S2 U17 official IV basis unresolved; S9 100,000 multiplier synthetic fixture only. Account capital/risk null/fail-closed; 0 new pairs; `operational_config_mutated=false`.
 - Stage 5 REAL_VTS and Stage 7 live trading remain separate written-approval gates. Overall `NOT_READY_FOR_LIVE`.
 
 # A14 S6/S9 STAGE 2-4 CURRENT ADJUDICATION — 2026-12-07
@@ -3948,7 +3963,7 @@ A14 2026-12-07 validation-only results: S3 basis PnL/cost/borrow/spread sensitiv
 - SYNTHETIC Stage 3: S6 reserve 607,266 KRW and S9 reserve 1,040,500 KRW remain validation-only. No.2001 stricter synthetic policy capacity = 0 pairs each; No.2002 alternative capacity envelope is separate sensitivity and not an operating decision.
 - SYNTHETIC Stage 4: reuse A14 shared ledger (8 active, S4 disabled skip; gross 330,000 KRW; costs 15,750 KRW; net 314,250 KRW; max DD 303,000 KRW; 42 execution IDs; flat). Not full Production Virtual Runtime natural-signal integration.
 - Focused S6/S9 regression: 121 passed / 0 failed / 0 skipped. No production source defect reproduced; no production strategy/runtime source changed.
-- Next order remains S1, S3, S7, S8, then S2. S4 DISABLED and S5 D2-D8 user decision pending. Overall `NOT_READY_FOR_LIVE`.
+- Next order remains S1, S3, S7, S8, then S2. At this historical A14 snapshot S4 was DISABLED and S5 D2-D8 decision pending; Stage 10/11 later supersedes S4 scope only. Overall `NOT_READY_FOR_LIVE`.
 
 # A14 FINAL REGRESSION — 2026-12-07
 

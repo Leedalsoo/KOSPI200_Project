@@ -34,3 +34,21 @@ def test_registry_reports_selected_runtime_limits_and_read_only_ui_evidence() ->
     assert limits['a17_documentation_only_margin_policy']==0.30
     assert limits['read_only_ui'] is True
     assert len(limits['ui_evidence'])==3
+
+
+def test_registry_records_stage11_s4_synthetic_option_lifecycle_without_live_approval() -> None:
+    registry=json.loads((ROOT/'status/validation_registry.v1.json').read_text(encoding='utf-8'))
+    fact=registry['global_facts']['a23_stage11_s4_option_lifecycle']
+    assert fact['verdict']=='SYNTHETIC_SHARED_RUNTIME_S4_OPTION_LIFECYCLE_PASS'
+    assert fact['scope']=='SYNTHETIC_VALIDATION_ONLY'
+    assert fact['option_structure']=='LONG_ATM_STRADDLE'
+    assert fact['option_legs']=={'CALL':'BUY 1','PUT':'BUY 1'}
+    assert fact['terminal_exit'].startswith('15:10:00')
+    assert fact['partial_fill_policy'].startswith('NOT_APPROVED')
+    assert fact['attempt_id_policy'].startswith('UNCHANGED')
+    assert fact['production_runtime_eligible'] is False
+    assert fact['real_vts_enabled'] is False
+    assert fact['live_enabled'] is False
+    assert fact['real_broker_order_submission_enabled'] is False
+    assert registry['overall_verdict']=='NOT_READY_FOR_LIVE'
+    assert registry['strategies']['S4']['synthetic_stage11']['production_ready'] is False

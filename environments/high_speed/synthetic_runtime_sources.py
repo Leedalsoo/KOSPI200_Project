@@ -119,6 +119,11 @@ class SyntheticRuntimeSources:
                     "expiry": str(tick.expiry),
                     "bid": bid, "ask": ask, "last": last,
                     "timestamp": observed,
+                    "contract_multiplier": Decimal(str(getattr(tick, "contract_multiplier", 0))),
+                    "delta": (Decimal(str(tick.delta)) if getattr(tick, "delta", None) is not None else None),
+                    "gamma": (Decimal(str(tick.gamma)) if getattr(tick, "gamma", None) is not None else None),
+                    "scenario_id": str(getattr(tick, "scenario_id", "") or ""),
+                    "scenario_group_id": str(getattr(tick, "scenario_group_id", "") or ""),
                     "volume": max(1, int(getattr(tick, "volume", 1) or 1)),
                     "bid_quantity": max(1, int(getattr(tick, "bid_quantity", 0) or 1)),
                     "ask_quantity": max(1, int(getattr(tick, "ask_quantity", 0) or 1)),
@@ -126,6 +131,77 @@ class SyntheticRuntimeSources:
                 }
         except (AttributeError, TypeError, ValueError):
             return
+
+    def snapshot_s4_straddle_greeks(
+        self, *, expiry: str, strike: Decimal, observed_at: datetime,
+        max_age_seconds: int = 5, max_pair_skew_seconds: int = 1,
+    ) -> Any | None:
+        """Return exact same-expiry/strike synthetic CALL+PUT aggregate Greeks."""
+        from types import SimpleNamespace
+        try:
+            normalized_expiry = str(expiry).replace("-", "")[:8]
+            exact_strike = Decimal(str(strike))
+            if (
+                len(normalized_expiry) != 8 or exact_strike <= 0
+                or observed_at.tzinfo is None or max_age_seconds < 0
+            ):
+                return None
+            pair = {}
+            for quote in self._option_quote_cache.values():
+                if (
+                    quote.get("source") != "SYNTHETIC:DERIVED_SCENARIO"
+                    or str(quote.get("expiry", "")).replace("-", "")[:8] != normalized_expiry
+                    or Decimal(str(quote.get("strike", 0))) != exact_strike
+                    or quote.get("delta") is None or quote.get("gamma") is None
+                    or Decimal(str(quote.get("contract_multiplier", 0))) <= 0
+                ):
+                    continue
+                option_type = str(quote.get("option_type", "")).upper()
+                if option_type in {"CALL", "PUT"}:
+                    if option_type in pair:
+                        return None
+                    pair[option_type] = quote
+            if set(pair) != {"CALL", "PUT"}:
+                return None
+            call, put = pair["CALL"], pair["PUT"]
+            call_at, put_at = call["timestamp"], put["timestamp"]
+            if (
+                call_at.tzinfo is None or put_at.tzinfo is None
+                or call_at > observed_at or put_at > observed_at
+                or (observed_at - call_at).total_seconds() > max_age_seconds
+                or (observed_at - put_at).total_seconds() > max_age_seconds
+                or abs((call_at - put_at).total_seconds()) > max_pair_skew_seconds
+                or Decimal(str(call["contract_multiplier"])) != Decimal(str(put["contract_multiplier"]))
+                or not call.get("scenario_id")
+                or call.get("scenario_id") != put.get("scenario_id")
+                or not call.get("scenario_group_id")
+                or call.get("scenario_group_id") != put.get("scenario_group_id")
+            ):
+                return None
+            call_iv_observation = self._iv_observations.get((normalized_expiry, "CALL", exact_strike))
+            put_iv_observation = self._iv_observations.get((normalized_expiry, "PUT", exact_strike))
+            if (
+                call_iv_observation is None or put_iv_observation is None
+                or call_iv_observation.source != SYNTHETIC_SOURCE
+                or put_iv_observation.source != SYNTHETIC_SOURCE
+                or call_iv_observation.observed_at > observed_at
+                or put_iv_observation.observed_at > observed_at
+                or (observed_at - call_iv_observation.observed_at).total_seconds() > max_age_seconds
+                or (observed_at - put_iv_observation.observed_at).total_seconds() > max_age_seconds
+                or abs((call_iv_observation.observed_at - put_iv_observation.observed_at).total_seconds()) > max_pair_skew_seconds
+            ):
+                return None
+            return SimpleNamespace(
+                expiry=normalized_expiry, strike=exact_strike,
+                observed_at=max(call_at, put_at),
+                delta=Decimal(str(call["delta"])) + Decimal(str(put["delta"])),
+                gamma=Decimal(str(call["gamma"])) + Decimal(str(put["gamma"])),
+                active_iv=(Decimal(str(call_iv_observation.implied_volatility)) + Decimal(str(put_iv_observation.implied_volatility))) / Decimal("2"),
+                source="SYNTHETIC:DERIVED_SCENARIO",
+                instrument_ids=(call["instrument_id"], put["instrument_id"]),
+            )
+        except (KeyError, TypeError, ValueError, ArithmeticError):
+            return None
 
     def set_tick(self, tick: Any) -> None:
         self._tick = tick
@@ -146,6 +222,11 @@ class SyntheticRuntimeSources:
                         "ask": ask,
                         "last": last,
                         "timestamp": observed,
+                        "contract_multiplier": Decimal(str(getattr(tick, "contract_multiplier", 0))),
+                        "delta": (Decimal(str(tick.delta)) if getattr(tick, "delta", None) is not None else None),
+                        "gamma": (Decimal(str(tick.gamma)) if getattr(tick, "gamma", None) is not None else None),
+                        "scenario_id": str(getattr(tick, "scenario_id", "") or ""),
+                        "scenario_group_id": str(getattr(tick, "scenario_group_id", "") or ""),
                         "volume": max(1, int(getattr(tick, "volume", 1) or 1)),
                         "bid_quantity": max(1, int(getattr(tick, "bid_quantity", 0) or 1)),
                         "ask_quantity": max(1, int(getattr(tick, "ask_quantity", 0) or 1)),

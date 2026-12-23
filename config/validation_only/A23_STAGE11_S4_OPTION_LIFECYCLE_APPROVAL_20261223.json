@@ -1,0 +1,62 @@
+{
+  "schema_version": "a23-stage11-s4-option-lifecycle-approval-v1",
+  "decision_date": "2026-12-23",
+  "decision_source": "EXPLICIT_USER_APPROVAL_IN_CHAT",
+  "approval_scope": "SHARED_RUNTIME_SYNTHETIC_OPTION_LIFECYCLE_VALIDATION_ONLY",
+  "s4": {
+    "virtual_runtime_eligible": true,
+    "shared_runtime_enabled": true,
+    "production_runtime_eligible": false,
+    "real_vts_enabled": false,
+    "live_enabled": false,
+    "real_broker_order_submission_enabled": false,
+    "option_entry_policy_approved": true,
+    "option_terminal_exit_policy_approved": true,
+    "validation_only": true,
+    "option_structure": "LONG_ATM_STRADDLE",
+    "option_legs": [
+      "CALL",
+      "PUT"
+    ],
+    "option_quantity_each": 1,
+    "entry_iv_to_base_vol_ratio_max": "0.85",
+    "synthetic_base_vol_reference": "0.30",
+    "entry_signal": "S4_LOW_IV_BASECAMP",
+    "entry_cutoff": "15:00:00",
+    "force_close_time": "15:10:00",
+    "no_overnight": true,
+    "terminal_exit_scope": "ALL_S4_OWNED_OPTION_AND_MINI_FUTURES_LOTS_IN_ONE_GROUP",
+    "max_order_quantity": 1,
+    "same_expiry_strike_multiplier_required": true,
+    "option_master_identity_required": true,
+    "synthetic_quote_freshness_seconds": 5,
+    "multi_option_greeks_supported": true,
+    "multi_option_greeks_scope": "EXACT_ONE_CALL_ONE_PUT_SAME_STRIKE_EXPIRY_MULTIPLIER",
+    "partial_fill_policy_approved": false,
+    "partial_fill_behavior": "FAIL_CLOSED_RECONCILIATION_NO_BLIND_RETRY",
+    "attempt_id_policy_changed": false,
+    "fill_event_owner_contract_changed": false,
+    "synthetic_active_iv_source": "SYNTHETIC_OPTION_IV_PAIR_MEAN",
+    "synthetic_pair_max_skew_seconds": 1
+  },
+  "global_safety": {
+    "real_account_access": false,
+    "kis_api_calls": false,
+    "live_orders": false,
+    "real_vts": false,
+    "new_market_data_collection": false,
+    "scheduler_changes": false,
+    "raw_canonical_manifest_data_modified": false,
+    "account_capital_and_loss_limits": "NULL_FAIL_CLOSED"
+  },
+  "supersedes_for_validation_only": [
+    "No.1783 S4 OPTION resolver NO_ROUTE boundary",
+    "No.1784 S4 basecamp NON_EXECUTION boundary",
+    "A23 Stage 10 option_entry_policy_approved=false"
+  ],
+  "preserved_boundaries": [
+    "No.1824 partial_fill_ACK_replay_contract remains open",
+    "No.1855 attempt_id remains unset",
+    "No Production Runtime, REAL_VTS, Live or broker-order approval"
+  ]
+}

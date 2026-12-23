@@ -1,10 +1,41 @@
 """Compose Strategy 4's canonical AnalyticsSnapshot."""
 from __future__ import annotations
 
-from contracts.analytics import AnalyticsProvenance, AnalyticsRequest, MarketSnapshot
+from dataclasses import replace
+from decimal import Decimal
+
+from contracts.analytics import AnalyticsMetric, AnalyticsProvenance, AnalyticsRequest, AnalyticsStatus, AnalyticsSnapshot, MarketSnapshot
 from core.analytics.engine import AnalyticsEngine
 from core.analytics.track4 import build_track4_evaluators
 from core.analytics.common import build_common_analytics_snapshot, merge_analytics_snapshots
+
+
+def override_s4_validation_volatility(
+    snapshot: AnalyticsSnapshot, *, active_iv: Decimal, base_vol: Decimal,
+) -> AnalyticsSnapshot:
+    """Replace only S4's synthetic validation IV/base-vol inputs in its private snapshot."""
+    active = Decimal(str(active_iv))
+    base = Decimal(str(base_vol))
+    if active <= 0 or base <= 0:
+        raise ValueError("S4_SYNTHETIC_VOLATILITY_REFERENCES_MUST_BE_POSITIVE")
+    metrics = dict(snapshot.metrics)
+    provenance = (AnalyticsProvenance(
+        source="validation-only-s4-stage11-synthetic-volatility",
+        dependencies=("synthetic_option_iv_pair_mean", "synthetic_base_vol_reference"),
+        source_as_of=snapshot.as_of,
+    ),)
+    for key, value in (
+        ("volatility.active", active),
+        ("volatility.base", base),
+        ("volatility.ratio", active / base),
+    ):
+        metrics[key] = AnalyticsMetric(
+            metric_key=key, value=value, status=AnalyticsStatus.AVAILABLE,
+            unit="decimal" if key != "volatility.ratio" else "ratio",
+            as_of=snapshot.as_of, calculation_version="A23-STAGE11-S4",
+            provenance=provenance,
+        )
+    return replace(snapshot, metrics=metrics)
 
 
 def build_track4_analytics_snapshot(data, *, run_id: str, as_of, common_snapshot=None):

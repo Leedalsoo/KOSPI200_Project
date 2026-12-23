@@ -1,0 +1,41 @@
+{
+  "active_stage": null,
+  "completed": 385,
+  "stages": 385,
+  "last_stage": {
+    "stage": "tests/verification/test_validation_only_s15b_option_adapter.py__chunk_001",
+    "index": 385,
+    "expected_nodeids": 6,
+    "counts": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "exit_code": 0,
+    "timed_out": false,
+    "duration_seconds": 1.02,
+    "started_utc": "2026-12-23T06:15:24.751244+00:00",
+    "finished_utc": "2026-12-23T06:15:25.766890+00:00",
+    "command": [
+      "C:\\Users\\white\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-rs",
+      "--basetemp",
+      "D:\\A23\\Temp\\p385-jl3od5oh",
+      "--junitxml",
+      "D:\\A23\\repo\\reports\\evidence\\A23\\stage11_20261223\\full_regression_final_v3_20261223\\stage_385_tests_verification_test_validation_only_s15b_option_adapter.py__chunk_001.junit.xml",
+      "tests/verification/test_validation_only_s15b_option_adapter.py::test_s15b_maps_only_kis_shrn_iscd_to_validation_identity",
+      "tests/verification/test_validation_only_s15b_option_adapter.py::test_s15b_quote_adapter_preserves_provenance_and_freshness_scenarios",
+      "tests/verification/test_validation_only_s15b_option_adapter.py::test_missing_quote_anchor_stays_unavailable_and_orderbook_depth_is_not_fabricated",
+      "tests/verification/test_validation_only_s15b_option_adapter.py::test_adapter_rejects_manifest_that_enables_orders",
+      "tests/verification/test_validation_only_s15b_option_adapter.py::test_adapter_rejects_wrong_master_hash_binding",
+      "tests/verification/test_validation_only_s15b_option_adapter.py::test_s15b_orderbook_gate_requires_positive_price_and_quantity_on_both_sides"
+    ],
+    "stdout": "D:\\A23\\repo\\reports\\evidence\\A23\\stage11_20261223\\full_regression_final_v3_20261223\\stage_385_tests_verification_test_validation_only_s15b_option_adapter.py__chunk_001.stdout.txt",
+    "stderr": "D:\\A23\\repo\\reports\\evidence\\A23\\stage11_20261223\\full_regression_final_v3_20261223\\stage_385_tests_verification_test_validation_only_s15b_option_adapter.py__chunk_001.stderr.txt",
+    "junit": "D:\\A23\\repo\\reports\\evidence\\A23\\stage11_20261223\\full_regression_final_v3_20261223\\stage_385_tests_verification_test_validation_only_s15b_option_adapter.py__chunk_001.junit.xml"
+  }
+}
