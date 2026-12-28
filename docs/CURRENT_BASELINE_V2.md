@@ -4148,3 +4148,12 @@ See `reports/synth/A14_REMAINING_BLOCKERS_RESOLUTION_20261207.md`.
 - Stage 4 verdict: `VALIDATION_ONLY_PASS(scope=S1-S9-sequential-synthetic-shared-portfolio-ledger; S4-isolated-only; S5-user-policy-synthetic)`. This is not actual strategy PnL or broker-fill proof.
 
 - S4 user scope: isolated synthetic validation only; not in shared/default runtime. S5 D2-D8 user-approved synthetic policy only. Actual fills/depth/account fees/margin remain unverified; NOT_READY_FOR_LIVE.
+
+## 2026-12-29 — S7 weekly identity-corrected common-market E2E
+
+- Earlier 80-fill / 20-PositionGroup result is superseded: S7 order identity resolution had selected a same-strike monthly identity instead of the selected weekly series.
+- Latest Project200 commit `adcdbb0544ac22a4656ae103e42970d9cd86247b` now resolves S7 legs only to exactly one Standard Monday/Thursday weekly identity and validates the quote by exact synthetic instrument ID and replay timestamp. Missing/ambiguous identity or quote fails closed.
+- Corrected 3-month Standard Virtual Runtime: 5,193 batches / 74,918 events / 22 of 22 expiry groups covered / 88 one-lot fills / 44 risk audits all ALLOW / 0 final open lots / 0 pending legs. Realized synthetic PnL approximately +1,885,000 KRW; fee ledger sum 0 KRW, so fee-inclusive net PnL remains NOT VERIFIED.
+- Targeted diagnostics confirm the two formerly blocked groups use weekly sidecar quotes: 2026-11-12 expiry PUT/CALL asks 0.57/0.87 (360,000 KRW group premium); 2026-12-10 expiry asks 0.80/0.91 (427,500 KRW). Both risk checks ALLOW.
+- Focused regression 51 passed; full 3-month Runtime E2E 1 passed in 299.50s; Ruff/compileall/diff-check PASS; full repository pytest NOT RUN.
+- Corrected report: `reports/validation/A23_STAGE12_S7_WEEKLY_IDENTITY_CORRECTED_E2E_20261229.md`. This remains S7-only synthetic validation; all-nine portfolio, minimum capital, capital sweep and strategy ranking remain NOT RUN.
