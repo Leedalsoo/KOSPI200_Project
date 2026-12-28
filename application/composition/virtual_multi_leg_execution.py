@@ -911,6 +911,13 @@ class VirtualMultiLegExecutionBridge:
             if snapshot is None:
                 continue
             is_track2 = snapshot.strategy_id == "track2_asymmetric_trap"
+            if is_track2:
+                has_open_track2_lot = any(
+                    Decimal(str((account_positions.get(leg.instrument_id) or {}).get("qty", 0))) > 0
+                    for leg in snapshot.legs
+                )
+                if not has_open_track2_lot:
+                    continue
             refreshed_legs = []
             for leg in snapshot.legs:
                 position = account_positions.get(leg.instrument_id)

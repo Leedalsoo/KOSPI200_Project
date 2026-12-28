@@ -372,3 +372,17 @@ def test_track2_trap_close_canonical_signal_is_group_level_without_single_contra
     assert canonical.instrument_id == ""
     assert canonical.option_type is None
     assert canonical.identity_source == "MULTI_LEG_CLOSE_IDENTITY_RESOLVED_BY_OPEN_LOTS"
+
+
+def test_closed_track2_group_is_not_refreshed_or_downgraded_by_later_ticks():
+    bridge = _bridge_with_track2_group()
+    owner = bridge.bundle.execution._authoritative_execute.__self__
+    owner.vssf_runtime.account.positions = {}
+    before = bridge.position_groups.snapshot(GROUP_ID)
+    calls = []
+    bridge.validation_only_track2_pnl_evidence_provider = (
+        lambda **kwargs: calls.append(kwargs) or {"quote_freshness_verified": None}
+    )
+    assert bridge.refresh_position_group_marks() == 0
+    assert calls == []
+    assert bridge.position_groups.snapshot(GROUP_ID) == before

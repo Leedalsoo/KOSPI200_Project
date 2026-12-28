@@ -37,6 +37,7 @@ from application.composition.validation_only_s4_option_lifecycle import (
 from application.composition.track2_execution_plan_adapter import (
     Track2ExecutionPlanAdapter,
 )
+from application.composition.track2_terminal_close_executor import execute_with_fresh_track2_close_marks
 from application.composition.track2_option_contract_source import (
     Track2OptionContractSource,
 )
@@ -623,7 +624,9 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             option_iv_source=track2_option_iv_source,
         )
     vssf_runtime = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
-    if validation_only_track6_execution_gate is not None or validation_only_s7_runtime_adapter is not None:
+    if (validation_only_track6_execution_gate is not None
+            or validation_only_s7_runtime_adapter is not None
+            or validation_only_track2_runtime_adapter is not None):
         from application.composition.validation_only_execution_fee_dispatcher import (
             build_validation_only_execution_fee_calculator,
         )
@@ -631,6 +634,10 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         vssf_runtime.execution_engine.fee_calculator = build_validation_only_execution_fee_calculator(
             track6_enabled=validation_only_track6_execution_gate is not None,
             track7_enabled=validation_only_s7_runtime_adapter is not None,
+            track2_calculator=(
+                validation_only_track2_runtime_adapter.calculate_execution_fee
+                if validation_only_track2_runtime_adapter is not None else None
+            ),
             fallback=vssf_runtime.execution_engine.fee_calculator,
         )
     if validation_only_track6_lifecycle_config is not None:
@@ -1125,7 +1132,13 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             track6_validation_gate_evidence.max_quote_age_seconds
             if track6_validation_gate_evidence is not None else None
         ),
-        track2_option_iv_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else track2_option_iv_source),
+        track2_option_iv_source=(
+            validation_only_track2_runtime_adapter.create_option_iv_source(synthetic_runtime_sources)
+            if synthetic_runtime_sources is not None
+            and validation_only_track2_runtime_adapter is not None
+            and callable(getattr(validation_only_track2_runtime_adapter, "create_option_iv_source", None))
+            else synthetic_runtime_sources if synthetic_runtime_sources is not None else track2_option_iv_source
+        ),
         track2_option_iv_max_age_seconds=(0 if synthetic_runtime_sources is not None else None),
         track4_greeks_provider=track4_greeks_provider,
         track4_position_source=(
@@ -1139,7 +1152,13 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         track4_option_entry_enabled=(s4_option_policy is not None),
         track4_option_entry_base_vol=(Decimal(str(s4_option_policy["synthetic_base_vol_reference"])) if s4_option_policy is not None else None),
         track4_validation_only_straddle_greeks_provider=(synthetic_runtime_sources if s4_option_policy is not None else None),
-        option_orderbook_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else historical_observation_option_source),
+        option_orderbook_source=(
+            validation_only_track2_runtime_adapter.create_option_orderbook_source(synthetic_runtime_sources)
+            if synthetic_runtime_sources is not None
+            and validation_only_track2_runtime_adapter is not None
+            and callable(getattr(validation_only_track2_runtime_adapter, "create_option_orderbook_source", None))
+            else synthetic_runtime_sources if synthetic_runtime_sources is not None else historical_observation_option_source
+        ),
         volume_profile_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else track2_volume_profile_source),
         basis_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else track2_basis_source),
         track2_metrics_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else track2_metrics_source),
@@ -1826,7 +1845,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         context_builder=context_builder,
         identity_provider=identity,
         multi_leg_plan_resolver=multi_leg_plan_resolver,
-        multi_leg_executor=multi_leg_bridge.execute,
+        multi_leg_executor=(lambda plan: execute_with_fresh_track2_close_marks(multi_leg_bridge, plan)),
         pending_multi_leg_observer=observe_pending_multi_leg,
         pending_multi_leg_planner=plan_pending_multi_leg,
         pending_multi_leg_processor=process_pending_multi_leg,

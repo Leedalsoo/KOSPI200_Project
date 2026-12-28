@@ -14,7 +14,7 @@ from environments.high_speed.synthetic_portfolio_timeline import (
 )
 
 
-def _tick(timestamp, instrument_id, *, spot="500", bid="1.0", ask="1.1", last="1.05"):
+def _tick(timestamp, instrument_id, *, spot="500", bid="1.0", ask="1.1", last="1.05", volume=1):
     return SimpleNamespace(
         timestamp=timestamp,
         instrument_id=instrument_id,
@@ -25,6 +25,7 @@ def _tick(timestamp, instrument_id, *, spot="500", bid="1.0", ask="1.1", last="1
         bid_price=Decimal(bid),
         ask_price=Decimal(ask),
         last_price=Decimal(last),
+        volume=volume,
         contract_multiplier=Decimal("250000"),
         delta=Decimal("0.5"),
         gamma=Decimal("0.01"),
@@ -139,6 +140,33 @@ def test_publish_batch_primes_every_quote_before_publishing_each_source_tick():
         ("set", "SYNTHETIC_CONTRACT:S2"),
         ("publish", "SYNTHETIC_CONTRACT:S2"),
     ]
+
+
+def test_publish_batch_keeps_quote_only_sidecar_out_of_runtime_analytics_tick():
+    from environments.high_speed.synthetic_portfolio_timeline import SyntheticPortfolioMarketBatch
+
+    t0 = datetime(2026, 12, 1, 9, 0, tzinfo=timezone.utc)
+    trade = _tick(t0.isoformat(), "SYNTHETIC_CONTRACT:BASE")
+    quote_only = _tick(t0.isoformat(), "SYNTHETIC_CONTRACT:S2_QUOTE", volume=None)
+    calls = []
+    runtime_sources = SimpleNamespace(
+        source_name="SYNTHETIC:portfolio",
+        prime_option_quote=lambda tick: calls.append(("prime", tick.instrument_id)),
+        set_tick=lambda tick: calls.append(("set", tick.instrument_id)),
+    )
+    market = SimpleNamespace(
+        register_replay_option_quote=lambda **kwargs: calls.append(("register", kwargs["symbol"])),
+        publish_replay_tick=lambda tick: calls.append(("publish", tick.instrument_id)),
+    )
+    batch = SyntheticPortfolioMarketBatch(t0, trade, (trade, quote_only), ("a23_common_market", "track2_asymmetric_trap"))
+
+    SyntheticPortfolioReplayTimeline.publish_batch(batch, market=market, runtime_sources=runtime_sources)
+
+    assert ("set", "SYNTHETIC_CONTRACT:BASE") in calls
+    assert ("set", "SYNTHETIC_CONTRACT:S2_QUOTE") not in calls
+    assert ("prime", "SYNTHETIC_CONTRACT:S2_QUOTE") in calls
+    assert ("register", "SYNTHETIC_CONTRACT:S2_QUOTE") in calls
+    assert ("publish", "SYNTHETIC_CONTRACT:S2_QUOTE") not in calls
 
 
 def test_timeline_explicit_greeks_rebase_aligns_underlying_and_reprices_quotes(tmp_path, monkeypatch):

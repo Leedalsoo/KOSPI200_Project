@@ -1,0 +1,146 @@
+{
+  "report_id": "A23_STAGE12_S2_COMMON_MARKET_RUNTIME_E2E_20261229",
+  "status": "PASS_SYNTHETIC_VALIDATION_ONLY",
+  "scope": "S2 standalone Standard Virtual Runtime; not the shared S1-S9 portfolio",
+  "run_id": "A23-S2-COMMON-MARKET-FEE-E2E-20261229",
+  "initial_virtual_capital_krw": 100000000,
+  "market_event_date_range": [
+    "20261008",
+    "20270107"
+  ],
+  "source_data": {
+    "base_dataset": "data/derived_scenario/a23_portfolio_common_market_3m_trend_up_seed20261026",
+    "base_manifest_sha256": "0872a5ac5c783230ca61fcb146faee4d3ad8c90a3d52d94c82d3ee7c393f2919",
+    "base_source_manifest_sha256": "47d6746bfd7abfea9d52016434ca06f097ca117e6724f96c522b58eb8e5590f5",
+    "base_rows": 53550,
+    "base_timestamp_batches": 5193,
+    "base_trading_date_partitions": 62,
+    "sidecar_dataset": "data/derived_scenario/a23_s2_common_market_3m_trend_up_seed20261026_v3",
+    "sidecar_manifest_sha256": "09c00c96f0ab336e3e88bf01f607c3ade8e17ac6531ade72143962cbb07d8220",
+    "sidecar_dataset_sha256": "c4360d9baeff1a55b9997b5781dfe88be08839ef3fe3088a192267890bca7832",
+    "sidecar_rows": 41544,
+    "sidecar_contract_master_rows": 848,
+    "sidecar_terminal_quote_snapshots": 4,
+    "sidecar_seed": 20261026,
+    "sidecar_pricing_model": "BLACK_SCHOLES_ZERO_RATE_ZERO_DIVIDEND_ACT365",
+    "sidecar_iv_surface_model": "SAME_DATE_ACCEPTED_S2_ANCHOR_MEDIAN_OR_ASSUMED_SYNTHETIC_BASE_PLUS_ROLLING_REALIZED_VOL_AND_MOMENTUM_SKEW",
+    "sidecar_iv_assumptions": {
+      "day_count": "ACT_365",
+      "directional_skew_formula": "clamp(20-observation log-return momentum * 0.20, -0.025, +0.025)",
+      "dividend_yield": 0.0,
+      "expiry_time_kst": "15:20:00",
+      "fallback_base_iv": 0.19,
+      "future_anchor_observations_allowed": false,
+      "realized_vol_window": 20,
+      "risk_free_rate": 0.0,
+      "smile_formula": "min(0.08, abs(strike-spot)/spot * 1.5)"
+    },
+    "future_anchor_observations_allowed": false,
+    "identity_policy": {
+      "mode": "SYNTHETIC_ONLY",
+      "production_standard_instrument_id_assigned": false,
+      "runtime_use": "SYNTHETIC_VALIDATION_ONLY",
+      "synthetic_contract_id_namespace": "SYNTHETIC_CONTRACT:"
+    },
+    "terminal_close_policy": "SYNTHETIC_VALIDATION_ONLY_EXPIRY_AND_HORIZON_CLOSE_V1",
+    "terminal_close_is_operational_strategy_policy": true
+  },
+  "runtime": {
+    "batches": 5193,
+    "events": 95094,
+    "registered_s2_contracts": 848,
+    "natural_strategy_signals": 3,
+    "multi_leg_decisions": 3,
+    "preflight_checked": 2,
+    "preflight_passed": 2,
+    "completed_position_groups": 2,
+    "position_groups": [
+      {
+        "group_id": "A23-S2-COMMON-MARKET-FEE-E2E-20261229-SIG-17-track2_asymmetric_trap-1",
+        "complete": true,
+        "realized_pnl_krw": -150000.0,
+        "fees_krw": 8000.0,
+        "modeled_slippage_krw": 100000.0,
+        "net_pnl_after_fees_and_modeled_slippage_krw": -258000.0,
+        "quote_freshness_verified": true
+      },
+      {
+        "group_id": "A23-S2-COMMON-MARKET-FEE-E2E-20261229-SIG-340-track2_asymmetric_trap-1",
+        "complete": true,
+        "realized_pnl_krw": -325000.0,
+        "fees_krw": 8000.0,
+        "modeled_slippage_krw": 100000.0,
+        "net_pnl_after_fees_and_modeled_slippage_krw": -433000.0,
+        "quote_freshness_verified": true
+      }
+    ],
+    "execution_projections": 16,
+    "fee_ledger_records": 16,
+    "terminal_quotes_primed": 848,
+    "terminal_closes": [
+      {
+        "timestamp": "2026-10-08T15:10:00+09:00",
+        "expiry": "20261008",
+        "group_id": "A23-S2-COMMON-MARKET-FEE-E2E-20261229-SIG-340-track2_asymmetric_trap-1",
+        "leg_count": 4,
+        "filled_quantity": 4
+      }
+    ],
+    "expired_residuals": []
+  },
+  "cost_and_pnl": {
+    "synthetic_fee_per_filled_contract_krw": 1000,
+    "fee_ledger_total_krw": 16000.0,
+    "group_fee_total_krw": 16000.0,
+    "synthetic_slippage_ticks_per_fill": 1,
+    "synthetic_tick_size": 0.05,
+    "contract_multiplier": 250000,
+    "modeled_slippage_per_fill_krw": 12500,
+    "modeled_slippage_total_krw": 200000.0,
+    "account_realized_pnl_before_fees_krw": -475000.0,
+    "account_cash_delta_after_fees_krw": -491000.0,
+    "account_net_after_fees_krw": -491000.0,
+    "group_realized_pnl_total_krw": -475000.00000000006,
+    "group_net_pnl_after_fees_and_modeled_slippage_krw": -691000.0,
+    "cash_delta_equals_realized_pnl_minus_fee_ledger": true,
+    "group_net_equals_realized_minus_fees_and_modeled_slippage_within_0_01_krw": true,
+    "slippage_is_a_separate_modeled_cost_not_debited_from_virtual_account_cash": true
+  },
+  "terminal_state": {
+    "open_lots": 0,
+    "pending_legs": 0,
+    "full_flatness_pass": true,
+    "margin_used_krw": 0.0,
+    "unrealized_pnl_krw": 0.0,
+    "all_groups_complete": true,
+    "all_group_quote_freshness_verified": true
+  },
+  "safety": {
+    "synthetic_validation_only": true,
+    "execution_enabled": false,
+    "order_submission_enabled": false,
+    "live_api_enabled": false,
+    "real_vts_api_enabled": false,
+    "production_runtime_eligible": false
+  },
+  "validation": {
+    "focused_regression": "46 passed in 2.72s",
+    "standard_runtime_e2e": "1 passed in 132.58s",
+    "ruff_f63_f7_f82": "PASS",
+    "compileall": "PASS",
+    "git_diff_check": "PASS",
+    "full_repository_pytest": "NOT RUN",
+    "additional_s2_u18_u19_identity_provider_regression": "102 passed in 11.59s",
+    "extended_mixed_regression_diagnostic": "147 passed / 1 intermittent X2 anchor concurrency failure; isolated rerun of that X2 test passed (1 passed in 1.28s)"
+  },
+  "limitations": [
+    "This is an S2 standalone run on one synthetic three-month common timeline and one KRW 100,000,000 virtual account; it is not the integrated S1-S9 portfolio.",
+    "The S2 option IV surface combines same-date accepted S2 anchor medians with explicitly assumed synthetic base/rolling-realized-volatility/momentum-skew values. It is not official KIS market IV evidence.",
+    "The sidecar uses Black-Scholes with zero rates/dividends and ACT/365 assumptions; its synthetic contract identities and expiries are not authoritative live identities.",
+    "The expiry/horizon terminal-close policy is a validation harness policy, explicitly not an operational strategy policy.",
+    "The S2 U17 official IV/volatility/tradability and authoritative account/cost/margin evidence remain unresolved; overall S2 operational readiness remains PSB_UNVERIFIED.",
+    "The fee ledger is debited from the virtual account. The additional one-tick slippage is reported as a separate modeled cost and is not debited from account cash.",
+    "No KIS API, REAL_VTS, Live account, real order, or real broker fill was used.",
+    "No all-nine Runtime, cross-strategy margin contention, capital sweep, minimum-capital result, or strategy ranking was run."
+  ]
+}

@@ -239,3 +239,38 @@ def test_validation_only_pnl_evidence_fails_closed_on_stale_quote(tmp_path):
         market=market, synthetic_sources=sources,
     )
     assert evidence["quote_freshness_verified"] is None
+
+
+def test_validation_only_pnl_evidence_uses_accumulated_execution_fees_without_double_counting(tmp_path):
+    dataset, manifest = _dataset(tmp_path)
+    adapter = Track2ValidationOnlyRuntimeAdapter(
+        dataset=dataset, manifest_path=manifest,
+        profile_path="config/validation_only/track2/synthetic_scenario_profile.market_calibrated.v2.json",
+    )
+    observed = datetime.fromisoformat("2026-10-12T09:26:00+09:00")
+    ids = tuple(f"{SYNTHETIC_ID_PREFIX}fee-{i}" for i in range(4))
+    adapter.quote_scenario_identity_ids = frozenset(ids)
+    legs = tuple(SimpleNamespace(
+        leg_id=f"leg-{i}", instrument_id=ids[i], quantity=0,
+        contract_multiplier=250000, mark_source="BID_ASK_MID",
+        quote_bid=40.0, quote_ask=41.0, quote_observed_at=observed,
+    ) for i in range(4))
+    snapshot = SimpleNamespace(
+        complete=True, legs=legs, fees=8000.0, slippage=50000.0,
+        realized_pnl=-100000.0, unrealized_pnl=0.0,
+    )
+    reports = tuple(SimpleNamespace(
+        leg_id=f"leg-{i}", filled_quantity=1, fee=1000.0,
+    ) for i in range(4))
+    market = SimpleNamespace(option_quotes_by_instrument_id={
+        instrument_id: {"source": "SYNTHETIC:DERIVED_SCENARIO", "timestamp": observed.isoformat()}
+        for instrument_id in ids
+    })
+    sources = SimpleNamespace(_tick=SimpleNamespace(timestamp=observed.isoformat()))
+    evidence = adapter.pnl_evidence(
+        snapshot=snapshot, reports=reports, is_entry=False,
+        market=market, synthetic_sources=sources,
+    )
+    assert evidence["fees"] == pytest.approx(8000.0)
+    assert evidence["slippage"] == pytest.approx(100000.0)
+    assert evidence["net_pnl"] == pytest.approx(-208000.0)

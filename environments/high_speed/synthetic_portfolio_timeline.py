@@ -231,5 +231,10 @@ class SyntheticPortfolioReplayTimeline:
         if not callable(publisher):
             raise TypeError("SYNTHETIC_PORTFOLIO_REPLAY_MARKET_PUBLISHER_REQUIRED")
         for tick in batch.option_ticks:
+            # Quote-only sidecars prime the shared quote book only. Publishing them
+            # would invoke quote-only strategy evaluation and could mutate strategy
+            # state even though no order is routed.
+            if getattr(tick, "last_price", None) is None or getattr(tick, "volume", None) is None:
+                continue
             runtime_sources.set_tick(tick)
             publisher(tick)

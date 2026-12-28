@@ -587,12 +587,22 @@ class Track2ValidationOnlyRuntimeAdapter:
             modeled_fee += fee_per_leg
             modeled_slippage += (slippage_ticks * tick_size
                                  * Decimal(str(leg.contract_multiplier)) * quantity)
-        if is_entry:
+        report_fee_fields = [hasattr(item, "fee") for item in filled_reports]
+        if any(report_fee_fields):
+            # The bridge snapshot is the authoritative accumulated fee total when
+            # execution reports expose actual fee values. Missing evidence fails closed.
+            fees = (Decimal(str(snapshot.fees))
+                    if all(report_fee_fields)
+                    and all(getattr(item, "fee", None) is not None for item in filled_reports)
+                    and snapshot.fees is not None else None)
+        elif is_entry:
             fees = modeled_fee
-            slippage = modeled_slippage
         else:
             fees = (Decimal(str(snapshot.fees)) + modeled_fee
                     if snapshot.fees is not None else None)
+        if is_entry:
+            slippage = modeled_slippage
+        else:
             slippage = (Decimal(str(snapshot.slippage)) + modeled_slippage
                         if snapshot.slippage is not None else None)
         current_tick = getattr(synthetic_sources, "_tick", None)
@@ -605,7 +615,7 @@ class Track2ValidationOnlyRuntimeAdapter:
         freshness = bool(snapshot.complete and len(snapshot.legs) == 4
                          and current_instant is not None and current_instant.tzinfo is not None)
         for leg in tuple(snapshot.legs):
-            if int(getattr(leg, "quantity", 0) or 0) <= 0:
+            if is_entry and int(getattr(leg, "quantity", 0) or 0) <= 0:
                 freshness = False
                 break
             quote = getattr(market, "option_quotes_by_instrument_id", {}).get(leg.instrument_id)

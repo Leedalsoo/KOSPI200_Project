@@ -54,3 +54,22 @@ def test_dispatcher_fails_closed_when_s7_option_multiplier_is_missing():
 
     with pytest.raises(ValueError, match="TRACK7_VALIDATION_EXECUTION_FEE_MULTIPLIER_REQUIRED"):
         calculate(_command("track7_volatility_skew_weekly_insurance", multiplier=None), Decimal("0.57"), 1)
+
+
+def test_dispatcher_routes_s2_to_injected_validation_only_fee_model():
+    calculate = build_validation_only_execution_fee_calculator(
+        track6_enabled=False, track7_enabled=False,
+        track2_calculator=lambda command, price, quantity: Decimal("1000") * quantity,
+    )
+    fee = calculate(_command("track2_asymmetric_trap"), Decimal("0.55"), 1)
+    assert fee == Decimal("1000")
+
+
+def test_dispatcher_preserves_s2_fee_scope_and_other_strategy_fallback():
+    calculate = build_validation_only_execution_fee_calculator(
+        track6_enabled=False, track7_enabled=False,
+        track2_calculator=lambda command, price, quantity: Decimal("1000") * quantity,
+        fallback=lambda command, price, quantity: Decimal("17"),
+    )
+    assert calculate(_command("track2_asymmetric_trap"), Decimal("0.55"), 2) == Decimal("2000")
+    assert calculate(_command("track4_gamma_scalping"), Decimal("1"), 1) == Decimal("17")

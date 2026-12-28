@@ -5,10 +5,14 @@ from typing import Any, Callable
 
 
 def build_validation_only_execution_fee_calculator(
-    *, track6_enabled: bool, track7_enabled: bool, fallback: Callable[[Any, Any, int], Any] | None = None,
+    *, track6_enabled: bool, track7_enabled: bool,
+    track2_calculator: Callable[[Any, Any, int], Any] | None = None,
+    fallback: Callable[[Any, Any, int], Any] | None = None,
 ):
     """Compose strategy-scoped synthetic execution fees without changing operational defaults."""
     calculators = {}
+    if track2_calculator is not None:
+        calculators["track2_asymmetric_trap"] = track2_calculator
     if track6_enabled:
         from environments.high_speed.validation_only_track6_execution import (
             calculate_track6_validation_execution_fee,
