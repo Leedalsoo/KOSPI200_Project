@@ -30,14 +30,21 @@ A dedicated integration replay used the common timeline publisher and the merged
 | Account realized PnL | +2,139,999.99999999993 KRW (approximately +2,140,000 KRW) |
 | Runtime adapter max group gross premium metric | 1,312,500 KRW |
 
-The manifest defines 22 expiry groups, while the observed fill ledger contains 20 completed PositionGroups. Therefore this run does **not** establish full activation/completion of all 22 expiry groups. The two unrepresented groups remain a coverage gap; no missing signal was injected and no S7 threshold was relaxed.
+The manifest defines 22 expiry groups and the risk audit covers all 22. The fill ledger contains 20 completed PositionGroups. A diagnostic rerun classified the two non-completed groups:
 
-The account PnL above is the Runtime's realized synthetic result. Fee-ledger rows in this run were not reconciled to a non-zero fee debit, so this number must not be called fee-inclusive net PnL or profitability evidence. The generator's risk profile carries synthetic fee-reserve assumptions; that does not itself prove fee debits in the account ledger.
+- Expiry `20261112`: PUT entry rejected with `S7_VALIDATION_GROUP_PREMIUM_LIMIT_EXCEEDED` (`BLOCKED_VALIDATION_GROUP_PREMIUM_LIMIT`).
+- Expiry `20261210`: PUT entry rejected with the same validation-only group premium limit; the CALL leg was not submitted.
+
+Both were natural-signal attempts that reached risk admission. They are deliberate fail-closed risk-policy blocks, not missing market data or missing natural signals. The configured group premium ceiling remains 1,312,500 KRW; no risk cap or S7 threshold was relaxed. Thus 22/22 groups were evaluated, 20 completed, and 2 were rejected by the existing policy. Final residual lots and pending legs remain zero.
+
+The detailed per-expiry result is stored in `reports/validation/A23_STAGE12_S7_COMMON_MARKET_RUNTIME_DIAGNOSTIC_20261229.json` (diagnostic E2E: 1 passed in 299.03s).
+
+The account PnL above is the Runtime's realized synthetic result. The diagnostic rerun confirmed the sum of fee-ledger amounts was 0 KRW, so this number must not be called fee-inclusive net PnL or profitability evidence. The generator's risk profile carries synthetic fee-reserve assumptions; that does not itself prove fee debits in the account ledger.
 
 ## Regression and static checks
 
-- Focused suite: 26 passed in 3.01s (S7 sidecar schedule, synthetic calendar loader, existing S7 natural Runtime, and portfolio timeline tests).
-- Full common-market S7 Runtime E2E: 1 passed in 298.26s.
+- Focused suite: 26 passed in 3.23s (S7 sidecar schedule, synthetic calendar loader, existing S7 natural Runtime, and portfolio timeline tests).
+- Initial common-market S7 Runtime E2E: 1 passed in 298.26s. Diagnostic rerun with per-expiry risk and execution reports: 1 passed in 299.03s.
 - Changed-file Ruff F63/F7/F82: PASS.
 - Changed-file compileall: PASS.
 - `git diff --check`: PASS.
@@ -51,10 +58,22 @@ The account PnL above is the Runtime's realized synthetic result. Fee-ledger row
 
 ## Remaining work
 
-1. Trace the two weekly expiry groups without completed PositionGroups; distinguish no natural signal, cutoff, risk denial, and close-only/no-fill cases using a durable per-expiry diagnostic.
+1. Preserve the two classified group-premium risk blocks in the Control Tower/read model; do not loosen the S7 validation-only premium ceiling. A separate strategy-policy review is required before changing that ceiling.
 2. Add explicit non-zero synthetic fee debit/reconciliation to the common S7 run before treating PnL as net.
 3. Integrate S7 sidecar into the nine-strategy common Runtime only after the other strategy-specific input and lifecycle contracts are composed.
 4. Continue Control Tower in parallel; show only observed run data and mark unrun portfolio values `NOT RUN`/`UNAVAILABLE`.
 5. Run the 10 capital/duration combinations only after all nine strategies are genuinely integrated into the same account/timeline. Do not infer minimum capital or strategy ranking from this S7-only run.
 
-Overall: `S7_COMMON_MARKET_RUNTIME_PASS_WITH_2_EXPIRY_GROUP_COVERAGE_GAPS / SYNTHETIC / NOT_READY_FOR_LIVE`.
+Overall: `S7_COMMON_MARKET_RUNTIME_PASS_WITH_2_POLICY_BLOCKED_GROUPS / SYNTHETIC / NOT_READY_FOR_LIVE`.
+## Control Tower portfolio status read model
+
+- Added a read-only `GET /api/portfolio/validation-status` endpoint backed by `reports/validation/A23_PORTFOLIO_VALIDATION_STATUS.json`.
+- Added the S1-S9 shared-portfolio status summary, S7 standalone evidence, readiness constraints, and the 10-row capital/duration matrix to the Option Program UI.
+- Live local checks: `/` HTTP 200; `/api/portfolio/validation-status` HTTP 200; 0/10 capital runs completed; all ten remain `NOT RUN`. The UI does not provide a run action because the all-nine shared Runtime is not ready.
+- Focused Control Tower API/UI + S7 weekly identity/freshness + natural Runtime regression batch: 25 passed in 4.62s. Python compileall, Node `--check`, and `git diff --check` passed. Live local root and API returned HTTP 200. Browser screenshot/visual verification remains NOT VERIFIED; the browser automation connector was unavailable.
+## S7 weekly contract identity guard
+
+- `VirtualMultiLegExecutionBridge.identity_for_leg` now resolves exactly one Standard `MONDAY_WEEKLY` or `THURSDAY_WEEKLY` identity for S7 by expiry, option type and strike. A same-strike monthly identity is not an interchangeable contract; zero or ambiguous weekly matches fail closed.
+- `S7ValidationOnlyRuntimeAdapter.freshness_verdict` now requires the quote keyed by the resolved `instrument_id` in `option_quotes_by_instrument_id` and validates synthetic source, instrument id, option type, strike, expiry, multiplier and exact replay timestamp. It no longer falls back to an ambiguous tuple-keyed strike quote.
+- Regression coverage includes monthly-vs-weekly identity selection, missing/ambiguous weekly identity, exact weekly quote freshness and fail-closed behavior when only a same-strike monthly quote exists.
+- The legacy 9-day S7 natural-runtime fixture still passes: 4 completed groups / 16 fills / 0 residual lots / 0 pending legs; peak observed margin 1,210,000 KRW; minimum available cash 248,460,000 KRW; realized PnL -872,500 KRW. This remains separate from the 3-month common-market S7 run above.

@@ -978,3 +978,14 @@ body {
 .synthetic-lifecycle-panel .synthetic-toolbar { margin-top: 0; }
 .synthetic-lifecycle-panel .data-table { min-width: 420px; }
 .synthetic-lifecycle-panel button:disabled { opacity: .6; cursor: wait; }
+
+
+/* A23 Stage 12 shared portfolio status and capital sweep read model */
+.portfolio-subheading { margin: 14px 0 8px; color: var(--text-secondary); font-size: 11px; font-weight: 700; }
+.portfolio-run-table { min-width: 760px; }
+.portfolio-run-table th, .portfolio-run-table td { white-space: nowrap; }
+#portfolio-s7-evidence { margin-bottom: 14px; }
+
+.portfolio-blocker-list { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+.portfolio-blocker-list > strong { display: block; margin-bottom: 6px; color: var(--text-secondary); font-size: 10px; }
+.portfolio-blocker-list ul { margin: 0; padding-left: 18px; color: var(--text-muted); font-size: 10px; line-height: 1.6; }

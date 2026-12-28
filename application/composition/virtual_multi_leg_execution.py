@@ -1,4 +1,4 @@
-﻿"""Runtime-owned multi-leg execution bridge for the Virtual environment."""
+"""Runtime-owned multi-leg execution bridge for the Virtual environment."""
 from __future__ import annotations
 
 import inspect
@@ -1318,10 +1318,30 @@ class VirtualMultiLegExecutionBridge:
         # Quotes are not an authoritative contract-master source; never infer expiry from them.
         if not authoritative_expiry:
             raise ValueError("MULTI_LEG_AUTHORITATIVE_OPTION_EXPIRY_REQUIRED")
-        if self.validation_order_gate is not None:
-            # Validation-only S6 may use only identities materialized from the
-            # manifest-adapted dataset. Do not call SyntheticOptionContractMaster's
-            # fallback generator for contracts absent from the dataset.
+        if plan.strategy_id == "track7_volatility_skew_weekly_insurance":
+            # Track7's input provider selects an expiry-specific Standard weekly
+            # contract. Resolve the same product series here; an equal strike in
+            # the monthly chain is not an interchangeable execution identity.
+            weekly_candidates = tuple(
+                candidate for candidate in self.option_master.list_contract_identities()
+                if str(candidate.expiry).replace("-", "")[:8] == authoritative_expiry.replace("-", "")[:8]
+                and str(candidate.option_type).upper() == str(leg.option_type).upper()
+                and candidate.strike is not None
+                and Decimal(str(candidate.strike)) == Decimal(str(leg.strike))
+                and str(getattr(candidate, "product_series", "")).upper()
+                in {"MONDAY_WEEKLY", "THURSDAY_WEEKLY"}
+                and str(getattr(candidate, "instrument_family", "")).upper() == "STANDARD"
+                and (
+                    self.validation_order_gate is None
+                    or str(getattr(candidate, "shrn_iscd", "")).startswith("SYNTHETIC_CONTRACT:")
+                )
+            )
+            if len(weekly_candidates) != 1:
+                raise ValueError("TRACK7_WEEKLY_OPTION_IDENTITY_NOT_FOUND_OR_AMBIGUOUS")
+            identity = weekly_candidates[0]
+        elif self.validation_order_gate is not None:
+            # Validation-only adapters may use only identities materialized from
+            # the manifest-adapted dataset; never invoke the synthetic fallback.
             identity = next((
                 candidate for candidate in self.option_master.list_contract_identities()
                 if str(candidate.expiry).replace("-", "")[:8] == authoritative_expiry.replace("-", "")[:8]

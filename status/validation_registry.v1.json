@@ -3201,7 +3201,7 @@
           "path": "tests/environments/high_speed/test_s7_validation_only_runtime_adapter.py",
           "kind": "test",
           "exists": true,
-          "sha256": "efc1ca9cace666d734fed6f130f0f622264b19b23675e8d16cc2b00cca59274d",
+          "sha256": "1d31ba67777af0e87a4b8b788153cd3ae8d24bf67e51e147cb6e902bf1af8579",
           "run_head": "5704c38c57489347ae0bf17821a5f7715bf4cd46",
           "environment": "fresh local clone at recorded Project200 HEAD + SHA-verified A23 single-lot working-tree overlay (122 files; code overlay 56) + SHA-verified preserved fixture copies; D: sole write/temp/cache/evidence volume; C: free-space gate disabled.",
           "results": {

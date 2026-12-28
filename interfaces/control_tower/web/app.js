@@ -213,6 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const controlModel = await apiFetch("/api/strategies");
         renderOptionProgram(data, controlModel);
         await renderCurrentVerification();
+        await renderPortfolioStatus();
       }
       else if (tabId === "high_speed") renderHighSpeed(data);
       else if (tabId === "paper") renderPaper(data);
@@ -352,6 +353,58 @@ document.addEventListener("DOMContentLoaded", () => {
       `<div class="ve-list-row"><b>Single runtime gap report</b><span>${runtimeReportUrl ? `<a href="${escapeHtml(runtimeReportUrl)}" target="_blank" rel="noopener noreferrer">Open U7 report</a>` : "NOT_PROVIDED"}</span></div>`;
   }
 
+  async function renderPortfolioStatus() {
+    const summary = document.getElementById("portfolio-summary");
+    const s7Root = document.getElementById("portfolio-s7-evidence");
+    const runsRoot = document.getElementById("portfolio-capital-runs");
+    const blockersRoot = document.getElementById("portfolio-blockers");
+    if (!summary || !s7Root || !runsRoot || !blockersRoot) return;
+    try {
+      const data = await apiFetch("/api/portfolio/validation-status");
+      const portfolio = data.portfolio || {};
+      const capital = data.capital_sweep || {};
+      const minimum = data.minimum_capital || {};
+      const ranking = data.strategy_ranking || {};
+      const s7 = data.standalone_strategy_evidence?.S7 || {};
+      setText("portfolio-status", data.status || "UNAVAILABLE");
+      const summaryRows = [
+        ["All-nine Standard Runtime", portfolio.shared_standard_virtual_runtime_status || "NOT RUN"],
+        ["Shared virtual account", portfolio.shared_virtual_account_status || "NOT RUN"],
+        ["Common synthetic timeline", portfolio.common_synthetic_timeline_status || "NOT RUN"],
+        ["Cross-strategy margin", portfolio.cross_strategy_margin_contention_status || "NOT RUN"],
+        ["Minimum capital", minimum.status || "NOT RUN"],
+        ["Strategy ranking", ranking.status || "NOT RUN"],
+        ["Capital runs", `${capital.completed_runs ?? 0} / ${capital.total_runs ?? 10}`],
+      ];
+      summary.innerHTML = summaryRows.map(([label, value]) => `<div><span>${escapeHtml(label)}</span><strong>${escapeHtml(String(value))}</strong></div>`).join("");
+      const blockers = Array.isArray(portfolio.blockers) ? portfolio.blockers : [];
+      blockersRoot.innerHTML = blockers.length ? blockers.map((item) => `<li>${escapeHtml(String(item))}</li>`).join("") : "<li>No additional readiness constraints were supplied.</li>";
+      const s7Rows = [
+        ["S7 standalone status", s7.status || "UNAVAILABLE"],
+        ["Completed / configured expiry groups", `${s7.completed_position_groups ?? "?"} / ${s7.configured_expiry_groups ?? "?"}`],
+        ["Policy-blocked groups", `${s7.policy_blocked_groups ?? "?"} (${(s7.blocked_expiries || []).join(", ")})`],
+        ["Fills / risk audits", `${s7.fills ?? "?"} / ${s7.risk_audit_records ?? "?"}`],
+        ["Final residual lots / pending legs", `${s7.final_open_lots ?? "?"} / ${s7.final_pending_legs ?? "?"}`],
+        ["Fee-inclusive net P/L", s7.fee_inclusive_net_pnl_status || "UNAVAILABLE"],
+      ];
+      s7Root.innerHTML = s7Rows.map(([label, value]) => `<div class="verification-item"><span>${escapeHtml(label)}</span><b>${escapeHtml(String(value))}</b></div>`).join("");
+      const money = (value) => value == null ? "UNAVAILABLE" : `${Number(value).toLocaleString("ko-KR")}원`;
+      const runs = Array.isArray(capital.runs) ? capital.runs : [];
+      runsRoot.innerHTML = runs.length ? runs.map((run) => {
+        const residuals = run.final_open_lots == null || run.final_pending_legs == null
+          ? "UNAVAILABLE"
+          : `${run.final_open_lots} / ${run.final_pending_legs}`;
+        return `<tr><td>${escapeHtml(String(run.months))}개월</td><td class="mono">${escapeHtml(money(run.capital_krw))}</td><td>${escapeHtml(run.status || "NOT RUN")}</td><td class="mono">${escapeHtml(money(run.fee_inclusive_net_pnl_krw))}</td><td class="mono">${escapeHtml(money(run.peak_margin_krw))}</td><td class="mono">${escapeHtml(residuals)}</td></tr>`;
+      }).join("") : '<tr><td colspan="6" class="text-muted">Capital sweep data unavailable.</td></tr>';
+      setText("portfolio-status-note", portfolio.note || "Only observed shared Runtime results are displayed. Unrun portfolio values remain NOT RUN / UNAVAILABLE.");
+    } catch (error) {
+      setText("portfolio-status", "UNAVAILABLE");
+      summary.textContent = "PORTFOLIO VALIDATION STATUS UNAVAILABLE: " + error.message;
+      s7Root.innerHTML = "";
+      blockersRoot.innerHTML = "";
+      runsRoot.innerHTML = '<tr><td colspan="6" class="text-muted">UNAVAILABLE</td></tr>';
+    }
+  }
   async function renderCurrentVerification() {
     const summary = document.getElementById("current-verification-summary");
     const grid = document.getElementById("current-verification-grid");

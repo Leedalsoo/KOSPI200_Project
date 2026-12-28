@@ -363,6 +363,26 @@
           <div id="op-strategy-grid" class="strategy-grid-3x3"></div>
         </div>
 
+        <div class="card option-program-portfolio" id="portfolio-simulation">
+          <div class="card-header">
+            <h3>S1-S9 Shared Portfolio / Minimum Capital Sweep</h3>
+            <span id="portfolio-status" class="status-badge badge-blocked">PORTFOLIO: NOT RUN</span>
+          </div>
+          <div class="card-body">
+            <p id="portfolio-status-note" class="panel-desc">One shared Standard Virtual Runtime, one virtual account and one common synthetic timeline are required. No all-nine portfolio run has been completed.</p>
+            <div id="portfolio-summary" class="verification-summary"></div>
+            <div class="portfolio-blocker-list"><strong>Readiness constraints</strong><ul id="portfolio-blockers"></ul></div>
+            <h4 class="portfolio-subheading">Latest standalone strategy evidence</h4>
+            <div id="portfolio-s7-evidence" class="verification-grid"></div>
+            <h4 class="portfolio-subheading">Capital / duration matrix (10 runs)</h4>
+            <div class="table-scroll">
+              <table class="data-table portfolio-run-table">
+                <thead><tr><th>Period</th><th>Virtual capital</th><th>Run status</th><th>Fee-inclusive net P/L</th><th>Peak margin</th><th>Residual lots / legs</th></tr></thead>
+                <tbody id="portfolio-capital-runs"><tr><td colspan="6" class="text-muted">Loading portfolio validation status...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
         <div class="card option-program-current-verification">
           <div class="card-header">
             <h3>Current Baseline Verification — Strategy 1~9</h3>

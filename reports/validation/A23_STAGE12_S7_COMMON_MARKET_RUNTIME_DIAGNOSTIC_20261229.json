@@ -1,0 +1,50 @@
+{
+  "schema_version": "a23-s7-common-market-runtime-diagnostic-v1",
+  "run_id": "A23-S7-COMMON-MARKET-3M",
+  "scenario_id": "A23_S7_WEEKLY_COMMON_MARKET_SEED20261026",
+  "scope": "SYNTHETIC_VALIDATION_ONLY",
+  "validation_only": true,
+  "runtime_eligible": false,
+  "production_runtime_eligible": false,
+  "live_orders": false,
+  "manifest_sha256": "3ace10348347c90dc0d5b8ef22451b95c0b21ca0a75db68737ab0bdf54fa829d",
+  "dataset_sha256": "efd39058feb9024229c00179c9a602421f345b1050dd29191dc334fd375cd0ab",
+  "timeline_batches": 5193,
+  "market_events": 74918,
+  "configured_expiry_groups": 22,
+  "risk_audited_expiry_groups": 22,
+  "all_expiry_groups_risk_audited": true,
+  "completed_position_groups": 20,
+  "blocked_groups": [
+    {
+      "expiry": "20261112",
+      "group_id": "A23-S7-COMMON-MARKET-3M-SIG-6419-track7_volatility_skew_weekly_insurance-1",
+      "risk_status": "BLOCKED_VALIDATION_GROUP_PREMIUM_LIMIT",
+      "blocked_leg": "put",
+      "execution_status": "REJECTED",
+      "rejected_reason": "S7_VALIDATION_GROUP_PREMIUM_LIMIT_EXCEEDED",
+      "filled_quantity": 0,
+      "remaining_quantity": 1
+    },
+    {
+      "expiry": "20261210",
+      "group_id": "A23-S7-COMMON-MARKET-3M-SIG-14367-track7_volatility_skew_weekly_insurance-1",
+      "risk_status": "BLOCKED_VALIDATION_GROUP_PREMIUM_LIMIT",
+      "blocked_leg": "put",
+      "execution_status": "REJECTED",
+      "rejected_reason": "S7_VALIDATION_GROUP_PREMIUM_LIMIT_EXCEEDED",
+      "filled_quantity": 0,
+      "remaining_quantity": 1
+    }
+  ],
+  "fills": 80,
+  "risk_audit_records": 42,
+  "max_group_gross_premium_krw": 1312500,
+  "final_open_lots": 0,
+  "final_pending_legs": 0,
+  "realized_pnl_krw": "2139999.99999999993",
+  "fee_ledger_amount_sum_krw": "0",
+  "fee_inclusive_net_pnl_status": "NOT_VERIFIED",
+  "result_status": "PASS_WITH_2_POLICY_BLOCKED_GROUPS",
+  "runtime_test": "1 passed in 299.03s"
+}

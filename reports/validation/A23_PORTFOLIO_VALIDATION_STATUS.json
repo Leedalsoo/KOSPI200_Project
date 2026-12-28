@@ -1,0 +1,192 @@
+{
+  "schema_version": "a23-portfolio-validation-status-v1",
+  "updated_at": "2026-12-29T01:13:15+09:00",
+  "scope": "SYNTHETIC_VALIDATION_ONLY",
+  "status": "PORTFOLIO_NOT_RUN",
+  "live_orders": false,
+  "safety": {
+    "max_order_qty": 1,
+    "operational_global_margin_cap": 0.5,
+    "account_capital_krw": null,
+    "account_loss_limits": "NULL_FAIL_CLOSED",
+    "operational_new_entries": 0,
+    "validation_margin_cap_70_percent_status": "NOT_ACCEPTED_FOR_ALL_NINE_RUN",
+    "kis_api_used": false,
+    "real_vts_used": false
+  },
+  "portfolio": {
+    "strategy_count": 9,
+    "shared_standard_virtual_runtime_status": "NOT RUN",
+    "shared_virtual_account_status": "NOT RUN",
+    "common_synthetic_timeline_status": "NOT RUN",
+    "cross_strategy_margin_contention_status": "NOT RUN",
+    "complete_order_to_flat_lifecycle_status": "NOT RUN",
+    "note": "All-nine execution remains NOT RUN. S1 is signal-only / execution disabled; S2 U18 Runtime exit remains NOT_CERTIFIED. The 70% validation-only margin cap is not accepted for an all-nine run. S7 evidence below is standalone only.",
+    "blockers": [
+      "S1 remains signal-only; execution_enabled=false (No.1920).",
+      "S2 U18 Runtime exit remains NOT_CERTIFIED (No.1538).",
+      "The 70% validation-only margin cap is not accepted for an all-nine portfolio run; the operational global cap remains 50%.",
+      "S7 evidence is a standalone run: 20/22 groups completed, with two PUT legs fail-closed by the existing group-premium limit.",
+      "S7 fee-ledger amount sum is zero; fee-inclusive net PnL is not verified."
+    ]
+  },
+  "capital_sweep": {
+    "periods_months": [
+      2,
+      3
+    ],
+    "capital_levels_krw": [
+      250000000,
+      200000000,
+      150000000,
+      100000000,
+      50000000
+    ],
+    "completed_runs": 0,
+    "total_runs": 10,
+    "runs": [
+      {
+        "months": 2,
+        "capital_krw": 250000000,
+        "status": "NOT RUN",
+        "realized_pnl_krw": null,
+        "fee_inclusive_net_pnl_krw": null,
+        "peak_margin_krw": null,
+        "final_open_lots": null,
+        "final_pending_legs": null,
+        "rank": null
+      },
+      {
+        "months": 2,
+        "capital_krw": 200000000,
+        "status": "NOT RUN",
+        "realized_pnl_krw": null,
+        "fee_inclusive_net_pnl_krw": null,
+        "peak_margin_krw": null,
+        "final_open_lots": null,
+        "final_pending_legs": null,
+        "rank": null
+      },
+      {
+        "months": 2,
+        "capital_krw": 150000000,
+        "status": "NOT RUN",
+        "realized_pnl_krw": null,
+        "fee_inclusive_net_pnl_krw": null,
+        "peak_margin_krw": null,
+        "final_open_lots": null,
+        "final_pending_legs": null,
+        "rank": null
+      },
+      {
+        "months": 2,
+        "capital_krw": 100000000,
+        "status": "NOT RUN",
+        "realized_pnl_krw": null,
+        "fee_inclusive_net_pnl_krw": null,
+        "peak_margin_krw": null,
+        "final_open_lots": null,
+        "final_pending_legs": null,
+        "rank": null
+      },
+      {
+        "months": 2,
+        "capital_krw": 50000000,
+        "status": "NOT RUN",
+        "realized_pnl_krw": null,
+        "fee_inclusive_net_pnl_krw": null,
+        "peak_margin_krw": null,
+        "final_open_lots": null,
+        "final_pending_legs": null,
+        "rank": null
+      },
+      {
+        "months": 3,
+        "capital_krw": 250000000,
+        "status": "NOT RUN",
+        "realized_pnl_krw": null,
+        "fee_inclusive_net_pnl_krw": null,
+        "peak_margin_krw": null,
+        "final_open_lots": null,
+        "final_pending_legs": null,
+        "rank": null
+      },
+      {
+        "months": 3,
+        "capital_krw": 200000000,
+        "status": "NOT RUN",
+        "realized_pnl_krw": null,
+        "fee_inclusive_net_pnl_krw": null,
+        "peak_margin_krw": null,
+        "final_open_lots": null,
+        "final_pending_legs": null,
+        "rank": null
+      },
+      {
+        "months": 3,
+        "capital_krw": 150000000,
+        "status": "NOT RUN",
+        "realized_pnl_krw": null,
+        "fee_inclusive_net_pnl_krw": null,
+        "peak_margin_krw": null,
+        "final_open_lots": null,
+        "final_pending_legs": null,
+        "rank": null
+      },
+      {
+        "months": 3,
+        "capital_krw": 100000000,
+        "status": "NOT RUN",
+        "realized_pnl_krw": null,
+        "fee_inclusive_net_pnl_krw": null,
+        "peak_margin_krw": null,
+        "final_open_lots": null,
+        "final_pending_legs": null,
+        "rank": null
+      },
+      {
+        "months": 3,
+        "capital_krw": 50000000,
+        "status": "NOT RUN",
+        "realized_pnl_krw": null,
+        "fee_inclusive_net_pnl_krw": null,
+        "peak_margin_krw": null,
+        "final_open_lots": null,
+        "final_pending_legs": null,
+        "rank": null
+      }
+    ]
+  },
+  "minimum_capital": {
+    "status": "NOT RUN",
+    "capital_krw": null
+  },
+  "strategy_ranking": {
+    "status": "NOT RUN",
+    "basis": "Fee-inclusive net PnL from the same shared account/timeline",
+    "items": []
+  },
+  "standalone_strategy_evidence": {
+    "S7": {
+      "status": "PASS_WITH_2_POLICY_BLOCKED_GROUPS",
+      "scope": "ONE_STRATEGY_STANDARD_VIRTUAL_RUNTIME",
+      "configured_expiry_groups": 22,
+      "risk_audited_expiry_groups": 22,
+      "completed_position_groups": 20,
+      "policy_blocked_groups": 2,
+      "blocked_expiries": [
+        "20261112",
+        "20261210"
+      ],
+      "blocked_reason": "S7_VALIDATION_GROUP_PREMIUM_LIMIT_EXCEEDED",
+      "fills": 80,
+      "risk_audit_records": 42,
+      "final_open_lots": 0,
+      "final_pending_legs": 0,
+      "realized_pnl_krw": "2139999.99999999993",
+      "fee_ledger_amount_sum_krw": "0",
+      "fee_inclusive_net_pnl_status": "NOT VERIFIED",
+      "diagnostic_file": "reports/validation/A23_STAGE12_S7_COMMON_MARKET_RUNTIME_DIAGNOSTIC_20261229.json"
+    }
+  }
+}

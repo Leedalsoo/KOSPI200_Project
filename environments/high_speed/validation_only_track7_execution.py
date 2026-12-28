@@ -298,19 +298,28 @@ class S7ValidationOnlyRuntimeAdapter:
                 or str(getattr(master, "expiry", "")).replace("-", "")[:8] != str(getattr(identity, "expiry", "")).replace("-", "")[:8]
                 or Decimal(str(getattr(master, "contract_multiplier", "0"))) != Decimal(str(getattr(identity, "contract_multiplier", "0")))):
             return verdict(FreshnessStatus.IDENTITY_CONFLICT, "S7_OPTION_MASTER_IDENTITY_MISMATCH")
-        quote = next((value for key, value in getattr(market, "option_quotes", {}).items()
-            if isinstance(key, tuple) and len(key) == 3
-            and str(key[0]).upper() == str(identity.option_type).upper()
-            and Decimal(str(key[1])) == Decimal(str(identity.strike))
-            and str(key[2]).replace("-", "")[:8] == str(identity.expiry).replace("-", "")[:8]), None)
+        quote = getattr(market, "option_quotes_by_instrument_id", {}).get(instrument_id)
         if not isinstance(quote, dict):
-            return verdict(FreshnessStatus.UNKNOWN, "S7_SYNTHETIC_QUOTE_MISSING")
+            return verdict(FreshnessStatus.UNKNOWN, "S7_SYNTHETIC_IDENTITY_QUOTE_MISSING")
         try:
+            quote_type = str(quote["option_type"]).upper()
+            quote_strike = Decimal(str(quote["strike"]))
+            quote_expiry = str(quote["expiry"]).replace("-", "")[:8]
+            quote_multiplier = Decimal(str(quote["contract_multiplier"]))
             bid, ask, last = (Decimal(str(quote[k])) for k in ("bid", "ask", "last"))
             observed = datetime.fromisoformat(str(quote["timestamp"]))
             replay_now = datetime.fromisoformat(str(synthetic_sources._tick.timestamp))
         except Exception:
             return verdict(FreshnessStatus.UNKNOWN, "S7_SYNTHETIC_QUOTE_FIELDS_INVALID")
+        if (
+            quote.get("source") != "SYNTHETIC:DERIVED_SCENARIO"
+            or str(quote.get("instrument_id", "")) != instrument_id
+            or quote_type != str(identity.option_type).upper()
+            or quote_strike != Decimal(str(identity.strike))
+            or quote_expiry != str(identity.expiry).replace("-", "")[:8]
+            or quote_multiplier != Decimal(str(identity.contract_multiplier))
+        ):
+            return verdict(FreshnessStatus.IDENTITY_CONFLICT, "S7_SYNTHETIC_IDENTITY_QUOTE_MISMATCH")
         if (not observed.tzinfo or not replay_now.tzinfo or observed != replay_now
                 or bid <= 0 or ask <= bid or last <= 0):
             return verdict(FreshnessStatus.STALE, "S7_QUOTE_MUST_MATCH_CURRENT_REPLAY_INSTANT", observed)

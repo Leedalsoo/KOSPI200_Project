@@ -122,6 +122,18 @@ class ControlTowerRequestHandler(BaseHTTPRequestHandler):
         if path == "/api/validation/evidence":
             self._send_json(_validation_registry_read_model.build())
             return
+        if path == "/api/portfolio/validation-status":
+            status_path = Path(__file__).resolve().parents[2] / "reports" / "validation" / "A23_PORTFOLIO_VALIDATION_STATUS.json"
+            try:
+                status_data = json.loads(status_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                self._send_json({"success": False, "status": "UNAVAILABLE", "error": "PORTFOLIO_VALIDATION_STATUS_UNAVAILABLE"}, HTTPStatus.SERVICE_UNAVAILABLE)
+                return
+            if not isinstance(status_data, dict) or status_data.get("schema_version") != "a23-portfolio-validation-status-v1":
+                self._send_json({"success": False, "status": "UNAVAILABLE", "error": "PORTFOLIO_VALIDATION_STATUS_SCHEMA_INVALID"}, HTTPStatus.SERVICE_UNAVAILABLE)
+                return
+            self._send_json(status_data)
+            return
         if path == "/api/synthetic/preview":
             query = parse_qs(urlparse(self.path).query, keep_blank_values=True)
             scenario = (query.get("scenario") or ["baseline"])[0]

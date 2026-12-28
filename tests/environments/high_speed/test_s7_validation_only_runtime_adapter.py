@@ -261,3 +261,80 @@ def test_s7_two_group_pending_and_terminal_lifecycle_keeps_reservations_isolated
         _prepared_leg("call", "20261116", "1.16"),
     ])
     assert set(adapter._reserved) == {"group-next"}
+
+
+def _freshness_fixture(*, include_identity_quote: bool):
+    adapter = _adapter()
+    adapter.bind_run_id("S7-IDENTITY-FRESHNESS-TEST")
+    instrument_id = "SYNTHETIC_CONTRACT:WEEKLY-PUT"
+    timestamp = "2026-11-05T10:00:00+09:00"
+    identity = SimpleNamespace(
+        instrument_id=instrument_id,
+        shrn_iscd=instrument_id,
+        stnd_iscd=None,
+        option_type="PUT",
+        strike=Decimal("1102.5"),
+        expiry="20261112",
+        contract_multiplier=Decimal("250000"),
+    )
+    correct_quote = {
+        "instrument_id": instrument_id,
+        "option_type": "PUT",
+        "strike": 1102.5,
+        "expiry": "20261112",
+        "bid": 0.55,
+        "ask": 0.57,
+        "last": 0.56,
+        "timestamp": timestamp,
+        "contract_multiplier": 250000.0,
+        "source": "SYNTHETIC:DERIVED_SCENARIO",
+    }
+    # Same strike/expiry monthly quote deliberately differs from the weekly quote.
+    monthly_quote = {
+        "bid": 6.23,
+        "ask": 6.30,
+        "last": 6.27,
+        "timestamp": timestamp,
+        "contract_multiplier": 250000.0,
+    }
+    market = SimpleNamespace(
+        option_quotes={("PUT", 1102.5, "20261112"): monthly_quote},
+        option_quotes_by_instrument_id=(
+            {instrument_id: correct_quote} if include_identity_quote else {}
+        ),
+    )
+    option_master = SimpleNamespace(
+        get_contract_identity=lambda symbol: identity if symbol == instrument_id else None
+    )
+    synthetic_sources = SimpleNamespace(_tick=SimpleNamespace(timestamp=timestamp))
+    plan = SimpleNamespace(strategy_id="track7_volatility_skew_weekly_insurance")
+    command = SimpleNamespace(instrument_id=instrument_id, broker_symbol=instrument_id)
+    return adapter, plan, identity, command, option_master, market, synthetic_sources
+
+
+def test_s7_freshness_uses_exact_weekly_identity_quote_not_ambiguous_strike_quote():
+    adapter, plan, identity, command, master, market, sources = _freshness_fixture(
+        include_identity_quote=True
+    )
+
+    verdict = adapter.freshness_verdict(
+        plan=plan, identity=identity, command=command,
+        option_master=master, market=market, synthetic_sources=sources,
+    )
+
+    assert verdict.status.value == "FRESH"
+    assert verdict.reason == "S7_MANIFEST_BOUND_SYNTHETIC_QUOTE"
+
+
+def test_s7_freshness_fails_closed_when_only_same_strike_monthly_quote_exists():
+    adapter, plan, identity, command, master, market, sources = _freshness_fixture(
+        include_identity_quote=False
+    )
+
+    verdict = adapter.freshness_verdict(
+        plan=plan, identity=identity, command=command,
+        option_master=master, market=market, synthetic_sources=sources,
+    )
+
+    assert verdict.status.value == "UNKNOWN"
+    assert verdict.reason == "S7_SYNTHETIC_IDENTITY_QUOTE_MISSING"
