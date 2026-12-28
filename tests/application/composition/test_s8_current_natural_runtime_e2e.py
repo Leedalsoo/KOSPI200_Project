@@ -63,7 +63,6 @@ def _run_scenario(
         bootstrap.bundle.market.unsubscribe(bootstrap.automated_loop.on_tick)
 
     run_id = bootstrap.run_context.run_id
-    validation_gate.bind_run_id(run_id)
     loop = attach_standard_automated_loop(
         bootstrap,
         strategy_keys=((STRATEGY_ID, "2.0"),),
@@ -73,6 +72,7 @@ def _run_scenario(
         risk_guard_status_source=sources,
         validation_only_s8_runtime_adapter=validation_gate,
     )
+    assert validation_gate.run_id == run_id
     bridge = loop.multi_leg_bridge
     strategy = loop.strategy_hub._orchestrator._registry.get(STRATEGY_ID, str(2.0))
     initial_strategy_state = strategy.state

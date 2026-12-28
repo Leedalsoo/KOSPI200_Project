@@ -65,6 +65,7 @@ from application.composition.validation_only_runtime_auto_stop_switch import (
     ValidationOnlyRuntimeAutoStopSwitch,
     ValidationOnlyRuntimeStopAdmissionSource,
 )
+from application.composition.validation_only_composite_order_gate import ValidationOnlyCompositeOrderGate
 from application.composition.virtual_multi_leg_execution import (
     VirtualMultiLegExecutionBridge,
 )
@@ -238,7 +239,7 @@ def _looks_synthetic_provider(provider) -> bool:
     return source_name.startswith("SYNTHETIC:") or provenance in {"SYNTHETIC", "DERIVED_SCENARIO"}
 
 
-def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=None, strategy_keys=None, track9_iv_history_path=None, run_id=None, historical_observation_option_source=None, risk_guard_status_source: RiskGuardStatusSource | None = None, risk_engine: RiskEngine | None = None, validation_only_runtime_stop_switch: ValidationOnlyRuntimeAutoStopSwitch | None = None, runtime_evidence_supervisor=None, synthetic_runtime_sources=None, track4_greeks_provider=None, market_calendar_hub=None, validation_only_track6_signal_mode: bool = False, validation_only_track6_execution_gate=None, validation_only_s8_runtime_adapter=None, validation_only_s7_runtime_adapter: S7ValidationOnlyRuntimeAdapter | None = None, validation_only_s9_runtime_adapter=None, validation_only_track2_runtime_adapter=None, validation_only_track6_lifecycle_config: Track6LifecycleConfig | None = None, validation_only_u16_quote_policy: U16QuotePolicy | None = None, validation_only_u16_repair_price_resolver=None, validation_only_u21_quote_policy_adapter=None, validation_only_dynamic_risk_gate_adapter=None, validation_only_sequential_strategy_adapter=None):
+def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=None, strategy_keys=None, track9_iv_history_path=None, run_id=None, historical_observation_option_source=None, risk_guard_status_source: RiskGuardStatusSource | None = None, risk_engine: RiskEngine | None = None, validation_only_runtime_stop_switch: ValidationOnlyRuntimeAutoStopSwitch | None = None, runtime_evidence_supervisor=None, synthetic_runtime_sources=None, track4_greeks_provider=None, market_calendar_hub=None, validation_only_track6_signal_mode: bool = False, validation_only_track6_execution_gate=None, validation_only_s8_runtime_adapter=None, validation_only_s7_runtime_adapter: S7ValidationOnlyRuntimeAdapter | None = None, validation_only_s9_runtime_adapter=None, validation_only_track2_runtime_adapter=None, validation_only_track6_lifecycle_config: Track6LifecycleConfig | None = None, validation_only_u16_quote_policy: U16QuotePolicy | None = None, validation_only_u16_repair_price_resolver=None, validation_only_u21_quote_policy_adapter=None, validation_only_dynamic_risk_gate_adapter=None, validation_only_sequential_strategy_adapter=None, validation_only_portfolio_risk_engine=None, validation_only_portfolio_mode: bool = False):
     """Attach all nine Standard strategies to the RuntimeController-owned VMS."""
     if validation_only_dynamic_risk_gate_adapter is not None and (
         getattr(validation_only_dynamic_risk_gate_adapter, "validation_only", False) is not True
@@ -266,7 +267,32 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         if provider is not None and _looks_synthetic_provider(provider):
             if not _is_validation_only_synthetic_provider(provider):
                 raise ValueError(f"{provider_name.upper()}_SYNTHETIC_PROVIDER_MUST_BE_VALIDATION_ONLY")
+    if validation_only_portfolio_risk_engine is not None:
+        from core.risk.validation_only_portfolio_risk_engine import ValidationOnlyPortfolioRiskEngine
+        if (synthetic_runtime_sources is None
+                or not isinstance(validation_only_portfolio_risk_engine, ValidationOnlyPortfolioRiskEngine)):
+            raise ValueError("PORTFOLIO_RISK_ENGINE_REQUIRES_SYNTHETIC_VALIDATION_ONLY_CONTEXT")
+        if validation_only_portfolio_risk_engine.synthetic_source_name != str(getattr(synthetic_runtime_sources, "source_name", "")):
+            raise ValueError("PORTFOLIO_RISK_ENGINE_SYNTHETIC_SOURCE_MISMATCH")
     selected_keys = tuple(strategy_keys) if strategy_keys else STANDARD_STRATEGY_KEYS
+    selected_ids = {key[0] if isinstance(key, tuple) else str(key) for key in selected_keys}
+    if validation_only_portfolio_mode:
+        required_adapters = (
+            validation_only_track2_runtime_adapter,
+            validation_only_track6_execution_gate,
+            validation_only_track6_lifecycle_config,
+            validation_only_s7_runtime_adapter,
+            validation_only_s8_runtime_adapter,
+            validation_only_s9_runtime_adapter,
+            validation_only_portfolio_risk_engine,
+        )
+        if selected_ids != {key[0] for key in STANDARD_STRATEGY_KEYS}:
+            raise ValueError("A23_PORTFOLIO_MODE_REQUIRES_ALL_NINE_STRATEGIES")
+        if synthetic_runtime_sources is None or any(item is None for item in required_adapters):
+            raise ValueError("A23_PORTFOLIO_MODE_REQUIRES_COMPLETE_SYNTHETIC_ADAPTER_SET")
+        if (validation_only_track6_signal_mode or validation_only_sequential_strategy_adapter is not None
+                or validation_only_dynamic_risk_gate_adapter is not None):
+            raise ValueError("A23_PORTFOLIO_MODE_CONFLICTING_RUNTIME_MODE")
     sequential_adapter = validation_only_sequential_strategy_adapter
     if sequential_adapter is not None:
         from application.composition.validation_only_sequential_strategy_runtime import (
@@ -286,7 +312,8 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         if (getattr(sequential_adapter, 's9_validation_enabled', False)
                 != (validation_only_s9_runtime_adapter is not None)):
             raise ValueError('A11_S9_VALIDATION_ADAPTER_POLICY_MISMATCH')
-    elif validation_only_s9_runtime_adapter is not None and validation_only_track6_execution_gate is not None:
+    elif (not validation_only_portfolio_mode and validation_only_s9_runtime_adapter is not None
+          and validation_only_track6_execution_gate is not None):
         raise ValueError('S7_S8_S9_VALIDATION_ADAPTER_CANNOT_SHARE_TRACK6_GATES')
     if validation_only_dynamic_risk_gate_adapter is not None:
         scoped_strategy_ids = {str(key[0]) for key in selected_keys}
@@ -301,9 +328,9 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         validation_only_s8_runtime_adapter,
         validation_only_s9_runtime_adapter,
     )
-    if sum(adapter is not None for adapter in validation_strategy_adapters) > 1:
+    if not validation_only_portfolio_mode and sum(adapter is not None for adapter in validation_strategy_adapters) > 1:
         raise ValueError("S7_S8_S9_VALIDATION_ADAPTERS_MUST_BE_ISOLATED")
-    if (validation_only_s7_runtime_adapter is not None or validation_only_s8_runtime_adapter is not None
+    if not validation_only_portfolio_mode and (validation_only_s7_runtime_adapter is not None or validation_only_s8_runtime_adapter is not None
             or (validation_only_s9_runtime_adapter is not None and sequential_adapter is None)) and (
         validation_only_track6_signal_mode
         or validation_only_track6_execution_gate is not None
@@ -439,10 +466,42 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                 s4_option_policy = dict(s4_option_policy)
                 s4_option_policy["entry_iv_to_base_vol_ratio_max"] = str(s4_option_policy["entry_iv_to_base_vol_ratio_max"])
                 s4_strategy.validation_only_option_policy = s4_option_policy
+    if validation_only_portfolio_mode:
+        from core.strategy.track6_order_lifecycle import Track6LifecycleConfig
+        from environments.high_speed.validation_only_s8_runtime_adapter import S8ValidationOnlyRuntimeAdapter
+        from environments.high_speed.validation_only_track2_runtime_adapter import Track2ValidationOnlyRuntimeAdapter
+        from environments.high_speed.validation_only_track6_execution import Track6SyntheticExecutionGate
+        from application.composition.track9_validation_only_runtime_adapter import Track9ValidationOnlyRuntimeAdapter
+        from core.risk.validation_only_portfolio_risk_engine import ValidationOnlyPortfolioRiskEngine
+        expected_keys = tuple(key[0] for key in STANDARD_STRATEGY_KEYS)
+        actual_keys = tuple(key[0] if isinstance(key, tuple) else str(key) for key in selected_keys)
+        if actual_keys != expected_keys:
+            raise ValueError("A23_PORTFOLIO_MODE_REQUIRES_CANONICAL_S1_S9_ORDER")
+        if not str(run_id or "").strip():
+            raise ValueError("A23_PORTFOLIO_MODE_RUN_ID_REQUIRED")
+        if stage9_runtime_approval is None or s4_option_policy is None:
+            raise ValueError("A23_PORTFOLIO_MODE_REQUIRES_APPROVED_S3_S4_S5_POLICIES")
+        if track4_greeks_provider is not synthetic_runtime_sources:
+            raise ValueError("A23_PORTFOLIO_MODE_REQUIRES_SYNTHETIC_GREEKS_PROVIDER")
+        typed_adapters = (
+            (validation_only_track2_runtime_adapter, Track2ValidationOnlyRuntimeAdapter),
+            (validation_only_track6_execution_gate, Track6SyntheticExecutionGate),
+            (validation_only_s7_runtime_adapter, S7ValidationOnlyRuntimeAdapter),
+            (validation_only_s8_runtime_adapter, S8ValidationOnlyRuntimeAdapter),
+            (validation_only_s9_runtime_adapter, Track9ValidationOnlyRuntimeAdapter),
+            (validation_only_portfolio_risk_engine, ValidationOnlyPortfolioRiskEngine),
+        )
+        if any(not isinstance(adapter, expected_type) for adapter, expected_type in typed_adapters):
+            raise ValueError("A23_PORTFOLIO_MODE_VALIDATION_ADAPTER_TYPE_INVALID")
+        adapter_instances = tuple(adapter for adapter, _ in typed_adapters)
+        if len({id(adapter) for adapter in adapter_instances}) != len(adapter_instances):
+            raise ValueError("A23_PORTFOLIO_MODE_ADAPTER_INSTANCES_MUST_BE_ISOLATED")
+        if not isinstance(validation_only_track6_lifecycle_config, Track6LifecycleConfig):
+            raise ValueError("A23_PORTFOLIO_MODE_TRACK6_LIFECYCLE_CONFIG_REQUIRED")
     if validation_only_track2_runtime_adapter is not None:
-        if synthetic_runtime_sources is None or selected_ids != {"track2_asymmetric_trap"}:
+        if synthetic_runtime_sources is None or (not validation_only_portfolio_mode and selected_ids != {"track2_asymmetric_trap"}):
             raise ValueError("TRACK2_VALIDATION_REQUIRES_ISOLATED_SYNTHETIC_RUNTIME_AND_STRATEGY")
-        if any(item is not None for item in (
+        if not validation_only_portfolio_mode and any(item is not None for item in (
             validation_only_s8_runtime_adapter, validation_only_s7_runtime_adapter,
             validation_only_s9_runtime_adapter, validation_only_track6_execution_gate,
             validation_only_track6_lifecycle_config,
@@ -454,13 +513,17 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             synthetic_sources=synthetic_runtime_sources,
         )
     if validation_only_s9_runtime_adapter is not None:
-        expected_s9_scope = ({"track6_daily_tail_insurance", "track9_event_overnight_insurance"}
-                             if sequential_adapter is not None else {"track9_event_overnight_insurance"})
+        expected_s9_scope = (
+            selected_ids if validation_only_portfolio_mode else
+            ({"track6_daily_tail_insurance", "track9_event_overnight_insurance"}
+             if sequential_adapter is not None else {"track9_event_overnight_insurance"})
+        )
         if synthetic_runtime_sources is None or selected_ids != expected_s9_scope:
             raise ValueError("S9_VALIDATION_REQUIRES_APPROVED_SYNTHETIC_RUNTIME_SCOPE")
-        if validation_only_s8_runtime_adapter is not None:
+        if not validation_only_portfolio_mode and validation_only_s8_runtime_adapter is not None:
             raise ValueError("S9_VALIDATION_ADAPTER_CANNOT_SHARE_S8_GATE")
-        if sequential_adapter is None and validation_only_track6_execution_gate is not None:
+        if (not validation_only_portfolio_mode and sequential_adapter is None
+                and validation_only_track6_execution_gate is not None):
             raise ValueError("S7_S8_S9_VALIDATION_ADAPTER_CANNOT_SHARE_TRACK6_GATES")
         validation_only_s9_runtime_adapter.bind_run_id(run_id)
         validation_only_s9_runtime_adapter.apply_to_strategy(
@@ -474,6 +537,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         selected_ids = {key[0] if isinstance(key, tuple) else str(key) for key in selected_keys}
         if "track6_daily_tail_insurance" not in selected_ids:
             raise ValueError("TRACK6_SYNTHETIC_EXECUTION_STRATEGY_NOT_SELECTED")
+        validation_only_track6_execution_gate.bind_run_id(run_id)
         validation_only_track6_execution_gate.apply_to_strategy(
             registry.get("track6_daily_tail_insurance", "1.0"), synthetic_sources=synthetic_runtime_sources
         )
@@ -493,21 +557,23 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             synthetic_runtime_sources=synthetic_runtime_sources,
         )
     if validation_only_s8_runtime_adapter is not None:
-        if validation_only_track6_execution_gate is not None or validation_only_track6_signal_mode:
+        if not validation_only_portfolio_mode and (validation_only_track6_execution_gate is not None or validation_only_track6_signal_mode):
             raise ValueError("S8_VALIDATION_GATE_MODE_CONFLICT")
         selected_ids = {key[0] if isinstance(key, tuple) else str(key) for key in selected_keys}
         if "track8_macro_regime_monthly_strangle" not in selected_ids or synthetic_runtime_sources is None:
             raise ValueError("S8_VALIDATION_STRATEGY_OR_SOURCE_REQUIRED")
+        validation_only_s8_runtime_adapter.bind_run_id(run_id)
         validation_only_s8_runtime_adapter.apply_to_strategy(
             registry.get("track8_macro_regime_monthly_strangle", "2.0"),
             synthetic_sources=synthetic_runtime_sources,
         )
     if validation_only_s7_runtime_adapter is not None:
-        if validation_only_track6_execution_gate is not None or validation_only_track6_signal_mode or validation_only_s8_runtime_adapter is not None:
+        if not validation_only_portfolio_mode and (validation_only_track6_execution_gate is not None or validation_only_track6_signal_mode or validation_only_s8_runtime_adapter is not None):
             raise ValueError("S7_VALIDATION_GATE_MODE_CONFLICT")
         selected_ids = {key[0] if isinstance(key, tuple) else str(key) for key in selected_keys}
         if "track7_volatility_skew_weekly_insurance" not in selected_ids or synthetic_runtime_sources is None:
             raise ValueError("S7_VALIDATION_STRATEGY_OR_SOURCE_REQUIRED")
+        validation_only_s7_runtime_adapter.bind_run_id(run_id)
         validation_only_s7_runtime_adapter.apply_to_strategy(
             registry.get("track7_volatility_skew_weekly_insurance", "1.0"),
             synthetic_sources=synthetic_runtime_sources,
@@ -734,7 +800,14 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                 if same_target:
                     identity = observed_identity
                     break
-        if identity is None and (validation_only_track6_execution_gate is not None or validation_only_s8_runtime_adapter is not None or validation_only_s7_runtime_adapter is not None or validation_only_s9_runtime_adapter is not None or s4_option_policy is not None):
+        if identity is None and any(item is not None for item in (
+            validation_only_track2_runtime_adapter,
+            validation_only_track6_execution_gate,
+            validation_only_s8_runtime_adapter,
+            validation_only_s7_runtime_adapter,
+            validation_only_s9_runtime_adapter,
+            s4_option_policy,
+        )):
             # Execution validation may only route an identity already present in the
             # manifest-adapted dataset Option Master. Never invoke the synthetic
             # fallback identity generator for an unlisted contract.
@@ -762,7 +835,12 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             option_type=identity.option_type,
             strike=identity.strike,
             contract_multiplier=identity.contract_multiplier,
-            identity_source=("SYNTHETIC:DERIVED_SCENARIO" if any(item is not None for item in (validation_only_s7_runtime_adapter, validation_only_s8_runtime_adapter, validation_only_s9_runtime_adapter)) or s4_option_policy is not None else "OPTION_MASTER"),
+            identity_source=("SYNTHETIC:DERIVED_SCENARIO" if any(item is not None for item in (
+                validation_only_track2_runtime_adapter,
+                validation_only_s7_runtime_adapter,
+                validation_only_s8_runtime_adapter,
+                validation_only_s9_runtime_adapter,
+            )) or s4_option_policy is not None else "OPTION_MASTER"),
         )
 
     def context_builder(tick, state):
@@ -917,10 +995,21 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         if validation_only_s7_runtime_adapter is not None and plan.strategy_id == "track7_volatility_skew_weekly_insurance":
             return validation_only_s7_runtime_adapter.freshness_verdict(plan=plan, identity=identity, command=command, option_master=bootstrap.bundle.option_master, market=bootstrap.bundle.market, synthetic_sources=synthetic_runtime_sources)
         return authoritative_freshness_provider(plan, leg, identity, command)
-    freshness_verdict_provider = (
-        Track6SyntheticFreshnessProvider(option_master=bootstrap.bundle.option_master, market=bootstrap.bundle.market, max_age_seconds=validation_only_track6_execution_gate.evidence.max_quote_age_seconds, synthetic_sources=synthetic_runtime_sources)
-        if validation_only_track6_execution_gate is not None else validation_freshness_verdict
+    track6_freshness_provider = (
+        Track6SyntheticFreshnessProvider(
+            option_master=bootstrap.bundle.option_master,
+            market=bootstrap.bundle.market,
+            max_age_seconds=validation_only_track6_execution_gate.evidence.max_quote_age_seconds,
+            synthetic_sources=synthetic_runtime_sources,
+        ) if validation_only_track6_execution_gate is not None else None
     )
+
+    def freshness_verdict_provider(plan, leg, identity, command):
+        # Track6's quote policy is strategy-scoped and must not shadow
+        # S2/S7/S8/S9 freshness providers in a shared Runtime.
+        if plan.strategy_id == "track6_daily_tail_insurance" and track6_freshness_provider is not None:
+            return track6_freshness_provider(plan, leg, identity, command)
+        return validation_freshness_verdict(plan, leg, identity, command)
     multi_leg_bridge = VirtualMultiLegExecutionBridge(
         bundle=bootstrap.bundle,
         run_id=run_id,
@@ -940,6 +1029,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             if validation_only_s9_runtime_adapter is not None else None
         ),
         validation_only_dynamic_risk_gate_adapter=validation_only_dynamic_risk_gate_adapter,
+        validation_only_portfolio_risk_engine=validation_only_portfolio_risk_engine,
         validation_only_track2_identity_validator=(
             validation_only_track2_runtime_adapter.validate_execution_identity
             if validation_only_track2_runtime_adapter is not None
@@ -956,15 +1046,34 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             else None
         ),
         validation_order_gate=(
-            validation_only_track6_execution_gate.validate_group
-            if validation_only_track6_execution_gate is not None
-            else validation_only_s8_runtime_adapter.validate_group
-            if validation_only_s8_runtime_adapter is not None
-            else validation_only_s9_runtime_adapter.validate_group
-            if validation_only_s9_runtime_adapter is not None
-            else validation_only_s7_runtime_adapter.validate_group
-            if validation_only_s7_runtime_adapter is not None
-            else None
+            ValidationOnlyCompositeOrderGate(
+                gates_by_strategy_id={
+                    strategy_id: adapter.validate_group
+                    for strategy_id, adapter in (
+                        ("track6_daily_tail_insurance", validation_only_track6_execution_gate),
+                        ("track7_volatility_skew_weekly_insurance", validation_only_s7_runtime_adapter),
+                        ("track8_macro_regime_monthly_strangle", validation_only_s8_runtime_adapter),
+                        ("track9_event_overnight_insurance", validation_only_s9_runtime_adapter),
+                    )
+                    if adapter is not None
+                },
+                ungated_strategy_ids=selected_ids - {
+                    strategy_id
+                    for strategy_id, adapter in (
+                        ("track6_daily_tail_insurance", validation_only_track6_execution_gate),
+                        ("track7_volatility_skew_weekly_insurance", validation_only_s7_runtime_adapter),
+                        ("track8_macro_regime_monthly_strangle", validation_only_s8_runtime_adapter),
+                        ("track9_event_overnight_insurance", validation_only_s9_runtime_adapter),
+                    )
+                    if adapter is not None
+                },
+            )
+            if any(adapter is not None for adapter in (
+                validation_only_track6_execution_gate,
+                validation_only_s7_runtime_adapter,
+                validation_only_s8_runtime_adapter,
+                validation_only_s9_runtime_adapter,
+            )) else None
         ),
     )
     u16_bridge_ports = None
@@ -1320,9 +1429,14 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                     strike=Decimal(str(proposal.strike)),
                     expiry=strategy.state.expiry,
                 )
+            expiry = strategy.state.expiry
+            if not expiry:
+                raise ValueError("TRACK7_TERMINAL_CLOSE_EXPIRY_REQUIRED")
             return multi_leg_bridge.build_close_plan_from_open_lots(
                 strategy_id="track7_volatility_skew_weekly_insurance",
                 purpose="WEEKLY_INSURANCE_CLOSE",
+                asset_type="OPTION",
+                expiry=expiry,
             )
         strategy = registry.get("track7_volatility_skew_weekly_insurance", "1.0")
         if not isinstance(strategy, Track7VolatilitySkewWeeklyInsurance):
@@ -1839,3 +1953,4 @@ def attach_a11_s6_s9_sequential_validation_runtime(
     except Exception:
         adapter.close()
         raise
+

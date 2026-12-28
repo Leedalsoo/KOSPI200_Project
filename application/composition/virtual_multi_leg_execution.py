@@ -1,4 +1,4 @@
-"""Runtime-owned multi-leg execution bridge for the Virtual environment."""
+﻿"""Runtime-owned multi-leg execution bridge for the Virtual environment."""
 from __future__ import annotations
 
 import inspect
@@ -301,7 +301,7 @@ class _AckAdapter:
 class VirtualMultiLegExecutionBridge:
     """Preserve group/leg identity while routing every leg through Risk -> OMS -> VSSF."""
 
-    def __init__(self, *, bundle: Any, run_id: str, option_master: IOptionContractMaster | None = None, futures_identity_source: FuturesIdentitySourcePort | None = None, option_expiry_source: Any | None = None, risk_config: RiskConfig | None = None, risk_guard_status_source: RiskGuardStatusSource | None = None, execution_result_callback: Callable[[MultiLegExecutionPlan, MultiLegExecutionResult], None] | None = None, freshness_verdict_provider: Callable[..., FreshnessVerdict | None] | None = None, validation_order_gate: Callable[[MultiLegExecutionPlan, list[tuple]], None] | None = None, validation_only_track2_identity_validator: Callable[[MultiLegExecutionPlan, OptionInstrumentIdentity, Any], bool] | None = None, validation_only_track2_pnl_evidence_provider: Callable[..., dict[str, Any]] | None = None, validation_only_track6_outbox_store: Any | None = None, validation_only_s9_state_store: Any | None = None, validation_only_s9_reconcile_callback: Callable[..., None] | None = None, validation_only_dynamic_risk_gate_adapter: Any | None = None) -> None:
+    def __init__(self, *, bundle: Any, run_id: str, option_master: IOptionContractMaster | None = None, futures_identity_source: FuturesIdentitySourcePort | None = None, option_expiry_source: Any | None = None, risk_config: RiskConfig | None = None, risk_guard_status_source: RiskGuardStatusSource | None = None, execution_result_callback: Callable[[MultiLegExecutionPlan, MultiLegExecutionResult], None] | None = None, freshness_verdict_provider: Callable[..., FreshnessVerdict | None] | None = None, validation_order_gate: Callable[[MultiLegExecutionPlan, list[tuple]], None] | None = None, validation_only_track2_identity_validator: Callable[[MultiLegExecutionPlan, OptionInstrumentIdentity, Any], bool] | None = None, validation_only_track2_pnl_evidence_provider: Callable[..., dict[str, Any]] | None = None, validation_only_track6_outbox_store: Any | None = None, validation_only_s9_state_store: Any | None = None, validation_only_s9_reconcile_callback: Callable[..., None] | None = None, validation_only_dynamic_risk_gate_adapter: Any | None = None, validation_only_portfolio_risk_engine: RiskEngine | None = None) -> None:
         self.bundle = bundle
         self.option_master = option_master or getattr(bundle, "option_master", None)
         self.futures_identity_source = futures_identity_source
@@ -314,8 +314,16 @@ class VirtualMultiLegExecutionBridge:
         self.ack = _AckAdapter(bundle.broker, before_submit=self._record_validation_only_submit_intent)
         self.router = StandardOrderRouter(order_state_machine=self.fsm, broker_adapter=self.ack)
         vssf = bundle.execution._authoritative_execute.__self__.vssf_runtime
+        if validation_only_portfolio_risk_engine is not None:
+            from core.risk.validation_only_portfolio_risk_engine import ValidationOnlyPortfolioRiskEngine
+            if not isinstance(validation_only_portfolio_risk_engine, ValidationOnlyPortfolioRiskEngine):
+                raise ValueError("PORTFOLIO_RISK_ENGINE_MUST_USE_VALIDATION_ONLY_IMPLEMENTATION")
+            if validation_only_portfolio_risk_engine.margin_engine is not vssf.margin_engine:
+                raise ValueError("PORTFOLIO_RISK_ENGINE_MUST_SHARE_VIRTUAL_MARGIN_ENGINE")
         self.risk_gate = RiskGate(
-            RiskEngine(risk_config or RiskConfig.from_user_parameters(), margin_engine=vssf.margin_engine),
+            validation_only_portfolio_risk_engine or RiskEngine(
+                risk_config or RiskConfig.from_user_parameters(), margin_engine=vssf.margin_engine
+            ),
             risk_guard_status_source=risk_guard_status_source,
             validation_only_dynamic_risk_gate_adapter=validation_only_dynamic_risk_gate_adapter,
         )

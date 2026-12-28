@@ -13,7 +13,7 @@ from collections import deque
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 from contracts.kis_kospi200_daily_source import KOSPI200DailyContext
 from contracts.option_orderbook_source import OptionOrderBookLevel, OptionOrderBookSnapshot
@@ -462,6 +462,79 @@ class SyntheticOptionContractMaster(InMemoryOptionContractMaster):
 
 
 
+def build_synthetic_option_master_from_sources(
+    sources: Iterable[tuple[str | Path, Any]],
+) -> InMemoryOptionContractMaster:
+    """Merge independently validated synthetic datasets into one synthetic Option Master.
+
+    Each source must carry its own manifest-bound replay adapter. Conflicting
+    identities fail closed; no Standard/KIS instrument identifiers are assigned.
+    """
+    source_items = tuple(sources)
+    if not source_items:
+        raise ValueError("SYNTHETIC_PORTFOLIO_OPTION_MASTER_SOURCES_REQUIRED")
+    master = SyntheticOptionContractMaster(auto_load_kis_source=False)
+    seen_roots: set[Path] = set()
+    for dataset, adapter in source_items:
+        root = Path(dataset).resolve()
+        if (not root.is_dir() or adapter is None
+                or not callable(getattr(adapter, "adapt_record", None))
+                or Path(getattr(adapter, "root", "")).resolve() != root):
+            raise ValueError("SYNTHETIC_PORTFOLIO_SOURCE_ADAPTER_DATASET_MISMATCH")
+        if root in seen_roots:
+            raise ValueError("SYNTHETIC_PORTFOLIO_SOURCE_DATASET_DUPLICATE")
+        seen_roots.add(root)
+        files = tuple(sorted(root.glob("*.jsonl")))
+        if not files:
+            raise ValueError("SYNTHETIC_PORTFOLIO_SOURCE_PARTITIONS_REQUIRED")
+        for path in files:
+            with path.open(encoding="utf-8") as handle:
+                for line in handle:
+                    if not line.strip():
+                        continue
+                    record = json.loads(line)
+                    if record.get("provenance") not in {"SYNTHETIC", "DERIVED_SCENARIO"}:
+                        raise ValueError("SYNTHETIC_PORTFOLIO_RECORD_PROVENANCE_REQUIRED")
+                    adapted = adapter.adapt_record(record)
+                    tick = adapted.get("tick") if isinstance(adapted, dict) else None
+                    if not isinstance(tick, dict) or tick.get("validation_only") is not True:
+                        raise ValueError("SYNTHETIC_PORTFOLIO_ADAPTED_TICK_REQUIRED")
+                    synthetic_id = str(tick.get("synthetic_contract_id") or "")
+                    if not synthetic_id.startswith("SYNTHETIC_CONTRACT:"):
+                        raise ValueError("SYNTHETIC_PORTFOLIO_CONTRACT_NAMESPACE_REQUIRED")
+                    from contracts.option_expiry import CanonicalOptionExpiryError, require_exact_option_expiry
+                    try:
+                        exact_expiry = require_exact_option_expiry(str(tick.get("expiry", "")))
+                    except CanonicalOptionExpiryError as exc:
+                        raise ValueError("SYNTHETIC_PORTFOLIO_EXACT_EXPIRY_REQUIRED") from exc
+                    metadata = adapted.get("scenario_metadata") or {}
+                    if not isinstance(metadata, dict):
+                        raise ValueError("SYNTHETIC_PORTFOLIO_SCENARIO_METADATA_INVALID")
+                    identity = KisOptionContractIdentity(
+                        shrn_iscd=synthetic_id,
+                        stnd_iscd=None,
+                        expiry=exact_expiry,
+                        option_type=str(tick.get("option_type", "")).upper(),
+                        strike=Decimal(str(tick.get("strike_price"))),
+                        info_type="SYNTHETIC",
+                        contract_multiplier=Decimal(str(tick.get("contract_multiplier", 0))),
+                        instrument_family=str(metadata.get("instrument_family") or "STANDARD"),
+                        product_series=str(metadata.get("product_series") or ""),
+                    )
+                    if (identity.option_type not in {"CALL", "PUT"}
+                            or not identity.strike.is_finite() or identity.strike <= 0
+                            or not identity.contract_multiplier.is_finite() or identity.contract_multiplier <= 0):
+                        raise ValueError("SYNTHETIC_PORTFOLIO_CONTRACT_IDENTITY_INVALID")
+                    existing = master.get_contract_identity(synthetic_id)
+                    if existing is not None and existing != identity:
+                        raise ValueError("SYNTHETIC_PORTFOLIO_OPTION_IDENTITY_CONFLICT")
+                    if existing is None:
+                        master.register_contract_identity(identity)
+    if not master.list_contract_identities():
+        raise ValueError("SYNTHETIC_PORTFOLIO_OPTION_MASTER_EMPTY")
+    return master
+
+
 def build_synthetic_option_master(
     dataset: str | Path, *, validation_only_adapter=None
 ) -> InMemoryOptionContractMaster:
@@ -534,4 +607,4 @@ class SyntheticTradingCalendar:
         return observed_date.weekday() == 0, observed_date == option_expiry, observed_date.weekday() == 4
 
 
-__all__ = ["SYNTHETIC_SOURCE", "SyntheticRuntimeSources", "SyntheticEventRiskSource", "SyntheticTradingCalendar", "build_synthetic_option_master"]
+__all__ = ["SYNTHETIC_SOURCE", "SyntheticRuntimeSources", "SyntheticEventRiskSource", "SyntheticTradingCalendar", "build_synthetic_option_master", "build_synthetic_option_master_from_sources"]

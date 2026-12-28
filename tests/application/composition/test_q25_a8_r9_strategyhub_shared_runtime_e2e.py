@@ -1022,6 +1022,26 @@ def test_a10_s25_s6_s9_shared_group_id_collision_fails_before_projection(_synthe
     assert bridge.position_lot_store.open_lots() == ()
 
 
+def test_a23_portfolio_mode_fails_closed_without_complete_adapter_set(_synthetic_scenario):
+    scenario = _synthetic_scenario
+    sources = SyntheticRuntimeSources()
+    bootstrap = create_virtual_runtime_bootstrap(
+        option_master=scenario["option_master"],
+        initial_capital=250_000_000.0,
+        risk_guard_status_source=sources,
+    )
+    original_loop = bootstrap.automated_loop
+    if original_loop is not None:
+        bootstrap.bundle.market.unsubscribe(original_loop.on_tick)
+    with pytest.raises(ValueError, match="A23_PORTFOLIO_MODE_REQUIRES_COMPLETE_SYNTHETIC_ADAPTER_SET"):
+        attach_standard_automated_loop(
+            bootstrap,
+            run_id="A23-PORTFOLIO-INCOMPLETE-GUARD",
+            synthetic_runtime_sources=sources,
+            validation_only_portfolio_mode=True,
+        )
+
+
 def test_a10_s25_s6_s9_strategy_specific_validation_adapters_remain_isolated(_synthetic_scenario):
     scenario = _synthetic_scenario
     sources = SyntheticRuntimeSources()
@@ -1388,6 +1408,8 @@ def test_a11_sequential_factory_enforces_pair_risk_budget_and_holds_s9(tmp_path,
         validation_only_runtime_stop_switch=stop_switch, risk_engine=risk_engine,
         risk_guard_status_source=sources, track4_greeks_provider=sources,
     )
+    assert execution_gate.run_id == run_id
+    assert execution_gate.run_id == run_id
     assert loop.standard_runtime_input_provider.track6_first_rank == 5
     assert len(loop.runtime_close_callbacks) == 1
     s6_strategy = loop.runtime_close_callbacks[0].__self__

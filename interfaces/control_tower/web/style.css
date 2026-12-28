@@ -964,3 +964,17 @@ body {
 .strategy-readonly-state { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; color: var(--text-muted); font-size: 11px; }
 .strategy-readonly-state b { color: var(--text-primary); font-weight: 700; }
 .strategy-pnl-distribution { margin-top: 8px; padding: 7px 9px; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-muted); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+
+.synthetic-preview-card { margin-top: 16px; }
+.synthetic-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.synthetic-toolbar label { display: grid; gap: 4px; color: var(--text-secondary); font-size: 11px; }
+.synthetic-toolbar input, .synthetic-toolbar select { min-height: 34px; min-width: 110px; padding: 6px 9px; border: 1px solid var(--border-subtle); border-radius: 6px; background: var(--bg-surface-elevated); color: var(--text-primary); }
+.synthetic-summary { margin: 10px 0; padding: 9px 11px; border: 1px solid var(--border-subtle); border-radius: 6px; color: var(--text-secondary); font: 11px/1.6 var(--font-mono); overflow-wrap: anywhere; }
+.synthetic-preview-card .table-scroll { overflow-x: auto; }
+.synthetic-preview-card .data-table { min-width: 760px; }
+.synthetic-preview-card .data-table td:last-child { max-width: 440px; overflow-wrap: anywhere; white-space: normal; }
+
+.synthetic-lifecycle-panel { margin: 12px 0 16px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-card); }
+.synthetic-lifecycle-panel .synthetic-toolbar { margin-top: 0; }
+.synthetic-lifecycle-panel .data-table { min-width: 420px; }
+.synthetic-lifecycle-panel button:disabled { opacity: .6; cursor: wait; }

@@ -524,6 +524,61 @@ document.addEventListener("DOMContentLoaded", () => {
       <td class="mono">${escapeHtml(moneyText(p.pnl))}</td></tr>`);
   }
 
+  async function refreshSyntheticPreview() {
+    const scenario = document.getElementById("synthetic-scenario")?.value || "baseline";
+    const seedInput = document.getElementById("synthetic-seed");
+    const seed = seedInput?.value ?? "20261222";
+    const status = document.getElementById("synthetic-preview-status");
+    if (!/^\d+$/.test(String(seed))) { if (status) status.textContent = "Invalid seed"; return; }
+    if (status) status.textContent = "Generating...";
+    try {
+      const data = await apiFetch(`/api/synthetic/preview?scenario=${encodeURIComponent(scenario)}&seed=${encodeURIComponent(seed)}`);
+      const manifest = data.manifest || {};
+      setText("synthetic-manifest", `ASSUMED_SYNTHETIC | ${manifest.scenario_name} | seed ${manifest.seed} | ${manifest.row_count} events | SHA-256 ${manifest.dataset_sha256 || "?"} | performance evidence: false | real-data evidence: false`);
+      renderRows("synthetic-events", data.events, 5, (event) => `<tr><td>${escapeHtml(event.delivery_sequence)}</td><td class="mono">${escapeHtml(event.event_type)}</td><td>${escapeHtml(event.event_sequence)}</td><td>${escapeHtml(event.event_time_ms)}</td><td class="mono">${escapeHtml(JSON.stringify(event.payload))}</td></tr>`);
+      if (status) status.textContent = `${data.events?.length || 0} events - in-memory only`;
+      addAuditLog(`[SYNTHETIC] ${scenario} seed=${seed}: ${data.events?.length || 0} events previewed`);
+    } catch (error) {
+      if (status) status.textContent = `Preview failed: ${error.message}`;
+      setText("synthetic-manifest", "No synthetic preview available.");
+      addAuditLog(`[SYNTHETIC] preview failed: ${error.message}`, "error");
+    }
+  }
+
+  async function runSyntheticS4Lifecycle() {
+    const button = document.getElementById("synthetic-s4-run");
+    const status = document.getElementById("synthetic-s4-status");
+    const summary = document.getElementById("synthetic-s4-summary");
+    if (button) button.disabled = true;
+    if (status) status.textContent = "Running shared Runtime test...";
+    if (summary) summary.textContent = "Executing the Stage 11 synthetic integration test. No real broker or Live endpoint is used.";
+    try {
+      const data = await apiFetch("/api/synthetic/run-s4-lifecycle", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: "{}"
+      });
+      const p = data.properties || {};
+      const steps = [
+        { stage: "Natural option entry", result: "ATM CALL + PUT filled lots: " + (p.option_entry_filled_lots ?? "?") },
+        { stage: "Natural delta hedge", result: "MINI futures hedge filled lots: " + (p.futures_hedge_entry_filled_lots ?? "?") },
+        { stage: "Hedge unwind", result: "Residual futures lots: " + (p.futures_hedge_residual_lots_after_unwind ?? "?") },
+        { stage: "15:10 terminal liquidation", result: "Remaining S4 lots: " + (p.terminal_s4_open_lots ?? "?") },
+        { stage: "Runtime reconciliation", result: "Pending legs: " + (p.pending_legs ?? "?") },
+        { stage: "Execution path", result: "Runtime execution commands: " + (p.execution_commands_issued ?? "?") }
+      ];
+      renderRows("synthetic-s4-steps", steps, 2, (step) => "<tr><td>" + escapeHtml(step.stage) + "</td><td>" + escapeHtml(step.result) + "</td></tr>");
+      if (status) status.textContent = data.status + " | " + data.duration_seconds + "s";
+      if (summary) summary.textContent = data.scope + " | " + data.runtime + " | scenario " + (p.scenario_id || "?") + " | entry " + (p.entry_time || "?") + " | terminal exit " + (p.terminal_exit_time || "?") + " | Live orders: " + data.live_orders;
+      addAuditLog("[S4 SYNTHETIC] " + data.status + ": option entry, MINI hedge/unwind, terminal exit; residual lots=" + p.terminal_s4_open_lots + ", pending=" + p.pending_legs);
+    } catch (error) {
+      if (status) status.textContent = "FAIL: " + error.message;
+      if (summary) summary.textContent = "Validation failed or timed out. No pass is claimed; inspect server/test output.";
+      renderRows("synthetic-s4-steps", [], 2, () => "");
+      addAuditLog("[S4 SYNTHETIC] lifecycle validation failed: " + error.message, "error");
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
   function renderVirtualExchange(data) {
     setText("vm-underlying", numberText(data.underlying_index_price));
     setText("vm-vkospi", data.volatility_index == null ? "?" : `${numberText(data.volatility_index)} %`);
@@ -620,6 +675,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const buttons = new Map([...tabButtons].map((btn) => [btn.dataset.tab, btn]));
     savedOrder.forEach((tabId) => { const btn = buttons.get(tabId); if (btn) nav?.appendChild(btn); });
   }
+  document.getElementById("synthetic-refresh")?.addEventListener("click", refreshSyntheticPreview);
+  document.getElementById("synthetic-s4-run")?.addEventListener("click", runSyntheticS4Lifecycle);
+  document.getElementById("synthetic-scenario")?.addEventListener("change", refreshSyntheticPreview);
+  document.getElementById("synthetic-seed")?.addEventListener("change", refreshSyntheticPreview);
+  refreshSyntheticPreview();
   switchTab(currentTab);
   fetchSummary();
   fetchTabDetail(currentTab);

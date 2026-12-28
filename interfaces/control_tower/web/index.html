@@ -214,6 +214,33 @@
             </div>
           </div>
         </div>
+        <section class="card synthetic-preview-card" aria-labelledby="synthetic-preview-title">
+          <div class="card-header">
+            <h3 id="synthetic-preview-title">Synthetic Event Replay Preview</h3>
+            <span class="status-badge badge-virtual-only">ASSUMED_SYNTHETIC | READ ONLY</span>
+          </div>
+          <div class="card-body">
+            <p class="panel-desc">Deterministic event preview is read-only. The lifecycle action below runs the existing Stage 11 integration test against the shared Standard Virtual Runtime.</p>
+            <div class="synthetic-lifecycle-panel">
+              <div class="synthetic-toolbar">
+                <button id="synthetic-s4-run" class="btn btn-primary" type="button">Run S4 full lifecycle validation</button>
+                <span id="synthetic-s4-status" class="mono" role="status">Not run</span>
+              </div>
+              <div id="synthetic-s4-summary" class="synthetic-summary">S4 option entry -> MINI futures hedge -> hedge unwind -> 15:10 terminal liquidation. Synthetic only; no Live orders.</div>
+              <div class="table-scroll"><table class="data-table"><thead><tr><th>Lifecycle stage</th><th>Observed result</th></tr></thead><tbody id="synthetic-s4-steps"><tr><td colspan="2" class="text-muted">Run validation to display the actual Runtime test evidence.</td></tr></tbody></table></div>
+            </div>
+            <div class="synthetic-toolbar">
+              <label>Scenario
+                <select id="synthetic-scenario"><option value="optimistic">Optimistic</option><option value="baseline" selected>Baseline</option><option value="stress">Stress</option></select>
+              </label>
+              <label>Seed <input id="synthetic-seed" type="number" min="0" step="1" value="20261222"></label>
+              <button id="synthetic-refresh" class="btn btn-secondary" type="button">Generate preview</button>
+              <span id="synthetic-preview-status" class="mono" role="status">Not loaded</span>
+            </div>
+            <div class="synthetic-summary" id="synthetic-manifest"></div>
+            <div class="table-scroll"><table class="data-table"><thead><tr><th>Delivery</th><th>Event</th><th>Source Seq</th><th>Event Time (ms)</th><th>Detail</th></tr></thead><tbody id="synthetic-events"><tr><td colspan="5" class="text-muted">Generate a preview to inspect synthetic events.</td></tr></tbody></table></div>
+          </div>
+        </section>
       </section>
 
       <!-- 3. Virtual Broker Panel -->

@@ -6,32 +6,44 @@ The server fails closed for unsupported commands and unsafe paths.
 
 import json
 import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import xml.etree.ElementTree as ET
 from dataclasses import asdict, is_dataclass
 import mimetypes
 from decimal import Decimal
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from application.bootstrap import create_virtual_runtime_bootstrap
 from contracts.types import BrokerOrderCommand, OptionInstrumentIdentity
 from interfaces.control_tower.view_models import TabEnvironmentId
 from interfaces.control_tower.user_parameters_service import UserParametersService, UserParametersServiceError
 from application.validation_registry_read_model import ValidationRegistryReadModel
+from verification.a23_synthetic_data_generator import build_manifest, generate_rows, load_scenarios
+from core.option.option_master import InMemoryOptionContractMaster
 
 _user_parameters_service = UserParametersService()
 _validation_registry_read_model = ValidationRegistryReadModel()
 
 _virtual_bootstrap = None
+_s4_validation_lock = threading.Lock()
 
 
 def _get_virtual_bootstrap():
     """Create the Virtual runtime only when a non-injected handler needs it."""
     global _virtual_bootstrap
     if _virtual_bootstrap is None:
-        bootstrap = create_virtual_runtime_bootstrap()
-        # Startup does not force a tick when exact option expiry data is unavailable.
+        # The local Control Tower is synthetic-only; never initialize the KIS production master.
+        bootstrap = create_virtual_runtime_bootstrap(
+            option_master=InMemoryOptionContractMaster(auto_load_kis_source=False),
+        )
+        # No external market/API source is contacted during local UI startup.
         _virtual_bootstrap = bootstrap
     return _virtual_bootstrap
 
@@ -110,6 +122,26 @@ class ControlTowerRequestHandler(BaseHTTPRequestHandler):
         if path == "/api/validation/evidence":
             self._send_json(_validation_registry_read_model.build())
             return
+        if path == "/api/synthetic/preview":
+            query = parse_qs(urlparse(self.path).query, keep_blank_values=True)
+            scenario = (query.get("scenario") or ["baseline"])[0]
+            seed_text = (query.get("seed") or ["20261222"])[0]
+            try:
+                seed = int(seed_text)
+                config = load_scenarios(Path(__file__).resolve().parents[2])
+                rows = generate_rows(config, scenario, seed)
+                manifest = build_manifest(rows, scenario, seed)
+            except (ValueError, TypeError) as exc:
+                self._send_json({"success": False, "error": str(exc)}, HTTPStatus.BAD_REQUEST)
+                return
+            self._send_json({
+                "success": True,
+                "provenance": "ASSUMED_SYNTHETIC",
+                "runtime_use": "SYNTHETIC_VALIDATION_ONLY",
+                "manifest": manifest,
+                "events": rows,
+            })
+            return
         if path == "/api/verification/current":
             verification_dir = Path(__file__).resolve().parents[2] / "verification"
             reports = []
@@ -159,6 +191,55 @@ class ControlTowerRequestHandler(BaseHTTPRequestHandler):
             self._send_json({"success": False, "error": {"code": "INVALID_JSON", "message": "Request body is not valid JSON."}}, HTTPStatus.BAD_REQUEST)
             return
 
+        if path == "/api/synthetic/run-s4-lifecycle":
+            if not isinstance(payload, dict) or payload:
+                self._send_json({"success": False, "error": "EMPTY_JSON_OBJECT_REQUIRED"}, HTTPStatus.BAD_REQUEST)
+                return
+            if not _s4_validation_lock.acquire(blocking=False):
+                self._send_json({"success": False, "error": "S4_SYNTHETIC_VALIDATION_ALREADY_RUNNING"}, HTTPStatus.CONFLICT)
+                return
+            try:
+                repo_root = Path(__file__).resolve().parents[2]
+                temp_root = repo_root.parent / "Temp"
+                if not temp_root.is_dir():
+                    self._send_json({"success": False, "error": "D_DRIVE_TEMP_DIRECTORY_REQUIRED"}, HTTPStatus.SERVICE_UNAVAILABLE)
+                    return
+                node_id = ("tests/validation_only/test_a23_stage11_s4_shared_runtime_lifecycle.py::"
+                           "test_s4_option_entry_hedge_and_terminal_close_run_through_shared_runtime")
+                with tempfile.TemporaryDirectory(prefix="control_tower_s4_", dir=str(temp_root)) as work:
+                    junit_path = Path(work) / "result.xml"
+                    started = time.monotonic()
+                    try:
+                        completed = subprocess.run(
+                            [sys.executable, "-m", "pytest", "-q", "-o", "junit_family=legacy", "--junitxml", str(junit_path), node_id],
+                            cwd=str(repo_root), capture_output=True, text=True, timeout=180, check=False,
+                        )
+                    except subprocess.TimeoutExpired:
+                        self._send_json({"success": False, "status": "TIMEOUT",
+                                         "error": "S4_SYNTHETIC_VALIDATION_TIMEOUT_180S"},
+                                        HTTPStatus.GATEWAY_TIMEOUT)
+                        return
+                    duration = round(time.monotonic() - started, 2)
+                    properties = {}
+                    if junit_path.is_file():
+                        try:
+                            root = ET.parse(junit_path).getroot()
+                            case = root.find(".//testcase")
+                            if case is not None:
+                                for prop in case.findall("./properties/property"):
+                                    properties[prop.get("name", "")] = prop.get("value", "")
+                        except ET.ParseError:
+                            properties = {}
+                    passed = completed.returncode == 0 and properties.get("lifecycle_status") == "PASS"
+                    self._send_json({
+                        "success": passed, "status": "PASS" if passed else "FAIL",
+                        "scope": "SYNTHETIC_VALIDATION_ONLY", "runtime": "STANDARD_VIRTUAL_RUNTIME",
+                        "live_orders": False, "duration_seconds": duration, "properties": properties,
+                        "output": (completed.stdout + "\n" + completed.stderr)[-5000:],
+                    }, HTTPStatus.OK if passed else HTTPStatus.BAD_REQUEST)
+            finally:
+                _s4_validation_lock.release()
+            return
         if path == "/api/user-parameters/validate":
             if not isinstance(payload, dict):
                 self._send_json({"success": False, "error": {"code": "INVALID_REQUEST", "message": "Request body must be a JSON object."}}, HTTPStatus.BAD_REQUEST)

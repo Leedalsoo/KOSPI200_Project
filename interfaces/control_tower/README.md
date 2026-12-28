@@ -47,3 +47,12 @@ Live production assembly: `LiveRuntimeLifecycleCoordinator` is the authoritative
 ## Local server security boundary
 
 The bundled `interfaces.control_tower.server` uses Python's single-threaded stdlib `HTTPServer` and defaults to `127.0.0.1:8080`. It is a **local development/test UI only**: it does not provide user authentication or production-grade request concurrency. Do not bind it to `0.0.0.0`, expose it to a LAN/public network, or use it as a production endpoint. A remotely accessible deployment requires an authenticated, hardened server boundary first. Importing `interfaces.control_tower.server` must not create the runtime; the Virtual bootstrap is initialized lazily when a request handler is instantiated.
+
+## Synthetic event preview
+
+The Virtual Market panel exposes a read-only `Synthetic Event Replay Preview`. It calls `GET /api/synthetic/preview` and reuses `verification.a23_synthetic_data_generator` with the configured optimistic, baseline, or stress assumptions and a deterministic seed. Rows and manifest are generated in memory; the endpoint does not write datasets, submit broker orders, or change Runtime state. Every response is marked `ASSUMED_SYNTHETIC` / `SYNTHETIC_VALIDATION_ONLY`; its manifest explicitly sets `performance_evidence=false` and `real_data_evidence=false`. This preview is a data/provenance inspection surface, not an end-to-end strategy execution simulator. Existing Runtime strategy validation remains separately represented by the Option Program and Validation Evidence panels.
+
+
+## S4 synthetic lifecycle validation in the UI
+
+The Virtual Market panel provides a dedicated action that runs the existing Stage 11 S4 shared-Standard-Runtime integration test in a separate pytest process. It exercises synthetic ATM CALL/PUT entry, natural MINI-futures hedge entry and unwind, and the 15:10 terminal liquidation. The UI displays JUnit properties emitted by the integration test, including final S4 open lots and pending legs. The run is limited to the fixed test node, uses a temporary directory under D-drive A23 Temp, and never invokes a real broker, KIS/API, REAL_VTS, or Live order path. The local Control Tower bootstrap also uses an empty in-memory Option Master and does not initialize the KIS production master. Concurrent duplicate runs fail closed.

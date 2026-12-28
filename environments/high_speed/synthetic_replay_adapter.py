@@ -67,6 +67,45 @@ class SyntheticReplayAdapter:
             raise ValueError("SYNTHETIC_REPLAY_ID_NAMESPACE_MISMATCH")
         if policy.get("production_standard_instrument_id_assigned") is not False:
             raise ValueError("SYNTHETIC_REPLAY_STANDARD_ID_ASSIGNMENT_FORBIDDEN")
+        self._validate_output_files_manifest()
+
+    def _validate_output_files_manifest(self) -> None:
+        entries = self.manifest.get("output_files")
+        if entries is None:
+            return
+        if not isinstance(entries, list) or not entries:
+            raise ValueError("SYNTHETIC_REPLAY_OUTPUT_FILES_MANIFEST_INVALID")
+        seen: set[Path] = set()
+        total_rows = 0
+        for entry in entries:
+            if not isinstance(entry, dict):
+                raise ValueError("SYNTHETIC_REPLAY_OUTPUT_FILE_ENTRY_INVALID")
+            relative_path = entry.get("path")
+            expected_sha = entry.get("sha256")
+            expected_bytes = entry.get("bytes")
+            expected_rows = entry.get("rows")
+            if (not isinstance(relative_path, str) or not relative_path.strip()
+                    or not isinstance(expected_sha, str) or len(expected_sha) != 64
+                    or not isinstance(expected_bytes, int) or expected_bytes < 0
+                    or not isinstance(expected_rows, int) or expected_rows < 0):
+                raise ValueError("SYNTHETIC_REPLAY_OUTPUT_FILE_ENTRY_INVALID")
+            output_file = (self.root / relative_path).resolve()
+            if output_file.parent != self.root or not output_file.is_file() or output_file in seen:
+                raise ValueError("SYNTHETIC_REPLAY_OUTPUT_FILE_PATH_INVALID")
+            seen.add(output_file)
+            if output_file.stat().st_size != expected_bytes:
+                raise ValueError("SYNTHETIC_REPLAY_OUTPUT_FILE_BYTES_MISMATCH")
+            digest = hashlib.sha256(output_file.read_bytes()).hexdigest()
+            if digest != expected_sha.lower():
+                raise ValueError("SYNTHETIC_REPLAY_OUTPUT_FILE_SHA256_MISMATCH")
+            with output_file.open("rb") as handle:
+                rows = sum(1 for line in handle if line.strip())
+            if rows != expected_rows:
+                raise ValueError("SYNTHETIC_REPLAY_OUTPUT_FILE_ROWS_MISMATCH")
+            total_rows += rows
+        expected_total = self.manifest.get("rows")
+        if expected_total is not None and total_rows != expected_total:
+            raise ValueError("SYNTHETIC_REPLAY_OUTPUT_FILES_TOTAL_ROWS_MISMATCH")
 
     def _validate_external_manifest(self) -> None:
         manifest = self.manifest

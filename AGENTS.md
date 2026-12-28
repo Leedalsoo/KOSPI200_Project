@@ -2,19 +2,17 @@
 # Project200 Current Status
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
-- Clean-checkout pytest: 2387 passed / 0 failed / 1 skipped.
-- Pytest stages: 385 serial file-level stages; timeout 180s/stage; timed out 0.
-- Fixtures: 103/103 copied; absent 0; SHA mismatch 0.
-- Applied runtime limits: max_order_qty=1; global margin=0.5; account capital/loss amounts null/fail-closed; new entries: 0; operational config mutated: True.
-- USER_PARAMETERS: 220 total; CONNECTED 25 / FILE_ONLY 195 / LOCAL_ONLY 0.
-- A21 structure baseline: A 2 / B 81 / C 0; A23 exact B81: CONNECTED 21 / FILE_ONLY 60.
-- FILE_ONLY 195 new user facts required: 2 (S3.base_round_trip_cost, S6.margin_included).
-- Decision cards: 25 unique; 4 applied; 0 pending; 0 blocked; 1 unresolved mismatches.
-- Stage 5: DRAFT / Stage 7: WRITTEN_APPROVAL_PENDING / independent review: DEFERRED_BY_USER.
-- Tested code base HEAD: 39ae05191a942ab3327ee626b608f86762046c66; committed overlay HEAD: e14ced8530cd3b7f445a2630a16825017aa34941; full regression evidence is recorded in the latest A23 Stage 11 report.
-- A23 Stage 9 natural Runtime: SYNTHETIC_VALIDATION_ONLY_PASS; strategy coverage 9/9; full pytest 2370 passed / 0 failed-or-error / 1 skipped / 2371 total; report reports/validation/A23_STAGE9_S3_S5_RUNTIME_NATURAL_SIGNAL_REPORT_20261223.md.
-- A23 Stage 10 historical S4 hedge snapshot: SYNTHETIC_SHARED_RUNTIME_HEDGE_FLOW_PASS_PARTIAL; natural MINI-futures hedge entry/close; co-selected TRACK1_TAIL_DEFENSE; option lifecycle was INCOMPLETE at Stage 10 and is superseded by Stage 11; report reports/validation/A23_STAGE10_S4_SHARED_RUNTIME_HEDGE_REPORT_20261223.md.
-- A23 Stage 11 S4 option lifecycle: SYNTHETIC_SHARED_RUNTIME_S4_OPTION_LIFECYCLE_PASS; synthetic-only long ATM straddle, aggregate Greeks, MINI hedge, and 15:10 terminal close; production eligible=False; report reports/validation/A23_STAGE11_S4_OPTION_LIFECYCLE_REPORT_20261223.md.
+- Current branch: `Project200`; local HEAD and `origin/Project200` both `9c9fd4fe4f401c5baf3f2aa2df68c4d2271ec3fd` before Stage 12 changes.
+- Stage 12 focused validation: earlier 64 passed across targeted batches; follow-up batches 15 and 20 passed; latest combined Stage12 core batch 33 passed in 3.69s. Latest changed-file Ruff F63/F7/F82, compileall, and diff-check passed. Full pytest has not been run for Stage12.
+- Stage 12 S7/S8/S9 synthetic timeline: 55 timestamp batches / 436 option ticks; all 436 source ticks are now quote-registered in the Virtual Market and replayed through `publish_replay_tick`; explicit opt-in Greeks Taylor rebase; synthetic validation only. Separate S7-only 9-trading-day natural Runtime E2E: 4 groups / 16 one-lot fills, final open lots 0 and pending orders 0; realized PnL -872,500 KRW before fees, peak margin 1.21M KRW and peak available-capital encumbrance 1.54M KRW. Fee ledger rows exist but all fee amounts are zero, so this is not net PnL.
+- Stage 12 three-month common base derivative: 53,550 rows / 62 trading days / 5,193 timestamp batches / 262 synthetic-only option identities / 6 expiries. Manifest status `DERIVED_SYNTHETIC_DATASET_NOT_YET_RUNTIME_ACCEPTED`.
+- P5 source `runtime_use=PROHIBITED` was not used directly or modified. A separate derivative preserves source manifest hash and prohibition lineage.
+- Current base source metadata: S6 daily-pair coverage FULL 62 days; S8 monthly-pair coverage FULL 62 days; S7 weekly coverage PARTIAL 5 days. S1 remains signal-only / execution disabled; S2 sidecar, S4 lifecycle, and S9 event adapter are not yet integrated into the common base Runtime.
+- Minimum capital, 2/3-month shared-account fills/PnL, and strategy rankings have NOT been calculated.
+- Stage 11 S4 option lifecycle remains synthetic shared-Runtime pass; Production/REAL_VTS/Live/real orders remain prohibited.
+- Applied operational controls remain `max_order_qty=1`, global margin cap `0.50`; the new 70% cap exists only in a separate validation-only portfolio RiskEngine and has not been accepted for a portfolio run. Account capital/loss limits remain null/fail-closed.
+- Stage 12 reports: `reports/validation/A23_STAGE12_SYNTHETIC_PORTFOLIO_TIMELINE_AUDIT_20261228.md` and `reports/validation/A23_STAGE12_PORTFOLIO_BASE_MARKET_DERIVATION_20261228.md`.
+- Current worktree contains Stage 11 UI and Stage 12 code/docs/tests. The user directive of 2026-12-28 authorizes scoped code commits and non-force pushes after targeted/relevant regression tests pass, provided operational safety boundaries remain unchanged. Historical A23 statements withholding commits until the entire full suite passes are superseded for this synthetic validation scope only; do not claim full-suite success unless actually run. Existing unrelated evidence directories are preserved.
 <!-- PROJECT200_STATUS:END -->
 
 # A23 STAGE 11 — S4 SYNTHETIC OPTION LIFECYCLE (2026-12-23)
@@ -30,6 +28,21 @@
 - Incomplete pair/partial fill: remains unapproved and fails closed pending reconciliation. No blind retry, no change to the unresolved attempt_id policy, and no change to the unresolved fill-event/ACK/replay ownership contract.
 - The prior NON_EXECUTION behavior remains the default outside this explicit synthetic approval. No account capital/loss limits, Production eligibility, REAL_VTS, Live, or real broker submission are enabled.
 - Evidence: tests/validation_only/test_a23_stage11_s4_option_lifecycle.py, tests/validation_only/test_a23_stage11_s4_shared_runtime_lifecycle.py, and reports/validation/A23_STAGE11_S4_OPTION_LIFECYCLE_REPORT_20261223.md.
+
+
+# A23 STAGE 12 ? SHARED PORTFOLIO VALIDATION FOUNDATION (2026-12-28)
+
+- Scope: prepare S1?S9 for one shared synthetic Virtual Runtime/account, then measure capital usage across 2-month and 3-month runs. This stage is a foundation only; it is not a portfolio execution pass.
+- Added `ValidationOnlyPortfolioRiskEngine`: 70% margin utilization cap only when explicitly constructed with a `SYNTHETIC:` source and validation-only flag. Per-order max remains 1. Operational RiskEngine/global 50% cap is unchanged.
+- Added `ValidationOnlyCompositeOrderGate` to route S6/S7/S8/S9 order checks by strategy ID and fail closed for unknown strategies. Added opt-in `validation_only_portfolio_mode`; it requires all nine strategies in canonical order, typed distinct adapters, approved S3/S4/S5 validation policies, synthetic Greeks, Track6 lifecycle config, and the validation-only portfolio RiskEngine. Default adapter-isolation rules remain unchanged.
+- Factory now binds Track6/S6, Track7/S7, and Track8/S8 adapters to the common run ID. Track2 synthetic identity routing is included in the validation-only identity path.
+- Added multi-source synthetic Option Master builder and `SyntheticPortfolioReplayTimeline`. The S7/S8/S9 existing fixtures merge to 55 timestamp batches / 436 option ticks with an explicit, bounded, optional Greeks Taylor rebase. A follow-up audit found that the batch publisher cached every quote but published only the anchor tick, hiding strategy-specific contract classes (especially S7 weekly ticks) from the Runtime input provider. The publisher now registers every same-time quote in both `SyntheticRuntimeSources` and the Virtual Market quote book, then emits every source tick through `publish_replay_tick` in deterministic batch order; a replay check confirmed 436/436 ticks delivered. A separate S7-only natural Runtime E2E then verified 4 groups, 16 one-lot fills, zero residual lots/pending orders, -872,500 KRW realized PnL before fees, 1.21M KRW peak margin, and 1.54M KRW peak available-capital encumbrance. All 16 fee records currently carry zero fee, so this is not net PnL or a portfolio result.
+- Derived a separate 3-month common base dataset at `data/derived_scenario/a23_portfolio_common_market_3m_trend_up_seed20261026` from the P5 source. P5 itself declares `runtime_use=PROHIBITED`, so it was not fed directly into Runtime or modified. The derivative has its own validation-only manifest and source lineage; it is still marked `DERIVED_SYNTHETIC_DATASET_NOT_YET_RUNTIME_ACCEPTED`.
+- Base dataset checks: 62 date partitions, 53,550 rows, 5,193 timestamp batches, 262 synthetic-only option identities, 6 expiries; replay order and output hashes verified. S6 daily and S8 monthly source coverage is full for 62 days; S7 weekly coverage is only 5 days and must be extended before a full-horizon S7 run.
+- S7 follow-up audit: existing `q25_s05_3_s7_concurrent` fixture covers 9 trading days / 54 timestamps / 216 rows with two weekly synthetic expiry groups; its spot≈500 is incompatible with the common base spot 1044.1555~1272.8494. Standard Runtime requires `contract_class=weekly`, exact expiry, Track7OptionContractSource and expiry-calendar inputs. A separate explicitly ASSUMED_SYNTHETIC weekly sidecar must be derived/repriced; direct merge or identity relabel is prohibited.
+- S1 remains signal-only with execution disabled (No.1920). S2 four-leg sidecar, S4 lifecycle, and S9 event adapter are not yet integrated into the common base Runtime. No S1 execution policy was invented.
+- Focused tests before the publish-path correction: 64 passed across targeted batches. Follow-up timeline/Option Master/S7 natural E2E batch: 15 passed; S7 multi-group/portfolio-guard batch: 20 passed. The 3-strategy replay delivered 436/436 source ticks; S7-only E2E completed 4 groups / 16 fills and ended flat. Fee amounts remain zero in that E2E, so its realized PnL is fee-unadjusted. Latest changed-file Ruff/compileall/diff-check passed; current full pytest has not been run for Stage 12.
+- No common S1?S9 portfolio Runtime, cross-strategy margin contention, 2/3-month capital sweep, minimum capital, or strategy ranking has been established. The S7-only diagnostic is not a portfolio result. `SYNTHETIC / NOT_READY_FOR_LIVE` remains. No KIS/API/REAL_VTS/Live/broker orders were used.
 
 # A23 CURRENT GOVERNING RULES — 2026-12-16
 

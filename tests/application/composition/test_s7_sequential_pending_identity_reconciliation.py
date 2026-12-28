@@ -1,4 +1,4 @@
-﻿from dataclasses import replace
+from dataclasses import replace
 from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -138,7 +138,6 @@ def test_s7_pending_call_reconciliation_keeps_original_expiry_after_market_tick_
         dataset=DATASET, manifest_path=MANIFEST,
         risk_profile_path=ROOT / "config/validation_only/q25_s05_3_s7_concurrent/risk_profile.json",
     )
-    s7_adapter.bind_run_id("Q25-S7-PENDING-IDENTITY-RECONCILIATION")
     loop = attach_standard_automated_loop(
         bootstrap,
         strategy_keys=(("track7_volatility_skew_weekly_insurance", "1.0"),),
@@ -149,6 +148,7 @@ def test_s7_pending_call_reconciliation_keeps_original_expiry_after_market_tick_
         validation_only_s7_runtime_adapter=s7_adapter,
     )
     bootstrap.bundle.market.unsubscribe(loop.on_tick)
+    assert s7_adapter.run_id == "Q25-S7-PENDING-IDENTITY-RECONCILIATION"
     bridge = loop.multi_leg_bridge
     vssf = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
 
@@ -698,6 +698,7 @@ def test_s7_factory_callback_releases_only_the_terminal_group_when_another_group
         validation_only_s7_runtime_adapter=adapter,
     )
     bootstrap.bundle.market.unsubscribe(loop.on_tick)
+    assert adapter.run_id == run_id
     bridge = loop.multi_leg_bridge
     strategy = loop.strategy_hub._orchestrator._registry.get(
         "track7_volatility_skew_weekly_insurance", "1.0",

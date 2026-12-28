@@ -12,7 +12,7 @@ from environments.high_speed.synthetic_runtime_sources import SyntheticRuntimeSo
 from environments.virtual.market.canonical import ReferenceCanonicalMarketTick
 
 
-def test_s4_option_entry_hedge_and_terminal_close_run_through_shared_runtime():
+def test_s4_option_entry_hedge_and_terminal_close_run_through_shared_runtime(record_property):
     run_id = "A23-STAGE11-S4-SHARED-RUNTIME-LIFECYCLE"
     sources = SyntheticRuntimeSources()
     master = InMemoryOptionContractMaster(auto_load_kis_source=False)
@@ -222,3 +222,13 @@ def test_s4_option_entry_hedge_and_terminal_close_run_through_shared_runtime():
     assert s4_open_lots == ()
     assert bridge.pending_legs == {}
     assert vssf.metrics["executions_issued"] >= 5
+    record_property("lifecycle_status", "PASS")
+    record_property("option_entry_filled_lots", len(option_lots))
+    record_property("futures_hedge_entry_filled_lots", 1)
+    record_property("futures_hedge_residual_lots_after_unwind", len(futures_lots))
+    record_property("terminal_s4_open_lots", len(s4_open_lots))
+    record_property("pending_legs", len(bridge.pending_legs))
+    record_property("execution_commands_issued", vssf.metrics["executions_issued"])
+    record_property("scenario_id", "A23-STAGE11-S4")
+    record_property("entry_time", "09:01:00 KST")
+    record_property("terminal_exit_time", "15:10:00 KST")
