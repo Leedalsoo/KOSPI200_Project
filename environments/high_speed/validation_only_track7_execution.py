@@ -13,6 +13,19 @@ from contracts.market_data_freshness import FreshnessStatus, FreshnessVerdict
 from environments.high_speed.validation_only_option_fee_model import calculate_option_fee
 
 STRATEGY_ID = "track7_volatility_skew_weekly_insurance"
+def calculate_track7_validation_execution_fee(command: Any, execution_price: Any, quantity: int) -> Decimal:
+    """Calculate validation-only option fees for S7 fills using the shared public fee model."""
+    if str(getattr(command, "strategy_id", "")) != STRATEGY_ID:
+        return Decimal("0")
+    asset_type = getattr(command, "asset_type", "")
+    asset_type = getattr(asset_type, "value", asset_type)
+    if str(asset_type).upper() != "OPTION":
+        raise ValueError("TRACK7_VALIDATION_EXECUTION_FEE_OPTION_REQUIRED")
+    multiplier = getattr(command, "contract_multiplier", None)
+    if multiplier is None:
+        raise ValueError("TRACK7_VALIDATION_EXECUTION_FEE_MULTIPLIER_REQUIRED")
+    result = calculate_option_fee(execution_price, multiplier, quantity)
+    return Decimal(str(result["total_fee_krw"]))
 SYNTHETIC_ID_PREFIX = "SYNTHETIC_CONTRACT:"
 
 

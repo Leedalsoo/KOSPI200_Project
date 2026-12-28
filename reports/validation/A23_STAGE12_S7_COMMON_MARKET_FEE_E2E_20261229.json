@@ -1,0 +1,47 @@
+{
+  "schema_version": "a23-s7-common-market-fee-e2e-v1",
+  "status": "PASS",
+  "scope": "S7_STANDALONE_SYNTHETIC_VALIDATION_ONLY",
+  "run_id": "A23-S7-COMMON-MARKET-WEEKLY-FEE-E2E",
+  "initial_capital_krw": 250000000,
+  "base_dataset": "data\\derived_scenario\\a23_portfolio_common_market_3m_trend_up_seed20261026",
+  "sidecar_dataset": "data\\derived_scenario\\a23_s7_weekly_sidecar_3m_trend_up_seed20261026",
+  "base_manifest_sha256": "0872a5ac5c783230ca61fcb146faee4d3ad8c90a3d52d94c82d3ee7c393f2919",
+  "sidecar_manifest_sha256": "3ace10348347c90dc0d5b8ef22451b95c0b21ca0a75db68737ab0bdf54fa829d",
+  "replay": {
+    "timestamp_batches": 5193,
+    "combined_option_events": 74918,
+    "fills": 88,
+    "position_groups": 22,
+    "risk_audits": 44,
+    "risk_audit_status_counts": {
+      "ALLOW": 44
+    },
+    "fill_quantity_max": 1,
+    "fee_rows_per_group": 4,
+    "final_open_lots": 0,
+    "final_pending_legs": 0
+  },
+  "pnl_krw": {
+    "realized": 1885000,
+    "fees": 74906,
+    "fee_inclusive_net": 1810094,
+    "account_cash": 251810094,
+    "cash_delta": 1810094,
+    "unrealized": 0,
+    "margin_used": 0
+  },
+  "reconciliation": {
+    "account_cash_equals_realized_minus_fees": true,
+    "tolerance_krw": 0.01,
+    "group_level_pnl_distribution": "NOT_EXPOSED_NOT_CLAIMED"
+  },
+  "all_nine_portfolio": "NOT RUN",
+  "capital_sweep": "NOT RUN",
+  "minimum_capital": "NOT RUN",
+  "strategy_ranking": "NOT RUN",
+  "live_orders": false,
+  "real_vts_used": false,
+  "kis_api_used": false,
+  "pytest_result": "1 passed in 292.50s"
+}

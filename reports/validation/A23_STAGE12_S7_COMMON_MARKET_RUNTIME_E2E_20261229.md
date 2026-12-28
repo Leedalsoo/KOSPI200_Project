@@ -59,21 +59,33 @@ The account PnL above is the Runtime's realized synthetic result. The diagnostic
 ## Remaining work
 
 1. Preserve the two classified group-premium risk blocks in the Control Tower/read model; do not loosen the S7 validation-only premium ceiling. A separate strategy-policy review is required before changing that ceiling.
-2. Add explicit non-zero synthetic fee debit/reconciliation to the common S7 run before treating PnL as net.
+2. DONE: non-zero S7 execution fees are recorded; account cash delta reconciles to realized PnL minus the fee ledger. Group-level PnL distribution remains unavailable from the PositionGroup registry.
 3. Integrate S7 sidecar into the nine-strategy common Runtime only after the other strategy-specific input and lifecycle contracts are composed.
-4. Continue Control Tower in parallel; show only observed run data and mark unrun portfolio values `NOT RUN`/`UNAVAILABLE`.
+4. DONE: Control Tower retains the S1-S9 strategy status grid only. No portfolio/minimum-capital/capital-sweep dashboard or API is used; unrun strategy observations display `NOT RUN`.
 5. Run the 10 capital/duration combinations only after all nine strategies are genuinely integrated into the same account/timeline. Do not infer minimum capital or strategy ranking from this S7-only run.
 
-Overall: `S7_COMMON_MARKET_RUNTIME_PASS_WITH_2_POLICY_BLOCKED_GROUPS / SYNTHETIC / NOT_READY_FOR_LIVE`.
-## Control Tower portfolio status read model
+Overall: `S7_COMMON_MARKET_RUNTIME_PASS / SYNTHETIC / NOT_READY_FOR_LIVE`.
+## Control Tower strategy status only
 
-- Added a read-only `GET /api/portfolio/validation-status` endpoint backed by `reports/validation/A23_PORTFOLIO_VALIDATION_STATUS.json`.
-- Added the S1-S9 shared-portfolio status summary, S7 standalone evidence, readiness constraints, and the 10-row capital/duration matrix to the Option Program UI.
-- Live local checks: `/` HTTP 200; `/api/portfolio/validation-status` HTTP 200; 0/10 capital runs completed; all ten remain `NOT RUN`. The UI does not provide a run action because the all-nine shared Runtime is not ready.
-- Focused Control Tower API/UI + S7 weekly identity/freshness + natural Runtime regression batch: 25 passed in 4.62s. Python compileall, Node `--check`, and `git diff --check` passed. Live local root and API returned HTTP 200. Browser screenshot/visual verification remains NOT VERIFIED; the browser automation connector was unavailable.
+- Removed the portfolio/capital-sweep card, its read-only API route, its dashboard-only status JSON and its dashboard API test. Validation results remain in chat and Notion.
+- Preserved the existing S1-S9 3×3 Option Program strategy grid, strategy control flags, Current Baseline verification and registry evidence.
+- Corrected read-model semantics: absent per-strategy Runtime status is `NOT RUN`; `NO_SIGNAL_OBSERVED` is used only after an actual Runtime status record exists with zero signals.
+- Live local checks: `/` HTTP 200; `/api/environment/option_program` HTTP 200 with 9 strategy rows, all `NOT RUN` before replay; `/api/portfolio/validation-status` is no longer served. Browser screenshot remains NOT VERIFIED because the Playwright connector was unavailable.
+- Focused strategy UI/read-model/Control Tower regression: 18 passed. Python compileall, Node `--check`, and `git diff --check` passed.
+
 ## S7 weekly contract identity guard
 
 - `VirtualMultiLegExecutionBridge.identity_for_leg` now resolves exactly one Standard `MONDAY_WEEKLY` or `THURSDAY_WEEKLY` identity for S7 by expiry, option type and strike. A same-strike monthly identity is not an interchangeable contract; zero or ambiguous weekly matches fail closed.
 - `S7ValidationOnlyRuntimeAdapter.freshness_verdict` now requires the quote keyed by the resolved `instrument_id` in `option_quotes_by_instrument_id` and validates synthetic source, instrument id, option type, strike, expiry, multiplier and exact replay timestamp. It no longer falls back to an ambiguous tuple-keyed strike quote.
 - Regression coverage includes monthly-vs-weekly identity selection, missing/ambiguous weekly identity, exact weekly quote freshness and fail-closed behavior when only a same-strike monthly quote exists.
 - The legacy 9-day S7 natural-runtime fixture still passes: 4 completed groups / 16 fills / 0 residual lots / 0 pending legs; peak observed margin 1,210,000 KRW; minimum available cash 248,460,000 KRW; realized PnL -872,500 KRW. This remains separate from the 3-month common-market S7 run above.
+## All-nine margin-cap proposal — NOT APPROVED
+
+- Latest Notion baseline does not approve a 50% validation-only margin cap as the all-nine portfolio policy. The unapproved 50% gate experiment was archived outside the active repository at `D:\A23\Temp\unapproved_portfolio_gate_draft_20261229`; it is not in the active source baseline.
+- The operational global margin cap remains 50%; the existing 70% policy remains validation-only and is not accepted for an all-nine run. No all-nine run or capital sweep has been performed.
+
+## S2 U18 exit certification — NOT CERTIFIED
+
+- Latest Notion record No.1538 remains authoritative: S2 U18 Runtime exit is NOT_CERTIFIED. No exit policy, debit/credit denominator, or approval status has been changed.
+- An experimental manifest certification gate was archived outside the active repository with the unapproved portfolio-cap draft. The current accepted Track2 manifest does not contain approval evidence; this does not certify U18.
+- S2 remains a blocker for the all-nine shared Runtime until a real synthetic U18 exit verification and its approval evidence are recorded.

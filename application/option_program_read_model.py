@@ -42,7 +42,9 @@ class OptionProgramReadModel:
             approved = int(status_dict.get("approved", 0) or 0)
             routed = int(status_dict.get("routed", 0) or 0)
             filled = int(status_dict.get("filled_quantity", 0) or 0)
-            if runtime_failures:
+            if status is None:
+                observation_state = "NOT RUN"
+            elif runtime_failures:
                 observation_state = "RUNTIME_BLOCKED"
             elif unavailable:
                 observation_state = "INPUT_UNAVAILABLE"
@@ -62,8 +64,12 @@ class OptionProgramReadModel:
                     "status": status_dict if status is not None else None,
                     "observation_state": observation_state,
                     "source_status": "REAL_VTS_SOURCE_SELECTED" if (getattr(self._context, "historical_source", None) or "").startswith("kis_vts") else "SOURCE_UNSPECIFIED",
-                    "runtime_input_status": "BLOCKED" if (runtime_failures or unavailable) else "AVAILABLE",
-                    "signal_status": "SIGNAL_OBSERVED" if signals else "NO_SIGNAL_OBSERVED",
+                    "runtime_input_status": (
+                        "NOT RUN" if status is None else "BLOCKED" if (runtime_failures or unavailable) else "AVAILABLE"
+                    ),
+                    "signal_status": (
+                        "NOT RUN" if status is None else "SIGNAL_OBSERVED" if signals else "NO_SIGNAL_OBSERVED"
+                    ),
                     "full_e2e_status": "NOT_CLAIMED",
                     "verification_scope": "RUN_OBSERVATION_ONLY",
                 }

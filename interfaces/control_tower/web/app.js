@@ -213,7 +213,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const controlModel = await apiFetch("/api/strategies");
         renderOptionProgram(data, controlModel);
         await renderCurrentVerification();
-        await renderPortfolioStatus();
       }
       else if (tabId === "high_speed") renderHighSpeed(data);
       else if (tabId === "paper") renderPaper(data);
@@ -353,58 +352,6 @@ document.addEventListener("DOMContentLoaded", () => {
       `<div class="ve-list-row"><b>Single runtime gap report</b><span>${runtimeReportUrl ? `<a href="${escapeHtml(runtimeReportUrl)}" target="_blank" rel="noopener noreferrer">Open U7 report</a>` : "NOT_PROVIDED"}</span></div>`;
   }
 
-  async function renderPortfolioStatus() {
-    const summary = document.getElementById("portfolio-summary");
-    const s7Root = document.getElementById("portfolio-s7-evidence");
-    const runsRoot = document.getElementById("portfolio-capital-runs");
-    const blockersRoot = document.getElementById("portfolio-blockers");
-    if (!summary || !s7Root || !runsRoot || !blockersRoot) return;
-    try {
-      const data = await apiFetch("/api/portfolio/validation-status");
-      const portfolio = data.portfolio || {};
-      const capital = data.capital_sweep || {};
-      const minimum = data.minimum_capital || {};
-      const ranking = data.strategy_ranking || {};
-      const s7 = data.standalone_strategy_evidence?.S7 || {};
-      setText("portfolio-status", data.status || "UNAVAILABLE");
-      const summaryRows = [
-        ["All-nine Standard Runtime", portfolio.shared_standard_virtual_runtime_status || "NOT RUN"],
-        ["Shared virtual account", portfolio.shared_virtual_account_status || "NOT RUN"],
-        ["Common synthetic timeline", portfolio.common_synthetic_timeline_status || "NOT RUN"],
-        ["Cross-strategy margin", portfolio.cross_strategy_margin_contention_status || "NOT RUN"],
-        ["Minimum capital", minimum.status || "NOT RUN"],
-        ["Strategy ranking", ranking.status || "NOT RUN"],
-        ["Capital runs", `${capital.completed_runs ?? 0} / ${capital.total_runs ?? 10}`],
-      ];
-      summary.innerHTML = summaryRows.map(([label, value]) => `<div><span>${escapeHtml(label)}</span><strong>${escapeHtml(String(value))}</strong></div>`).join("");
-      const blockers = Array.isArray(portfolio.blockers) ? portfolio.blockers : [];
-      blockersRoot.innerHTML = blockers.length ? blockers.map((item) => `<li>${escapeHtml(String(item))}</li>`).join("") : "<li>No additional readiness constraints were supplied.</li>";
-      const s7Rows = [
-        ["S7 standalone status", s7.status || "UNAVAILABLE"],
-        ["Completed / configured expiry groups", `${s7.completed_position_groups ?? "?"} / ${s7.configured_expiry_groups ?? "?"}`],
-        ["Policy-blocked groups", `${s7.policy_blocked_groups ?? "?"} (${(s7.blocked_expiries || []).join(", ")})`],
-        ["Fills / risk audits", `${s7.fills ?? "?"} / ${s7.risk_audit_records ?? "?"}`],
-        ["Final residual lots / pending legs", `${s7.final_open_lots ?? "?"} / ${s7.final_pending_legs ?? "?"}`],
-        ["Fee-inclusive net P/L", s7.fee_inclusive_net_pnl_status || "UNAVAILABLE"],
-      ];
-      s7Root.innerHTML = s7Rows.map(([label, value]) => `<div class="verification-item"><span>${escapeHtml(label)}</span><b>${escapeHtml(String(value))}</b></div>`).join("");
-      const money = (value) => value == null ? "UNAVAILABLE" : `${Number(value).toLocaleString("ko-KR")}원`;
-      const runs = Array.isArray(capital.runs) ? capital.runs : [];
-      runsRoot.innerHTML = runs.length ? runs.map((run) => {
-        const residuals = run.final_open_lots == null || run.final_pending_legs == null
-          ? "UNAVAILABLE"
-          : `${run.final_open_lots} / ${run.final_pending_legs}`;
-        return `<tr><td>${escapeHtml(String(run.months))}개월</td><td class="mono">${escapeHtml(money(run.capital_krw))}</td><td>${escapeHtml(run.status || "NOT RUN")}</td><td class="mono">${escapeHtml(money(run.fee_inclusive_net_pnl_krw))}</td><td class="mono">${escapeHtml(money(run.peak_margin_krw))}</td><td class="mono">${escapeHtml(residuals)}</td></tr>`;
-      }).join("") : '<tr><td colspan="6" class="text-muted">Capital sweep data unavailable.</td></tr>';
-      setText("portfolio-status-note", portfolio.note || "Only observed shared Runtime results are displayed. Unrun portfolio values remain NOT RUN / UNAVAILABLE.");
-    } catch (error) {
-      setText("portfolio-status", "UNAVAILABLE");
-      summary.textContent = "PORTFOLIO VALIDATION STATUS UNAVAILABLE: " + error.message;
-      s7Root.innerHTML = "";
-      blockersRoot.innerHTML = "";
-      runsRoot.innerHTML = '<tr><td colspan="6" class="text-muted">UNAVAILABLE</td></tr>';
-    }
-  }
   async function renderCurrentVerification() {
     const summary = document.getElementById("current-verification-summary");
     const grid = document.getElementById("current-verification-grid");
@@ -528,7 +475,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const grid = document.getElementById("op-strategy-grid");
     setText("op-strategy-count", strategies.length + " / 9");
     if (grid) grid.innerHTML = strategies.map(function(item,index) {
-      const status=item.status||{}; const state=item.enabled?"ENABLED":"DISABLED"; const observation=item.observation_state||"NO_SIGNAL_OBSERVED";
+      const hasObservation = item.status !== null && item.status !== undefined;
+      const status=item.status||{}; const state=item.enabled?"ENABLED":"DISABLED";
+      const observation=item.observation_state||(hasObservation?"NO_SIGNAL_OBSERVED":"NOT RUN");
+      const observedMetric=(value)=>hasObservation?(value??0):"NOT RUN";
       const cls=observation.includes("BLOCKED")||observation==="INPUT_UNAVAILABLE"?"blocked":(observation.includes("OBSERVED")?"observed":"neutral");
       const graph = strategyGraphs.get(item.strategy_id) || { data_status: "UNAVAILABLE", legs: [] };
       const pnl = graph.net_pnl;
@@ -550,13 +500,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const stateLabel = trade.complete ? "CLOSED" : "OPEN";
         return `<div class="strategy-trade-row"><span>#${tradeIndex + 1}</span><span>${escapeHtml(trade.expiry || "EXPIRY UNAVAILABLE")}</span><span>${escapeHtml(stateLabel)}</span><b class="${valueClass}">${escapeHtml(value == null ? "P/L UNAVAILABLE" : moneyText(value))}</b></div>`;
       }).join("")}</div>` : `<div class="strategy-trade-ledger-unavailable">TRADE-LEVEL P/L UNAVAILABLE</div>`;
-      return `<article class="strategy-card"><div class="strategy-card-top"><span>TRACK ${String(index+1).padStart(2,"0")}</span><b>${escapeHtml(state)}</b></div><h4>${escapeHtml(item.strategy_id)}</h4><div class="strategy-version">${escapeHtml(item.version)}</div><div class="strategy-graph-heading"><span>OPTION / FUTURES COMPOSITION</span><b>BUY · SELL</b></div>${renderStrategyCompositionGraph(graph)}${tradeLedger}<div class="strategy-stats"><span>signals <b>${escapeHtml(status.reaction_signals??0)}</b></span><span>approved <b>${escapeHtml(status.approved??0)}</b></span><span>routed <b>${escapeHtml(status.routed??0)}</b></span><span>filled <b>${escapeHtml(status.filled_quantity??0)}</b></span></div><div class="strategy-evidence"><span>Source <b>${escapeHtml(item.source_status||"SOURCE_UNSPECIFIED")}</b></span><span>Runtime Input <b>${escapeHtml(item.runtime_input_status||"UNAVAILABLE")}</b></span><span>Signal <b>${escapeHtml(item.signal_status||observation)}</b></span><span>Risk Budget <b>${escapeHtml(riskBudget)}</b></span><span>Risk State <b>${escapeHtml(riskState)}</b></span><span>Stop Reason <b>${escapeHtml(stopReason)}</b></span></div><div class="strategy-pnl-footer ${pnlClass}">${escapeHtml(pnlLabel)}</div><div class="strategy-pnl-distribution">Synthetic P/L distribution: ${escapeHtml(pnlDistribution)}<br>30 completed round trips: NOT VERIFIED · PSB_UNVERIFIED</div><span class="verification-state ${cls}">${escapeHtml(observation)}</span></article>`;
+      return `<article class="strategy-card"><div class="strategy-card-top"><span>TRACK ${String(index+1).padStart(2,"0")}</span><b>${escapeHtml(state)}</b></div><h4>${escapeHtml(item.strategy_id)}</h4><div class="strategy-version">${escapeHtml(item.version)}</div><div class="strategy-graph-heading"><span>OPTION / FUTURES COMPOSITION</span><b>BUY · SELL</b></div>${renderStrategyCompositionGraph(graph)}${tradeLedger}<div class="strategy-stats"><span>signals <b>${escapeHtml(observedMetric(status.reaction_signals))}</b></span><span>approved <b>${escapeHtml(observedMetric(status.approved))}</b></span><span>routed <b>${escapeHtml(observedMetric(status.routed))}</b></span><span>filled <b>${escapeHtml(observedMetric(status.filled_quantity))}</b></span></div><div class="strategy-evidence"><span>Source <b>${escapeHtml(item.source_status||"SOURCE_UNSPECIFIED")}</b></span><span>Runtime Input <b>${escapeHtml(item.runtime_input_status||"UNAVAILABLE")}</b></span><span>Signal <b>${escapeHtml(item.signal_status||observation)}</b></span><span>Risk Budget <b>${escapeHtml(riskBudget)}</b></span><span>Risk State <b>${escapeHtml(riskState)}</b></span><span>Stop Reason <b>${escapeHtml(stopReason)}</b></span></div><div class="strategy-pnl-footer ${pnlClass}">${escapeHtml(pnlLabel)}</div><div class="strategy-pnl-distribution">Synthetic P/L distribution: ${escapeHtml(pnlDistribution)}<br>30 completed round trips: NOT VERIFIED · PSB_UNVERIFIED</div><span class="verification-state ${cls}">${escapeHtml(observation)}</span></article>`;
     }).join("");
     const marketDetail=document.getElementById("op-market-detail"); if(marketDetail) marketDetail.textContent=JSON.stringify(market||{status:"UNAVAILABLE"},null,2);
     const accountDetail=document.getElementById("op-account-detail"); if(accountDetail) accountDetail.textContent=JSON.stringify({account:data.account,margin:data.margin,pnl:data.pnl,position:data.position,execution_reports:data.execution_reports},null,2);
     const verification=data.verification||{}; setText("op-e2e-status","FULL E2E: "+(verification.full_e2e_status||"NOT_CLAIMED"));
     const summary=document.getElementById("op-verification-summary"); if(summary) summary.innerHTML=[["Scope",verification.scope||"RUN_OBSERVATION_ONLY"],["Source",verification.source||"UNSPECIFIED"],["Environment",data.environment||"UNSPECIFIED"],["Scenario",data.scenario||"UNSPECIFIED"]].map(([label,value])=>`<div><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("");
-    const vg=document.getElementById("op-verification-grid"); if(vg) vg.innerHTML=strategies.map(function(item,index){const st=item.status||{};return `<div class="verification-item"><span>TRACK ${String(index+1).padStart(2,"0")}</span><strong>${escapeHtml(item.strategy_id)}</strong><span>Current run observation</span><b>${escapeHtml(item.observation_state||"NO_SIGNAL_OBSERVED")}</b><span>Signals / Approved / Routed / Filled</span><b>${escapeHtml(st.reaction_signals??0)} / ${escapeHtml(st.approved??0)} / ${escapeHtml(st.routed??0)} / ${escapeHtml(st.filled_quantity??0)}</b></div>`;}).join("");
+    const vg=document.getElementById("op-verification-grid"); if(vg) vg.innerHTML=strategies.map(function(item,index){const st=item.status||{};return `<div class="verification-item"><span>TRACK ${String(index+1).padStart(2,"0")}</span><strong>${escapeHtml(item.strategy_id)}</strong><span>Current run observation</span><b>${escapeHtml(item.observation_state||(item.status?"NO_SIGNAL_OBSERVED":"NOT RUN"))}</b><span>Signals / Approved / Routed / Filled</span><b>${escapeHtml(item.status?(st.reaction_signals??0):"NOT RUN")} / ${escapeHtml(item.status?(st.approved??0):"NOT RUN")} / ${escapeHtml(item.status?(st.routed??0):"NOT RUN")} / ${escapeHtml(item.status?(st.filled_quantity??0):"NOT RUN")}</b></div>`;}).join("");
     const unavailable=data.unavailable_sections||[]; setText("op-unavailable",unavailable.length?unavailable.join(", "):"현재 Read Model에서 공급되지 않는 세부 항목 없음");
   }
 

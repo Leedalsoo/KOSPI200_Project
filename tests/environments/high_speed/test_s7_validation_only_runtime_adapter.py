@@ -5,13 +5,18 @@ from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from application.composition.market_calendar_hub import MarketCalendarHub
 from application.composition.automated_virtual_runtime_factory import (
     _should_release_track7_validation_reservation,
 )
 from core.strategy.track7_volatility_skew_weekly_insurance import Track7VolatilitySkewWeeklyInsurance
 from environments.high_speed.synthetic_runtime_sources import SyntheticRuntimeSources
-from environments.high_speed.validation_only_track7_execution import S7ValidationOnlyRuntimeAdapter
+from environments.high_speed.validation_only_track7_execution import (
+    S7ValidationOnlyRuntimeAdapter,
+    calculate_track7_validation_execution_fee,
+)
 from environments.high_speed.validation_only_trading_calendar import load_validation_only_trading_calendar
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -338,3 +343,46 @@ def test_s7_freshness_fails_closed_when_only_same_strike_monthly_quote_exists():
 
     assert verdict.status.value == "UNKNOWN"
     assert verdict.reason == "S7_SYNTHETIC_IDENTITY_QUOTE_MISSING"
+
+def test_track7_validation_execution_fee_uses_shared_public_option_fee_model():
+    from environments.high_speed.validation_only_option_fee_model import calculate_option_fee
+
+    command = SimpleNamespace(
+        strategy_id="track7_volatility_skew_weekly_insurance",
+        asset_type="OPTION",
+        contract_multiplier=Decimal("250000"),
+    )
+    expected = calculate_option_fee(Decimal("0.57"), Decimal("250000"), 1)
+
+    actual = calculate_track7_validation_execution_fee(command, Decimal("0.57"), 1)
+
+    assert actual == Decimal(str(expected["total_fee_krw"]))
+    assert actual > 0
+
+
+def test_track7_validation_execution_fee_is_zero_for_other_strategies():
+    command = SimpleNamespace(
+        strategy_id="track6_daily_tail_insurance",
+        asset_type="OPTION",
+        contract_multiplier=Decimal("250000"),
+    )
+
+    assert calculate_track7_validation_execution_fee(command, Decimal("0.57"), 1) == Decimal("0")
+
+
+def test_track7_validation_execution_fee_fails_closed_for_non_option_or_missing_multiplier():
+    non_option = SimpleNamespace(
+        strategy_id="track7_volatility_skew_weekly_insurance",
+        asset_type="FUTURES",
+        contract_multiplier=Decimal("250000"),
+    )
+    missing_multiplier = SimpleNamespace(
+        strategy_id="track7_volatility_skew_weekly_insurance",
+        asset_type="OPTION",
+        contract_multiplier=None,
+    )
+
+    with pytest.raises(ValueError, match="TRACK7_VALIDATION_EXECUTION_FEE_OPTION_REQUIRED"):
+        calculate_track7_validation_execution_fee(non_option, Decimal("0.57"), 1)
+    with pytest.raises(ValueError, match="TRACK7_VALIDATION_EXECUTION_FEE_MULTIPLIER_REQUIRED"):
+        calculate_track7_validation_execution_fee(missing_multiplier, Decimal("0.57"), 1)

@@ -77,11 +77,13 @@ def test_s7_natural_weekly_runtime_replays_two_expiries_and_closes_every_group()
     minimum_available_cash = min(row.balances["available_cash"] for row in account_snapshots)
     peak_capital_encumbered = Decimal("250000000") - minimum_available_cash
     assert peak_margin_used == Decimal("1210000.000")
-    assert abs(peak_capital_encumbered - Decimal("1540000")) < Decimal("0.01")
+    assert peak_capital_encumbered > Decimal("1540000")  # Non-zero execution fees debit available cash.
     assert len(fees) == 16
     assert len({row.group_id for row in fees}) == 4
     assert {row.executed_quantity for row in fees} == {1}
     assert len(bridge.position_lot_store.open_lots()) == 0
     assert len(bridge.pending_legs) == 0
-    assert sum((row.fee_amount for row in fees), Decimal("0")) == Decimal("0")
+    fee_total = sum((row.fee_amount for row in fees), Decimal("0"))
+    assert fee_total > Decimal("0")
+    assert all(row.fee_amount > Decimal("0") for row in fees)
     assert abs(account.balances["realized_pnl"] - Decimal("-872500")) < Decimal("0.01")
