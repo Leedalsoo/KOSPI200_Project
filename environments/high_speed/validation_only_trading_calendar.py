@@ -170,7 +170,7 @@ def load_validation_only_trading_calendar(
         raise ValueError("VALIDATION_CALENDAR_SCHEDULE_INVALID") from exc
     policy = payload.get("strategy_policy_inputs") or {}
     group_entry_dates = {str(group): date.fromisoformat(str(value)) for group, value in (policy.get("strategy7_group_entry_dates") or {}).items()}
-    strategy7_dates = tuple(group_entry_dates.values())
+    strategy7_dates = tuple(sorted(set(group_entry_dates.values())))
     group_expiries = payload.get("strategy7_group_expiry_by_id") or {}
     expiry_entry_dates = tuple((str(group_expiries[group]), entry_date) for group, entry_date in group_entry_dates.items() if group in group_expiries)
     return ValidationOnlyTradingCalendar(

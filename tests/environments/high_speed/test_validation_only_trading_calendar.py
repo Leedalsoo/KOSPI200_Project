@@ -91,6 +91,51 @@ def test_manifest_loader_requires_synthetic_provenance_and_dataset_hash(tmp_path
     )
 
 
+
+
+def test_manifest_loader_deduplicates_shared_strategy7_week_start_for_multiple_expiries(tmp_path):
+    dataset = tmp_path / "dataset.jsonl"
+    dataset.write_text('{"source":"SYNTHETIC"}\n', encoding="utf-8")
+    digest = hashlib.sha256(dataset.read_bytes()).hexdigest()
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({
+        "scenario_id": "A23_S7_WEEKLY_TEST",
+        "source_type": "DERIVED_SCENARIO",
+        "provenance": "DERIVED_SCENARIO",
+        "synthetic": True,
+        "validation_only": True,
+        "runtime_eligible": False,
+        "production_runtime_eligible": False,
+        "expiry_is_authoritative": False,
+        "dataset_sha256": digest,
+        "strategy_policy_inputs": {
+            "strategy7_group_entry_dates": {
+                "S7_MON_20261019": "2026-10-12",
+                "S7_THU_20261015": "2026-10-12",
+            },
+        },
+        "strategy7_group_expiry_by_id": {
+            "S7_MON_20261019": "20261019",
+            "S7_THU_20261015": "20261015",
+        },
+        "trading_calendar": {
+            "calendar_id": "A23_S7_WEEKLY_TEST_CALENDAR",
+            "source_type": "SYNTHETIC",
+            "authoritative": False,
+            "timezone": "Asia/Seoul",
+            "trading_days": ["2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19"],
+        },
+    }), encoding="utf-8")
+
+    calendar = load_validation_only_trading_calendar(manifest, dataset)
+
+    assert calendar is not None
+    assert calendar.strategy7_entry_dates == (date(2026, 10, 12),)
+    assert calendar.validation_only_entry_date_by_expiry == {
+        "20261019": date(2026, 10, 12),
+        "20261015": date(2026, 10, 12),
+    }
+
 def test_manifest_loader_rejects_dataset_hash_mismatch(tmp_path):
     dataset = tmp_path / "dataset.jsonl"
     dataset.write_text('{"source":"SYNTHETIC"}\n', encoding="utf-8")
