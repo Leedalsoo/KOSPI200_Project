@@ -10,7 +10,7 @@ Scope: `SYNTHETIC_VALIDATION_ONLY`; one S7 strategy in the Standard Virtual Runt
 - Sidecar: `data/derived_scenario/a23_s7_weekly_sidecar_3m_trend_up_seed20261026`.
 - Sidecar: 21,368 rows / 44 synthetic contract identities / 22 weekly expiry groups (12 Monday-series, 10 Thursday-series) / same 5,193 timestamp anchors.
 - Both weekly expiry series use their own entry dates, matching the existing S7 manifest contract: Monday series enters on its mapped Monday; Thursday series enters on its mapped Thursday. Both expiry/entry mappings are validation-only and non-authoritative.
-- Spot and timestamp path are inherited from the common base. Weekly PUT/CALL quotes use an explicit assumed Black–Scholes model: IV 7%, zero rate, zero dividend, ACT/365, multiplier 250,000, 0.05-point floor, 2% spread assumption. These are synthetic assumptions, not market-calibrated prices or KRX/KIS expiry facts.
+- Spot and timestamp path are inherited from the common base. Weekly PUT/CALL quotes use an explicit assumed Black-Scholes model: IV 7%, zero rate, zero dividend, ACT/365, multiplier 250,000, 0.05-point floor, 2% spread assumption. These are synthetic assumptions, not market-calibrated prices or KRX/KIS expiry facts.
 - Existing S7 threshold 1.30x, entry cutoff 15:00, expiry close 15:10, one-lot order limit, and maximum two concurrent expiry groups were not changed.
 - Base source `runtime_use=PROHIBITED` was not directly consumed or modified. Sidecar manifest keeps `validation_only=true`, `runtime_eligible=false`, `production_runtime_eligible=false`, `expiry_is_authoritative=false`.
 

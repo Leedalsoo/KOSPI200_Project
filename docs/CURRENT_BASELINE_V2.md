@@ -1,4 +1,13 @@
 > 이 문서는 이력 문서이며 현행 기준이 아니다. 현행 상태는 [CURRENT_STATUS_20261207.md](CURRENT_STATUS_20261207.md)를 참조한다.
+# A23 Stage 12 — S7 common-market weekly sidecar (2026-12-29)
+
+- Latest implementation commit: `179e28da3ca595c49b6993806ad325d0fc286edb` (Project200; non-force push and remote SHA verified).
+- Derived a separate S7 weekly quote sidecar on the shared three-month base market path: 21,368 rows, 44 synthetic identities, 22 expiry groups (12 Monday-series / 10 Thursday-series), 5,193 shared timestamp anchors. Existing per-expiry Monday/Thursday entry-date mapping is preserved; existing S7 thresholds/cutoffs/one-lot/two-group policies are unchanged.
+- Standard Virtual Runtime replay: 5,193 batches / 74,918 base+sidecar events / 80 fills / 20 PositionGroup IDs / 42 risk audits; final open lots 0 and pending legs 0. Runtime realized PnL approximately +2.14M KRW; fee-inclusive net PnL is not verified. Two of the 22 configured expiry groups are not represented in the fill ledger; cause classification remains open.
+- Focused tests: 26 passed; common-market Runtime E2E: 1 passed in 298.26s. Changed-file Ruff F63/F7/F82, compileall and diff-check passed. Full pytest not run.
+- Added the S7 sidecar generator and schedule regression. Fixed validation calendar loading to deduplicate repeated aggregate entry dates while preserving expiry-specific mapping.
+- Report: `reports/validation/A23_STAGE12_S7_COMMON_MARKET_RUNTIME_E2E_20261229.md`. Sidecar SHA-256 `efd39058feb9024229c00179c9a602421f345b1050dd29191dc334fd375cd0ab`; manifest SHA-256 `3ace10348347c90dc0d5b8ef22451b95c0b21ca0a75db68737ab0bdf54fa829d`.
+- This is S7-only synthetic validation, not S1-S9 portfolio acceptance. Minimum capital, 2/3-month × five-capital sweep and strategy ranking remain NOT RUN. `SYNTHETIC / NOT_READY_FOR_LIVE` and all operational safety limits remain unchanged.
 
 # A23 STAGE 11 — S4 SYNTHETIC OPTION LIFECYCLE (2026-12-23)
 
