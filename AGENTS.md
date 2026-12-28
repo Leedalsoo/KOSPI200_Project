@@ -2,7 +2,7 @@
 # Project200 Current Status
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
-- Latest pushed Project200 baseline: `78a5224156bd5b98a22d5e6c46e690f538a22f83`; local HEAD and origin/Project200 matched when checked. Current worktree contains scoped uncommitted implementation/evidence changes; do not mistake them for pushed baseline.
+- Latest pushed Project200 baseline: `5b363d0b9505cb01fd2a0d93e7388307ad88feb0`; local HEAD and origin/Project200 match. Only historical unrelated pytest evidence directories remain untracked and untouched.
 - Stage 12 common-market base: 53,550 rows / 5,193 timestamp batches / 62 trading dates with market events (2026-10-08 through 2027-01-07). Additional synthetic calendar buffer dates are not market-event coverage.
 - S7 weekly sidecar: 21,368 rows / 44 synthetic identities / 22 mapped expiry groups (12 Monday-series, 10 Thursday-series) / 5,193 shared timestamp anchors. Pricing is explicitly assumed synthetic Black-Scholes, not market-calibrated; S7 thresholds and lifecycle policy were not changed.
 - Latest S7 common-market Standard Virtual Runtime fee-aware rerun: 5,193 batches / 74,918 events / 88 one-contract fills / 22 PositionGroup IDs / 44 risk audits (all ALLOW); 0 final open lots / 0 pending legs. Realized PnL 1,885,000 KRW; fee ledger 74,906 KRW; account cash 251,810,094 KRW; account-level fee-inclusive net PnL 1,810,094 KRW. Cash delta reconciles to realized PnL minus fees within 0.01 KRW; margin used and unrealized PnL are 0. This is S7 standalone evidence, not the S1-S9 portfolio.
