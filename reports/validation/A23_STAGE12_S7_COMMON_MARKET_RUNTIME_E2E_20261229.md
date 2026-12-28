@@ -84,8 +84,10 @@ Overall: `S7_COMMON_MARKET_RUNTIME_PASS / SYNTHETIC / NOT_READY_FOR_LIVE`.
 - Latest Notion baseline does not approve a 50% validation-only margin cap as the all-nine portfolio policy. The unapproved 50% gate experiment was archived outside the active repository at `D:\A23\Temp\unapproved_portfolio_gate_draft_20261229`; it is not in the active source baseline.
 - The operational global margin cap remains 50%; the existing 70% policy remains validation-only and is not accepted for an all-nine run. No all-nine run or capital sweep has been performed.
 
-## S2 U18 exit certification — NOT CERTIFIED
+## S2 status — PSB_UNVERIFIED; U18 validation-only exit evidence exists
 
-- Latest Notion record No.1538 remains authoritative: S2 U18 Runtime exit is NOT_CERTIFIED. No exit policy, debit/credit denominator, or approval status has been changed.
-- An experimental manifest certification gate was archived outside the active repository with the unapproved portfolio-cap draft. The current accepted Track2 manifest does not contain approval evidence; this does not certify U18.
-- S2 remains a blocker for the all-nine shared Runtime until a real synthetic U18 exit verification and its approval evidence are recorded.
+- Later records supersede a blanket interpretation of No.1538: No.1539/1540 establish the absolute-initial-net-premium denominator and synthetic stop/trailing-close paths; No.1808/1853 add U18/U19 common Virtual validation; No.1922 confirms four S2 U18 stop/trailing and U19 validation-only E2E tests; No.2012 confirms a separate 87-event U18 stress run with 8/8 fills and final flatness.
+- These are synthetic validation-only results. Test thresholds (-40% stop or -90% trailing-path separation, +40% activation and 25% retracement) are not approved operational thresholds. The generated position-aware U18 shock is not an observed market quote and the No.2012 test documents loss overshoot beyond the test trigger.
+- S2 overall remains PSB_UNVERIFIED. U17 official IV/volatility source, event-time/scale/metric semantics, tradability and authoritative contract/expiry inputs remain unresolved; actual account fee/tax/slippage/margin and durable broker/restart semantics are not certified.
+- No S2 policy or debit/credit denominator was changed in this Stage12 work. The unapproved manifest-certification experiment was archived outside the repository; no extra U18 certification gate is in the active source baseline.
+- Do not treat U18 synthetic exit passes as S2 operational acceptance or as proof that S2 is ready for the all-nine shared portfolio.
