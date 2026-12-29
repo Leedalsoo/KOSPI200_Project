@@ -171,6 +171,7 @@ class HighSpeedVirtualRuntimeReplayRunner:
                  track3_runtime_input_source=None, initial_capital: float = 250_000_000.0, track5_opening_gap_points: float = 0.0,
                  validation_only_synthetic: bool = False,
                  validation_only_synthetic_manifest: str | Path | None = None,
+                 validation_only_s4_quote_sidecar_manifest: str | Path | None = None,
                  validation_only_s8_risk_profile: str | Path | None = None,
                   validation_only_s9_contract_profile: str | Path | None = None,
                   validation_only_s9_risk_profile: str | Path | None = None,
@@ -188,6 +189,7 @@ class HighSpeedVirtualRuntimeReplayRunner:
         self.dataset = Path(dataset)
         self.validation_only_synthetic = bool(validation_only_synthetic)
         self.validation_only_synthetic_manifest = validation_only_synthetic_manifest
+        self.validation_only_s4_quote_sidecar_manifest = validation_only_s4_quote_sidecar_manifest
         self.validation_only_s8_risk_profile = validation_only_s8_risk_profile
         self.validation_only_s9_contract_profile = validation_only_s9_contract_profile
         self.validation_only_s9_risk_profile = validation_only_s9_risk_profile
@@ -241,6 +243,16 @@ class HighSpeedVirtualRuntimeReplayRunner:
             raise ValueError("TRACK6_SIGNAL_OBSERVATION_REQUIRES_SYNTHETIC_VALIDATION_MODE")
         self.run_id = run_id or f"HS-{uuid4()}"
         self.strategy_keys = tuple(strategy_keys) if strategy_keys else None
+        self.track4_synthetic_enabled = bool(
+            self.validation_only_synthetic
+            and self.strategy_keys is not None
+            and any((key[0] if isinstance(key, tuple) else str(key)) == "track4_gamma_scalping"
+                    for key in self.strategy_keys)
+        )
+        if self.validation_only_s4_quote_sidecar_manifest is not None and (
+            not self.track4_synthetic_enabled or self.validation_only_synthetic_manifest is None
+        ):
+            raise ValueError("S4_TERMINAL_QUOTE_SIDECAR_REQUIRES_S4_SYNTHETIC_MANIFEST")
         self.track3_runtime_input_source = track3_runtime_input_source
         self.initial_capital = float(initial_capital)
         self.track5_opening_gap_points = float(track5_opening_gap_points)
@@ -296,6 +308,7 @@ class HighSpeedVirtualRuntimeReplayRunner:
                 self.validation_only_synthetic_manifest, self.dataset
             )
         synthetic_quote_batches: dict[str, tuple[Any, ...]] = {}
+        s4_quote_sidecar_manifest_sha256: str | None = None
         if synthetic_adapter is not None:
             from collections import defaultdict
             quote_batches = defaultdict(list)
@@ -307,6 +320,65 @@ class HighSpeedVirtualRuntimeReplayRunner:
                         adapted_record = synthetic_adapter.adapt_record(json.loads(line))
                         quote_tick = SimpleNamespace(**adapted_record["tick"])
                         quote_batches[str(quote_tick.timestamp)].append(quote_tick)
+            if self.validation_only_s4_quote_sidecar_manifest is not None:
+                sidecar_manifest_path = Path(self.validation_only_s4_quote_sidecar_manifest).resolve()
+                if not sidecar_manifest_path.is_file():
+                    raise ValueError("S4_TERMINAL_QUOTE_SIDECAR_MANIFEST_NOT_FOUND")
+                sidecar_manifest_bytes = sidecar_manifest_path.read_bytes()
+                sidecar_manifest = json.loads(sidecar_manifest_bytes.decode("utf-8"))
+                base_manifest_path = Path(self.validation_only_synthetic_manifest).resolve()
+                base_manifest_sha256 = hashlib.sha256(base_manifest_path.read_bytes()).hexdigest()
+                if (sidecar_manifest.get("schema_version") != "a23-s4-terminal-quote-sidecar-v1"
+                        or sidecar_manifest.get("schema") != "reference-canonical-market-tick-v1"
+                        or sidecar_manifest.get("source_type") != "DERIVED_SCENARIO"
+                        or sidecar_manifest.get("provenance") != "DERIVED_SCENARIO"
+                        or sidecar_manifest.get("synthetic") is not True
+                        or sidecar_manifest.get("validation_only") is not True
+                        or sidecar_manifest.get("production_runtime_eligible") is not False
+                        or sidecar_manifest.get("source_runtime_use_prohibited") is not True
+                        or sidecar_manifest.get("source_manifest_sha256") != base_manifest_sha256):
+                    raise ValueError("S4_TERMINAL_QUOTE_SIDECAR_MANIFEST_INVALID")
+                base_scenario_ids = set(synthetic_adapter.manifest.get("scenario_ids") or ())
+                sidecar_scenario_ids = set(sidecar_manifest.get("scenario_ids") or ())
+                if (not sidecar_scenario_ids or not sidecar_scenario_ids.issubset(base_scenario_ids)
+                        or sidecar_manifest.get("source_dataset") != str(
+                            synthetic_adapter.manifest.get("dataset_id")
+                            or synthetic_adapter.manifest.get("dataset")
+                            or self.dataset.name
+                        )):
+                    raise ValueError("S4_TERMINAL_QUOTE_SIDECAR_SCENARIO_SCOPE_MISMATCH")
+                output_files = sidecar_manifest.get("output_files")
+                if not isinstance(output_files, list) or not output_files:
+                    raise ValueError("S4_TERMINAL_QUOTE_SIDECAR_OUTPUT_FILES_REQUIRED")
+                sidecar_root = sidecar_manifest_path.parent.resolve()
+                loaded_rows = 0
+                for output in output_files:
+                    sidecar_file = (sidecar_root / Path(str(output.get("path") or ""))).resolve()
+                    if sidecar_root not in sidecar_file.parents or not sidecar_file.is_file():
+                        raise ValueError("S4_TERMINAL_QUOTE_SIDECAR_OUTPUT_PATH_INVALID")
+                    output_bytes = sidecar_file.read_bytes()
+                    if (len(output_bytes) != int(output.get("bytes", -1))
+                            or hashlib.sha256(output_bytes).hexdigest() != str(output.get("sha256") or "")):
+                        raise ValueError("S4_TERMINAL_QUOTE_SIDECAR_OUTPUT_HASH_MISMATCH")
+                    file_rows = 0
+                    for line in output_bytes.decode("utf-8").splitlines():
+                        if not line.strip():
+                            continue
+                        adapted_record = synthetic_adapter.adapt_record(json.loads(line))
+                        quote_tick = SimpleNamespace(**adapted_record["tick"])
+                        if getattr(quote_tick, "quote_only", False) is not True:
+                            raise ValueError("S4_TERMINAL_QUOTE_SIDECAR_MUST_BE_QUOTE_ONLY")
+                        if str(getattr(quote_tick, "scenario_id", "") or "") not in sidecar_scenario_ids:
+                            raise ValueError("S4_TERMINAL_QUOTE_SIDECAR_TICK_SCENARIO_MISMATCH")
+                        quote_batches[str(quote_tick.timestamp)].append(quote_tick)
+                        file_rows += 1
+                    if file_rows != int(output.get("rows", -1)):
+                        raise ValueError("S4_TERMINAL_QUOTE_SIDECAR_OUTPUT_ROWS_MISMATCH")
+                    loaded_rows += file_rows
+                if (loaded_rows != int(sidecar_manifest.get("dataset_rows", -1))
+                        or loaded_rows != int(sidecar_manifest.get("rows", -1))):
+                    raise ValueError("S4_TERMINAL_QUOTE_SIDECAR_DATASET_ROWS_MISMATCH")
+                s4_quote_sidecar_manifest_sha256 = hashlib.sha256(sidecar_manifest_bytes).hexdigest()
             if self.track2_validation_runtime_adapter is not None:
                 for quote_tick in self.track2_validation_runtime_adapter.quote_scenario_ticks():
                     quote_batches[str(quote_tick.timestamp)].append(quote_tick)
@@ -327,6 +399,7 @@ class HighSpeedVirtualRuntimeReplayRunner:
             source_manifest_sha256=provider_manifest_sha256,
             scenario_id=provider_scenario_id,
         )
+        synthetic_sources.source_quote_sidecar_sha256 = s4_quote_sidecar_manifest_sha256
         if self.validation_only_s7_risk_profile is not None:
             selected_ids = {key[0] if isinstance(key, tuple) else str(key) for key in (self.strategy_keys or ())}
             if selected_ids != {"track7_volatility_skew_weekly_insurance"}:
@@ -492,6 +565,15 @@ class HighSpeedVirtualRuntimeReplayRunner:
                     )
             synthetic_sources.set_tick(tick)
             spot = float(tick.underlying_price)
+            if self.track4_synthetic_enabled:
+                futures_symbol = f"{str(getattr(tick, 'underlying_symbol', '') or '').strip()}_FUTURES"
+                if not futures_symbol.strip("_"):
+                    raise ValueError("S4_SYNTHETIC_UNDERLYING_FUTURES_SYMBOL_REQUIRED")
+                # S4's synthetic MINI hedge uses the same timestamped underlying
+                # quote as the common-market replay, never an inferred KIS quote.
+                vssf_runtime.order_book.update_bid_ask(
+                    spot, spot, instrument_id=futures_symbol,
+                )
             if not self.validation_only_synthetic:
                 # Preserve the legacy non-synthetic replay contract. The P5
                 # DERIVED_SCENARIO path above must never infer other contracts'

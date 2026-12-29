@@ -40,6 +40,7 @@ class Track4MarketInput:
     option_expiry: str | None = None
     owned_option_strike: Decimal | None = None
     owned_option_expiry: str | None = None
+    atm_option_strike: Decimal | None = None
 
 
 @dataclass
@@ -321,7 +322,11 @@ class Track4GammaScalping:
                 threshold = Decimal(str(self.validation_only_option_policy["entry_iv_to_base_vol_ratio_max"]))
                 if entry_ratio > threshold:
                     return ()
-                strike = self.atm_strike(data.current_price)
+                strike = (
+                    Decimal(str(data.atm_option_strike))
+                    if data.atm_option_strike is not None
+                    else self.atm_strike(data.current_price)
+                )
                 self.state.basecamp_active = True
                 self.state.option_entry_strike = strike
                 self._option_entry_pending = True

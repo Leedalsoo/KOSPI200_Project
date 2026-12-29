@@ -12,6 +12,9 @@ from pathlib import Path
 from application.composition.authoritative_option_quote_freshness_provider import (
     AuthoritativeOptionQuoteFreshnessProvider,
 )
+from application.composition.validation_only_s4_freshness_provider import (
+    S4ValidationOnlyFreshnessProvider,
+)
 from application.composition.automated_virtual_trading_loop import (
     AutomatedVirtualTradingLoop,
 )
@@ -997,6 +1000,15 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             )
         ),
     )
+    s4_synthetic_freshness_provider = (
+        S4ValidationOnlyFreshnessProvider(
+            option_master=bootstrap.bundle.option_master,
+            market=bootstrap.bundle.market,
+            synthetic_sources=synthetic_runtime_sources,
+            max_age_seconds=int(s4_option_policy["synthetic_quote_freshness_seconds"]),
+        )
+        if s4_option_policy is not None and synthetic_runtime_sources is not None else None
+    )
     def validation_freshness_verdict(plan, leg, identity, command):
         if validation_only_track2_runtime_adapter is not None and plan.strategy_id == "track2_asymmetric_trap":
             return validation_only_track2_runtime_adapter.freshness_verdict(plan=plan, leg=leg, identity=identity, command=command, option_master=bootstrap.bundle.option_master, market=bootstrap.bundle.market, synthetic_sources=synthetic_runtime_sources)
@@ -1006,6 +1018,8 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             return validation_only_s9_runtime_adapter.freshness_verdict(plan=plan, identity=identity, command=command, option_master=bootstrap.bundle.option_master, market=bootstrap.bundle.market, synthetic_sources=synthetic_runtime_sources)
         if validation_only_s7_runtime_adapter is not None and plan.strategy_id == "track7_volatility_skew_weekly_insurance":
             return validation_only_s7_runtime_adapter.freshness_verdict(plan=plan, identity=identity, command=command, option_master=bootstrap.bundle.option_master, market=bootstrap.bundle.market, synthetic_sources=synthetic_runtime_sources)
+        if s4_synthetic_freshness_provider is not None and plan.strategy_id == "track4_gamma_scalping":
+            return s4_synthetic_freshness_provider(plan, leg, identity, command)
         return authoritative_freshness_provider(plan, leg, identity, command)
     track6_freshness_provider = (
         Track6SyntheticFreshnessProvider(

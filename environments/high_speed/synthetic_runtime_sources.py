@@ -56,6 +56,9 @@ class SyntheticRuntimeSources:
         self._tick: Any | None = None
         self._iv: dict[tuple[str, str, Decimal], Decimal] = {}
         self._iv_observations: dict[tuple[str, str, Decimal], Track2OptionIVObservation] = {}
+        self._s4_iv_observations: dict[tuple[str, str, Decimal], Track2OptionIVObservation] = {}
+        self._s4_atm_selection_cache_key: tuple[Any, ...] | None = None
+        self._s4_atm_selection_cache_value: Any | None = None
         self._option_quote_cache: dict[str, dict[str, Any]] = {}
         self._history: deque[tuple[datetime, Decimal, Decimal]] = deque(maxlen=60)
         self._poc: Decimal | None = None
@@ -124,13 +127,114 @@ class SyntheticRuntimeSources:
                     "gamma": (Decimal(str(tick.gamma)) if getattr(tick, "gamma", None) is not None else None),
                     "scenario_id": str(getattr(tick, "scenario_id", "") or ""),
                     "scenario_group_id": str(getattr(tick, "scenario_group_id", "") or ""),
+                    "dte_trading_days": (int(tick.dte_trading_days) if getattr(tick, "dte_trading_days", None) is not None else None),
                     "volume": max(1, int(getattr(tick, "volume", 1) or 1)),
                     "bid_quantity": max(1, int(getattr(tick, "bid_quantity", 0) or 1)),
                     "ask_quantity": max(1, int(getattr(tick, "ask_quantity", 0) or 1)),
                     "source": "SYNTHETIC:DERIVED_SCENARIO",
                 }
+                raw_iv = getattr(tick, "implied_volatility", None)
+                if raw_iv is not None:
+                    iv = Decimal(str(raw_iv))
+                    if iv > 0:
+                        expiry = str(tick.expiry).replace("-", "")[:8]
+                        option_type = str(tick.option_type).upper()
+                        strike = Decimal(str(tick.strike_price))
+                        self._s4_iv_observations[(expiry, option_type, strike)] = Track2OptionIVObservation(
+                            symbol=instrument_id, expiry=expiry, option_type=option_type,
+                            strike=strike, implied_volatility=iv, observed_at=observed,
+                            source=SYNTHETIC_SOURCE,
+                        )
         except (AttributeError, TypeError, ValueError):
             return
+
+    def select_s4_atm_straddle(
+        self, *, current_price: Decimal, observed_at: datetime,
+        max_age_seconds: int = 5, max_pair_skew_seconds: int = 1,
+    ) -> Any | None:
+        """Select the nearest-expiry, nearest-ATM complete synthetic CALL+PUT pair."""
+        try:
+            spot = Decimal(str(current_price))
+            if spot <= 0 or observed_at.tzinfo is None:
+                return None
+            cache_key = (observed_at.isoformat(), str(spot), int(max_age_seconds), int(max_pair_skew_seconds))
+            if cache_key == self._s4_atm_selection_cache_key:
+                return self._s4_atm_selection_cache_value
+            grouped: dict[tuple[str, Decimal], dict[str, dict[str, Any]]] = {}
+            for quote in self._option_quote_cache.values():
+                if quote.get("source") != "SYNTHETIC:DERIVED_SCENARIO":
+                    continue
+                expiry = str(quote.get("expiry", "")).replace("-", "")[:8]
+                strike = Decimal(str(quote.get("strike", 0)))
+                option_type = str(quote.get("option_type", "")).upper()
+                if len(expiry) != 8 or strike <= 0 or option_type not in {"CALL", "PUT"}:
+                    continue
+                pair = grouped.setdefault((expiry, strike), {})
+                if option_type in pair:
+                    pair[option_type] = {}
+                else:
+                    pair[option_type] = quote
+            candidates = []
+            for (expiry, strike), pair in grouped.items():
+                if set(pair) != {"CALL", "PUT"} or not pair["CALL"] or not pair["PUT"]:
+                    continue
+                call_quote, put_quote = pair["CALL"], pair["PUT"]
+                call_dte, put_dte = call_quote.get("dte_trading_days"), put_quote.get("dte_trading_days")
+                if call_dte is None and put_dte is None:
+                    dte = 999999
+                elif call_dte is None or put_dte is None or int(call_dte) != int(put_dte) or int(call_dte) < 0:
+                    continue
+                else:
+                    dte = int(call_dte)
+                if (call_quote.get("scenario_id") != put_quote.get("scenario_id")
+                        or call_quote.get("scenario_group_id") != put_quote.get("scenario_group_id")
+                        or not call_quote.get("scenario_group_id")
+                        or Decimal(str(call_quote.get("contract_multiplier", 0))) != Decimal(str(put_quote.get("contract_multiplier", 0)))):
+                    continue
+                call_iv = self._s4_iv_observations.get((expiry, "CALL", strike))
+                put_iv = self._s4_iv_observations.get((expiry, "PUT", strike))
+                if call_iv is None or put_iv is None:
+                    continue
+                try:
+                    call_time = datetime.fromisoformat(str(call_quote["timestamp"]))
+                    put_time = datetime.fromisoformat(str(put_quote["timestamp"]))
+                except (KeyError, TypeError, ValueError):
+                    continue
+                call_age = (observed_at - call_time).total_seconds()
+                put_age = (observed_at - put_time).total_seconds()
+                iv_call_age = (observed_at - call_iv.observed_at).total_seconds()
+                iv_put_age = (observed_at - put_iv.observed_at).total_seconds()
+                if (min(call_age, put_age, iv_call_age, iv_put_age) < 0
+                        or max(call_age, put_age, iv_call_age, iv_put_age) > max_age_seconds
+                        or abs((call_time - put_time).total_seconds()) > max_pair_skew_seconds
+                        or abs((call_iv.observed_at - put_iv.observed_at).total_seconds()) > max_pair_skew_seconds):
+                    continue
+                candidates.append((dte, abs(strike - spot), expiry, strike))
+            if not candidates:
+                selected = None
+            else:
+                _dte, _distance, expiry, strike = min(
+                    candidates, key=lambda item: (item[0], item[1], item[2], item[3])
+                )
+                selected = self.snapshot_s4_straddle_greeks(
+                    expiry=expiry, strike=strike, observed_at=observed_at,
+                    max_age_seconds=max_age_seconds, max_pair_skew_seconds=max_pair_skew_seconds,
+                )
+                if selected is not None:
+                    from types import SimpleNamespace
+                    selected = SimpleNamespace(
+                        expiry=expiry, strike=strike, dte_trading_days=_dte,
+                        observed_at=selected.observed_at, delta=selected.delta,
+                        gamma=selected.gamma, active_iv=selected.active_iv,
+                        source=selected.source, instrument_ids=selected.instrument_ids,
+                    )
+            self._s4_atm_selection_cache_key = cache_key
+            self._s4_atm_selection_cache_value = selected
+            return selected
+        except (TypeError, ValueError, ArithmeticError):
+            self._s4_atm_selection_cache_key = None
+            self._s4_atm_selection_cache_value = None
+            return None
 
     def snapshot_s4_straddle_greeks(
         self, *, expiry: str, strike: Decimal, observed_at: datetime,
@@ -178,8 +282,8 @@ class SyntheticRuntimeSources:
                 or call.get("scenario_group_id") != put.get("scenario_group_id")
             ):
                 return None
-            call_iv_observation = self._iv_observations.get((normalized_expiry, "CALL", exact_strike))
-            put_iv_observation = self._iv_observations.get((normalized_expiry, "PUT", exact_strike))
+            call_iv_observation = self._s4_iv_observations.get((normalized_expiry, "CALL", exact_strike))
+            put_iv_observation = self._s4_iv_observations.get((normalized_expiry, "PUT", exact_strike))
             if (
                 call_iv_observation is None or put_iv_observation is None
                 or call_iv_observation.source != SYNTHETIC_SOURCE
@@ -227,6 +331,7 @@ class SyntheticRuntimeSources:
                         "gamma": (Decimal(str(tick.gamma)) if getattr(tick, "gamma", None) is not None else None),
                         "scenario_id": str(getattr(tick, "scenario_id", "") or ""),
                         "scenario_group_id": str(getattr(tick, "scenario_group_id", "") or ""),
+                        "dte_trading_days": (int(tick.dte_trading_days) if getattr(tick, "dte_trading_days", None) is not None else None),
                         "volume": max(1, int(getattr(tick, "volume", 1) or 1)),
                         "bid_quantity": max(1, int(getattr(tick, "bid_quantity", 0) or 1)),
                         "ask_quantity": max(1, int(getattr(tick, "ask_quantity", 0) or 1)),
@@ -255,6 +360,25 @@ class SyntheticRuntimeSources:
         put_iv = max(Decimal("0.08"), iv - Decimal("0.01")) if int(tick.seq_id) % 17 == 0 else iv
         self._iv[(expiry, "CALL", strike)] = call_iv
         self._iv[(expiry, "PUT", strike)] = put_iv
+        raw_s4_iv = getattr(tick, "implied_volatility", None)
+        if raw_s4_iv is not None and Decimal(str(raw_s4_iv)) > 0:
+            s4_call_iv = s4_put_iv = Decimal(str(raw_s4_iv))
+        else:
+            s4_call_iv, s4_put_iv = call_iv, put_iv
+        s4_expiry = expiry.replace("-", "")[:8]
+        self._s4_iv_observations[(s4_expiry, "CALL", strike)] = Track2OptionIVObservation(
+            symbol=str(getattr(tick, "instrument_id", "") or getattr(tick, "symbol", "SYNTHETIC_OPTION")),
+            expiry=s4_expiry, option_type="CALL", strike=strike,
+            implied_volatility=s4_call_iv, observed_at=observed, source=SYNTHETIC_SOURCE,
+        )
+        self._s4_iv_observations[(s4_expiry, "PUT", strike)] = Track2OptionIVObservation(
+            symbol=str(getattr(tick, "instrument_id", "") or getattr(tick, "symbol", "SYNTHETIC_OPTION")),
+            expiry=s4_expiry, option_type="PUT", strike=strike,
+            implied_volatility=s4_put_iv, observed_at=observed, source=SYNTHETIC_SOURCE,
+        )
+        if raw_s4_iv is None:
+            self._s4_atm_selection_cache_key = None
+            self._s4_atm_selection_cache_value = None
         synthetic_symbol = instrument_id or str(getattr(tick, "symbol", "") or "SYNTHETIC_OPTION")
         self._iv_observations[(expiry, "CALL", strike)] = Track2OptionIVObservation(
             symbol=synthetic_symbol, expiry=expiry, option_type="CALL", strike=strike,

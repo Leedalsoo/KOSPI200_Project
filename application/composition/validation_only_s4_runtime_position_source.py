@@ -59,7 +59,9 @@ class ValidationOnlyS4RuntimePositionSource:
                 if option_instrument_id not in identities:
                     raise ValueError("S4_GREEKS_IDENTITY_NOT_OWNED")
             else:
-                if len(identities) != 2 or option_instrument_id not in identities:
+                if len(identities) != 2 or (
+                    not self.require_straddle_pair and option_instrument_id not in identities
+                ):
                     raise ValueError("S4_MULTI_OPTION_POSITION_REQUIRES_EXACT_STRADDLE_PAIR")
                 pair = tuple(identities.values())
                 if (

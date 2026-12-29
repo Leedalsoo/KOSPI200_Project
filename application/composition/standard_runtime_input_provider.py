@@ -322,14 +322,31 @@ class StandardRuntimeInputProvider:
                     )
                     return contexts
                 track4_delta, track4_gamma, track4_active_vol = d.option_delta, d.option_gamma, d.active_vol
+                pair_expiry = str(getattr(tick, "expiry", "") or "")
+                pair_strike = Decimal(str(getattr(tick, "strike_price", 0)))
                 if self.track4_validation_only_straddle_greeks_provider is not None:
-                    pair_greeks = self.track4_validation_only_straddle_greeks_provider.snapshot_s4_straddle_greeks(
-                        expiry=str(getattr(tick, "expiry", "") or ""),
-                        strike=Decimal(str(getattr(tick, "strike_price", 0))),
-                        observed_at=d.as_of,
-                        max_age_seconds=5,
-                        max_pair_skew_seconds=1,
+                    has_owned_straddle = bool(
+                        track4_position is not None and track4_position.owned_option_quantity > 0
                     )
+                    if has_owned_straddle:
+                        pair_expiry = track4_position.owned_option_expiry
+                        pair_strike = track4_position.owned_option_strike
+                        pair_greeks = self.track4_validation_only_straddle_greeks_provider.snapshot_s4_straddle_greeks(
+                            expiry=str(pair_expiry or ""),
+                            strike=Decimal(str(pair_strike or 0)),
+                            observed_at=d.as_of,
+                            max_age_seconds=5,
+                            max_pair_skew_seconds=1,
+                        )
+                    else:
+                        pair_greeks = self.track4_validation_only_straddle_greeks_provider.select_s4_atm_straddle(
+                            current_price=d.underlying_price,
+                            observed_at=d.as_of,
+                            max_age_seconds=5,
+                            max_pair_skew_seconds=1,
+                        )
+                        pair_expiry = getattr(pair_greeks, "expiry", None)
+                        pair_strike = getattr(pair_greeks, "strike", None)
                     track4_delta = pair_greeks.delta if pair_greeks is not None else None
                     track4_gamma = pair_greeks.gamma if pair_greeks is not None else None
                     track4_active_vol = pair_greeks.active_iv if pair_greeks is not None else None
@@ -349,9 +366,10 @@ class StandardRuntimeInputProvider:
                     actual_hedge_qty=(track4_position.actual_hedge_qty if track4_position is not None else None),
                     pending_hedge_qty=(track4_position.pending_hedge_qty if track4_position is not None else None),
                     owned_option_quantity=(track4_position.owned_option_quantity if track4_position is not None else None),
-                    option_expiry=(str(getattr(tick, "expiry", "")).replace("-", "")[:8] or None),
+                    option_expiry=(str(pair_expiry or "").replace("-", "")[:8] or None),
                     owned_option_strike=(track4_position.owned_option_strike if track4_position is not None else None),
                     owned_option_expiry=(track4_position.owned_option_expiry if track4_position is not None else None),
+                    atm_option_strike=(Decimal(str(pair_strike)) if pair_strike is not None else None),
                 )
                 track4_common_analytics = common_analytics
                 if (

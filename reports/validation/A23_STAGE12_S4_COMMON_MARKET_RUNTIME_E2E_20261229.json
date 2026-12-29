@@ -1,0 +1,84 @@
+{
+  "run_id": "A23-S4-COMMON-MARKET-STANDARD-RUNTIME-E2E",
+  "verdict": "S4_COMMON_MARKET_STANDARD_RUNTIME_E2E_PASS_SYNTHETIC_ONLY",
+  "dataset": "D:\\A23\\repo\\data\\derived_scenario\\a23_portfolio_common_market_3m_trend_up_seed20261026",
+  "source_manifest_sha256": "0872a5ac5c783230ca61fcb146faee4d3ad8c90a3d52d94c82d3ee7c393f2919",
+  "sidecar_manifest_sha256": "33c04b92d162d067f4d03a71e8689cd36ecf22cf11e042c614d39ab8a226e0d5",
+  "sidecar_dataset_sha256": "4e4cb65c9470611d34f3edf9331c50b14abedb463c55e5e440f6baba1e47eb6d",
+  "sidecar_rows": 82,
+  "selected_entry_pair_count": 62,
+  "terminal_pair_already_complete_count": 21,
+  "terminal_pair_supplemented_count": 41,
+  "events": 53550,
+  "signals": 2521,
+  "approved": 2521,
+  "routed": 116,
+  "filled": 116,
+  "rejected": 0,
+  "multi_leg_decisions": 2521,
+  "execution_group_count": 1,
+  "execution_report_count": 116,
+  "execution_status_counts": {
+    "FILLED": 116
+  },
+  "strategy_status": {
+    "strategy_id": "track4_gamma_scalping",
+    "runtime_failures": 0,
+    "risk_rejected": 0,
+    "reaction_signals": 2521,
+    "execution_signals": 2521,
+    "non_execution_signals": 0,
+    "unavailable": 0,
+    "decision_rejected": 0,
+    "approved": 2521,
+    "routed": 116,
+    "filled_quantity": 116
+  },
+  "execution_leg_counts": {
+    "s4-long-call": 28,
+    "s4-long-put": 28,
+    "option_close_legs": 58,
+    "futures-gamma_rebalance": 2
+  },
+  "realized_pnl_krw": 15014449.999999996,
+  "unrealized_pnl_krw": 0.0,
+  "net_pnl_krw": 15014449.999999996,
+  "initial_capital_krw": 1000000000.0,
+  "final_open_lots": 0,
+  "final_account_positions": 0,
+  "pending_legs": 0,
+  "validation_only": true,
+  "real_account_orders_allowed": false,
+  "verification": {
+    "s4_common_market_e2e": "1 passed in 203.99s",
+    "s4_regression": "129 passed in 49.47s (includes 4 freshness-provider tests)",
+    "s4_freshness_provider_unit": "4 passed in 0.27s (overlapping subset; not additive)",
+    "s9_regression_after_s4_changes": "104 passed in 27.20s",
+    "changed_file_compileall": "PASS",
+    "ruff_select": "F63,F7,F82 PASS",
+    "git_diff_check": "PASS",
+    "sidecar_loader_one_event_smoke": "PASS",
+    "full_repository_pytest": "NOT RUN"
+  },
+  "scope": {
+    "strategy": "S4 / track4_gamma_scalping only",
+    "runtime": "STANDARD_VIRTUAL_RUNTIME",
+    "market": "shared 3-month synthetic common-market dataset",
+    "entry_pair_selection": "nearest DTE complete same-expiry CALL/PUT pair, then nearest strike to spot",
+    "terminal_close": "15:10 KST, owned exact CALL/PUT identity",
+    "quote_sidecar": "quote-only synthetic terminal quote supplement; no strategy event added",
+    "not_run": [
+      "all-nine simultaneous portfolio runtime",
+      "cross-strategy margin contention",
+      "capital sweep",
+      "minimum capital",
+      "strategy ranking"
+    ]
+  },
+  "limitations": [
+    "Synthetic validation only; no KIS, REAL_VTS, Live or real broker orders.",
+    "The 82-row sidecar supplements 41 missing 15:10 exact-pair quote legs using same-expiry/type nearest-strike source quotes and an intrinsic-difference price adjustment. These are synthetic assumptions, not authoritative market quotes.",
+    "The recorded PnL is a virtual synthetic-account observation; this run does not certify fee-inclusive profitability, real fill quality, account risk capacity or live readiness.",
+    "The normal full-fill path is covered. Partial-fill compensation, attempt_id ownership, and fill-event/ACK/replay ownership remain fail-closed and unresolved under the Stage 11 S4 boundary."
+  ]
+}
