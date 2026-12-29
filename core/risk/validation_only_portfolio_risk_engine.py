@@ -1,8 +1,8 @@
 ﻿"""Explicit synthetic-only portfolio risk engine for multi-strategy validation.
 
-This is the sole opt-in boundary that may use a 70% margin ceiling. The
-operational RiskEngine and USER_PARAMETERS remain unchanged and fail closed
-at the configured global limit.
+This validation-only boundary supports only explicitly named 50% and 70%
+synthetic portfolio policies. The operational RiskEngine and USER_PARAMETERS
+remain unchanged and fail closed at the configured global limit.
 """
 from __future__ import annotations
 
@@ -15,8 +15,14 @@ from core.risk.risk_engine import RiskEngine
 from core.risk.risk_sensor import RiskSensor
 
 
+SYNTHETIC_PORTFOLIO_MARGIN_50_POLICY_ID = "A23_SYNTHETIC_PORTFOLIO_MARGIN_50_V1"
+SYNTHETIC_PORTFOLIO_MARGIN_50_CAP = Decimal("0.50")
 SYNTHETIC_PORTFOLIO_MARGIN_POLICY_ID = "A23_SYNTHETIC_PORTFOLIO_MARGIN_70_V1"
 SYNTHETIC_PORTFOLIO_MARGIN_CAP = Decimal("0.70")
+_ALLOWED_PORTFOLIO_MARGIN_POLICIES = {
+    SYNTHETIC_PORTFOLIO_MARGIN_50_CAP: SYNTHETIC_PORTFOLIO_MARGIN_50_POLICY_ID,
+    SYNTHETIC_PORTFOLIO_MARGIN_CAP: SYNTHETIC_PORTFOLIO_MARGIN_POLICY_ID,
+}
 
 
 class ValidationOnlyPortfolioRiskEngine(RiskEngine):
@@ -28,8 +34,13 @@ class ValidationOnlyPortfolioRiskEngine(RiskEngine):
         margin_engine: Any,
         synthetic_runtime_sources: Any,
         validation_only: bool,
+        margin_cap: Decimal = SYNTHETIC_PORTFOLIO_MARGIN_CAP,
     ) -> None:
         source_name = str(getattr(synthetic_runtime_sources, "source_name", "") or "")
+        normalized_margin_cap = Decimal(str(margin_cap))
+        policy_id = _ALLOWED_PORTFOLIO_MARGIN_POLICIES.get(normalized_margin_cap)
+        if policy_id is None:
+            raise ValueError("PORTFOLIO_RISK_ENGINE_MARGIN_CAP_POLICY_NOT_APPROVED")
         if validation_only is not True:
             raise ValueError("PORTFOLIO_RISK_ENGINE_VALIDATION_ONLY_FLAG_REQUIRED")
         if not source_name.startswith("SYNTHETIC:"):
@@ -43,16 +54,17 @@ class ValidationOnlyPortfolioRiskEngine(RiskEngine):
         super().__init__(
             config=RiskConfig(
                 max_order_qty=1,
-                max_margin_utilization_ratio=SYNTHETIC_PORTFOLIO_MARGIN_CAP,
+                max_margin_utilization_ratio=normalized_margin_cap,
             ),
             margin_engine=margin_engine,
         )
         self.config = replace(
             self.config,
             max_order_qty=1,
-            max_margin_utilization_ratio=SYNTHETIC_PORTFOLIO_MARGIN_CAP,
+            max_margin_utilization_ratio=normalized_margin_cap,
         )
         self.sensor = RiskSensor(self.config)
         self.validation_only = True
-        self.validation_policy_id = SYNTHETIC_PORTFOLIO_MARGIN_POLICY_ID
+        self.validation_policy_id = policy_id
+        self.margin_cap = normalized_margin_cap
         self.synthetic_source_name = source_name

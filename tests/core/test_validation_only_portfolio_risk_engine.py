@@ -132,3 +132,28 @@ def test_virtual_bridge_rejects_operational_risk_engine_as_validation_override()
             run_id="stage12-validation-risk-engine-type-test",
             validation_only_portfolio_risk_engine=engine,
         )
+
+
+def test_validation_engine_supports_explicit_fifty_percent_portfolio_baseline():
+    sources = SimpleNamespace(source_name="SYNTHETIC:DERIVED_SCENARIO")
+    engine = ValidationOnlyPortfolioRiskEngine(
+        margin_engine=_MarginEngine(),
+        synthetic_runtime_sources=sources,
+        validation_only=True,
+        margin_cap=Decimal("0.50"),
+    )
+
+    assert engine.validation_policy_id == "A23_SYNTHETIC_PORTFOLIO_MARGIN_50_V1"
+    assert engine.config.max_margin_utilization_ratio == Decimal("0.50")
+    assert engine.config.max_order_qty == 1
+    assert engine.sensor.config.max_margin_utilization_ratio == Decimal("0.50")
+
+
+def test_validation_engine_rejects_unapproved_margin_cap():
+    with pytest.raises(ValueError, match="PORTFOLIO_RISK_ENGINE_MARGIN_CAP_POLICY_NOT_APPROVED"):
+        ValidationOnlyPortfolioRiskEngine(
+            margin_engine=_MarginEngine(),
+            synthetic_runtime_sources=SimpleNamespace(source_name="SYNTHETIC:DERIVED_SCENARIO"),
+            validation_only=True,
+            margin_cap=Decimal("0.60"),
+        )
