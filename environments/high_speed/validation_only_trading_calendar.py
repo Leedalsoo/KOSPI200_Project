@@ -149,19 +149,59 @@ def load_validation_only_trading_calendar(
     if schedule is None:
         return None
     dataset_file = Path(dataset_path)
+    aggregate_digest = None
     if dataset_file.is_dir():
-        candidates = sorted(dataset_file.glob("*.jsonl"))
-        if len(candidates) != 1:
-            raise ValueError("VALIDATION_CALENDAR_DATASET_FILE_AMBIGUOUS")
-        dataset_file = candidates[0]
+        output_files = payload.get("output_files")
+        if isinstance(output_files, list) and output_files:
+            verified = []
+            total_rows = 0
+            for entry in output_files:
+                if not isinstance(entry, dict):
+                    raise ValueError("VALIDATION_CALENDAR_OUTPUT_FILE_ENTRY_INVALID")
+                relative = str(entry.get("path") or "")
+                if not relative or Path(relative).name != relative:
+                    raise ValueError("VALIDATION_CALENDAR_OUTPUT_FILE_PATH_INVALID")
+                candidate = (dataset_file / relative).resolve()
+                if candidate.parent != dataset_file.resolve() or not candidate.is_file():
+                    raise ValueError("VALIDATION_CALENDAR_OUTPUT_FILE_PATH_INVALID")
+                digest = hashlib.sha256(candidate.read_bytes()).hexdigest()
+                rows = sum(1 for line in candidate.open(encoding="utf-8") if line.strip())
+                if (digest != str(entry.get("sha256", "")).lower()
+                        or candidate.stat().st_size != entry.get("bytes")
+                        or rows != entry.get("rows")):
+                    raise ValueError("VALIDATION_CALENDAR_OUTPUT_FILE_EVIDENCE_MISMATCH")
+                verified.append((relative, digest, candidate.stat().st_size, rows))
+                total_rows += rows
+            aggregate_digest = hashlib.sha256("".join(
+                f"{name}|{digest}|{size}|{count}\n"
+                for name, digest, size, count in sorted(verified)
+            ).encode("utf-8")).hexdigest()
+            expected_total_rows = payload.get("dataset_rows", payload.get("rows"))
+            if expected_total_rows is not None and total_rows != expected_total_rows:
+                raise ValueError("VALIDATION_CALENDAR_DATASET_ROW_COUNT_MISMATCH")
+            dataset_file = (dataset_file / str(payload.get("dataset_file") or output_files[0]["path"])).resolve()
+        else:
+            candidates = sorted(dataset_file.glob("*.jsonl"))
+            if len(candidates) != 1:
+                raise ValueError("VALIDATION_CALENDAR_DATASET_FILE_AMBIGUOUS")
+            dataset_file = candidates[0]
     if payload.get("source_type") != "DERIVED_SCENARIO" or payload.get("provenance") != "DERIVED_SCENARIO" or payload.get("synthetic") is not True or payload.get("validation_only") is not True:
         raise ValueError("VALIDATION_CALENDAR_MANIFEST_PROVENANCE_INVALID")
-    if payload.get("runtime_eligible") is not False or payload.get("production_runtime_eligible") is not False or payload.get("expiry_is_authoritative") is not False:
+    common_market_manifest = payload.get("schema_version") == "a23-portfolio-common-market-v1"
+    if common_market_manifest:
+        if (payload.get("production_runtime_eligible") is not False
+                or payload.get("source_runtime_use_prohibited") is not True):
+            raise ValueError("VALIDATION_CALENDAR_RUNTIME_PROMOTION_FORBIDDEN")
+    elif (payload.get("runtime_eligible") is not False
+            or payload.get("production_runtime_eligible") is not False
+            or payload.get("expiry_is_authoritative") is not False):
         raise ValueError("VALIDATION_CALENDAR_RUNTIME_PROMOTION_FORBIDDEN")
     expected_hash = str(payload.get("dataset_sha256") or "").lower()
-    actual_hash = hashlib.sha256(dataset_file.read_bytes()).hexdigest()
-    if not expected_hash or actual_hash != expected_hash:
+    actual_hash = aggregate_digest or hashlib.sha256(dataset_file.read_bytes()).hexdigest()
+    if expected_hash and actual_hash != expected_hash:
         raise ValueError("VALIDATION_CALENDAR_DATASET_HASH_MISMATCH")
+    if not expected_hash and aggregate_digest is None:
+        raise ValueError("VALIDATION_CALENDAR_DATASET_HASH_REQUIRED")
     if schedule.get("source_type") != "SYNTHETIC" or schedule.get("authoritative") is not False:
         raise ValueError("VALIDATION_CALENDAR_AUTHORITY_INVALID")
     try:
@@ -175,7 +215,12 @@ def load_validation_only_trading_calendar(
     expiry_entry_dates = tuple((str(group_expiries[group]), entry_date) for group, entry_date in group_entry_dates.items() if group in group_expiries)
     return ValidationOnlyTradingCalendar(
         scenario_id=str(payload.get("scenario_id") or ""),
-        calendar_id=str(schedule.get("calendar_id") or ""),
+        calendar_id=str(
+            schedule.get("calendar_id")
+            or payload.get("dataset_id")
+            or payload.get("dataset")
+            or ""
+        ),
         trading_days=days,
         source_type=str(schedule.get("source_type") or ""),
         timezone=str(schedule.get("timezone") or ""),

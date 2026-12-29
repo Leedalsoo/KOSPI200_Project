@@ -59,7 +59,9 @@ class Track9ValidationOnlyRuntimeAdapter:
         self.risk_profile = json.loads(self.risk_profile_path.read_text(encoding="utf-8"))
         self._validate_inputs()
         self.manifest_sha256 = sha256(self.manifest_path.read_bytes()).hexdigest()
-        self.dataset_sha256 = str(self.manifest["output_sha256"]).lower()
+        self.dataset_sha256 = str(
+            self.manifest.get("dataset_sha256") or self.manifest["output_sha256"]
+        ).lower()
         self.contract_profile_sha256 = sha256(self.contract_profile_path.read_bytes()).hexdigest()
         self.risk_profile_sha256 = sha256(self.risk_profile_path.read_bytes()).hexdigest()
         limits = self.risk_profile["limits"]
@@ -115,13 +117,58 @@ class Track9ValidationOnlyRuntimeAdapter:
         output = (Path.cwd() / output_path).resolve()
         if output.parent != self.dataset or not output.is_file():
             raise ValueError("S9_VALIDATION_DATASET_PATH_MISMATCH")
-        digest = sha256(output.read_bytes()).hexdigest()
-        if (digest != str(m.get("output_sha256", "")).lower()
-                or output.stat().st_size != m.get("output_bytes")):
-            raise ValueError("S9_VALIDATION_DATASET_HASH_OR_SIZE_MISMATCH")
-        rows = sum(1 for line in output.read_text(encoding="utf-8").splitlines() if line.strip())
-        if rows != m.get("rows"):
-            raise ValueError("S9_VALIDATION_DATASET_ROW_COUNT_MISMATCH")
+        output_files = m.get("output_files")
+        if output_files is not None:
+            if not isinstance(output_files, list) or not output_files:
+                raise ValueError("S9_VALIDATION_OUTPUT_FILES_INVALID")
+            verified_files: list[tuple[str, str, int, int]] = []
+            total_rows = 0
+            primary_entry = None
+            for entry in output_files:
+                if not isinstance(entry, dict):
+                    raise ValueError("S9_VALIDATION_OUTPUT_FILE_ENTRY_INVALID")
+                relative = str(entry.get("path") or "")
+                if not relative or Path(relative).name != relative:
+                    raise ValueError("S9_VALIDATION_OUTPUT_FILE_PATH_INVALID")
+                candidate = (self.dataset / relative).resolve()
+                if candidate.parent != self.dataset or not candidate.is_file():
+                    raise ValueError("S9_VALIDATION_OUTPUT_FILE_PATH_INVALID")
+                expected_sha = str(entry.get("sha256") or "").lower()
+                expected_bytes = entry.get("bytes")
+                expected_rows = entry.get("rows")
+                if (len(expected_sha) != 64 or not isinstance(expected_bytes, int)
+                        or not isinstance(expected_rows, int)):
+                    raise ValueError("S9_VALIDATION_OUTPUT_FILE_ENTRY_INVALID")
+                actual_sha = sha256(candidate.read_bytes()).hexdigest()
+                actual_rows = sum(1 for line in candidate.open(encoding="utf-8") if line.strip())
+                if (actual_sha != expected_sha or candidate.stat().st_size != expected_bytes
+                        or actual_rows != expected_rows):
+                    raise ValueError("S9_VALIDATION_OUTPUT_FILE_EVIDENCE_MISMATCH")
+                verified_files.append((relative, actual_sha, expected_bytes, actual_rows))
+                total_rows += actual_rows
+                if candidate == output:
+                    primary_entry = (actual_sha, expected_bytes, actual_rows)
+            if primary_entry is None:
+                raise ValueError("S9_VALIDATION_PRIMARY_OUTPUT_NOT_IN_FILE_SET")
+            if (primary_entry[0] != str(m.get("output_sha256", "")).lower()
+                    or primary_entry[1] != m.get("output_bytes")
+                    or primary_entry[2] != m.get("rows")):
+                raise ValueError("S9_VALIDATION_PRIMARY_OUTPUT_EVIDENCE_MISMATCH")
+            dataset_digest = sha256("".join(
+                f"{name}|{digest}|{size}|{count}\n"
+                for name, digest, size, count in sorted(verified_files)
+            ).encode("utf-8")).hexdigest()
+            if (total_rows != m.get("dataset_rows")
+                    or dataset_digest != str(m.get("dataset_sha256", "")).lower()):
+                raise ValueError("S9_VALIDATION_DATASET_AGGREGATE_EVIDENCE_MISMATCH")
+        else:
+            digest = sha256(output.read_bytes()).hexdigest()
+            if (digest != str(m.get("output_sha256", "")).lower()
+                    or output.stat().st_size != m.get("output_bytes")):
+                raise ValueError("S9_VALIDATION_DATASET_HASH_OR_SIZE_MISMATCH")
+            rows = sum(1 for line in output.read_text(encoding="utf-8").splitlines() if line.strip())
+            if rows != m.get("rows"):
+                raise ValueError("S9_VALIDATION_DATASET_ROW_COUNT_MISMATCH")
         if (m.get("contract_profile_path") != self.contract_profile_path.relative_to(Path.cwd()).as_posix()
                 or m.get("contract_profile_sha256") != sha256(self.contract_profile_path.read_bytes()).hexdigest()):
             raise ValueError("S9_VALIDATION_CONTRACT_PROFILE_BINDING_MISMATCH")
@@ -163,6 +210,49 @@ class Track9ValidationOnlyRuntimeAdapter:
         if (not isinstance(refs, dict) or Decimal(str(refs.get("previous_official_close", 0))) <= 0
                 or Decimal(str(refs.get("next_session_official_open", 0))) <= 0):
             raise ValueError("S9_SYNTHETIC_OPEN_CLOSE_REFERENCE_REQUIRED")
+        session_lineage = m.get("session_open_close_lineage")
+        if session_lineage is not None:
+            if not isinstance(session_lineage, dict) or not session_lineage:
+                raise ValueError("S9_SESSION_OPEN_CLOSE_LINEAGE_INVALID")
+            for trading_day, entry in session_lineage.items():
+                if (len(str(trading_day)) != 8 or not str(trading_day).isdigit()
+                        or not isinstance(entry, dict)):
+                    raise ValueError("S9_SESSION_OPEN_CLOSE_LINEAGE_INVALID")
+                for field in ("previous_official_close", "next_session_official_open"):
+                    reference = entry.get(field)
+                    if reference is None and field == "previous_official_close":
+                        continue
+                    if not isinstance(reference, dict):
+                        raise ValueError("S9_SESSION_OPEN_CLOSE_REFERENCE_INVALID")
+                    value = Decimal(str(reference.get("value", 0)))
+                    observed = datetime.fromisoformat(str(reference.get("timestamp", "")))
+                    if (not value.is_finite() or value <= 0 or observed.tzinfo is None
+                            or not str(reference.get("provenance", "")).startswith("ASSUMED_SYNTHETIC_")):
+                        raise ValueError("S9_SESSION_OPEN_CLOSE_REFERENCE_INVALID")
+        candidate_universe = m.get("contract_universe_by_date")
+        if candidate_universe is not None:
+            if not isinstance(candidate_universe, dict):
+                raise ValueError("S9_CONTRACT_UNIVERSE_BY_DATE_INVALID")
+            for trading_day, symbols in candidate_universe.items():
+                if (len(str(trading_day)) != 8 or not str(trading_day).isdigit()
+                        or not isinstance(symbols, list) or len(symbols) != len(set(symbols))
+                        or any(not str(symbol).startswith(SYNTHETIC_ID_PREFIX) for symbol in symbols)):
+                    raise ValueError("S9_CONTRACT_UNIVERSE_BY_DATE_INVALID")
+        accepted_scenarios = m.get("accepted_market_scenario_ids")
+        if accepted_scenarios is not None:
+            if (not isinstance(accepted_scenarios, list) or not accepted_scenarios
+                    or str(m.get("scenario_id")) not in accepted_scenarios
+                    or len(accepted_scenarios) != len(set(accepted_scenarios))):
+                raise ValueError("S9_ACCEPTED_MARKET_SCENARIO_IDS_INVALID")
+        disabled_dates = m.get("entry_disabled_dates", [])
+        if (not isinstance(disabled_dates, list)
+                or len(disabled_dates) != len(set(disabled_dates))
+                or any(len(str(day)) != 8 or not str(day).isdigit() for day in disabled_dates)):
+            raise ValueError("S9_ENTRY_DISABLED_DATES_INVALID")
+        disabled_time = m.get("entry_disabled_time", "15:00:00")
+        if (not isinstance(disabled_time, str) or len(disabled_time) != 8
+                or disabled_time[2] != ":" or disabled_time[5] != ":"):
+            raise ValueError("S9_ENTRY_DISABLED_TIME_INVALID")
 
     def bind_run_id(self, run_id: str) -> None:
         if not run_id or not str(run_id).strip():
@@ -180,17 +270,74 @@ class Track9ValidationOnlyRuntimeAdapter:
 
     def build_runtime_input(self, *, tick: Any, data: Any, market: Any,
                             option_master: Any, position_lot_store: Any) -> Track9RuntimeInput:
+        tick_scenario = str(getattr(tick, "scenario_id", "") or "")
+        accepted_scenarios = self.manifest.get("accepted_market_scenario_ids") or [self.evidence.scenario_id]
         if (getattr(tick, "validation_only", False) is not True
-                or getattr(tick, "scenario_id", "") != self.evidence.scenario_id):
+                or tick_scenario not in {str(item) for item in accepted_scenarios}):
             raise ValueError("S9_VALIDATION_TICK_SCENARIO_MISMATCH")
-        candidates = self.contract_profile.build_candidates(option_master.list_contract_identities())
-        if any(not item.symbol.startswith(SYNTHETIC_ID_PREFIX) for item in candidates):
-            raise ValueError("S9_VALIDATION_SYNTHETIC_CONTRACT_NAMESPACE_REQUIRED")
         as_of = datetime.fromisoformat(str(tick.timestamp))
+        if as_of.tzinfo is None:
+            raise ValueError("S9_VALIDATION_TICK_TIMESTAMP_TIMEZONE_REQUIRED")
+
+        # The Standard Runtime Option Master can contain every strategy's
+        # contracts. S9 must select only its own validation namespace and never
+        # reinterpret another strategy's multiplier or identity as an S9 contract.
+        s9_identities = tuple(
+            identity for identity in option_master.list_contract_identities()
+            if str(getattr(identity, "shrn_iscd", "") or "").startswith(SYNTHETIC_ID_PREFIX)
+        )
+        all_candidates = self.contract_profile.build_candidates(s9_identities)
+        candidate_by_symbol = {item.symbol: item for item in all_candidates}
+        universe_by_date = self.manifest.get("contract_universe_by_date")
+        if isinstance(universe_by_date, dict):
+            selected_symbols = set(universe_by_date.get(as_of.strftime("%Y%m%d"), ()))
+            unknown_symbols = selected_symbols.difference(candidate_by_symbol)
+            if unknown_symbols:
+                raise ValueError("S9_VALIDATION_DATE_UNIVERSE_IDENTITY_MISSING")
+            daily_candidates = tuple(item for item in all_candidates if item.symbol in selected_symbols)
+        else:
+            daily_candidates = all_candidates
+        disabled_dates = set(self.manifest.get("entry_disabled_dates", ()))
+        disabled_time = str(self.manifest.get("entry_disabled_time", "15:00:00"))
+        candidates = (
+            () if as_of.strftime("%Y%m%d") in disabled_dates
+            and as_of.strftime("%H:%M:%S") == disabled_time
+            else daily_candidates
+        )
+
+        open_lots: list[Track9OpenLot] = []
+        if position_lot_store is not None:
+            for lot in position_lot_store.open_lots():
+                if (getattr(lot, "run_id", None) != self.run_id
+                        or getattr(lot, "strategy_id", None) != STRATEGY_ID
+                        or str(getattr(lot, "side", "")).upper() != "BUY"
+                        or int(getattr(lot, "remaining_quantity", 0)) <= 0):
+                    continue
+                identity = getattr(lot, "instrument_identity", None)
+                if identity is None:
+                    raise ValueError("S9_VALIDATION_OPEN_LOT_IDENTITY_MISSING")
+                instrument_id = str(lot.instrument_id)
+                if instrument_id not in candidate_by_symbol:
+                    raise ValueError("S9_VALIDATION_OPEN_LOT_CONTRACT_IDENTITY_MISSING")
+                open_lots.append(Track9OpenLot(
+                    strategy_id=STRATEGY_ID, instrument_id=instrument_id,
+                    expiry=self._parse_expiry(identity.expiry),
+                    option_type=str(identity.option_type).upper(),
+                    strike=Decimal(str(identity.strike)),
+                    remaining_quantity=int(lot.remaining_quantity), side=str(lot.side).upper(),
+                    entry_price=None, contract_multiplier=Decimal(str(lot.contract_multiplier)),
+                    executed_at=lot.execution_timestamp,
+                ))
+
         quote_map = getattr(market, "option_quotes_by_instrument_id", {})
+        # Keep today's quote universe available to analytics even when the
+        # manifest explicitly disables a final-session re-entry at 15:00.
+        quote_symbols = {item.symbol for item in daily_candidates}
+        quote_symbols.update(item.instrument_id for item in open_lots)
         quotes: list[Track9SyntheticQuote] = []
-        for candidate in candidates:
-            raw = quote_map.get(candidate.symbol) if isinstance(quote_map, dict) else None
+        for symbol in sorted(quote_symbols):
+            candidate = candidate_by_symbol[symbol]
+            raw = quote_map.get(symbol) if isinstance(quote_map, dict) else None
             if not isinstance(raw, dict):
                 continue
             try:
@@ -212,43 +359,49 @@ class Track9ValidationOnlyRuntimeAdapter:
                     or quote.option_type != candidate.option_type
                     or quote.strike != candidate.strike or quote.expiry != candidate.expiry
                     or Decimal(str(raw.get("contract_multiplier", 0))) != candidate.contract_multiplier
-                    or observed.tzinfo is None or as_of.tzinfo is None
-                    or age < 0 or quote.bid <= 0 or quote.ask < quote.bid or quote.last <= 0):
+                    or observed.tzinfo is None or age < 0
+                    or quote.bid <= 0 or quote.ask < quote.bid or quote.last <= 0):
                 raise ValueError("S9_VALIDATION_SYNTHETIC_QUOTE_IDENTITY_OR_FRESHNESS_INVALID")
             if Decimal(str(age)) > self.evidence.max_quote_age_seconds:
                 continue
             quotes.append(quote)
-        open_lots: list[Track9OpenLot] = []
-        if position_lot_store is not None:
-            for lot in position_lot_store.open_lots():
-                if (getattr(lot, "run_id", None) != self.run_id
-                        or getattr(lot, "strategy_id", None) != STRATEGY_ID
-                        or str(getattr(lot, "side", "")).upper() != "BUY"
-                        or int(getattr(lot, "remaining_quantity", 0)) <= 0):
-                    continue
-                identity = getattr(lot, "instrument_identity", None)
-                if identity is None:
-                    raise ValueError("S9_VALIDATION_OPEN_LOT_IDENTITY_MISSING")
-                open_lots.append(Track9OpenLot(
-                    strategy_id=STRATEGY_ID, instrument_id=str(lot.instrument_id),
-                    expiry=self._parse_expiry(identity.expiry),
-                    option_type=str(identity.option_type).upper(),
-                    strike=Decimal(str(identity.strike)),
-                    remaining_quantity=int(lot.remaining_quantity), side=str(lot.side).upper(),
-                    entry_price=None, contract_multiplier=Decimal(str(lot.contract_multiplier)),
-                    executed_at=lot.execution_timestamp,
-                ))
-        refs = self.manifest["synthetic_reference_inputs"]
-        provenance = tuple((key, "SYNTHETIC") for key in (
-            "contract_identity", "contract_multiplier", "tradability", "option_quotes",
-            "previous_official_close", "next_session_official_open", "trading_calendar",
-            "account", "position", "risk_limits",
-        )) + tuple((key, "MISSING") for key in self.manifest["official_data_status"])
+
+        session_lineage = self.manifest.get("session_open_close_lineage")
+        if isinstance(session_lineage, dict):
+            session = session_lineage.get(as_of.strftime("%Y%m%d"), {})
+            previous_ref = session.get("previous_official_close") if isinstance(session, dict) else None
+            open_ref = session.get("next_session_official_open") if isinstance(session, dict) else None
+            previous_close = (Decimal(str(previous_ref["value"]))
+                              if isinstance(previous_ref, dict) else None)
+            open_observed = (datetime.fromisoformat(str(open_ref["timestamp"]))
+                             if isinstance(open_ref, dict) else None)
+            next_open = (Decimal(str(open_ref["value"]))
+                         if isinstance(open_ref, dict) and open_observed is not None
+                         and as_of >= open_observed else None)
+            previous_status = "SYNTHETIC" if previous_close is not None else "MISSING"
+            open_status = "SYNTHETIC" if next_open is not None else "MISSING"
+        else:
+            refs = self.manifest["synthetic_reference_inputs"]
+            previous_close = Decimal(str(refs["previous_official_close"]))
+            next_open = Decimal(str(refs["next_session_official_open"]))
+            previous_status = open_status = "SYNTHETIC"
+
+        source_status = {
+            "contract_identity": "SYNTHETIC", "contract_multiplier": "SYNTHETIC",
+            "tradability": "SYNTHETIC", "option_quotes": "SYNTHETIC",
+            "previous_official_close": previous_status,
+            "next_session_official_open": open_status,
+            "trading_calendar": "SYNTHETIC", "account": "SYNTHETIC",
+            "position": "SYNTHETIC", "risk_limits": "SYNTHETIC",
+        }
+        provenance = tuple(source_status.items()) + tuple(
+            (key, "MISSING") for key in self.manifest["official_data_status"]
+        )
         runtime_input = Track9RuntimeInput(
             contract_candidates=tuple(candidates),
             underlying_price=Decimal(str(tick.underlying_price)), as_of=as_of,
-            previous_official_close=Decimal(str(refs["previous_official_close"])),
-            next_session_official_open=Decimal(str(refs["next_session_official_open"])),
+            previous_official_close=previous_close,
+            next_session_official_open=next_open,
             option_quotes=tuple(quotes), open_lots=tuple(open_lots), provenance="SYNTHETIC",
             source_provenance=provenance, scenario_id=self.evidence.scenario_id,
             manifest_sha256=self.evidence.manifest_sha256, dataset_sha256=self.evidence.dataset_sha256,
