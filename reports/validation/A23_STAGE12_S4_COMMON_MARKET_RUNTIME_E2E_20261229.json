@@ -80,5 +80,8 @@
     "The 82-row sidecar supplements 41 missing 15:10 exact-pair quote legs using same-expiry/type nearest-strike source quotes and an intrinsic-difference price adjustment. These are synthetic assumptions, not authoritative market quotes.",
     "The recorded PnL is a virtual synthetic-account observation; this run does not certify fee-inclusive profitability, real fill quality, account risk capacity or live readiness.",
     "The normal full-fill path is covered. Partial-fill compensation, attempt_id ownership, and fill-event/ACK/replay ownership remain fail-closed and unresolved under the Stage 11 S4 boundary."
-  ]
+  ],
+  "code_commit": "0dcc300c2c60c614a7f5418effbd3f17f7f4052a",
+  "remote_branch": "origin/Project200",
+  "remote_push_verified": true
 }

@@ -3,7 +3,7 @@
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
 
-- Current Project200 implementation commit: `32fee68c601ac22a456ace188824e22a817afb01` (S9 common-market Standard Runtime integration and evidence), pushed to `origin/Project200`; local HEAD and remote HEAD matched after push. Earlier S6/S8 commit: `15564d8d299631aa1d29bf2c1fe64d3840aeb68c`; S2 baseline commit: `d4300fab6b33afa69a812284b30282869943a0d3`.
+- Current Project200 implementation commit: `0dcc300c2c60c614a7f5418effbd3f17f7f4052a` (S4 Stage 12 common-market Standard Runtime E2E and manifest-bound terminal quote sidecar), pushed to `origin/Project200`. Previous S9 common-market commit: `32fee68c601ac22a456ace188824e22a817afb01`; earlier S6/S8 commit: `15564d8d299631aa1d29bf2c1fe64d3840aeb68c`; S2 baseline commit: `d4300fab6b33afa69a812284b30282869943a0d3`.
 - Shared 3-month synthetic market base: 53,550 rows / 5,193 timestamp batches / 62 market-event trading days (2026-10-08 through 2027-01-07). Extra synthetic calendar buffer dates are not market-event coverage.
 - S2 standalone common-market Standard Virtual Runtime E2E: 5,193 batches / 95,094 events / 3 natural signals / 3 decisions / 2 completed four-leg PositionGroups / 16 execution projections and fee records. Final open lots and pending legs are zero. Realized PnL -475,000 KRW; fee ledger 16,000 KRW; account cash delta -491,000 KRW; separately modeled slippage 200,000 KRW; fee+slippage group net -691,000 KRW. S2 remains PSB_UNVERIFIED because U17 official IV/volatility/tradability and authoritative account/cost/margin evidence remain unresolved.
 - S7 standalone common-market Standard Virtual Runtime E2E: 5,193 batches / 74,918 events / 88 one-contract fills / 22 PositionGroup IDs / 44 risk audits; final open lots and pending legs are zero. Realized PnL 1,885,000 KRW; fee ledger 74,906 KRW; fee-inclusive net PnL 1,810,094 KRW. This is standalone S7 evidence, not a portfolio result.
@@ -11,12 +11,12 @@
 - S6 sidecar: 51,930 rows / 5,193 timestamps / 62 days / 620 synthetic identities / 26 synthetic expiry groups. Assumed-synthetic Black-Scholes pricing (IV 7%, zero rate/dividend, ACT/365); not market-calibrated or authoritative for Live.
 - S8 common-market adapter covers 51,930 quote rows / 5,193 timestamps / 25,965 monthly pair observations across the 62-day base. First natural signal at 2026-10-12 08:45 KST produced one decision; gross premium 4,225,000 KRW exceeded the unchanged 2,300,000 KRW validation cap by 1,925,000 KRW. It was blocked before order submission; no fill, PositionGroup, reservation, open lot or pending leg was created. This is a deliberate fail-closed policy block, not a completed S8 trade.
 - S6/S8 reports and tests: `reports/validation/A23_STAGE12_S6_COMMON_MARKET_RUNTIME_E2E_20261229.md/.json`, `reports/validation/A23_STAGE12_S8_COMMON_MARKET_ADAPTER_AND_RISK_GATE_20261229.md/.json`; `tests/application/composition/test_a23_s6_common_market_runtime_fee_reconciliation.py` and S8 common-market adapter/risk-gate tests.
-- S1 remains signal-only / execution disabled (No.1920). S3/S5 validation policies and S4 Stage 11 synthetic lifecycle boundaries remain unchanged. S6/S7/S8/S9 retain their existing identity, freshness, fee, margin and lifecycle gates. S9 standalone common-market Standard Runtime E2E now passes (synthetic only); it is not an all-nine portfolio result.
+- S1 remains signal-only / execution disabled (No.1920). S3/S5 validation policies and S4 Stage 11 lifecycle boundaries remain unchanged. Stage 12 S4 now passes standalone common-market Standard Runtime normal full-fill E2E (synthetic only): exact same-expiry ATM CALL/PUT pair, MINI hedge path, and 15:10 terminal close. Partial-fill compensation, attempt_id ownership, and fill-event/ACK/replay ownership remain unresolved and fail-closed. S6/S7/S8/S9 retain their existing identity, freshness, fee, margin and lifecycle gates.
 - Big goal: one shared S1-S9 Standard Virtual Runtime, one virtual account and one common time-ordered synthetic market; complete order-to-flat lifecycle; cross-strategy margin contention; then 10 runs (2/3 months × 250M/200M/150M/100M/50M KRW). All-nine Runtime, cross-strategy contention, capital sweep, minimum capital and strategy ranking remain NOT RUN. The all-nine 50%/70% synthetic portfolio margin-cap experiments are not approved baseline policy; do not run all-nine or infer approval from standalone strategy passes.
 - Control Tower UI remains the existing S1-S9 strategy-status grid and strategy controls only. No portfolio/capital-sweep dashboard or endpoint is required. Strategies with no Runtime status display `NOT RUN`; `NO_SIGNAL_OBSERVED` is shown only after an actual Runtime observation with zero signals.
-- Verification on D: S6 common-market E2E 1 passed (597.39s); S6/S8 adapter and risk-gate regression 9 passed (22.33s); S9 existing regression 104 passed; S9 common-market adapter/sidecar/calendar regression 32 passed; S9 Standard Runtime E2E 1 passed (238.07s). Changed-file compileall, Ruff F63/F7/F82 and `git diff --check` PASS. Full repository pytest has NOT been run for this Stage 12 update.
+- Verification on D: S4 common-market Standard Runtime E2E 1 passed (203.99s); S4 lifecycle/runtime + freshness-provider regression 129 passed (includes 4 freshness tests; overlapping, not additive); S9 regression after S4 shared-source changes 104 passed. Earlier Stage 12 evidence remains: S6 E2E 1 passed (597.39s), S6/S8 regression 9 passed, S9 adapter/sidecar/calendar regression 32 passed, S9 E2E 1 passed (238.07s). Changed-file compileall, Ruff F63/F7/F82, sidecar-loader smoke and `git diff --check` PASS. Full repository pytest NOT RUN.
 - Operational safety unchanged: `max_order_qty=1`, operational global margin cap 0.50, account capital/loss limits null/fail-closed, operational new entries 0, Live/REAL_VTS/KIS orders disabled. P5 source `runtime_use=PROHIBITED` was not used directly or modified. Synthetic sidecars are validation-only and non-authoritative for real contract identity/expiry.
-- Latest Notion cross-review included Current Baseline v2, Stage 12 design, and the latest S2/S6/S7/S4/S9 decisions; newest Notion record wins on conflict. S6/S8 result: [Notion](https://app.notion.com/p/4455f4f6eaa18108b0f5cfea9c4fec5b). S9 common-market result is recorded in the Stage 12 S9 Q&A result and Current Baseline v2. Keep the strategy-level UI separate from the unapproved all-nine portfolio experiment.
+- Latest Notion cross-review included Current Baseline v2, Stage 12 design, Stage 12 S2/S6/S7/S8/S9 results, Stage 11/10 S4 decisions and earlier S4 option-lifecycle boundaries; newest Notion record wins on conflict. S4 Stage 12 result: [Notion](https://app.notion.com/p/4455f4f6eaa181e3ab7be8acb833f59f); Current Baseline v2 updated: [Notion](https://app.notion.com/4135f4f6eaa181f7ac42dea70e10fa42). Keep the strategy-level UI separate from the unapproved all-nine portfolio experiment.
 - Historical unrelated pytest evidence directories and runtime lock artifacts remain untracked and untouched. Only explicitly reviewed source, tests, config and validation reports may be staged.
 <!-- PROJECT200_STATUS:END -->
 
@@ -64,7 +64,7 @@
 
 # A23 STAGE 11 — S4 SYNTHETIC OPTION LIFECYCLE (2026-12-23)
 
-- Governance precedence: every pre-Stage-11 S4 ISOLATED_SYNTHETIC_VALIDATION-only, shared-Runtime-prohibited, NON_EXECUTION, or DRAFT/UNAPPROVED/DISABLED statement elsewhere in this file is a dated historical snapshot, not the current S4 rule. Only the narrowly scoped Stage 11 synthetic shared-Runtime lifecycle above is current; Production/REAL_VTS/Live/real orders remain prohibited.
+- Governance precedence: every pre-Stage-11 S4 ISOLATED_SYNTHETIC_VALIDATION-only, shared-Runtime-prohibited, NON_EXECUTION, or DRAFT/UNAPPROVED/DISABLED statement elsewhere in this file is a dated historical snapshot, not the current S4 rule. The Stage 11-approved S4 synthetic shared-Runtime policy, with the Stage 12 common-market normal full-fill E2E evidence recorded below, is current; Production/REAL_VTS/Live/real orders remain prohibited.
 
 - Decision: the user's explicit approval supersedes the prior S4 NON_EXECUTION / no-option-route boundary only inside the validation-only shared Runtime. It does not authorize Production, REAL_VTS, Live, or real broker orders.
 - Entry: buy one ATM CALL and one ATM PUT; both contracts must come from the authoritative synthetic Option Master and match exact expiry, strike, and multiplier. No short or naked option leg is allowed.
@@ -4220,3 +4220,41 @@ A18: 사용자 수치 변경은 config/USER_PARAMETERS.yaml 한 곳에서만 수
 - Evidence: `reports/validation/A23_STAGE9_S3_S5_RUNTIME_NATURAL_SIGNAL_REPORT_20261223.md`; full-run `result.json`, `stage_progress.json`, `stage_results.json`, `skip_audit.md`, overlay manifests and 381 JUnit files under `reports/evidence/A23/stage9_20261223/full_regression_final_v3_20261223/`.
 - Safety remains unchanged: `max_order_qty=1`, global margin cap 0.50, account capital/loss limits null/fail-closed, operational new entries 0. No Production/Live/REAL_VTS/KIS/API/broker order/new collection. S3 OM-03 timestamp provenance and S2 U17/official real-market/fee-margin/account evidence, 30 completed real round trips, market-day soak and independent review remain open. Overall `SYNTHETIC / NOT_READY_FOR_LIVE`.
 - Full regression passing is not Live approval. Preserve all historical evidence and use the staged serial runner for future full pytest; do not launch overlapping full-suite runners. Commit only explicitly reviewed paths and push non-force to `origin/Project200`.
+
+# A23 STAGE 12 FOLLOW-UP - S4 COMMON-MARKET STANDARD RUNTIME (2026-12-29)
+
+## Result
+
+- S4 standalone common-market Standard Virtual Runtime E2E passed on the shared 3-month synthetic dataset: 53,550 events, 2,521 Runtime signal/decision counter, 116 routed individual execution legs / 116 fills, 0 rejects. All 116 execution reports were FILLED.
+- Execution leg counts: 28 S4 long CALL fills, 28 S4 long PUT fills, 58 option close-leg fills, and 2 MINI futures gamma-rebalance fills. Runtime failures/risk rejects/unavailable were 0/0/0. Final open option lots, account positions and pending legs were all 0.
+- The 2,521 signal/decision counter is not an order count. The 116 figure is routed individual execution legs. The 58 close-leg count is retained as raw evidence; do not infer round trips from leg IDs.
+- Synthetic account PnL observation: realized/net +15,014,450 KRW; unrealized 0 KRW; initial synthetic capital 1,000,000,000 KRW. This is not fee-inclusive profitability evidence or a live performance claim.
+
+## Pair selection and terminal quote sidecar
+
+- S4 selects the nearest-DTE complete same-expiry CALL/PUT pair and then the strike nearest to spot. While a straddle is held, Greeks and close identity remain bound to the exact owned CALL/PUT pair, not the current unrelated option tick.
+- Across 62 market-event dates, 62 complete entry-pair candidates were selected. Twenty-one already had both exact-pair 15:10 terminal quotes; 41 required supplementation. A validation-only quote sidecar contains 82 quote-only rows for those 41 pairs. The original common-market base dataset was not modified.
+- Sidecar pricing uses the nearest same-expiry, same-option-type 15:10 source quote and adjusts bid/ask/last by target-versus-source intrinsic-value difference. This is a synthetic assumption, not an authoritative market quote. Sidecar rows do not become strategy events.
+- The sidecar generator verifies base manifest file hashes and row counts. The Runtime loader verifies the base-manifest SHA-256, source dataset, scenario scope, sidecar output hashes/row counts and quote-only flag. Sidecar loading is restricted to S4-selected validation-only Runtime.
+
+## Runtime identity and freshness changes
+
+- Added S4-only synthetic freshness verification for exact Option Master identity, expiry, strike, contract multiplier, scenario lineage and maximum five-second quote age. MINI futures freshness is bound to the synthetic underlying quote and KRX MINI contract multiplier.
+- S4 IV observations are isolated from Track2 IV observations. The common Runtime selects a complete same-timestamp pair at entry and uses the exact owned pair's Greeks while held.
+- The position source accepts a current option tick different from the owned pair only when the exact two-leg straddle is present; owned-pair identity checks remain strict.
+- Existing S4 15:00 entry cutoff, 15:10 terminal close, one-contract child-order limit, same-expiry/strike/multiplier pair and MINI hedge path were not widened.
+
+## Verification and limits
+
+- S4 common-market E2E: 1 passed (203.99s); S4 lifecycle/runtime regression: 125 passed; S4 freshness provider unit tests: 4 passed; S9 regression after S4 shared-source changes: 104 passed.
+- Changed-file compileall, Ruff F63/F7/F82, sidecar-loader one-event smoke and `git diff --check`: PASS. Full repository pytest: NOT RUN.
+- Stage 11 partial-fill compensation, unresolved `attempt_id` ownership, and fill-event/ACK/replay ownership remain fail-closed and unresolved. This result covers the normal full-fill path only.
+- All-nine simultaneous Runtime, cross-strategy margin contention, capital sweep, minimum capital and strategy ranking remain NOT RUN and unapproved. Global margin cap 0.50 and `max_order_qty=1` are unchanged. No KIS/REAL_VTS/Live order or new data collection was used. Overall status remains `SYNTHETIC / NOT_READY_FOR_LIVE`.
+
+## Evidence
+
+- `reports/validation/A23_STAGE12_S4_COMMON_MARKET_RUNTIME_E2E_20261229.md/.json`
+- Base manifest SHA-256: `0872a5ac5c783230ca61fcb146faee4d3ad8c90a3d52d94c82d3ee7c393f2919`
+- Sidecar manifest SHA-256: `33c04b92d162d067f4d03a71e8689cd36ecf22cf11e042c614d39ab8a226e0d5`
+- Sidecar data SHA-256: `4e4cb65c9470611d34f3edf9331c50b14abedb463c55e5e440f6baba1e47eb6d`
+

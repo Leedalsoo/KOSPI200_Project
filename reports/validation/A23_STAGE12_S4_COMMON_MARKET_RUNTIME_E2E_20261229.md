@@ -56,6 +56,7 @@ S1–S9 simultaneous Runtime, cross-strategy margin contention, 2/3-month capita
 
 ## Source lineage
 
+- Code commit: `0dcc300c2c60c614a7f5418effbd3f17f7f4052a` (pushed to `origin/Project200`).
 - Base manifest SHA-256: `0872a5ac5c783230ca61fcb146faee4d3ad8c90a3d52d94c82d3ee7c393f2919`
 - S4 terminal sidecar manifest SHA-256: `33c04b92d162d067f4d03a71e8689cd36ecf22cf11e042c614d39ab8a226e0d5`
 - S4 terminal sidecar data SHA-256: `4e4cb65c9470611d34f3edf9331c50b14abedb463c55e5e440f6baba1e47eb6d`
