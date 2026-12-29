@@ -1,0 +1,67 @@
+{
+  "report_id": "A23_STAGE12_CONTROL_TOWER_RUNTIME_EVIDENCE_UI_20261229",
+  "date": "2026-12-29",
+  "verdict": "CONTROL_TOWER_STAGE12_PER_STRATEGY_EVIDENCE_UI_PASS_SYNTHETIC_ONLY",
+  "scope": "Existing Control Tower HTML/CSS/JavaScript UI; read-only strategy evidence display, not portfolio Runtime",
+  "runtime_evidence_endpoint": "GET /api/validation/stage12-runtime",
+  "strategies_displayed": 9,
+  "stage12_strategies": [
+    "S2",
+    "S4",
+    "S6",
+    "S7",
+    "S8",
+    "S9"
+  ],
+  "historical_stage9_strategies": [
+    "S3",
+    "S5"
+  ],
+  "policy_only_strategies": {
+    "S1": "SIGNAL_ONLY_EXECUTION_DISABLED (No.1920)"
+  },
+  "important_statuses": {
+    "S6": "S6_COMMON_MARKET_STANDARD_RUNTIME_PASS_WITH_ONE_FAIL_CLOSED_GROUP",
+    "S8": "S8_COMMON_MARKET_INPUT_PASS_NATURAL_SIGNAL_BLOCKED_BY_EXISTING_PREMIUM_CAP",
+    "S3_S5": "Stage9 historical standalone synthetic Runtime evidence only; no Stage12 common-market result claimed"
+  },
+  "api_smoke": {
+    "stage12_rows": 9,
+    "synthetic_preview_events": 13,
+    "synthetic_preview_provenance": "ASSUMED_SYNTHETIC",
+    "synthetic_preview_read_only": true,
+    "ui_http_status": 200
+  },
+  "tests": {
+    "control_tower_pytest": "19 passed",
+    "node_check": "PASS",
+    "compileall": "PASS",
+    "ruff_f63_f7_f82": "PASS",
+    "git_diff_check": "PASS",
+    "full_repository_pytest": "NOT RUN"
+  },
+  "visual_inspection": "NOT VERIFIED: My_Playwright browser connection unavailable",
+  "legacy_registry": {
+    "status": "STALE",
+    "reason": "generated_head predates current implementation; not silently rewritten by this UI change"
+  },
+  "safety": {
+    "synthetic_validation_only": true,
+    "paper_live_enabled": false,
+    "kis_api_used": false,
+    "real_vts_used": false,
+    "live_orders_used": false,
+    "production_runtime_eligible": false,
+    "overall_status": "SYNTHETIC / NOT_READY_FOR_LIVE"
+  },
+  "portfolio_scope": {
+    "all_nine_runtime": "NOT RUN",
+    "cross_strategy_margin_contention": "NOT RUN",
+    "capital_sweep": "NOT RUN",
+    "minimum_capital": "NOT RUN",
+    "strategy_ranking": "NOT RUN"
+  },
+  "code_commit": "09275d2728a63e875ffe75d2c79c9af8f169c6e1",
+  "remote_branch": "origin/Project200",
+  "remote_push_verified": true
+}

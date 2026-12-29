@@ -56,3 +56,11 @@ The Virtual Market panel exposes a read-only `Synthetic Event Replay Preview`. I
 ## S4 synthetic lifecycle validation in the UI
 
 The Virtual Market panel provides a dedicated action that runs the existing Stage 11 S4 shared-Standard-Runtime integration test in a separate pytest process. It exercises synthetic ATM CALL/PUT entry, natural MINI-futures hedge entry and unwind, and the 15:10 terminal liquidation. The UI displays JUnit properties emitted by the integration test, including final S4 open lots and pending legs. The run is limited to the fixed test node, uses a temporary directory under D-drive A23 Temp, and never invokes a real broker, KIS/API, REAL_VTS, or Live order path. The local Control Tower bootstrap also uses an empty in-memory Option Master and does not initialize the KIS production master. Concurrent duplicate runs fail closed.
+
+## A23 Stage 12 per-strategy Runtime evidence
+
+The Validation Evidence tab includes a read-only per-strategy evidence table backed by `GET /api/validation/stage12-runtime`. The application read model reads the Stage 12 JSON reports and compares each report SHA-256 with its committed Git HEAD blob at request time. It displays S2/S4/S6/S7/S8/S9 Stage 12 standalone results, S3/S5 historical Stage 9 results, and S1's signal-only/execution-disabled policy. Missing or invalid reports are shown as unavailable; the view does not infer success from absent data.
+
+This is not a combined S1-S9 portfolio result. The UI must not add portfolio capital sweeps, minimum-capital claims, strategy rankings, or cross-strategy margin claims without a separately authorized and completed validation. The legacy validation registry can remain `STALE` until its own baseline is regenerated; the Stage 12 report view is an independent read-only evidence projection.
+
+The Synthetic Event Replay Preview remains a 13-event, deterministic, in-memory, read-only `ASSUMED_SYNTHETIC` preview. It is not an end-to-end strategy Runtime execution result. Paper/Live tabs and panic-halt actions remain disabled in this validation-only UI.
