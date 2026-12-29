@@ -205,8 +205,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const userParameters = tabId === "validation_evidence"
         ? await apiFetch("/api/user-parameters")
         : null;
+      const stage12Evidence = tabId === "validation_evidence"
+        ? await apiFetch("/api/validation/stage12-runtime")
+        : null;
       setConnectionMessage(`panel-${tabId}`, "");
-      if (tabId === "validation_evidence") renderValidationEvidence(data, userParameters);
+      if (tabId === "validation_evidence") {
+        renderValidationEvidence(data, userParameters);
+        renderStage12RuntimeEvidence(stage12Evidence);
+      }
       else if (tabId === "virtual_exchange") renderVirtualExchange(data);
       else if (tabId === "virtual_broker") renderVirtualBroker(data);
       else if (tabId === "option_program") {
@@ -350,6 +356,40 @@ document.addEventListener("DOMContentLoaded", () => {
       `<div class="ve-list-row"><b>Skip audit</b><span>${skipUrl ? `<a href="${escapeHtml(skipUrl)}" target="_blank" rel="noopener noreferrer">Open test names and reasons</a>` : "NOT_PROVIDED"}</span></div>` +
       `<div class="ve-list-row"><b>Parameter connectivity report</b><span>${parameterReportUrl ? `<a href="${escapeHtml(parameterReportUrl)}" target="_blank" rel="noopener noreferrer">Open U4–U5 report</a>` : "NOT_PROVIDED"}</span></div>` +
       `<div class="ve-list-row"><b>Single runtime gap report</b><span>${runtimeReportUrl ? `<a href="${escapeHtml(runtimeReportUrl)}" target="_blank" rel="noopener noreferrer">Open U7 report</a>` : "NOT_PROVIDED"}</span></div>`;
+  }
+
+  function renderStage12RuntimeEvidence(data) {
+    const body = document.getElementById("ve-stage12-runtime-rows");
+    if (!body) return;
+    if (!data || !Array.isArray(data.strategies)) {
+      body.innerHTML = '<tr><td colspan="7" class="text-muted">STAGE12_EVIDENCE_UNAVAILABLE</td></tr>';
+      return;
+    }
+    setText("ve-stage12-head", data.current_head || "NOT_PROVIDED");
+    setText("ve-stage12-portfolio", data.all_nine_portfolio || "NOT RUN");
+    setText("ve-stage12-capital", `${data.capital_sweep || "NOT RUN"} / ${data.strategy_ranking || "NOT RUN"}`);
+    const rows = data.strategies.map((item) => {
+      const metrics = item.metrics || {};
+      const terminal = item.terminal || {};
+      const status = String(item.status || "UNVERIFIED");
+      const statusClass = status.includes("BLOCKED") || status.includes("INVALID") ? "blocked" : (status.includes("PASS") ? "observed" : "neutral");
+      const signals = metrics.signals == null ? "—" : String(metrics.signals);
+      const decisions = metrics.decisions == null ? "—" : String(metrics.decisions);
+      const routed = metrics.routed ?? metrics.orders ?? "—";
+      const fills = metrics.fills ?? metrics.execution_reports ?? "—";
+      const terminalText = terminal.flat === true
+        ? "FLAT"
+        : [terminal.open_lots == null ? null : `open ${terminal.open_lots}`, terminal.pending_legs == null ? null : `pending ${terminal.pending_legs}`, terminal.pending_retries == null ? null : `retries ${terminal.pending_retries}`].filter(Boolean).join(" · ") || "NOT REPORTED";
+      const evidence = item.evidence || {};
+      const href = evidence.path
+        ? "https://github.com/Leedalsoo/KOSPI200_Project/blob/Project200/" + String(evidence.path).split("/").map(encodeURIComponent).join("/")
+        : "";
+      const evidenceCell = href
+        ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Open report</a><small>${escapeHtml(evidence.verification || "UNVERIFIED")} · SHA ${escapeHtml((evidence.sha256 || "").slice(0, 12) || "NOT_PROVIDED")}</small>`
+        : `<small>${escapeHtml(evidence.verification || "POLICY_REFERENCE")}</small>`;
+      return `<tr><td><b>${escapeHtml(item.strategy_id)}</b></td><td>${escapeHtml(item.stage || "—")}</td><td><span class="verification-state ${statusClass}">${escapeHtml(status)}</span></td><td>${escapeHtml(signals)} / ${escapeHtml(decisions)}</td><td>${escapeHtml(routed)} / ${escapeHtml(fills)}</td><td>${escapeHtml(terminalText)}</td><td>${evidenceCell}</td></tr>`;
+    });
+    body.innerHTML = rows.join("");
   }
 
   async function renderCurrentVerification() {

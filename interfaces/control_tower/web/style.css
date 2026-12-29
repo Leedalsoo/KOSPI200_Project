@@ -978,3 +978,12 @@ body {
 .synthetic-lifecycle-panel .synthetic-toolbar { margin-top: 0; }
 .synthetic-lifecycle-panel .data-table { min-width: 420px; }
 .synthetic-lifecycle-panel button:disabled { opacity: .6; cursor: wait; }
+
+
+.ve-stage12-runtime-card { margin-bottom: 18px; }
+.ve-stage12-head { margin: 8px 0 14px; }
+.ve-stage12-table { min-width: 900px; }
+.ve-stage12-table td { vertical-align: middle; }
+.ve-stage12-table td small { display: block; margin-top: 4px; color: var(--text-muted); font-size: 10px; overflow-wrap: anywhere; }
+.ve-stage12-table .verification-state { display: inline-block; max-width: 260px; white-space: normal; overflow-wrap: anywhere; }
+.ve-stage12-table a { color: var(--accent-blue); }
