@@ -3,7 +3,7 @@
 
 > SYNTHETIC / NOT_READY_FOR_LIVE
 
-- Current implementation base: `Project200`; current S2 baseline commit `d4300fab6b33afa69a812284b30282869943a0d3`. Stage 12 S6/S8 code, regression and documentation updates are verified; commit/push is now being finalized.
+- Current Project200 implementation commit: `15564d8d299631aa1d29bf2c1fe64d3840aeb68c` (S6/S8 common-market adapters and evidence), pushed to `origin/Project200`; local HEAD and remote HEAD matched after push. Previous S2 baseline commit: `d4300fab6b33afa69a812284b30282869943a0d3`.
 - Shared 3-month synthetic market base: 53,550 rows / 5,193 timestamp batches / 62 market-event trading days (2026-10-08 through 2027-01-07). Extra synthetic calendar buffer dates are not market-event coverage.
 - S2 standalone common-market Standard Virtual Runtime E2E: 5,193 batches / 95,094 events / 3 natural signals / 3 decisions / 2 completed four-leg PositionGroups / 16 execution projections and fee records. Final open lots and pending legs are zero. Realized PnL -475,000 KRW; fee ledger 16,000 KRW; account cash delta -491,000 KRW; separately modeled slippage 200,000 KRW; fee+slippage group net -691,000 KRW. S2 remains PSB_UNVERIFIED because U17 official IV/volatility/tradability and authoritative account/cost/margin evidence remain unresolved.
 - S7 standalone common-market Standard Virtual Runtime E2E: 5,193 batches / 74,918 events / 88 one-contract fills / 22 PositionGroup IDs / 44 risk audits; final open lots and pending legs are zero. Realized PnL 1,885,000 KRW; fee ledger 74,906 KRW; fee-inclusive net PnL 1,810,094 KRW. This is standalone S7 evidence, not a portfolio result.
