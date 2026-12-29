@@ -380,6 +380,7 @@ class S8ValidationOnlyRuntimeAdapter:
         # rather than double-counting an attempt.
         amount = ask_d * Decimal(str(leg.quantity)) * multiplier
         reservation = self._reserved.setdefault(group_id, {})
+        previous_reservation = dict(reservation)
         reservation[leg_id] = max(reservation.get(leg_id, Decimal("0")), amount)
         gross = sum(reservation.values(), Decimal("0"))
         operational_limit = Decimal(self.evidence.operational_reference_limit_krw)
@@ -400,10 +401,18 @@ class S8ValidationOnlyRuntimeAdapter:
             "status": "ALLOW",
         }
         if gross > validation_limit:
+            if previous_reservation:
+                self._reserved[group_id] = previous_reservation
+            else:
+                self._reserved.pop(group_id, None)
             audit["status"] = "BLOCKED_VALIDATION_PREMIUM_LIMIT"
             self.risk_audit_records.append(audit)
             raise ValueError(f"S8_VALIDATION_PREMIUM_LIMIT_EXCEEDED:{gross}")
         if gross > max_loss_limit:
+            if previous_reservation:
+                self._reserved[group_id] = previous_reservation
+            else:
+                self._reserved.pop(group_id, None)
             audit["status"] = "BLOCKED_VALIDATION_MAX_LOSS_LIMIT"
             self.risk_audit_records.append(audit)
             raise ValueError(f"S8_VALIDATION_MAX_LOSS_LIMIT_EXCEEDED:{gross}")

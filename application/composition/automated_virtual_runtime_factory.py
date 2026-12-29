@@ -978,7 +978,8 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                                 "quantity": quantity,
                             }
                     if premiums:
-                        validation_only_track6_execution_gate.sync_group_reservation(lifecycle.snapshot.group_id, premiums)
+                        # Execution callbacks are keyed to the plan group; lifecycle may already have rolled to the next trading date.
+                        validation_only_track6_execution_gate.sync_group_reservation(plan.group_id, premiums)
         if track6_outbox_store is not None and plan.strategy_id == "track6_daily_tail_insurance":
             for report in tuple(getattr(result, "reports", ()) or ()):
                 track6_outbox_store.record_execution_result(report)
@@ -1976,4 +1977,3 @@ def attach_a11_s6_s9_sequential_validation_runtime(
     except Exception:
         adapter.close()
         raise
-

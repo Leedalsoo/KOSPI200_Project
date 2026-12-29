@@ -1,0 +1,51 @@
+{
+  "allow_kis_api": false,
+  "allow_live_orders": false,
+  "allow_real_account": false,
+  "audit_fields_required": [
+    "computed_gross_premium_krw",
+    "computed_max_loss_krw",
+    "computed_concurrent_exposure_krw",
+    "operational_reference_overage_krw",
+    "validation_budget_overage_krw",
+    "run_id",
+    "scenario_id",
+    "manifest_sha256",
+    "dataset_sha256",
+    "computed_entry_fee_reserve_krw",
+    "computed_exit_fee_reserve_krw",
+    "computed_total_fee_reserve_krw",
+    "validation_max_loss_overage_krw",
+    "fee_model_id",
+    "fee_source_url",
+    "fee_provenance",
+    "exit_fees_included",
+    "slippage_included",
+    "margin_included",
+    "tax_included",
+    "max_loss_scope"
+  ],
+  "currency": "KRW",
+  "enforcement_mode": "VALIDATION_ONLY_HARD_CAP_WITH_OVERAGE_AUDIT",
+  "operational_config_mutated": false,
+  "operational_config_path": "config/risk/option-hedge-risk.v1.json",
+  "profiles": {
+    "track6_daily_tail_insurance": {
+      "dataset_manifests": [
+        "reports/synth/Q25_A2_1_S6_SYN_EVT_MANIFEST_20261102.json",
+        "reports/synth/Q25_A3_1_S6_BUDGET_FIT_MANIFEST_20261105.json",
+        "reports/synth/Q25_A3_2_S6_ORIGINAL_DATA_SYNTHETIC_CAL_MANIFEST_20261105.json",
+        "config/validation_only/a23_portfolio_common_market/s6_sidecar_manifest.json"
+      ],
+      "fee_policy": "VALIDATION_ONLY_PUBLIC_BRANCH_ACCOUNT_REFERENCE; ENTRY_AND_CONSERVATIVE_EXIT_FEES_INCLUDED_IN_MAX_LOSS; SLIPPAGE_MARGIN_AND_TAX_UNVERIFIED",
+      "max_concurrent_groups": 1,
+      "max_gross_premium_outlay_krw": 622500,
+      "max_loss_krw": 622500,
+      "operational_reference_limit_krw": 250000
+    }
+  },
+  "risk_checks_enabled": true,
+  "runtime_eligible": false,
+  "schema_version": "q25-validation-only-risk-profile-v1",
+  "validation_only": true
+}

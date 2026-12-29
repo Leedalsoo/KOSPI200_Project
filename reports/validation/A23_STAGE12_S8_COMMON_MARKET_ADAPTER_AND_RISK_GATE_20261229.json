@@ -1,0 +1,64 @@
+{
+  "schema_version": "a23-stage12-s8-common-market-risk-gate-v1",
+  "date": "2026-12-29",
+  "verdict": "S8_COMMON_MARKET_INPUT_PASS_NATURAL_SIGNAL_BLOCKED_BY_EXISTING_PREMIUM_CAP",
+  "scope": "SYNTHETIC_VALIDATION_ONLY; S8 signal and risk-gate diagnostic, not a completed S8 trade or S1-S9 portfolio run",
+  "base": {
+    "dataset": "data/derived_scenario/a23_portfolio_common_market_3m_trend_up_seed20261026",
+    "rows": 53550,
+    "timestamp_batches": 5193,
+    "market_event_trading_days": 62,
+    "manifest_sha256": "0872a5ac5c783230ca61fcb146faee4d3ad8c90a3d52d94c82d3ee7c393f2919"
+  },
+  "s8_monthly_evidence": {
+    "dataset": "data/derived_scenario/a23_s8_common_market_3m_trend_up_seed20261026_v3",
+    "rows": 51930,
+    "quote_timestamps": 5193,
+    "monthly_pair_observations": 25965,
+    "market_event_days": 62,
+    "data_sha256": "0eb3bc26870546b6030fdbc98b4e8e39a3ae155ec6037756fe2e2d5c2b51eae5",
+    "manifest_sha256": "ce5a178ae90265883dad912c66c5fa0c15d4da270062d48478e437d433dc4c04",
+    "config_manifest_sha256": "96438c145c393149f2f27afc1836d9bd0129f4b1bbb9b09d4dadb4a83b95e4f0",
+    "risk_profile_sha256": "bf9706e0fe4a401560b43bcb6a065502ec90fe77cf25e38f4a695b8b720fb365"
+  },
+  "policy": {
+    "minimum_entry_dte_trading_days": 10,
+    "max_gross_premium_krw": 2300000,
+    "max_loss_krw": 2300000,
+    "max_concurrent_groups": 1,
+    "policy_changed": false
+  },
+  "runtime_diagnostic": {
+    "run_id": "A23-S8-COMMON-MARKET-RISK-GATE-20261229",
+    "batches_before_first_risk_audit": 80,
+    "first_signal_timestamp": "2026-10-12T08:45:00+09:00",
+    "natural_signals": 1,
+    "multi_leg_decisions": 1,
+    "risk_audits": 1,
+    "risk_audit_status": "BLOCKED_VALIDATION_PREMIUM_LIMIT",
+    "computed_gross_premium_krw": 4225000,
+    "validation_budget_overage_krw": 1925000,
+    "orders_submitted": 0,
+    "fills": 0,
+    "position_groups": 0,
+    "open_lots": 0,
+    "pending_legs": 0,
+    "reservation_after_block": {}
+  },
+  "verification": {
+    "focused_s6_s8_adapter_and_risk_regression": "9 passed in 22.33s",
+    "ruff_f63_f7_f82": "PASS",
+    "compileall": "PASS",
+    "git_diff_check": "PASS",
+    "full_repository_pytest": "NOT RUN"
+  },
+  "safety": {
+    "synthetic_only": true,
+    "production_runtime_eligible": false,
+    "kis_api_used": false,
+    "real_vts_used": false,
+    "live_orders_used": false,
+    "operational_risk_config_changed": false,
+    "overall_status": "SYNTHETIC / NOT_READY_FOR_LIVE"
+  }
+}

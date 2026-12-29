@@ -1,0 +1,106 @@
+{
+  "schema_version": "a23-stage12-s6-common-market-runtime-e2e-v1",
+  "date": "2026-12-29",
+  "verdict": "S6_COMMON_MARKET_STANDARD_RUNTIME_PASS_WITH_ONE_FAIL_CLOSED_GROUP",
+  "scope": "SYNTHETIC_VALIDATION_ONLY; standalone S6 Standard Virtual Runtime, not an S1-S9 portfolio run",
+  "base": {
+    "dataset": "data/derived_scenario/a23_portfolio_common_market_3m_trend_up_seed20261026",
+    "manifest_sha256": "0872a5ac5c783230ca61fcb146faee4d3ad8c90a3d52d94c82d3ee7c393f2919",
+    "rows": 53550,
+    "timestamp_batches": 5193,
+    "market_event_trading_days": 62,
+    "market_event_range": [
+      "2026-10-08",
+      "2027-01-07"
+    ]
+  },
+  "sidecar": {
+    "dataset": "data/derived_scenario/a23_s6_common_market_weekly_sidecar_3m_trend_up_seed20261026",
+    "manifest": "config/validation_only/a23_portfolio_common_market/s6_sidecar_manifest.json",
+    "rows": 51930,
+    "timestamp_count": 5193,
+    "trading_days": 62,
+    "contract_identity_count": 620,
+    "quote_rows_per_timestamp": 10,
+    "expiry_group_count": 26,
+    "data_sha256": "878982622d692317197fd2aa8f265026d402c908e623133dba0b83be7e7b75c8",
+    "manifest_sha256": "333beb132c410608d81b461950e021b413f443cedb466c6394e7b8df8c5a5609",
+    "base_underlying_path_preserved": true
+  },
+  "pricing_assumptions": {
+    "model": "BLACK_SCHOLES_ZERO_RATE_ZERO_DIVIDEND_ACT365",
+    "iv": 0.07,
+    "risk_free_rate": 0,
+    "dividend_yield": 0,
+    "contract_multiplier": 250000,
+    "spread": 0.02,
+    "quote_floor": 0.05,
+    "source": "ASSUMED_SYNTHETIC_NOT_MARKET_CALIBRATED"
+  },
+  "risk_policy": {
+    "validation_premium_limit_krw": 622500,
+    "max_rank5_entry_premium_krw": 627500,
+    "risk_budget_breach_days": [
+      "20261228"
+    ],
+    "policy_changed": false
+  },
+  "runtime": {
+    "run_id": "A23-S6-COMMON-MARKET-FEE-E2E",
+    "initial_virtual_capital_krw": 250000000,
+    "timestamp_batches": 5193,
+    "base_plus_sidecar_events": 105480,
+    "fill_ledger_rows": 246,
+    "position_group_ids": 62,
+    "fee_rows_per_group_counts": {
+      "4": 61,
+      "2": 1
+    },
+    "risk_audit_records": 124,
+    "final_open_lots": 0,
+    "final_pending_legs": 0,
+    "margin_used_krw": 0,
+    "unrealized_pnl_krw": 0,
+    "realized_pnl_before_fees_krw": -1167500,
+    "fee_ledger_total_krw": 55158,
+    "fee_inclusive_net_pnl_krw": -1222658,
+    "account_cash_delta_krw": -1222658,
+    "cash_reconciliation_difference_krw": 0,
+    "blocked_budget_audit_count": 1,
+    "blocked_budget_group_ids": [
+      "A23-S6-COMMON-MARKET-FEE-E2E-track6-20261228"
+    ]
+  },
+  "policy_block_detail": {
+    "date": "2026-12-28",
+    "entry_leg_filled": "PUT",
+    "entry_fill_price_points": "2.18",
+    "entry_fill_quantity": 1,
+    "call_entry_submitted": false,
+    "terminal_action": "PUT force close",
+    "terminal_fill_price_points": "1.10",
+    "terminal_fill_quantity": 1,
+    "residual_position": 0,
+    "interpretation": "One-leg entry was closed; the existing validation premium ceiling was not relaxed.",
+    "group_id": "A23-S6-COMMON-MARKET-FEE-E2E-track6-20261228"
+  },
+  "verification": {
+    "s6_common_market_runtime_e2e": "1 passed in 597.39s",
+    "focused_s6_s8_adapter_and_risk_regression": "9 passed in 22.33s",
+    "ruff_f63_f7_f82": "PASS",
+    "compileall": "PASS",
+    "git_diff_check": "PASS",
+    "pytest_temp_root": "D:/A23/Temp/pytest_a23_s6_common_market_r4",
+    "full_repository_pytest": "NOT RUN"
+  },
+  "safety": {
+    "synthetic_only": true,
+    "production_runtime_eligible": false,
+    "kis_api_used": false,
+    "real_vts_used": false,
+    "live_orders_used": false,
+    "operational_risk_config_changed": false,
+    "max_order_qty": 1,
+    "overall_status": "SYNTHETIC / NOT_READY_FOR_LIVE"
+  }
+}

@@ -1,0 +1,544 @@
+{
+  "contract_multiplier": 250000,
+  "dataset_id": "a23_portfolio_common_market_3m_trend_up_seed20261026",
+  "dataset_sha256": "53783f62851aa73266071fd774866b32c4c0395d3f7aebfefaeb7f7f3d0079d0",
+  "date_end": "20270107",
+  "date_start": "20261008",
+  "expiry_is_authoritative": false,
+  "generator_version": "a23-common-market-strategy-adapter-manifest-v1",
+  "identity_source_status": "BLOCKED_IDENTITY_OWNER_UNRESOLVED",
+  "monthly_expiries": {
+    "202610": "20261008",
+    "202611": "20261112",
+    "202612": "20261210",
+    "202701": "20270114",
+    "202702": "20270211",
+    "202703": "20270311",
+    "202706": "20270610",
+    "202709": "20270909",
+    "202712": "20271209",
+    "202806": "20280608",
+    "202812": "20281214"
+  },
+  "orders_allowed": false,
+  "output_bytes": 2812628,
+  "output_path": "data/derived_scenario/a23_portfolio_common_market_3m_trend_up_seed20261026/20261008.jsonl",
+  "output_sha256": "53783f62851aa73266071fd774866b32c4c0395d3f7aebfefaeb7f7f3d0079d0",
+  "production_runtime_eligible": false,
+  "provenance": "DERIVED_SCENARIO",
+  "rows": 1106,
+  "runtime_eligible": false,
+  "scenario_id": "A23_PORTFOLIO_TREND_UP_SEED20261026",
+  "scenario_ids": [
+    "A23_PORTFOLIO_TREND_UP_SEED20261026"
+  ],
+  "schema_version": "q25-a2-1-s6-syn-evt-manifest-v1",
+  "source": "SYNTHETIC:DERIVED_SCENARIO",
+  "source_base_dataset_sha256": "2bff1a8b96767e6c8bdfef06a482f014f231054f0b1dd30f036c7c5c590799c5",
+  "source_base_manifest_path": "data/derived_scenario/a23_portfolio_common_market_3m_trend_up_seed20261026/manifest.json",
+  "source_base_manifest_sha256": "0872a5ac5c783230ca61fcb146faee4d3ad8c90a3d52d94c82d3ee7c393f2919",
+  "source_base_output_file_count": 62,
+  "source_base_output_files": [
+    {
+      "bytes": 2812628,
+      "path": "20261008.jsonl",
+      "rows": 1106,
+      "sha256": "53783f62851aa73266071fd774866b32c4c0395d3f7aebfefaeb7f7f3d0079d0"
+    },
+    {
+      "bytes": 2947938,
+      "path": "20261012.jsonl",
+      "rows": 1156,
+      "sha256": "fd094b9bf14ca2138e3ddb3c478d58b28de1fd9f7ffe85503783ad329fa32ae4"
+    },
+    {
+      "bytes": 2999643,
+      "path": "20261013.jsonl",
+      "rows": 1176,
+      "sha256": "5efdf9fef4d27072b8e01cc135053fece79a9c9be21da2f8f42276d037dc77b1"
+    },
+    {
+      "bytes": 2999610,
+      "path": "20261014.jsonl",
+      "rows": 1176,
+      "sha256": "9efaa60b1711645026e1b80312dba9c205e19620d8f4cd50a4d850e91a1c209a"
+    },
+    {
+      "bytes": 2947851,
+      "path": "20261015.jsonl",
+      "rows": 1156,
+      "sha256": "e11c1e2728c8a4dbe9455e2978cec8041090f181a5e94b3c0d7d3dd307fd2af7"
+    },
+    {
+      "bytes": 2144491,
+      "path": "20261016.jsonl",
+      "rows": 840,
+      "sha256": "459b67378e40958193d86b5d983dd7e20586fd49ba8582042a14863ba6613fd8"
+    },
+    {
+      "bytes": 2144446,
+      "path": "20261019.jsonl",
+      "rows": 840,
+      "sha256": "98809c4ae16037aa460d0320842ee6b2748151e7c18f32431be75d199683b25b"
+    },
+    {
+      "bytes": 2144463,
+      "path": "20261020.jsonl",
+      "rows": 840,
+      "sha256": "c855ca05d2e5cf432e8592d0327feb001839604af1413ee947cd2c1de6f4b2f4"
+    },
+    {
+      "bytes": 2144443,
+      "path": "20261021.jsonl",
+      "rows": 840,
+      "sha256": "2163b3a5901ad20d20cb77e6aa3be799d4b325cf49364a8d6c4702264015f823"
+    },
+    {
+      "bytes": 2144362,
+      "path": "20261022.jsonl",
+      "rows": 840,
+      "sha256": "d011a228a60d79f93681c52f4ed9a822c6f21d2b6511b4d3654ba0cd7faf50cf"
+    },
+    {
+      "bytes": 2145105,
+      "path": "20261023.jsonl",
+      "rows": 840,
+      "sha256": "96d90bb6fd5e6b137142e8a70a3e798912e9a34c85e3872bb52b85c6ddce4219"
+    },
+    {
+      "bytes": 2145137,
+      "path": "20261026.jsonl",
+      "rows": 840,
+      "sha256": "8d47f74b9350ed8cf64cc172d773130c8e5a7710ba9caabff8393b68c4684fd6"
+    },
+    {
+      "bytes": 2145160,
+      "path": "20261027.jsonl",
+      "rows": 840,
+      "sha256": "ce1709d4910957e45ef49cd4531ea8c1d4d1c6ce4823210c4ac8e5b05570072c"
+    },
+    {
+      "bytes": 2145037,
+      "path": "20261028.jsonl",
+      "rows": 840,
+      "sha256": "352f1f44928f4de71dbe8b1076f16ccae05948ba3dd32f5a37d2a845a879a38e"
+    },
+    {
+      "bytes": 2144644,
+      "path": "20261029.jsonl",
+      "rows": 840,
+      "sha256": "498ee60ba2713681045e178d1882700a7c3f750fd94dca54b4bc8df93dece3a9"
+    },
+    {
+      "bytes": 2142482,
+      "path": "20261030.jsonl",
+      "rows": 840,
+      "sha256": "f6c004bb4bdf211d08a19e0a16f4e186b752766249b46e9531824ebdcc1f979d"
+    },
+    {
+      "bytes": 2140937,
+      "path": "20261102.jsonl",
+      "rows": 840,
+      "sha256": "49f5eff636e6796d7b08df1d5eba64f22169b71d823c94a9b6c11baf718b8cd0"
+    },
+    {
+      "bytes": 2141040,
+      "path": "20261103.jsonl",
+      "rows": 840,
+      "sha256": "9d3d4c14c8bcd4d66d85b339801cf901c861411d3d8c0de33ba1285ce731bf7d"
+    },
+    {
+      "bytes": 2140936,
+      "path": "20261104.jsonl",
+      "rows": 840,
+      "sha256": "d861ff38979bb7a4e4f281e802673c3e7e37b9ce3269bed4346b096ac7d69b8d"
+    },
+    {
+      "bytes": 2140989,
+      "path": "20261105.jsonl",
+      "rows": 840,
+      "sha256": "82fc0ff806c50b6102b557e2a484b13a12615a3e4a4ad8c37e31e9233ce0f4c7"
+    },
+    {
+      "bytes": 2140990,
+      "path": "20261106.jsonl",
+      "rows": 840,
+      "sha256": "2d2240ee85c7d3431b78d8f5d210747623e7bd33630e643e38017c3bde24bcf7"
+    },
+    {
+      "bytes": 2140394,
+      "path": "20261109.jsonl",
+      "rows": 840,
+      "sha256": "4fb93b77b629ae393129cd99a052d0ddc824c15c2b4796850d71bf4d93b7d351"
+    },
+    {
+      "bytes": 2140313,
+      "path": "20261110.jsonl",
+      "rows": 840,
+      "sha256": "b4dca810e3ee27a22d5676d3706a62ea25ebbd98f584dfccd501f644addf6acc"
+    },
+    {
+      "bytes": 2139752,
+      "path": "20261111.jsonl",
+      "rows": 840,
+      "sha256": "0f8d0bd370df0704b84fd6ff799ada9b31dc505e1aab8a2d5459b56266334651"
+    },
+    {
+      "bytes": 2010549,
+      "path": "20261112.jsonl",
+      "rows": 790,
+      "sha256": "f2caa216e9ded6341fb9987fca399e5e6e5a30526e1b80dd5ef3e937922d5607"
+    },
+    {
+      "bytes": 2145298,
+      "path": "20261113.jsonl",
+      "rows": 840,
+      "sha256": "92bcddd87463b4149099fa57f343640f016b4c6ce78212bcb4c6a4b9fa587a26"
+    },
+    {
+      "bytes": 2145081,
+      "path": "20261116.jsonl",
+      "rows": 840,
+      "sha256": "8c14f5a25813c9e59b16275c1451a65fe651a7458484dc4affc3e174abc7f196"
+    },
+    {
+      "bytes": 2145375,
+      "path": "20261117.jsonl",
+      "rows": 840,
+      "sha256": "6fad3cc5513e69a043a4ea017346a9cd8dc1b418b97c9a1a4212d8ebe2b315a5"
+    },
+    {
+      "bytes": 2145336,
+      "path": "20261118.jsonl",
+      "rows": 840,
+      "sha256": "0d6624681e0aceb26b625761423f5427ee2cc5b2c59f6c9885ea4c1a75eda1b5"
+    },
+    {
+      "bytes": 2145268,
+      "path": "20261119.jsonl",
+      "rows": 840,
+      "sha256": "09856271106f90e9b9ddebb4cbf798f81a111e0ca2c4fe16ecc68bb60892dfed"
+    },
+    {
+      "bytes": 2145449,
+      "path": "20261120.jsonl",
+      "rows": 840,
+      "sha256": "e45e361c63954c79fefc9876bb428d02b62b87cb5bbeae6b829b3ed6a89ab331"
+    },
+    {
+      "bytes": 2145118,
+      "path": "20261123.jsonl",
+      "rows": 840,
+      "sha256": "ff091c6a76e6c26f2101e379793aef78b9428e90a2e9d1ba4bf12404b2a73b06"
+    },
+    {
+      "bytes": 2145136,
+      "path": "20261124.jsonl",
+      "rows": 840,
+      "sha256": "96f5020beca0519f6db6c5bddc989293631bbad9b20eb0d7ad286887b182e1e3"
+    },
+    {
+      "bytes": 2145091,
+      "path": "20261125.jsonl",
+      "rows": 840,
+      "sha256": "7de52df1a3eeee548a8ea9bb89caf4dde1494c590acbaac1abefab1a2c691e08"
+    },
+    {
+      "bytes": 2145187,
+      "path": "20261126.jsonl",
+      "rows": 840,
+      "sha256": "fc031eed63c21575318c5b6ec76a03fd4a385da0a526511078d90a6e067d5288"
+    },
+    {
+      "bytes": 2143472,
+      "path": "20261127.jsonl",
+      "rows": 840,
+      "sha256": "b2b45fbd6a02fc3cfc15432b763ceccd1ff673fdfcda6587e5a5c4f5093e8365"
+    },
+    {
+      "bytes": 2141024,
+      "path": "20261130.jsonl",
+      "rows": 840,
+      "sha256": "83ec43a95ffb8142522d7ebd5057e3430f1e3f73f3ebecc816beda7b8d1b6679"
+    },
+    {
+      "bytes": 2140947,
+      "path": "20261201.jsonl",
+      "rows": 840,
+      "sha256": "d53f18ae71a7ae08d3aa6602185037dca8f33a93cab25e77e4ad052f6fb71614"
+    },
+    {
+      "bytes": 2140887,
+      "path": "20261202.jsonl",
+      "rows": 840,
+      "sha256": "b53e78eda504791b210fcdb936abfd3dc55df740c24c46309966a80f1f8f658b"
+    },
+    {
+      "bytes": 2141117,
+      "path": "20261203.jsonl",
+      "rows": 840,
+      "sha256": "30bcecd167fbf4da1c9aabfc71ea207b1b424b61ecb5cfbf0e19fac9099bb8c2"
+    },
+    {
+      "bytes": 2141085,
+      "path": "20261204.jsonl",
+      "rows": 840,
+      "sha256": "816bd04f5566f830b07ad98a3976f437f1e41458414ced4f2b2a7ae17db71c9a"
+    },
+    {
+      "bytes": 2140267,
+      "path": "20261207.jsonl",
+      "rows": 840,
+      "sha256": "dbe6c867a79ee0a6df571def7f1553d29c444039c4b41b83806ef5ced25d48d6"
+    },
+    {
+      "bytes": 2140337,
+      "path": "20261208.jsonl",
+      "rows": 840,
+      "sha256": "8026cafee07067cd103fa1a3c42560eddb24900bbd2408bbbd8f63884178358d"
+    },
+    {
+      "bytes": 2139757,
+      "path": "20261209.jsonl",
+      "rows": 840,
+      "sha256": "02ad90d6c1df299ab519aba6762948dd8f66554a0bc2bdb6cfea15a42c68f6d4"
+    },
+    {
+      "bytes": 2010901,
+      "path": "20261210.jsonl",
+      "rows": 790,
+      "sha256": "1aaa17429c6736544718c8be2cf18b64e8fbe9b7332b9de98aff01e75e712dec"
+    },
+    {
+      "bytes": 2145124,
+      "path": "20261211.jsonl",
+      "rows": 840,
+      "sha256": "6ecd904e7692011805b30dd432addb29c8cc6c1c3e0b86ade1bcb7b7c46446ff"
+    },
+    {
+      "bytes": 2145169,
+      "path": "20261214.jsonl",
+      "rows": 840,
+      "sha256": "51e9cb9d7adf050a09cff4fa4fac586025767e93ae535dc54cf607be58187620"
+    },
+    {
+      "bytes": 2145197,
+      "path": "20261215.jsonl",
+      "rows": 840,
+      "sha256": "7fc9abc01664b026e89ab5a67e3dca5289ff898b852472b68a031fcab3c54e25"
+    },
+    {
+      "bytes": 2145180,
+      "path": "20261216.jsonl",
+      "rows": 840,
+      "sha256": "b68038b6cbf14016eace60bf17b60b6cddce4c8b70382002fa81746ed425adb5"
+    },
+    {
+      "bytes": 2145149,
+      "path": "20261217.jsonl",
+      "rows": 840,
+      "sha256": "2c2fc698452bd5b90b3e6e05d86ff1829c8d99db364b32a0f7eb11fe19a8d1c5"
+    },
+    {
+      "bytes": 2145216,
+      "path": "20261218.jsonl",
+      "rows": 840,
+      "sha256": "0b86d9141f607f7b52d9d41663426f657e2bdfad4b31ffab21b9b89605a99e61"
+    },
+    {
+      "bytes": 2145127,
+      "path": "20261221.jsonl",
+      "rows": 840,
+      "sha256": "5cfb97f094ef4d02e1bcec5f868dd3bfa074c331e39323eb4678480598821278"
+    },
+    {
+      "bytes": 2145116,
+      "path": "20261222.jsonl",
+      "rows": 840,
+      "sha256": "54a344bcdc7c82aa29a0c57ffee9fc858cf46f7de6909640dc4f52e767b4bcf8"
+    },
+    {
+      "bytes": 2145287,
+      "path": "20261223.jsonl",
+      "rows": 840,
+      "sha256": "075a68ff473665534d937ccb7664027e4eedfe1979b6cbedeeb37fd348fc75e7"
+    },
+    {
+      "bytes": 2145072,
+      "path": "20261224.jsonl",
+      "rows": 840,
+      "sha256": "4c2e0822765efad5db35bfa550ed179a5e892a0dc20666df39d1b01f59bf3fa0"
+    },
+    {
+      "bytes": 2145199,
+      "path": "20261228.jsonl",
+      "rows": 840,
+      "sha256": "6fd0eb675940fddbb902bd46e25a95f6a242498a576e29c36ef6ae6edd0b7ad3"
+    },
+    {
+      "bytes": 2144988,
+      "path": "20261229.jsonl",
+      "rows": 840,
+      "sha256": "97eac303035b5197fd3ddc4c000e07572ac0948454a147728c7b1b724f71c94b"
+    },
+    {
+      "bytes": 2143315,
+      "path": "20261230.jsonl",
+      "rows": 840,
+      "sha256": "332a1900c2e55cf55b28d5e148a7493095c4593cbf04c45e9ac302bc843c5466"
+    },
+    {
+      "bytes": 2141767,
+      "path": "20270104.jsonl",
+      "rows": 840,
+      "sha256": "f4a0b1adaa031ab8ddd6173694cd92e54e8c340b3eb540a7b9d80119a93295aa"
+    },
+    {
+      "bytes": 2141530,
+      "path": "20270105.jsonl",
+      "rows": 840,
+      "sha256": "20c02e53338fe2b9cb0a64c7081be91ed63fbdf004e1fd79dbe0f1247977f5e4"
+    },
+    {
+      "bytes": 2141568,
+      "path": "20270106.jsonl",
+      "rows": 840,
+      "sha256": "4ccadd6ff16f8d97929b4adf5aaaa76b6530eb3a14156382a7a5b641e0f29f95"
+    },
+    {
+      "bytes": 2141632,
+      "path": "20270107.jsonl",
+      "rows": 840,
+      "sha256": "264d3d2e6567e7fb1439a9ee250d960c569abe8b03ce8a66454d281048f3e8fe"
+    }
+  ],
+  "source_base_rows": 53550,
+  "source_base_strategy_lifecycle": {
+    "strategy6_daily_tail_insurance": {
+      "carry_over_allowed": false,
+      "close_fallback": "15:15",
+      "close_limit": "15:00",
+      "contract_class": "any_listed_option",
+      "daily_pair_coverage_days": 62,
+      "daily_pair_coverage_status": "FULL",
+      "daily_pair_uncovered_days": [],
+      "expiry_semantics": "same-session strategy cutoff; does not falsify instrument expiry",
+      "start_time": "09:00"
+    },
+    "strategy7_weekly_volatility_skew_insurance": {
+      "authoritative_coverage_end": "20261015",
+      "block_reasons": [
+        "AUTHORITATIVE_WEEKLY_CONTRACTS_NOT_FOUND",
+        "WEEKLY_CONTRACT_AFTER_LAST_TRADING_CUTOFF"
+      ],
+      "coverage_status": "PARTIAL_AUTHORITATIVE_MASTER_COVERAGE",
+      "entry_trigger": "first trading day of ISO week",
+      "exit_time_on_exact_contract_expiry": "15:00",
+      "required_contract_class": "weekly",
+      "uncovered_trading_days": [
+        "20261016",
+        "20261019",
+        "20261020",
+        "20261021",
+        "20261022",
+        "20261023",
+        "20261026",
+        "20261027",
+        "20261028",
+        "20261029",
+        "20261030",
+        "20261102",
+        "20261103",
+        "20261104",
+        "20261105",
+        "20261106",
+        "20261109",
+        "20261110",
+        "20261111",
+        "20261112",
+        "20261113",
+        "20261116",
+        "20261117",
+        "20261118",
+        "20261119",
+        "20261120",
+        "20261123",
+        "20261124",
+        "20261125",
+        "20261126",
+        "20261127",
+        "20261130",
+        "20261201",
+        "20261202",
+        "20261203",
+        "20261204",
+        "20261207",
+        "20261208",
+        "20261209",
+        "20261210",
+        "20261211",
+        "20261214",
+        "20261215",
+        "20261216",
+        "20261217",
+        "20261218",
+        "20261221",
+        "20261222",
+        "20261223",
+        "20261224",
+        "20261228",
+        "20261229",
+        "20261230",
+        "20270104",
+        "20270105",
+        "20270106",
+        "20270107"
+      ],
+      "weekly_contract_coverage_days": 5,
+      "weekly_expiries": [
+        {
+          "expiry": "20261012",
+          "series": [
+            "코스피200 위클리(월) 옵션:2610W2"
+          ]
+        },
+        {
+          "expiry": "20261015",
+          "series": [
+            "코스피200 위클리(목) 옵션:2610W3"
+          ]
+        }
+      ]
+    },
+    "strategy8_monthly_macro_strangle": {
+      "dte_lte_4_action": "NON_EXECUTION_HOLD_LONG_ATTACK",
+      "entry_min_dte": 15,
+      "monthly_expiries": {
+        "202610": "20261008",
+        "202611": "20261112",
+        "202612": "20261210",
+        "202701": "20270114",
+        "202702": "20270211",
+        "202703": "20270311",
+        "202706": "20270610",
+        "202709": "20270909",
+        "202712": "20271209",
+        "202806": "20280608",
+        "202812": "20281214"
+      },
+      "monthly_pair_coverage_days": 62,
+      "monthly_pair_coverage_status": "FULL",
+      "monthly_pair_uncovered_days": [],
+      "required_contract_class": "monthly"
+    }
+  },
+  "source_base_trading_days": 62,
+  "source_type": "DERIVED_SCENARIO",
+  "strategy_id": "strategy8_monthly",
+  "strategy_policy_inputs": {
+    "strategy8_min_entry_dte_trading_days": 10
+  },
+  "synthetic": true,
+  "validation_only": true,
+  "validation_scope": "S1_S9_COMMON_MARKET_SHARED_TIMELINE_INPUT"
+}
