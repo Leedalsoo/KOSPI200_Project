@@ -33,7 +33,7 @@
     "ui_http_status": 200
   },
   "tests": {
-    "control_tower_pytest": "19 passed",
+    "control_tower_pytest": "30 passed (includes virtual feed API/guard tests)",
     "node_check": "PASS",
     "compileall": "PASS",
     "ruff_f63_f7_f82": "PASS",
@@ -61,7 +61,61 @@
     "minimum_capital": "NOT RUN",
     "strategy_ranking": "NOT RUN"
   },
-  "code_commit": "09275d2728a63e875ffe75d2c79c9af8f169c6e1",
+  "code_commit": "13c2d957238358997f5c81c2df8237b725abe5fa",
   "remote_branch": "origin/Project200",
-  "remote_push_verified": true
+  "remote_push_verified": true,
+  "virtual_runtime_feed": {
+    "read_endpoint": "GET /api/virtual-test",
+    "action_endpoint": "POST /api/virtual-test/action",
+    "source": "VirtualMarketSimulatorRuntime.generate_tick_stream -> RuntimeHub.on_tick",
+    "market_data_provenance": "ASSUMED_SYNTHETIC",
+    "instrument_identity_source": "OPTION_MASTER",
+    "execution_scope": "VIRTUAL_BROKER_ONLY",
+    "feed_dataset_scope": "ONE_SYNTHETIC_SESSION_1000_TICKS_NOT_STAGE12_3_MONTH_DATASET",
+    "scenario_seed": 42,
+    "run_creation_guard": "VIRTUAL_ONLY_AND_EXACTLY_ONE_STRATEGY",
+    "feed_guards": [
+      "NO_HISTORICAL_STORE",
+      "RUNTIME_MUST_BE_RUNNING",
+      "EXACTLY_ONE_STRATEGY",
+      "ADVANCE_COUNT_1_TO_100"
+    ],
+    "manual_actions": [
+      "ARM",
+      "START",
+      "PAUSE",
+      "RESUME",
+      "NEXT_TICK",
+      "ADVANCE",
+      "SET_SCENARIO",
+      "KILL_SWITCH"
+    ],
+    "auto_play": {
+      "opt_in": true,
+      "interval_ms": [
+        250,
+        500,
+        1000,
+        2000
+      ],
+      "batch_size": [
+        1,
+        10,
+        25,
+        50,
+        100
+      ],
+      "default": "OFF"
+    },
+    "halt_semantics": "Feed-local only; not the global kill switch",
+    "live_api_smoke": {
+      "initial_state": "READY",
+      "selected_strategies": 0,
+      "processed_ticks": 0,
+      "arm_http_status": 400,
+      "arm_block_reason": "VIRTUAL_TEST_REQUIRES_EXACTLY_ONE_SELECTED_STRATEGY"
+    },
+    "ticks_advanced_during_verification": 0,
+    "orders_submitted_during_verification": 0
+  }
 }

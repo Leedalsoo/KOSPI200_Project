@@ -64,3 +64,11 @@ The Validation Evidence tab includes a read-only per-strategy evidence table bac
 This is not a combined S1-S9 portfolio result. The UI must not add portfolio capital sweeps, minimum-capital claims, strategy rankings, or cross-strategy margin claims without a separately authorized and completed validation. The legacy validation registry can remain `STALE` until its own baseline is regenerated; the Stage 12 report view is an independent read-only evidence projection.
 
 The Synthetic Event Replay Preview remains a 13-event, deterministic, in-memory, read-only `ASSUMED_SYNTHETIC` preview. It is not an end-to-end strategy Runtime execution result. Paper/Live tabs and panic-halt actions remain disabled in this validation-only UI.
+
+## Virtual Synthetic Runtime Feed
+
+The Run Control panel exposes a separate, opt-in synthetic feed connected to the active Virtual Runtime tick handler. Read state with `GET /api/virtual-test`; submit actions to `POST /api/virtual-test/action`. Actions are `ARM`, `START`, `PAUSE`, `RESUME`, `NEXT_TICK`, `ADVANCE`, `SET_SCENARIO`, and feed-local `KILL_SWITCH`. `ADVANCE` accepts 1 to 100 ticks.
+
+Run creation from this UI accepts exactly one strategy and the Virtual environment only. Feed actions reject historical-store runs, non-Virtual sessions, zero/multiple strategies, and stopped Runtime. The feed is `VirtualMarketSimulatorRuntime.generate_tick_stream`, one synthetic session of 1,000 ticks using ScenarioEngine seed 42; prices are `ASSUMED_SYNTHETIC`, instrument identity comes from Option Master, and executions route only to Virtual Broker. This is not the Stage12 three-month common-market dataset.
+
+AUTO PLAY is off by default and requires an explicit click. The UI selects batch sizes 1/10/25/50/100 and intervals 250/500/1,000/2,000 ms. PAUSE stops auto-play while allowing manual ADVANCE; HALT FEED stops only this feed and does not operate the global kill switch. No tick is advanced automatically on page load.
