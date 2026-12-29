@@ -11,6 +11,7 @@ from core.risk.validation_only_portfolio_risk_engine import (
     SYNTHETIC_PORTFOLIO_MARGIN_CAP,
     SYNTHETIC_PORTFOLIO_MARGIN_POLICY_ID,
     ValidationOnlyPortfolioRiskEngine,
+    require_stage13_portfolio_margin_policy,
 )
 
 
@@ -147,6 +148,25 @@ def test_validation_engine_supports_explicit_fifty_percent_portfolio_baseline():
     assert engine.config.max_margin_utilization_ratio == Decimal("0.50")
     assert engine.config.max_order_qty == 1
     assert engine.sensor.config.max_margin_utilization_ratio == Decimal("0.50")
+
+
+def test_stage13_portfolio_policy_requires_explicit_fifty_percent_baseline():
+    sources = SimpleNamespace(source_name="SYNTHETIC:DERIVED_SCENARIO")
+    legacy_engine = ValidationOnlyPortfolioRiskEngine(
+        margin_engine=_MarginEngine(),
+        synthetic_runtime_sources=sources,
+        validation_only=True,
+    )
+    with pytest.raises(ValueError, match="A23_STAGE13_REQUIRES_50_PERCENT_MARGIN_POLICY"):
+        require_stage13_portfolio_margin_policy(legacy_engine)
+
+    baseline_engine = ValidationOnlyPortfolioRiskEngine(
+        margin_engine=_MarginEngine(),
+        synthetic_runtime_sources=sources,
+        validation_only=True,
+        margin_cap=Decimal("0.50"),
+    )
+    require_stage13_portfolio_margin_policy(baseline_engine)
 
 
 def test_validation_engine_rejects_unapproved_margin_cap():

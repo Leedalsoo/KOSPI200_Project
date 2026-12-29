@@ -278,6 +278,11 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             raise ValueError("PORTFOLIO_RISK_ENGINE_REQUIRES_SYNTHETIC_VALIDATION_ONLY_CONTEXT")
         if validation_only_portfolio_risk_engine.synthetic_source_name != str(getattr(synthetic_runtime_sources, "source_name", "")):
             raise ValueError("PORTFOLIO_RISK_ENGINE_SYNTHETIC_SOURCE_MISMATCH")
+        if validation_only_portfolio_mode:
+            from core.risk.validation_only_portfolio_risk_engine import (
+                require_stage13_portfolio_margin_policy,
+            )
+            require_stage13_portfolio_margin_policy(validation_only_portfolio_risk_engine)
     selected_keys = tuple(strategy_keys) if strategy_keys else STANDARD_STRATEGY_KEYS
     selected_ids = {key[0] if isinstance(key, tuple) else str(key) for key in selected_keys}
     if validation_only_portfolio_mode:

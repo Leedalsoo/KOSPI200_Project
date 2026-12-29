@@ -7,6 +7,7 @@ from decimal import Decimal
 from hashlib import sha256
 from itertools import islice
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -25,6 +26,7 @@ from contracts.types import (
     MultiLegExecutionPlan,
     OptionInstrumentIdentity,
 )
+from core.risk.validation_only_portfolio_risk_engine import ValidationOnlyPortfolioRiskEngine
 from core.oms.multi_leg_plan import build_trap_plan
 from core.strategy.contracts import Signal, SignalKind
 from core.strategy.registry import StrategyRegistry
@@ -1020,6 +1022,28 @@ def test_a10_s25_s6_s9_shared_group_id_collision_fails_before_projection(_synthe
         bridge.execute(plan)
     assert bridge._group_strategy_by_id == {"A10-S25-SHARED-GROUP": "track6_daily_tail_insurance"}
     assert bridge.position_lot_store.open_lots() == ()
+
+
+def test_a23_portfolio_mode_rejects_legacy_seventy_percent_margin_policy():
+    sources = SimpleNamespace(
+        source_name="SYNTHETIC:DERIVED_SCENARIO",
+        validation_only=True,
+        provenance="DERIVED_SCENARIO",
+        production_runtime_eligible=False,
+        identity_authority="SYNTHETIC_ONLY",
+    )
+    risk_engine = ValidationOnlyPortfolioRiskEngine(
+        margin_engine=object(),
+        synthetic_runtime_sources=sources,
+        validation_only=True,
+    )
+    with pytest.raises(ValueError, match="A23_STAGE13_REQUIRES_50_PERCENT_MARGIN_POLICY"):
+        attach_standard_automated_loop(
+            object(),
+            synthetic_runtime_sources=sources,
+            validation_only_portfolio_risk_engine=risk_engine,
+            validation_only_portfolio_mode=True,
+        )
 
 
 def test_a23_portfolio_mode_fails_closed_without_complete_adapter_set(_synthetic_scenario):

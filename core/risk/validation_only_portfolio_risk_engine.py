@@ -68,3 +68,14 @@ class ValidationOnlyPortfolioRiskEngine(RiskEngine):
         self.validation_policy_id = policy_id
         self.margin_cap = normalized_margin_cap
         self.synthetic_source_name = source_name
+
+
+def require_stage13_portfolio_margin_policy(engine: Any) -> None:
+    """Require the explicitly approved 50% baseline for Stage13 portfolio runs."""
+    if not isinstance(engine, ValidationOnlyPortfolioRiskEngine):
+        raise ValueError("A23_STAGE13_PORTFOLIO_RISK_ENGINE_REQUIRED")
+    if (
+        engine.margin_cap != SYNTHETIC_PORTFOLIO_MARGIN_50_CAP
+        or engine.validation_policy_id != SYNTHETIC_PORTFOLIO_MARGIN_50_POLICY_ID
+    ):
+        raise ValueError("A23_STAGE13_REQUIRES_50_PERCENT_MARGIN_POLICY")
