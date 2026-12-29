@@ -987,3 +987,15 @@ body {
 .ve-stage12-table td small { display: block; margin-top: 4px; color: var(--text-muted); font-size: 10px; overflow-wrap: anywhere; }
 .ve-stage12-table .verification-state { display: inline-block; max-width: 260px; white-space: normal; overflow-wrap: anywhere; }
 .ve-stage12-table a { color: var(--accent-blue); }
+
+
+.virtual-test-panel { border-top: 1px solid var(--border-color); padding: 16px 18px 18px; background: var(--surface-subtle); }
+.virtual-test-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.virtual-test-heading h4 { margin: 0 0 4px; font-size: 14px; }
+.virtual-test-heading p, .virtual-test-safety-note { margin: 0; color: var(--text-muted); font-size: 11px; line-height: 1.5; }
+.virtual-test-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 12px 0; }
+.virtual-test-actions label { display: grid; gap: 4px; color: var(--text-muted); font-size: 11px; }
+.virtual-test-actions select { min-height: 34px; }
+.virtual-test-safety-note { margin: 6px 0 10px; }
+#virtual-test-read-model { max-height: 240px; overflow: auto; padding: 10px; background: var(--surface); border: 1px solid var(--border-color); border-radius: 6px; font-size: 10px; }
+.virtual-test-actions button:disabled { opacity: .45; cursor: not-allowed; }

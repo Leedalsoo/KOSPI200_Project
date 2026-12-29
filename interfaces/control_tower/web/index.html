@@ -93,11 +93,34 @@
         <label>Scenario <select id="scenario-select"></select></label>
         <label>Run ID <input id="run-id" placeholder="RUN-001"></label>
         <button id="run-create" class="btn">RUN 생성</button>
-        <button id="run-start" class="btn">START</button>
+        <button id="run-start" class="btn">RESET RUN</button>
         <button id="run-stop" class="btn">STOP</button>
-        <button id="run-replay" class="btn">REPLAY NEXT</button>
+        <button id="run-replay" class="btn">HISTORICAL NEXT</button>
         <span id="run-status" class="mono">RUN: ??</span>
         <pre id="run-read-model" class="mono" aria-label="Run Read Model">Read Model: ?</pre>
+      </div>
+      <div class="virtual-test-panel">
+        <div class="virtual-test-heading">
+          <div><h4>Virtual Synthetic Runtime Feed</h4><p>Manual tick stepping through the active Virtual Runtime. One selected strategy per run.</p></div>
+          <span id="virtual-test-status" class="status-badge badge-virtual-only">READY / FAIL-SAFE</span>
+        </div>
+        <div class="virtual-test-actions">
+          <button id="virtual-test-arm" class="btn btn-secondary">ARM TEST</button>
+          <button id="virtual-test-start" class="btn">START FEED</button>
+          <button id="virtual-test-pause" class="btn btn-secondary">PAUSE</button>
+          <button id="virtual-test-resume" class="btn btn-secondary">RESUME</button>
+          <label>Ticks per advance
+            <select id="virtual-test-batch-size"><option value="1">1</option><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>
+          </label>
+          <label>Auto interval
+            <select id="virtual-test-speed"><option value="2000">2.0 s</option><option value="1000" selected>1.0 s</option><option value="500">0.5 s</option><option value="250">0.25 s</option></select>
+          </label>
+          <button id="virtual-test-advance" class="btn">ADVANCE TICKS</button>
+          <button id="virtual-test-play" class="btn">AUTO PLAY</button>
+          <button id="virtual-test-halt" class="btn btn-danger">HALT FEED</button>
+        </div>
+        <p class="virtual-test-safety-note">ASSUMED_SYNTHETIC one-session / 1,000-tick feed (not the Stage12 three-month dataset) · Option Master identity · Virtual Broker only · AUTO PLAY is opt-in; interval and batch size control playback. PAUSE stops auto-play but manual stepping remains available. ARM and playback require explicit clicks. HALT FEED stops this feed only; it is not the global kill switch.</p>
+        <pre id="virtual-test-read-model" class="mono" aria-label="Virtual Synthetic Runtime Read Model">Virtual Test: NOT CONNECTED</pre>
       </div>
     </section>
 

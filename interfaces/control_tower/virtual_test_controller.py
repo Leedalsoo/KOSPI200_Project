@@ -95,6 +95,11 @@ class VirtualTestController:
         if self._state == "RUNNING":
             self._state = "PAUSED"
 
+    def resume(self) -> None:
+        if self._state != "PAUSED":
+            raise RuntimeError("VIRTUAL_TEST_NOT_PAUSED")
+        self._state = "RUNNING"
+
     def engage_kill_switch(self, reason: str) -> None:
         self._kill_switch = True
         self._blocked_reason = str(reason)

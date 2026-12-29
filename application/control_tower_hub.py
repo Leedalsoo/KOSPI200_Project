@@ -17,36 +17,114 @@ class ControlTowerHub:
         self._run_hub = run_hub
         self._virtual_test_controller = virtual_test_controller
 
-    def virtual_test_read_model(self) -> dict[str, Any]:
-        if self._virtual_test_controller is None:
-            raise RuntimeError("VIRTUAL_TEST_CONTROLLER_UNAVAILABLE")
-        return self._virtual_test_controller.read_model()
+    @property
+    def virtual_test_controller(self) -> Any | None:
+        return self._virtual_test_controller
 
-    def virtual_test_action(self, action: str, *, scenario: str | None = None, reason: str | None = None) -> dict[str, Any]:
-        controller = self._virtual_test_controller
+    def _bind_run_session(self, session: Any) -> None:
+        self._runtime_controller = session.runtime_controller
+        self._ui_adapter = session.ui_adapter
+        self._strategy_hub = session.strategy_hub
+        self._run_context = session.context
+        session_tower = getattr(session, "control_tower_hub", None)
+        if session_tower is not None:
+            self._virtual_test_controller = session_tower.virtual_test_controller
+
+    def _active_synthetic_virtual_test(self) -> tuple[Any, Any]:
+        if self._run_hub is None or self._run_hub.active is None:
+            raise RuntimeError("VIRTUAL_TEST_RUN_NOT_ACTIVE")
+        session = self._run_hub.active
+        context = session.context
+        if str(getattr(context, "environment", "")).strip().lower() != "virtual":
+            raise RuntimeError("VIRTUAL_TEST_REQUIRES_VIRTUAL_ENVIRONMENT")
+        if getattr(context, "historical_store_path", None) or getattr(context, "historical_daily_store_path", None):
+            raise RuntimeError("VIRTUAL_TEST_SYNTHETIC_FEED_FORBIDS_HISTORICAL_STORE")
+        session_tower = getattr(session, "control_tower_hub", None)
+        controller = getattr(session_tower, "virtual_test_controller", None)
         if controller is None:
             raise RuntimeError("VIRTUAL_TEST_CONTROLLER_UNAVAILABLE")
+        if self._virtual_test_controller is not controller:
+            self._bind_run_session(session)
+        if controller.market is not session.bundle.market:
+            raise RuntimeError("VIRTUAL_TEST_MARKET_RUNTIME_IDENTITY_MISMATCH")
+        return session, controller
+
+    def virtual_test_read_model(self) -> dict[str, Any]:
+        session, controller = self._active_synthetic_virtual_test()
+        runtime_status = session.runtime_controller.status()
+        model = controller.read_model()
+        return {
+            **model,
+            "run_id": session.context.run_id,
+            "environment": "VIRTUAL",
+            "runtime_state": str(getattr(runtime_status, "state", "UNKNOWN")),
+            "market_data_provenance": "ASSUMED_SYNTHETIC",
+            "feed_source": type(session.bundle.market).__name__ + ".generate_tick_stream",
+            "feed_dataset_scope": "ONE_SYNTHETIC_SESSION_1000_TICKS_NOT_STAGE12_3_MONTH_DATASET",
+            "scenario_seed": getattr(getattr(session.bundle.market, "scenario", None), "seed", None),
+            "instrument_identity_source": "OPTION_MASTER",
+            "execution_scope": "VIRTUAL_BROKER_ONLY",
+            "selected_strategies": [
+                {"strategy_id": key[0], "version": key[1]}
+                for key in tuple(getattr(session.context, "strategy_keys", ()))
+            ],
+        }
+
+    def virtual_test_action(
+        self,
+        action: str,
+        *,
+        scenario: str | None = None,
+        reason: str | None = None,
+        count: int = 1,
+    ) -> dict[str, Any]:
+        session, controller = self._active_synthetic_virtual_test()
         action = action.upper()
+        runtime_state = str(getattr(session.runtime_controller.status(), "state", "UNKNOWN")).upper()
+        if action in {"START", "RESUME", "NEXT_TICK", "ADVANCE"} and runtime_state != "RUNNING":
+            raise RuntimeError("VIRTUAL_RUNTIME_NOT_RUNNING")
+        state = controller.read_model()
+        selected_strategy_keys = tuple(getattr(session.context, "strategy_keys", ()))
+        if action in {"ARM", "START", "RESUME", "NEXT_TICK", "ADVANCE"} and len(selected_strategy_keys) != 1:
+            raise RuntimeError("VIRTUAL_TEST_REQUIRES_EXACTLY_ONE_SELECTED_STRATEGY")
         if action == "ARM":
+            if state.get("state") != "READY":
+                raise RuntimeError("VIRTUAL_TEST_ARM_REQUIRES_READY_STATE")
             controller.arm_for_test()
         elif action == "START":
+            if state.get("state") != "READY" or state.get("kill_switch") is not False:
+                raise RuntimeError("VIRTUAL_TEST_START_REQUIRES_ARMED_READY_STATE")
             controller.start()
+        elif action == "RESUME":
+            controller.resume()
         elif action == "PAUSE":
+            if state.get("state") != "RUNNING":
+                raise RuntimeError("VIRTUAL_TEST_PAUSE_REQUIRES_RUNNING_STATE")
             controller.pause()
-        elif action == "NEXT_TICK":
-            tick = controller.next_tick()
-            return {**controller.read_model(), "tick": tick}
-        elif action == "RESET":
-            controller.reset()
+        elif action in {"NEXT_TICK", "ADVANCE"}:
+            if action == "NEXT_TICK":
+                count = 1
+            if not isinstance(count, int) or isinstance(count, bool) or not 1 <= count <= 100:
+                raise ValueError("VIRTUAL_TEST_ADVANCE_COUNT_MUST_BE_1_TO_100")
+            advanced = 0
+            last_tick = None
+            for _ in range(count):
+                last_tick = controller.next_tick()
+                if last_tick is None:
+                    break
+                advanced += 1
+            return {**self.virtual_test_read_model(), "advanced_ticks": advanced, "tick": last_tick}
         elif action == "KILL_SWITCH":
-            controller.engage_kill_switch(reason or "UI_KILL_SWITCH")
+            controller.engage_kill_switch(reason or "UI_SYNTHETIC_FEED_HALT")
         elif action == "SET_SCENARIO":
             if not scenario:
                 raise ValueError("VIRTUAL_TEST_SCENARIO_REQUIRED")
+            if state.get("state") != "READY" or state.get("processed_ticks", 0) != 0:
+                raise RuntimeError("VIRTUAL_TEST_SCENARIO_CHANGE_REQUIRES_NEW_RUN")
             controller.set_scenario(scenario)
         else:
             raise ValueError(f"UNSUPPORTED_VIRTUAL_TEST_ACTION:{action}")
-        return controller.read_model()
+        return self.virtual_test_read_model()
 
     def status(self) -> dict[str, Any]: return self._ui_adapter.get_summary()
     def environment(self, tab_id: str) -> dict[str, Any]: return self._ui_adapter.get_tab_detail(tab_id)
@@ -91,6 +169,7 @@ class ControlTowerHub:
         context = getattr(session, "context", self._run_context) if session else self._run_context
         result = {"active": session is not None, "run_id": getattr(context, "run_id", None),
                   "environment": getattr(context, "environment", None), "scenario": getattr(context, "scenario", None),
+                  "strategy_keys": [list(key) for key in tuple(getattr(context, "strategy_keys", ()))],
                   "historical_source": getattr(context, "historical_source", None),
                   "historical_store_path": getattr(context, "historical_store_path", None),
                   "runtime_state": getattr(self._runtime_controller.status(), "state", "STOPPED")}
@@ -128,13 +207,20 @@ class ControlTowerHub:
 
     def create_run(self, payload: dict[str, Any]) -> dict[str, Any]:
         if self._run_hub is None: raise RuntimeError("RUN_HUB_UNAVAILABLE")
+        environment = str(payload.get("environment", "virtual")).strip().lower()
+        if environment != "virtual":
+            raise ValueError("CONTROL_TOWER_RUN_VIRTUAL_ONLY")
+        strategy_keys = tuple(tuple(x) for x in payload.get("strategy_keys", ()))
+        if len(strategy_keys) != 1:
+            raise ValueError("CONTROL_TOWER_RUN_REQUIRES_EXACTLY_ONE_STRATEGY")
         if self._run_hub.active is not None: self._run_hub.close()
-        context = self._run_hub.start(
-            run_id=str(payload.get("run_id", "")).strip(), environment=str(payload.get("environment", "virtual")),
+        session = self._run_hub.start(
+            run_id=str(payload.get("run_id", "")).strip(), environment=environment,
             scenario=payload.get("scenario"), historical_source=payload.get("historical_source"), historical_store_path=payload.get("historical_store_path"), historical_daily_store_path=payload.get("historical_daily_store_path"),
-            strategy_keys=tuple(tuple(x) for x in payload.get("strategy_keys", ())),
+            strategy_keys=strategy_keys,
             initial_capital=payload.get("initial_capital"), replay_speed=payload.get("replay_speed"),
-        ).context
+        )
+        self._bind_run_session(session)
         return self.run_read_model()
 
     def run_action(self, action: str) -> dict[str, Any]:
@@ -143,10 +229,7 @@ class ControlTowerHub:
         action = action.upper()
         if action == "START":
             restarted = self._run_hub.restart()
-            self._strategy_hub = restarted.strategy_hub
-            self._runtime_controller = restarted.runtime_controller
-            self._ui_adapter = restarted.ui_adapter
-            self._run_context = restarted.context
+            self._bind_run_session(restarted)
             return self.run_read_model()
         if action == "STOP":
             session.runtime_controller.stop()

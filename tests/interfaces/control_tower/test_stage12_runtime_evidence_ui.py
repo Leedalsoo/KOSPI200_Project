@@ -70,3 +70,27 @@ def test_stage12_runtime_evidence_is_rendered_without_portfolio_dashboard_contro
     assert "PER_STRATEGY_STANDALONE_EVIDENCE_ONLY" not in html
     assert 'id="portfolio-simulation"' not in html
     assert "portfolio-capital-runs" not in app
+
+
+def test_virtual_synthetic_runtime_controls_are_explicit_single_strategy_actions():
+    root = Path(__file__).resolve().parents[3]
+    html = (root / "interfaces/control_tower/web/index.html").read_text(encoding="utf-8")
+    app = (root / "interfaces/control_tower/web/app.js").read_text(encoding="utf-8")
+    assert 'id="virtual-test-arm"' in html
+    assert 'id="virtual-test-start"' in html
+    assert 'id="virtual-test-advance"' in html
+    assert 'id="virtual-test-halt"' in html
+    assert "not the Stage12 three-month dataset" in html
+    assert 'id="virtual-test-batch-size"' in html
+    assert 'id="virtual-test-play"' in html
+    assert 'id="virtual-test-speed"' in html
+    assert '/api/virtual-test' in app
+    assert '/api/virtual-test/action' in app
+    assert "market_data_provenance" in app
+    assert "feed_dataset_scope" in app
+    assert "NO STRATEGY SELECTED" in app
+    assert 'count: Number(virtualTestBatchSize?.value || 1)' in app
+    assert 'function startAutoPlay()' in app
+    assert 'function stopAutoPlay' in app
+    assert 'RESET RUN' in html
+    assert 'HISTORICAL NEXT' in html

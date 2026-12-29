@@ -121,6 +121,12 @@ class ControlTowerRequestHandler(BaseHTTPRequestHandler):
         if path == "/api/run":
             self._send_json(self.tower.run_read_model())
             return
+        if path == "/api/virtual-test":
+            try:
+                self._send_json(self.tower.virtual_test_read_model())
+            except Exception as exc:
+                self._send_json({"success": False, "error": str(exc)}, HTTPStatus.CONFLICT)
+            return
         if path == "/api/validation/evidence":
             self._send_json(_validation_registry_read_model.build())
             return
@@ -284,6 +290,18 @@ class ControlTowerRequestHandler(BaseHTTPRequestHandler):
             try:
                 result = self.tower.run_action(str(payload.get("action", "")))
                 self._send_json({"success": True, "run": result})
+            except Exception as exc:
+                self._send_json({"success": False, "error": str(exc)}, HTTPStatus.BAD_REQUEST)
+            return
+        if path == "/api/virtual-test/action":
+            try:
+                result = self.tower.virtual_test_action(
+                    str(payload.get("action", "")),
+                    scenario=payload.get("scenario"),
+                    reason=payload.get("reason"),
+                    count=payload.get("count", 1),
+                )
+                self._send_json({"success": True, "virtual_test": result})
             except Exception as exc:
                 self._send_json({"success": False, "error": str(exc)}, HTTPStatus.BAD_REQUEST)
             return

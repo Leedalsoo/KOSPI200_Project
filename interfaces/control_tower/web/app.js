@@ -28,6 +28,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const runReplayBtn = document.getElementById("run-replay");
   const runControlPanel = document.getElementById("run-control-panel");
   const runControlScope = document.getElementById("run-control-scope");
+  const virtualTestArmBtn = document.getElementById("virtual-test-arm");
+  const virtualTestStartBtn = document.getElementById("virtual-test-start");
+  const virtualTestPauseBtn = document.getElementById("virtual-test-pause");
+  const virtualTestResumeBtn = document.getElementById("virtual-test-resume");
+  const virtualTestAdvanceBtn = document.getElementById("virtual-test-advance");
+  const virtualTestHaltBtn = document.getElementById("virtual-test-halt");
+  const virtualTestBatchSize = document.getElementById("virtual-test-batch-size");
+  const virtualTestSpeed = document.getElementById("virtual-test-speed");
+  const virtualTestPlayBtn = document.getElementById("virtual-test-play");
+  const virtualTestStatus = document.getElementById("virtual-test-status");
+  const virtualTestReadModel = document.getElementById("virtual-test-read-model");
+  let currentRunActive = false;
+  let virtualTestModel = null;
+  let autoPlayTimer = null;
+  let autoPlayInFlight = false;
+  let autoPlayWanted = false;
 
   const tabNames = {
     high_speed: "High-Speed Test",
@@ -90,6 +106,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const [strategies, scenarios, run] = await Promise.all([
         apiFetch("/api/strategies"), apiFetch("/api/scenarios"), apiFetch("/api/run")
       ]);
+      let virtualTest = null;
+      try { virtualTest = await apiFetch("/api/virtual-test"); } catch (_) { virtualTest = null; }
+      currentRunActive = run.active === true && String(run.environment || "").toLowerCase() === "virtual";
+      virtualTestModel = virtualTest;
       if (strategySelect && !strategySelect.options.length) {
         (strategies.strategies || []).forEach((x) => {
           const o=document.createElement("option"); o.value=`${x.strategy_id}:${x.version}`; o.textContent=`${x.strategy_id} v${x.version}`; strategySelect.appendChild(o);
@@ -98,9 +118,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (scenarioSelect && !scenarioSelect.options.length) {
         (scenarios.available_scenarios || []).forEach((x) => { const o=document.createElement("option"); o.value=x; o.textContent=x; scenarioSelect.appendChild(o); });
       }
+      if (scenarioSelect && scenarios.active_scenario && [...scenarioSelect.options].some((option) => option.value === scenarios.active_scenario)) {
+        scenarioSelect.value = scenarios.active_scenario;
+      }
       if (runStatus) runStatus.textContent = `RUN: ${run.run_id || "?"} / ${run.runtime_state || "STOPPED"}`;
       const readModel = document.getElementById("run-read-model");
       if (readModel) readModel.textContent = JSON.stringify({run_id: run.run_id, runtime_state: run.runtime_state, historical_source: run.historical_source, last_replay_tick: run.last_replay_tick, account: run.account, position: run.position, margin: run.margin, pnl: run.pnl, execution_reports: run.execution_reports}, null, 2);
+      renderVirtualTest(virtualTest);
     } catch (error) { addAuditLog(`[RUN] control read failed: ${error.message}`, "error"); }
   }
 
@@ -109,15 +133,127 @@ document.addEventListener("DOMContentLoaded", () => {
     catch(error) { addAuditLog(`[RUN] ${action} failed: ${error.message}`, "error"); alert(error.message); }
   }
 
+  function renderVirtualTest(data) {
+    if (!virtualTestStatus || !virtualTestReadModel) return;
+    if (!data) {
+      virtualTestStatus.textContent = "VIRTUAL TEST UNAVAILABLE";
+      virtualTestReadModel.textContent = "Create or select an active Virtual run. Historical-store runs cannot use this synthetic feed.";
+      [virtualTestArmBtn, virtualTestStartBtn, virtualTestPauseBtn, virtualTestResumeBtn, virtualTestAdvanceBtn, virtualTestHaltBtn].forEach((button) => { if (button) button.disabled = true; });
+      return;
+    }
+    virtualTestModel = data;
+    const state = String(data.state || "UNKNOWN").toUpperCase();
+    const singleStrategy = Array.isArray(data.selected_strategies) && data.selected_strategies.length === 1;
+    const strategyLabel = singleStrategy ? `${data.selected_strategies[0].strategy_id} v${data.selected_strategies[0].version}` : "NO STRATEGY SELECTED — create one-strategy run";
+    virtualTestStatus.textContent = `${state} · ${Number(data.processed_ticks || 0).toLocaleString("ko-KR")} ticks · ${strategyLabel}`;
+    virtualTestReadModel.textContent = JSON.stringify({
+      run_id: data.run_id, environment: data.environment, runtime_state: data.runtime_state,
+      state: data.state, scenario: data.scenario, available_scenarios: data.available_scenarios,
+      processed_ticks: data.processed_ticks, kill_switch: data.kill_switch, blocked_reason: data.blocked_reason,
+      market_data_provenance: data.market_data_provenance, feed_source: data.feed_source,
+      feed_dataset_scope: data.feed_dataset_scope, scenario_seed: data.scenario_seed,
+      instrument_identity_source: data.instrument_identity_source,
+      execution_scope: data.execution_scope, last_tick: data.last_tick, runtime_result: data.runtime_result,
+    }, null, 2);
+    const runtimeReady = String(data.runtime_state || "").toUpperCase() === "RUNNING";
+    if (virtualTestArmBtn) virtualTestArmBtn.disabled = !currentRunActive || !singleStrategy || state !== "READY" || data.kill_switch !== true;
+    if (virtualTestStartBtn) virtualTestStartBtn.disabled = !currentRunActive || !singleStrategy || !runtimeReady || state !== "READY" || data.kill_switch !== false;
+    if (virtualTestPauseBtn) virtualTestPauseBtn.disabled = state !== "RUNNING";
+    if (virtualTestResumeBtn) virtualTestResumeBtn.disabled = state !== "PAUSED" || !runtimeReady;
+    if (virtualTestAdvanceBtn) virtualTestAdvanceBtn.disabled = !singleStrategy || !runtimeReady || !["RUNNING", "PAUSED"].includes(state);
+    if (virtualTestPlayBtn) {
+      virtualTestPlayBtn.disabled = !singleStrategy || !runtimeReady || state !== "RUNNING";
+      virtualTestPlayBtn.textContent = autoPlayTimer ? "STOP AUTO" : "AUTO PLAY";
+    }
+    if (virtualTestBatchSize) virtualTestBatchSize.disabled = !singleStrategy || !runtimeReady || !["RUNNING", "PAUSED"].includes(state);
+    if (virtualTestSpeed) virtualTestSpeed.disabled = !singleStrategy || !runtimeReady || state !== "RUNNING";
+    if (virtualTestHaltBtn) virtualTestHaltBtn.disabled = !["READY", "RUNNING", "PAUSED"].includes(state) || data.kill_switch === true;
+    if (["HALTED", "FINISHED", "READY"].includes(state)) stopAutoPlay();
+  }
+
+  function stopAutoPlay({ preserveIntent = false } = {}) {
+    if (autoPlayTimer !== null) clearInterval(autoPlayTimer);
+    autoPlayTimer = null;
+    autoPlayInFlight = false;
+    if (!preserveIntent) autoPlayWanted = false;
+    if (virtualTestPlayBtn) virtualTestPlayBtn.textContent = "AUTO PLAY";
+  }
+
+  function startAutoPlay() {
+    if (autoPlayTimer !== null || virtualTestModel?.state !== "RUNNING") return;
+    autoPlayWanted = true;
+    const interval = Math.max(250, Math.min(5000, Number(virtualTestSpeed?.value || 1000)));
+    autoPlayTimer = setInterval(async () => {
+      if (autoPlayInFlight) return;
+      autoPlayInFlight = true;
+      const result = await virtualTestAction("ADVANCE", { count: Number(virtualTestBatchSize?.value || 1) }, { refresh: false });
+      autoPlayInFlight = false;
+      if (!result || result.state !== "RUNNING") stopAutoPlay();
+    }, interval);
+    if (virtualTestPlayBtn) virtualTestPlayBtn.textContent = "STOP AUTO";
+  }
+
+  async function virtualTestAction(action, extra = {}, { refresh = true } = {}) {
+    try {
+      const data = await apiFetch("/api/virtual-test/action", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, ...extra }),
+      });
+      addAuditLog(`[VIRTUAL TEST] ${action} completed`);
+      if (data.virtual_test) renderVirtualTest(data.virtual_test);
+      if (refresh) await refreshRunControls();
+      return data.virtual_test;
+    } catch (error) {
+      addAuditLog(`[VIRTUAL TEST] ${action} blocked: ${error.message}`, "error");
+      if (virtualTestReadModel) virtualTestReadModel.textContent = `ACTION_BLOCKED: ${error.message}`;
+      if (refresh) await refreshRunControls();
+      return null;
+    }
+  }
+
+  virtualTestArmBtn?.addEventListener("click", () => virtualTestAction("ARM"));
+  virtualTestStartBtn?.addEventListener("click", () => virtualTestAction("START"));
+  virtualTestPauseBtn?.addEventListener("click", async () => {
+    const resumeAuto = autoPlayTimer !== null || autoPlayWanted;
+    stopAutoPlay({ preserveIntent: resumeAuto });
+    autoPlayWanted = resumeAuto;
+    await virtualTestAction("PAUSE");
+  });
+  virtualTestResumeBtn?.addEventListener("click", async () => {
+    const result = await virtualTestAction("RESUME");
+    if (result && autoPlayWanted) startAutoPlay();
+  });
+  virtualTestAdvanceBtn?.addEventListener("click", () => virtualTestAction("ADVANCE", { count: Number(virtualTestBatchSize?.value || 1) }));
+  virtualTestPlayBtn?.addEventListener("click", () => {
+    if (autoPlayTimer !== null) stopAutoPlay();
+    else startAutoPlay();
+  });
+  virtualTestSpeed?.addEventListener("change", () => {
+    if (autoPlayTimer !== null) {
+      stopAutoPlay({ preserveIntent: true });
+      startAutoPlay();
+    }
+  });
+  virtualTestHaltBtn?.addEventListener("click", () => {
+    stopAutoPlay();
+    virtualTestAction("KILL_SWITCH", { reason: "UI_SYNTHETIC_FEED_HALT" });
+  });
+  scenarioSelect?.addEventListener("change", () => {
+    if (currentRunActive && virtualTestModel?.state === "READY" && Number(virtualTestModel?.processed_ticks || 0) === 0) {
+      virtualTestAction("SET_SCENARIO", { scenario: scenarioSelect.value });
+    }
+  });
+
   // Strategy activation and entry/exit flags are observation-only in A19.
   runCreateBtn?.addEventListener("click", async () => {
+    stopAutoPlay();
     const key=(strategySelect?.value || "").split(":");
     if (!runIdInput?.value.trim() || key.length !== 2) return alert("Run ID\uc640 Strategy\ub97c \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.");
     try { await apiFetch("/api/run", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({run_id:runIdInput.value.trim(),environment:"virtual",scenario:scenarioSelect?.value || null,strategy_keys:[[key[0],key[1]]]})}); refreshRunControls(); }
     catch(error) { alert(`RUN \uc0dd\uc131 \uc2e4\ud328: ${error.message}`); }
   });
-  runStartBtn?.addEventListener("click", () => runAction("START"));
-  runStopBtn?.addEventListener("click", () => runAction("STOP"));
+  runStartBtn?.addEventListener("click", () => { stopAutoPlay(); runAction("START"); });
+  runStopBtn?.addEventListener("click", () => { stopAutoPlay(); runAction("STOP"); });
   runReplayBtn?.addEventListener("click", () => runAction("REPLAY"));
 
   tabButtons.forEach((btn) => {
