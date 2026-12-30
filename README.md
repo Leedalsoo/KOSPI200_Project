@@ -4206,3 +4206,11 @@ The latest D-drive clean-checkout regression supersedes the previous 2026-12-18 
 - Natural signal counts S1-S9: 3 / 3 / 0 / 2,150 / 0 / 9 / 2 / 1 / 4. S1's 3 observations are all NON_EXECUTION; S1 order/fill/pending/rejected legs are 0.
 - Control Tower API HTTP 200 identifies R21 / REPLAY_RUNNING / 250 of 5,193 batches / nine strategy rows. UI S1 signal=3, non_execution=3, order/fill/pending/rejected=0. This is an interim checkpoint only; no terminal-flat, PnL, fee reconciliation or minimum-capital PASS is claimed.
 - R21 runner is scheduled under `A23_STAGE13_R21` with `IgnoreNew`; no overlapping integrated replay is permitted. The S4 timestamp-matched futures quote refresh is active in this run.
+
+## Stage13 R21 checkpoint 750/5,193 and UI audit (2026-12-30)
+
+- R21: 750/5,193 timestamp batches (14.44%), 32,638 events, 18,956 published ticks, 2,204 decisions; peak margin 13,761,500 KRW. One active Python process under Scheduled Task `A23_STAGE13_R21`; no overlapping integrated replay.
+- Option Master 2,086 contracts at this checkpoint; S2 registered contracts 848; S4 terminal quote sidecar 82 rows. S5 daily context: applied 5, missing 1 (do not treat S5 coverage as passed).
+- Natural signal counts S1-S9: 10 / 3 / 0 / 2,150 / 0 / 30 / 5 / 1 / 15. S1 10/10 NON_EXECUTION; S1 order/fill/pending/rejected all 0.
+- Control Tower API HTTP 200 identifies R21 / REPLAY_RUNNING / 750 of 5,193 / nine strategy rows. UI strategy rows match the progress evidence. Account PnL and fees remain 0 at this early checkpoint; terminal_flat, cash reconciliation and margin checks remain false/not yet evaluated. This is not a final result.
+- R21 remains in progress. No final PnL, fee reconciliation, minimum capital, or terminal-flat PASS is claimed. Overall status `SYNTHETIC / NOT_READY_FOR_LIVE`.
