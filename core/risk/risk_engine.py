@@ -313,13 +313,15 @@ class RiskGate:
                     if effective_qty < original_qty:
                         effective_command = _replace_command_qty(command, effective_qty)
 
+        evaluate_kwargs = {"allow_reduction": allow_reduction or recovery_allowed}
+        if recovery_allowed:
+            evaluate_kwargs["allow_kill_switch_reduction"] = True
         result = self.engine.evaluate_order(
             effective_command,
             account,
             positions,
             sensor_snapshot,
-            allow_reduction=allow_reduction or recovery_allowed,
-            allow_kill_switch_reduction=recovery_allowed,
+            **evaluate_kwargs,
         )
         if result.is_approved and effective_command.qty < original_qty:
             reduced_command = (
