@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import hashlib
 import json
@@ -214,7 +214,6 @@ def generate_s4_terminal_quote_sidecar(dataset: str | Path, output_dir: str | Pa
     if not global_terminal_timestamp or global_terminal_spot is None or global_terminal_spot <= 0:
         raise ValueError("S4_SIDECAR_GLOBAL_TERMINAL_MARKET_TICK_REQUIRED")
 
-    global_terminal_records: dict[str, dict[str, Any]] = {}
     for dataset_file, source_rows in source_rows_by_file.items():
         entry_timestamp = min(str(row["tick"]["timestamp"]) for row in source_rows)
         entry_rows = [row for row in source_rows if str(row["tick"]["timestamp"]) == entry_timestamp]
@@ -237,60 +236,86 @@ def generate_s4_terminal_quote_sidecar(dataset: str | Path, output_dir: str | Pa
         }
         if all(close_by_type.values()):
             terminal_pairs_already_present += 1
-        else:
-            terminal_pairs_supplemented += 1
-            for option_type in ("CALL", "PUT"):
-                if close_by_type[option_type] is not None:
-                    continue
-                target_row = pair[option_type]
-                candidates = [row for row in close_rows
-                              if str(row["tick"].get("expiry", "")).replace("-", "")[:8] == expiry
-                              and str(row["tick"].get("option_type", "")).upper() == option_type]
-                if not candidates:
-                    raise ValueError(f"S4_SIDECAR_SAME_EXPIRY_TERMINAL_QUOTE_SOURCE_MISSING:{date_key}:{option_type}")
-                source_row = min(candidates, key=lambda row: abs(Decimal(str(row["tick"]["strike_price"])) - strike))
-                sequence += 1
-                records.append(_make_sidecar_record(
-                    date_key=date_key, timestamp=close_timestamp, target_row=target_row,
-                    source_row=source_row, base_manifest_sha256=base_hash, sequence=sequence,
-                ))
-
-        # A final account liquidation happens after the complete multi-source
-        # timeline, not at each day's 15:10 snapshot. Preserve a fresh synthetic
-        # quote for every selected S4 pair at that one global terminal timestamp.
+            continue
+        terminal_pairs_supplemented += 1
         for option_type in ("CALL", "PUT"):
+            if close_by_type[option_type] is not None:
+                continue
             target_row = pair[option_type]
-            target_tick = target_row["tick"]
-            target_instrument_id = str(target_tick["instrument_id"])
-            candidates = [
-                row for row in source_rows
-                if str(row["tick"].get("expiry", "")).replace("-", "")[:8] == expiry
-                and str(row["tick"].get("option_type", "")).upper() == option_type
-                and str(row["tick"].get("timestamp", "")) <= global_terminal_timestamp
-            ]
+            candidates = [row for row in close_rows
+                          if str(row["tick"].get("expiry", "")).replace("-", "")[:8] == expiry
+                          and str(row["tick"].get("option_type", "")).upper() == option_type]
             if not candidates:
-                raise ValueError(f"S4_SIDECAR_GLOBAL_TERMINAL_QUOTE_SOURCE_MISSING:{date_key}:{option_type}")
-            source_row = max(
-                candidates,
-                key=lambda row: (
-                    str(row["tick"].get("timestamp", "")),
-                    -abs(Decimal(str(row["tick"].get("strike_price", 0))) - strike),
-                ),
-            )
-            terminal_source_row = dict(source_row)
-            terminal_source_tick = dict(source_row["tick"])
-            terminal_source_tick["timestamp"] = global_terminal_timestamp
-            terminal_source_tick["underlying_price"] = float(global_terminal_spot)
-            terminal_source_row["tick"] = terminal_source_tick
+                raise ValueError(f"S4_SIDECAR_SAME_EXPIRY_TERMINAL_QUOTE_SOURCE_MISSING:{date_key}:{option_type}")
+            source_row = min(candidates, key=lambda row: abs(Decimal(str(row["tick"]["strike_price"])) - strike))
             sequence += 1
-            global_terminal_records[target_instrument_id] = _make_sidecar_record(
-                date_key=date_key,
-                timestamp=global_terminal_timestamp,
-                target_row=target_row,
-                source_row=terminal_source_row,
-                base_manifest_sha256=base_hash,
-                sequence=sequence,
-            )
+            records.append(_make_sidecar_record(
+                date_key=date_key, timestamp=close_timestamp, target_row=target_row,
+                source_row=source_row, base_manifest_sha256=base_hash, sequence=sequence,
+            ))
+
+    latest_quote_by_instrument: dict[str, tuple[str, str, dict[str, Any]]] = {}
+    for dataset_file, source_rows in source_rows_by_file.items():
+        for source_row in source_rows:
+            source_tick = source_row["tick"]
+            instrument_id = str(source_tick.get("instrument_id", ""))
+            option_type = str(source_tick.get("option_type", "")).upper()
+            if (not instrument_id.startswith("SYNTHETIC_CONTRACT:")
+                    or option_type not in {"CALL", "PUT"}
+                    or not source_tick.get("expiry")
+                    or source_tick.get("strike_price") is None):
+                continue
+            timestamp = str(source_tick.get("timestamp", ""))
+            prior = latest_quote_by_instrument.get(instrument_id)
+            if prior is None or timestamp > prior[0]:
+                latest_quote_by_instrument[instrument_id] = (timestamp, dataset_file.stem, source_row)
+
+    global_terminal_records: dict[str, dict[str, Any]] = {}
+    terminal_date = global_terminal_timestamp[:10].replace("-", "")
+    for instrument_id, (_source_timestamp, date_key, source_row) in latest_quote_by_instrument.items():
+        source_tick = source_row["tick"]
+        option_type = str(source_tick["option_type"]).upper()
+        strike = Decimal(str(source_tick["strike_price"]))
+        source_spot = Decimal(str(source_tick["underlying_price"]))
+        source_bid = Decimal(str(source_tick["bid_price"]))
+        source_ask = Decimal(str(source_tick["ask_price"]))
+        source_last = Decimal(str(source_tick["last_price"]))
+        if source_bid < 0 or source_ask <= source_bid or source_last <= 0:
+            continue
+        expiry = str(source_tick["expiry"]).replace("-", "")[:8]
+        terminal_intrinsic = _intrinsic(global_terminal_spot, strike, option_type)
+        if expiry <= terminal_date:
+            # Expired options settle at intrinsic value; avoid carrying stale time value.
+            adjusted_mid = max(Decimal("0.01"), terminal_intrinsic)
+            adjusted_bid = max(Decimal("0.01"), adjusted_mid - Decimal("0.01"))
+            adjusted_ask = max(adjusted_bid + Decimal("0.01"), adjusted_mid + Decimal("0.01"))
+            adjusted_last = max(adjusted_bid, min(adjusted_ask, adjusted_mid))
+        else:
+            intrinsic_delta = terminal_intrinsic - _intrinsic(source_spot, strike, option_type)
+            spread = max(Decimal("0.01"), source_ask - source_bid)
+            adjusted_mid = max(Decimal("0.01"), (source_bid + source_ask) / Decimal(2) + intrinsic_delta)
+            adjusted_bid = max(Decimal("0.01"), adjusted_mid - spread / Decimal(2))
+            adjusted_ask = max(adjusted_bid + Decimal("0.01"), adjusted_mid + spread / Decimal(2))
+            adjusted_last = max(adjusted_bid, min(adjusted_ask, source_last + intrinsic_delta))
+        terminal_source_row = dict(source_row)
+        terminal_source_tick = dict(source_tick)
+        terminal_source_tick.update({
+            "timestamp": global_terminal_timestamp,
+            "underlying_price": float(global_terminal_spot),
+            "bid_price": float(adjusted_bid),
+            "ask_price": float(adjusted_ask),
+            "last_price": float(adjusted_last),
+        })
+        terminal_source_row["tick"] = terminal_source_tick
+        sequence += 1
+        global_terminal_records[instrument_id] = _make_sidecar_record(
+            date_key=date_key,
+            timestamp=global_terminal_timestamp,
+            target_row=source_row,
+            source_row=terminal_source_row,
+            base_manifest_sha256=base_hash,
+            sequence=sequence,
+        )
 
     records.extend(global_terminal_records.values())
     output_file = output / "s4_terminal_quote_sidecar.jsonl"
@@ -326,7 +351,7 @@ def generate_s4_terminal_quote_sidecar(dataset: str | Path, output_dir: str | Pa
             "sha256": hashlib.sha256(output_bytes).hexdigest(),
         }],
         "entry_selection_policy": "NEAREST_DTE_COMPLETE_SAME_EXPIRY_CALL_PUT_PAIR_THEN_NEAREST_STRIKE_TO_SPOT",
-        "terminal_quote_policy": "PRESERVE_15_10_DAILY_EXACT_PAIR_QUOTES_AND_ADD_GLOBAL_FINAL_TIMELINE_TIMESTAMP_QUOTES_FOR_EVERY_SELECTED_S4_PAIR; SAME_EXPIRY_AND_OPTION_TYPE_SOURCE; FINAL_SPOT_INTRINSIC_DIFFERENCE_PRICE_ADJUSTMENT; QUOTE_ONLY_NO_STRATEGY_TICK",
+        "terminal_quote_policy": "PRESERVE_15_10_DAILY_EXACT_PAIR_QUOTES_AND_ADD_GLOBAL_FINAL_TIMELINE_TIMESTAMP_QUOTES_FOR_EVERY_UNIQUE_BASE_OPTION_CONTRACT; EXPIRED_CONTRACTS_SETTLE_AT_FINAL_INTRINSIC_VALUE; UNEXPIRED_CONTRACTS_ADJUSTED_BY_INTRINSIC_DIFFERENCE; QUOTE_ONLY_NO_STRATEGY_TICK",
         "generator_version": GENERATOR_VERSION,
     }
     manifest_path = output / "manifest.json"

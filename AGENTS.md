@@ -4359,3 +4359,12 @@ A18: 사용자 수치 변경은 config/USER_PARAMETERS.yaml 한 곳에서만 수
 - Interim account PnL/cash/fees remain 0 in the read model; terminal_flat, cash reconciliation and final margin checks are false/not finalized. S3/S5 remain WAITING. This is not a final result.
 - R26 remains the only active integrated replay. No final PnL, fee reconciliation, minimum capital or terminal-flat PASS is claimed.
 
+## Stage13 R26/R27 diagnosis and R28 all-contract terminal quote correction (2026-12-31)
+
+- R26 reached 5,000/5,193 batches and again failed closed with two S4 option lots. Risk diagnostics confirmed the same stale S4 quote reason. The first final-sidecar correction was incomplete: its 262 global rows covered only 110 unique representative contracts selected by the sidecar generator, while the actual S4-held 2026-11-12 1050 CALL/PUT contracts (`SYNTHETIC_CONTRACT:d6212b706a914381b081fe0a`, `SYNTHETIC_CONTRACT:24aec4ad5dc3af61d23ed8d5`) were absent.
+- R27 was stopped during early replay after a generator refactor accidentally removed the existing daily 15:10 sidecar rows. It is an aborted diagnostic run, not a validation result.
+- Corrected generator again: preserve all daily 15:10 exact-pair sidecars (62 selected pairs; 21 complete; 41 supplemented) and add a global final timestamp quote for every unique synthetic option instrument ID in the base common-market dataset, not just representative pairs. 262 unique contract IDs are covered at `2027-01-07T15:40:00+09:00`; expired contracts are marked at final intrinsic value and unexpired contracts are adjusted by intrinsic difference. All added rows remain quote-only, synthetic validation-only and production-ineligible.
+- Generator regression asserts every unique base option instrument ID appears at the global final timestamp, including the exact S4-held CALL/PUT IDs above. Generator + freshness tests: 5 passed. Sidecar probe: 62 selected pairs, 21 daily complete, 41 daily supplemented, 262 global final quotes, 344 total rows.
+- R28 run ID `A23-STAGE13-S1-S9-3M-250M-20261230-R28`; runner `D:\A23\Temp\stage13_runtime_3m_250m_r28\run.py`; evidence `reports/validation/A23_STAGE13_S1_S9_3M_250M_20261230_R28/`. R28 is the only active integrated replay. Final terminal liquidation and all financial checks remain unverified.
+- Overall status remains `SYNTHETIC / NOT_READY_FOR_LIVE`; no KIS, REAL_VTS, Live or real-account orders.
+

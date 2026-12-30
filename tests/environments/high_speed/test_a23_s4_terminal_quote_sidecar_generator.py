@@ -1,4 +1,4 @@
-﻿import json
+import json
 from pathlib import Path
 
 from environments.high_speed.a23_s4_terminal_quote_sidecar_generator import generate_s4_terminal_quote_sidecar
@@ -18,6 +18,12 @@ def test_s4_sidecar_adds_fresh_quotes_for_all_pairs_at_global_terminal_timestamp
         if line.strip()
     ]
     expected_terminal_timestamp = max(row["tick"]["timestamp"] for row in source_rows)
+    expected_contract_ids = {
+        row["tick"]["instrument_id"]
+        for row in source_rows
+        if str(row["tick"].get("instrument_id", "")).startswith("SYNTHETIC_CONTRACT:")
+        and str(row["tick"].get("option_type", "")).upper() in {"CALL", "PUT"}
+    }
 
     manifest_path = generate_s4_terminal_quote_sidecar(dataset, tmp_path / "s4_sidecar")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -33,7 +39,9 @@ def test_s4_sidecar_adds_fresh_quotes_for_all_pairs_at_global_terminal_timestamp
     assert all(row["tick"]["quote_only"] is True for row in global_terminal_rows)
     assert all(row["validation_only"] is True for row in global_terminal_rows)
     assert manifest["production_runtime_eligible"] is False
-    assert len({row["tick"]["instrument_id"] for row in global_terminal_rows}) == len(global_terminal_rows)
+    assert {row["tick"]["instrument_id"] for row in global_terminal_rows} == expected_contract_ids
+    assert "SYNTHETIC_CONTRACT:24aec4ad5dc3af61d23ed8d5" in expected_contract_ids
+    assert "SYNTHETIC_CONTRACT:d6212b706a914381b081fe0a" in expected_contract_ids
 
 
 
