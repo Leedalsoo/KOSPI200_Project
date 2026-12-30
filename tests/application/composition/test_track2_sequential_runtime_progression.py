@@ -3,7 +3,7 @@ from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
 
-from contracts.types import ExecutionReport
+from contracts.types import ExecutionLeg, ExecutionReport, MultiLegExecutionPlan
 from core.oms.multi_leg_plan import build_trap_plan
 from application.composition.virtual_multi_leg_execution import VirtualMultiLegExecutionBridge
 from application.composition.automated_virtual_trading_loop import _track2_entry_progress_is_pending
@@ -55,6 +55,25 @@ def _bridge(monkeypatch, reports=(), pending=()):
 
     monkeypatch.setattr(bridge, "execute", fake_execute, raising=False)
     return bridge, calls, plan
+
+
+def test_runtime_progression_skips_trap_close_group_plan(monkeypatch):
+    bridge, calls, entry_plan = _bridge(monkeypatch)
+    close_plan = MultiLegExecutionPlan(
+        group_id=entry_plan.group_id,
+        strategy_id="track2_asymmetric_trap",
+        purpose="TRAP_CLOSE",
+        legs=(
+            ExecutionLeg("close-call-short", "BUY", 1, "CALL", Decimal("510")),
+            ExecutionLeg("close-put-short", "BUY", 1, "PUT", Decimal("490")),
+            ExecutionLeg("close-put-long", "SELL", 1, "PUT", Decimal("495")),
+            ExecutionLeg("close-call-long", "SELL", 1, "CALL", Decimal("505")),
+        ),
+    )
+    bridge._group_plans[entry_plan.group_id] = close_plan
+
+    assert bridge.process_track2_entry_progress() == ()
+    assert calls == []
 
 
 def test_runtime_progression_submits_only_first_leg_when_group_has_no_reports(monkeypatch):

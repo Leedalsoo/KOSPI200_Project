@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from contracts.types import CanonicalMarketTick, MarketState
-from core.strategy.contracts import StrategyContext, StrategyInput
+from core.strategy.contracts import SignalKind, StrategyContext, StrategyInput
 from core.strategy.track1_tail_defense import Track1Input, Track1TailDefense
 
 
@@ -53,6 +53,91 @@ def make_context(
         strategy_id=strategy.strategy_id,
         input=StrategyInput(payload=payload),
     )
+
+
+def test_track1_prefers_underlying_index_price_over_option_premium() -> None:
+    now = datetime(2026, 11, 9, 10, 0)
+    tick = SimpleNamespace(price=Decimal("0.05"), underlying_price=Decimal("1103.4225"))
+    context = StrategyContext(
+        market_state=MarketState(as_of=now, ticks={"OPTION_FIRST": tick}, quality={}),
+        strategy_id=Track1TailDefense.strategy_id,
+        input=StrategyInput(payload=Track1Input(
+            current_time=now,
+            days_to_expiry=10,
+            reference_point=Decimal("1100.0"),
+            reference_point_verified=True,
+            open_short_quantity=0,
+            pending_short_quantity=0,
+            exposure_snapshot_verified=True,
+            dte_basis_verified=True,
+        )),
+    )
+    strategy = Track1TailDefense(runtime_config_verified=True, risk_limits_available=True)
+
+    signals = strategy.evaluate(context)
+
+    assert len(signals) == 1
+    assert signals[0].execution_proposal.option_type == "PUT"
+    assert strategy.state.reference_point == Decimal("1102.5")
+
+
+def test_track1_uses_current_adapter_underlying_price_not_stale_cached_tick() -> None:
+    now = datetime(2026, 11, 9, 10, 0)
+    stale_tick = SimpleNamespace(price=Decimal("0.05"), underlying_price=Decimal("1044.647"))
+    strategy = Track1TailDefense(runtime_config_verified=True, risk_limits_available=True)
+    payload = Track1Input(
+        current_time=now,
+        days_to_expiry=10,
+        reference_point=Decimal("1044.647"),
+        reference_point_verified=True,
+        open_short_quantity=0,
+        pending_short_quantity=0,
+        exposure_snapshot_verified=True,
+        dte_basis_verified=True,
+        current_underlying_price=Decimal("1047.2404"),
+    )
+    context = StrategyContext(
+        market_state=MarketState(as_of=now, ticks={"STALE_OPTION_FIRST": stale_tick}, quality={}),
+        strategy_id=strategy.strategy_id,
+        input=StrategyInput(payload=payload),
+    )
+
+    signals = strategy.evaluate(context)
+
+    assert len(signals) == 1
+    assert signals[0].execution_proposal.option_type == "PUT"
+    assert strategy.state.reference_point == Decimal("1047.147")
+
+
+def test_track1_validation_only_signal_is_non_execution_and_retains_signal_evidence() -> None:
+    now = datetime(2026, 11, 9, 10, 0)
+    tick = SimpleNamespace(price=Decimal("0.05"), underlying_price=Decimal("1047.2404"))
+    strategy = Track1TailDefense(runtime_config_verified=True, risk_limits_available=True)
+    payload = Track1Input(
+        current_time=now,
+        days_to_expiry=10,
+        reference_point=Decimal("1044.647"),
+        reference_point_verified=True,
+        open_short_quantity=0,
+        pending_short_quantity=0,
+        exposure_snapshot_verified=True,
+        dte_basis_verified=True,
+        current_underlying_price=Decimal("1047.2404"),
+    )
+    context = StrategyContext(
+        market_state=MarketState(as_of=now, ticks={"OPTION": tick}, quality={}),
+        strategy_id=strategy.strategy_id,
+        input=StrategyInput(payload=payload, data_status={"execution_enabled": "DISABLED"}),
+    )
+
+    signals = strategy.evaluate(context)
+
+    assert len(signals) == 1
+    assert signals[0].kind is SignalKind.NON_EXECUTION
+    assert signals[0].execution_proposal is None
+    assert signals[0].non_execution_event.event_type == "S1_NATURAL_SIGNAL_OBSERVED"
+    assert signals[0].non_execution_event.payload["option_type"] == "PUT"
+    assert signals[0].non_execution_event.payload["strike"] == "1037.5"
 
 
 def test_track1_put_base_fence_is_buy_not_inferred_sell() -> None:
@@ -193,3 +278,4 @@ def test_track1_keeps_existing_reference_across_subsequent_events() -> None:
     signals = strategy.evaluate(second)
     assert [s.execution_proposal.strike for s in signals] == [Decimal("95.0")]
     assert strategy.state.reference_point == Decimal("105.0")
+

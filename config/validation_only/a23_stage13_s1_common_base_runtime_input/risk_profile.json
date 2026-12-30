@@ -1,0 +1,28 @@
+{
+  "allow_kis_api": false,
+  "allow_live_orders": false,
+  "allow_real_account": false,
+  "contract_identity_authority": "NONE",
+  "dataset_sha256": "c887fc10a0f5a3a833b6d2f0731925388a15d99bdf9947c2e800edcca3c03b85",
+  "execution_enabled": false,
+  "expiry_is_authoritative": false,
+  "limits": {
+    "dte_gate_test_value": 10.0,
+    "max_open_short_contracts": 10,
+    "max_pending_short_contracts": 10,
+    "quantity_per_crossing": 1
+  },
+  "notes": [
+    "Signal-generation-only profile derived from the shared three-month common-base timeline.",
+    "Initial reference is the first common-base underlying observation; DTE=10 remains an explicit synthetic gate value, not U22/U23 policy.",
+    "No option contract identity, expiry, multiplier, quote, order, fill, KIS API, live order, or real account is supplied.",
+    "Pending quantity tracks prior S1 signal proposals only to preserve the approved 10-contract signal cap; it is not an actual position."
+  ],
+  "operational_config_mutated": false,
+  "production_runtime_eligible": false,
+  "profile_id": "A23_STAGE13_S1_COMMON_BASE_SIGNAL_ONLY",
+  "runtime_eligible": false,
+  "schema": "q25-s1-validation-signal-risk-profile-v1",
+  "signal_generation_only": true,
+  "validation_only": true
+}

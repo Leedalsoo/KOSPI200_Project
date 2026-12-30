@@ -765,6 +765,8 @@ class VirtualMultiLegExecutionBridge:
         return self._position_flat_for_plan(plan)
 
     def _is_terminal_execution_plan(self, plan: MultiLegExecutionPlan) -> bool:
+        if str(plan.purpose or "").upper() == "STAGE13_PORTFOLIO_TERMINAL_LIQUIDATION":
+            return True
         purpose = str(plan.purpose or "").strip().upper()
         if plan.strategy_id == "TRACK1_TAIL_DEFENSE":
             return purpose == "S1_DTE4_TERMINAL_CLOSE"
@@ -1009,6 +1011,7 @@ class VirtualMultiLegExecutionBridge:
         asset_type: str | None = None, leg_id_prefix: str | None = None,
         option_type: str | None = None, strike: Decimal | None = None,
         expiry: str | None = None,
+        group_id: str | None = None,
     ) -> MultiLegExecutionPlan:
         """Build a close plan from authoritative lots, optionally scoped to an asset class."""
         from collections import defaultdict
@@ -1018,6 +1021,7 @@ class VirtualMultiLegExecutionBridge:
         candidate_lots = tuple(
             lot for lot in self.position_lot_store.open_lots()
             if lot.run_id == self.run_id and lot.strategy_id == strategy_id and lot.remaining_quantity > 0
+            and (group_id is None or lot.group_id == group_id)
         )
         if asset_type is not None:
             requested_type = asset_type.strip().upper()
@@ -1234,9 +1238,38 @@ class VirtualMultiLegExecutionBridge:
         if stored_identity is not None:
             if not stored_identity.instrument_id:
                 raise ValueError("MULTI_LEG_STORED_INSTRUMENT_IDENTITY_INVALID")
+            # Some S4 pending futures legs are carried through the generic stored
+            # option-identity container. Normalize only the exact synthetic MINI
+            # futures shape; never reinterpret a real option identity.
+            if (
+                isinstance(stored_identity, OptionInstrumentIdentity)
+                and plan.strategy_id == "track4_gamma_scalping"
+                and str(getattr(leg, "leg_id", "")).startswith("futures-")
+                and stored_identity.option_type is None
+                and stored_identity.strike is None
+                and not stored_identity.expiry
+                and stored_identity.instrument_id.endswith("_FUTURES")
+                and stored_identity.contract_multiplier is not None
+                and Decimal(str(stored_identity.contract_multiplier))
+                    == KRXFuturesContractSpecSource.get(FuturesProductType.MINI).contract_multiplier
+                and stored_identity.identity_source == "SYNTHETIC:high-speed-market-model-v2"
+            ):
+                stored_identity = FuturesInstrumentIdentity(
+                    instrument_id=stored_identity.instrument_id,
+                    symbol=stored_identity.symbol,
+                    product_type=FuturesProductType.MINI,
+                    contract_multiplier=Decimal(str(stored_identity.contract_multiplier)),
+                    identity_source=stored_identity.identity_source,
+                )
             if isinstance(stored_identity, OptionInstrumentIdentity):
                 if stored_identity.option_type not in {"CALL", "PUT"} or stored_identity.strike is None or not stored_identity.expiry:
-                    raise ValueError("MULTI_LEG_STORED_OPTION_IDENTITY_INVALID")
+                    raise ValueError(
+                        "MULTI_LEG_STORED_OPTION_IDENTITY_INVALID:"
+                        f"strategy={plan.strategy_id};group={plan.group_id};leg={getattr(leg, 'leg_id', None)};"
+                        f"instrument={stored_identity.instrument_id};option_type={stored_identity.option_type};"
+                        f"strike={stored_identity.strike};expiry={stored_identity.expiry};"
+                        f"multiplier={stored_identity.contract_multiplier}"
+                    )
                 leg_option_type = str(getattr(leg, "option_type", "") or "").upper()
                 leg_strike = getattr(leg, "strike", None)
                 if (
@@ -2797,6 +2830,8 @@ class VirtualMultiLegExecutionBridge:
         results: list[MultiLegExecutionResult] = []
         for group_id, group_plan in tuple(self._group_plans.items()):
             if group_plan.strategy_id != "track2_asymmetric_trap":
+                continue
+            if str(group_plan.purpose or "").upper() == "TRAP_CLOSE":
                 continue
             if group_id in getattr(self, "_track2_entry_progress_disabled_groups", set()):
                 continue

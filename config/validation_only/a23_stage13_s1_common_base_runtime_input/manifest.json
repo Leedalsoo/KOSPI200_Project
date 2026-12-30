@@ -1,0 +1,39 @@
+{
+  "allow_kis_api": false,
+  "allow_live_orders": false,
+  "allow_real_account": false,
+  "contract_identity_authority": "NONE",
+  "dataset_id": "A23_STAGE13_S1_COMMON_BASE_SIGNAL_ONLY",
+  "dataset_path": "data/derived_scenario/a23_stage13_s1_common_base_runtime_input/events.jsonl",
+  "dataset_sha256": "c887fc10a0f5a3a833b6d2f0731925388a15d99bdf9947c2e800edcca3c03b85",
+  "event_count": 5193,
+  "execution_enabled": false,
+  "expiry_is_authoritative": false,
+  "notes": [
+    "This dataset is for natural StrategyHub signal generation only.",
+    "Reference point and DTE are scenario inputs, not monthly-reference or expiry policy.",
+    "No contract identity, exact expiry, multiplier, option quote, order, or fill is provided."
+  ],
+  "production_runtime_eligible": false,
+  "provenance": "DERIVED_SCENARIO",
+  "risk_profile_path": "config/validation_only/a23_stage13_s1_common_base_runtime_input/risk_profile.json",
+  "risk_profile_sha256": "6f90aefacaecf87dfe2ce7f47e24317322545d5d36d081973635283d6c6fab77",
+  "rules_version": "q25-a5-s15a-s1-signal-input-v1",
+  "runtime_eligible": false,
+  "scenario_ids": [
+    "S1_STAGE13_COMMON_BASE"
+  ],
+  "schema": "q25-s1-validation-input-manifest-v1",
+  "signal_generation_only": true,
+  "strategy_id": "TRACK1_TAIL_DEFENSE",
+  "synthetic": true,
+  "validation_only": true,
+  "source_dataset": "a23_portfolio_common_market_3m_trend_up_seed20261026",
+  "source_manifest_sha256": "0872a5ac5c783230ca61fcb146faee4d3ad8c90a3d52d94c82d3ee7c393f2919",
+  "source_unique_timestamp_count": 5193,
+  "initial_reference_point": "1044.647",
+  "short_step_points": "2.5",
+  "expected_signal_count_under_approved_cap": 10,
+  "max_pending_short_contracts": 10,
+  "no_common_base_price_overlay": true
+}

@@ -172,7 +172,10 @@ class S1ValidationOnlyRuntimeInputAdapter:
         observed = datetime.fromisoformat(timestamp)
         if observed != as_of or observed.tzinfo is None:
             return Track1RuntimeInputResult(None, ("s1_validation_event_time",))
-        if Decimal(str(getattr(tick, "price", "0"))) != Decimal(str(row["underlying_price"])):
+        tick_underlying_price = getattr(tick, "underlying_price", None)
+        if tick_underlying_price is None:
+            tick_underlying_price = getattr(tick, "price", None)
+        if tick_underlying_price is None or Decimal(str(tick_underlying_price)) != Decimal(str(row["underlying_price"])):
             return Track1RuntimeInputResult(None, ("s1_validation_underlying_price_match",))
         payload = Track1Input(
             momentum_confirmed=False,
@@ -186,5 +189,6 @@ class S1ValidationOnlyRuntimeInputAdapter:
             pending_short_quantity=int(row["pending_short_quantity"]),
             exposure_snapshot_verified=True,
             dte_basis_verified=True,
+            current_underlying_price=Decimal(str(row["underlying_price"])),
         )
         return Track1RuntimeInputResult(payload, ())

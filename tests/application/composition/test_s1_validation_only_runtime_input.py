@@ -134,3 +134,24 @@ def test_validation_adapter_rejects_manifest_marked_runtime_eligible(tmp_path):
     manifest.write_text(json.dumps(payload), encoding="utf-8")
     with pytest.raises(ValueError, match="S1_VALIDATION_MANIFEST_INVALID"):
         S1ValidationOnlyRuntimeInputAdapter(manifest_path=manifest, root=tmp_path)
+from datetime import datetime
+from pathlib import Path
+
+from environments.high_speed.validation_only_track1_input import S1ValidationOnlyRuntimeInputAdapter
+from environments.virtual.market.reference_vms_market.canonical import ReferenceCanonicalMarketTick
+
+
+def test_s1_validation_only_adapter_accepts_reference_canonical_market_tick():
+    root = Path(__file__).resolve().parents[3]
+    manifest = root / 'config/validation_only/q25_a5_s15a_s1_runtime_input/manifest.json'
+    adapter = S1ValidationOnlyRuntimeInputAdapter(manifest_path=manifest, root=root)
+    timestamp = '2026-11-02T09:00:00+09:00'
+    tick = ReferenceCanonicalMarketTick(
+        timestamp=timestamp, underlying_price=100.0, strike_price=100.0,
+        option_type='CALL', bid_price=1.0, ask_price=1.1, last_price=1.05,
+        volume=1, seq_id=1, expiry='20261105', symbol='S1-TEST',
+    )
+    result = adapter.build(tick=tick, as_of=datetime.fromisoformat(timestamp))
+    assert result.payload is not None
+    assert result.payload.reference_point == 100.0
+    assert result.payload.days_to_expiry == 10.0

@@ -6,7 +6,7 @@ from decimal import Decimal
 from typing import Sequence
 
 from core.instrument.strike_rules import round_to_strike_tick
-from core.strategy.contracts import Signal, Strategy, StrategyContext, StrategyPayload
+from core.strategy.contracts import NonExecutionEvent, Signal, SignalKind, Strategy, StrategyContext, StrategyPayload
 from core.strategy.strategy_execution_proposal import StrategyExecutionProposal
 
 
@@ -26,6 +26,9 @@ class Track1Input(StrategyPayload):
     pending_short_quantity: int | None = None
     exposure_snapshot_verified: bool = False
     dte_basis_verified: bool = False
+    # Current canonical KOSPI200 index price for this evaluation; never infer it
+    # from the first cached option tick in the shared MarketState.
+    current_underlying_price: Decimal | None = None
 
 
 @dataclass
@@ -78,11 +81,24 @@ class Track1TailDefense(Strategy):
 
     @staticmethod
     def _price(context: StrategyContext) -> Decimal | None:
+        payload = context.input.payload if context.input is not None else None
+        current_underlying_price = getattr(payload, "current_underlying_price", None)
+        if current_underlying_price is not None:
+            return Decimal(str(current_underlying_price))
+        common = context.input.common if context.input is not None else None
+        common_price = getattr(common, "current_price", None)
+        if common_price is not None:
+            return Decimal(str(common_price))
         market_state = context.market_state
         if market_state is None or not market_state.ticks:
             return None
         tick = next(iter(market_state.ticks.values()))
-        return Decimal(str(tick.price))
+        # In the shared option Runtime, tick.price may be an option premium.
+        # Strategy 1's 2.5-point crossings are defined on the KOSPI200 index.
+        raw_price = getattr(tick, "underlying_price", None)
+        if raw_price is None:
+            raw_price = getattr(tick, "price", None)
+        return Decimal(str(raw_price)) if raw_price is not None else None
 
     @staticmethod
     def _input(context: StrategyContext) -> Track1Input | None:
@@ -214,6 +230,32 @@ class Track1TailDefense(Strategy):
             reference = reached
 
         self.state.reference_point = reference
+        if (context.input is not None
+                and (context.input.data_status or {}).get("execution_enabled") == "DISABLED"):
+            # Preserve the natural S1 signal as evidence, but make it impossible
+            # for the shared Runtime decision adapter to turn it into an order.
+            return tuple(
+                Signal(
+                    strategy_id=signal.strategy_id,
+                    direction=signal.direction,
+                    confidence=signal.confidence,
+                    reason=signal.reason,
+                    kind=SignalKind.NON_EXECUTION,
+                    non_execution_event=NonExecutionEvent(
+                        event_type="S1_NATURAL_SIGNAL_OBSERVED",
+                        reason="VALIDATION_ONLY_EXECUTION_DISABLED",
+                        payload={
+                            "original_reason": signal.reason,
+                            "side": str(signal.execution_proposal.side),
+                            "option_type": str(signal.execution_proposal.option_type),
+                            "strike": str(signal.execution_proposal.strike),
+                            "quantity": int(signal.execution_proposal.proposed_quantity),
+                            "tag_id": str(signal.execution_proposal.tag_id),
+                        },
+                    ),
+                )
+                for signal in signals
+            )
         return tuple(signals)
 
     def reset(self) -> None:

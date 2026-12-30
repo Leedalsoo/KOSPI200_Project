@@ -10,6 +10,8 @@ from environments.virtual.market.canonical import ReferenceCanonicalMarketTick
 
 import pytest
 
+from application.composition.validation_only_s4_option_lifecycle import build_s4_long_straddle_entry_plan
+from core.option.option_master import InMemoryOptionContractMaster, KisOptionContractIdentity
 from application.composition.track4_analytics_provider import build_track4_analytics_snapshot
 from application.composition.validation_only_s4_runtime_position_source import ValidationOnlyS4RuntimePositionSource
 from contracts.types import OptionInstrumentIdentity
@@ -203,6 +205,37 @@ def _lot(run_id, group_id, identity):
         identity_source="SYNTHETIC:DERIVED_SCENARIO",
         remaining_quantity=1,
         side="BUY",
+    )
+
+
+def test_s4_entry_uses_anchor_series_when_shared_option_master_has_duplicate_economic_identities():
+    master = InMemoryOptionContractMaster(auto_load_kis_source=False)
+    for series in ("BASE_MONTHLY", "S2:A23_COMMON"):
+        for option_type in ("CALL", "PUT"):
+            master.register_contract_identity(KisOptionContractIdentity(
+                shrn_iscd=f"SYNTHETIC_CONTRACT:{series}:{option_type}",
+                stnd_iscd=None,
+                expiry="20261210",
+                option_type=option_type,
+                strike=Decimal("350"),
+                info_type="SYNTHETIC",
+                contract_multiplier=Decimal("250000"),
+                instrument_family="STANDARD",
+                product_series=series,
+            ))
+
+    assert master.find_contract_identity("20261210", "CALL", Decimal("350")) is None
+    plan = build_s4_long_straddle_entry_plan(
+        option_master=master,
+        run_id="A23-STAGE13-S4-ANCHOR-IDENTITY",
+        expiry="20261210",
+        strike=Decimal("350"),
+        anchor_instrument_id="SYNTHETIC_CONTRACT:S2:A23_COMMON:CALL",
+    )
+
+    assert tuple(leg.instrument_identity.symbol for leg in plan.legs) == (
+        "SYNTHETIC_CONTRACT:S2:A23_COMMON:CALL",
+        "SYNTHETIC_CONTRACT:S2:A23_COMMON:PUT",
     )
 
 

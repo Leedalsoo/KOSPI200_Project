@@ -13,7 +13,8 @@ from core.strategy.contracts import NonExecutionEvent, Signal, SignalKind, Strat
 from core.strategy.multi_leg_plan import build_pair_plan
 from core.strategy.strategy_execution_proposal import StrategyExecutionProposal
 from core.strategy.track6_order_lifecycle import (
-    Track6LifecycleConfig, Track6LifecycleStatus, Track6OrderLifecycle,
+    Track6LifecycleConfig, Track6LifecycleStatus,
+    Track6OrderLifecycle,
 )
 
 
@@ -435,8 +436,12 @@ class Track6DailyTailInsurance:
                            and int(getattr(item, "filled_quantity", 0) or 0) == 1), None)
             if report is None or not bool(getattr(result, "group_complete", False)):
                 return
+            reported_group_id = str(getattr(report, "group_id", "") or "")
+            active_group_id = str(self.lifecycle.snapshot.group_id or "")
+            if reported_group_id and active_group_id and reported_group_id != active_group_id:
+                raise Track6LifecycleRecoveryError("TRACK6_CLOSE_EXECUTION_GROUP_ID_MISMATCH")
             leg_id = "put" if purpose.endswith("_PUT") else "call"
-            group_id = str(getattr(report, "group_id", "") or self.lifecycle.snapshot.group_id or "")
+            group_id = active_group_id or reported_group_id
             callback_identity = self._close_execution_callback_fingerprint(
                 purpose, report, group_id, leg_id,
             )
@@ -502,6 +507,16 @@ class Track6DailyTailInsurance:
             return
         if (self.sequential_lifecycle_enabled and purpose == "DAILY_TAIL_INSURANCE_FORCE_CLOSE"
                 and self.lifecycle is not None):
+            active_group_id = str(self.lifecycle.snapshot.group_id or "")
+            reported_group_ids = {
+                str(getattr(report, "group_id", "") or "")
+                for report in reports
+                if str(getattr(report, "group_id", "") or "")
+            }
+            result_group_id = str(getattr(result, "group_id", "") or "")
+            if ((result_group_id and active_group_id and result_group_id != active_group_id)
+                    or any(group_id != active_group_id for group_id in reported_group_ids)):
+                raise Track6LifecycleRecoveryError("TRACK6_FORCE_CLOSE_EXECUTION_GROUP_ID_MISMATCH")
             flat = bool(getattr(result, "position_flat", False))
             no_pending = int(getattr(result, "pending_legs", 0) or 0) == 0
             action = self.lifecycle.complete_force_close(
@@ -745,6 +760,8 @@ class Track6DailyTailInsurance:
             return False
 
     def build_execution_plan(self, group_id: str) -> MultiLegExecutionPlan | None:
+        if self.lifecycle is not None and self.lifecycle.snapshot.group_id:
+            group_id = str(self.lifecycle.snapshot.group_id)
         if not (self.state.is_active or self.state.entry_pending) or self.state.long_put_strike <= 0 or self.state.long_call_strike <= 0:
             return None
         if self.state.put_instrument_identity is None or self.state.call_instrument_identity is None:
@@ -768,6 +785,9 @@ class Track6DailyTailInsurance:
             return self.build_execution_plan(group_id)
         if self.state.put_instrument_identity is None or self.state.call_instrument_identity is None:
             return None
+        active_group_id = str(self.lifecycle.snapshot.group_id or "")
+        if active_group_id:
+            group_id = active_group_id
         pair = self.build_execution_plan(group_id)
         if pair is None:
             return None

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
@@ -9,8 +10,10 @@ from types import SimpleNamespace
 import pytest
 
 from environments.high_speed.a23_s8_common_market_adapter import (
+    A23S8CommonMarketReplaySourceAdapter,
     A23S8CommonMarketValidationAdapter,
 )
+from environments.high_speed.synthetic_runtime_sources import build_synthetic_option_master_from_sources
 from environments.high_speed.a23_s8_common_market_evidence import (
     build_a23_s8_common_market_evidence,
 )
@@ -196,3 +199,51 @@ def test_s8_second_leg_premium_block_preserves_already_reserved_first_leg(tmp_pa
     assert adapter.risk_audit_records[-1]["status"] == "BLOCKED_VALIDATION_PREMIUM_LIMIT"
     assert set(adapter._reserved["blocked-second-leg"]) == {"call"}
     assert adapter._reserved["blocked-second-leg"]["call"] == Decimal("275000.0")
+
+def test_a23_s8_replay_source_adapts_manifest_bound_quote_rows_as_quote_only(tmp_path, monkeypatch):
+    adapter, _ = _adapter(tmp_path, monkeypatch)
+    source = A23S8CommonMarketReplaySourceAdapter(
+        dataset=adapter.dataset,
+        validation_adapter=adapter,
+    )
+    output = (adapter.dataset / Path(adapter.manifest["output_path"]).name)
+    with output.open(encoding="utf-8") as handle:
+        raw = json.loads(next(line for line in handle if line.strip()))
+
+    adapted = source.adapt_record(raw)
+    tick = adapted["tick"]
+
+    assert adapted["provenance"] == "DERIVED_SCENARIO"
+    assert tick["synthetic_contract_id"] == raw["instrument_id"]
+    assert tick["strike_price"] == raw["strike"]
+    assert tick["quote_only"] is True
+    assert tick["volume"] is None
+    assert tick["validation_only"] is True
+    assert adapted["scenario_metadata"]["product_series"] == "monthly:202611"
+
+
+def test_a23_s8_replay_source_rejects_quote_identity_mismatch(tmp_path, monkeypatch):
+    adapter, _ = _adapter(tmp_path, monkeypatch)
+    source = A23S8CommonMarketReplaySourceAdapter(
+        dataset=adapter.dataset,
+        validation_adapter=adapter,
+    )
+    output = (adapter.dataset / Path(adapter.manifest["output_path"]).name)
+    with output.open(encoding="utf-8") as handle:
+        raw = json.loads(next(line for line in handle if line.strip()))
+    raw["strike"] = str(Decimal(str(raw["strike"])) + Decimal("2.5"))
+
+    with pytest.raises(ValueError, match="A23_S8_REPLAY_SOURCE_IDENTITY_MISMATCH"):
+        source.adapt_record(raw)
+
+
+def test_a23_s8_quote_only_source_is_included_in_one_synthetic_option_master(tmp_path, monkeypatch):
+    adapter, ids = _adapter(tmp_path, monkeypatch)
+    source = A23S8CommonMarketReplaySourceAdapter(
+        dataset=adapter.dataset,
+        validation_adapter=adapter,
+    )
+    master = build_synthetic_option_master_from_sources(((adapter.dataset, source),))
+
+    assert master.get_contract_identity(ids["20261112:CALL:530"]) is not None
+    assert master.get_contract_identity(ids["20261112:PUT:500"]) is not None

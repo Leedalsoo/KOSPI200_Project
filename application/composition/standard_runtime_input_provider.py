@@ -66,7 +66,7 @@ from application.composition.track8_analytics_provider import build_track8_analy
 class StandardRuntimeInputProvider:
     """Build standard inputs from observable VMS/VSSF sources only."""
 
-    def __init__(self, market: Any, *, track9_fee_ledger: Track9FeeLedger | None = None, track9_margin_read_model: Track9MarginReadModel | None = None, track9_position_execution_source: Track9PositionExecutionReadModel | None = None, track9_event_source: Track9EventSource | None = None, track9_event_risk_source: Track9EventRiskSource | None = None, run_id: str | None = None, track7_order_timeout_source: Any | None = None, track7_support_resistance_source: Any | None = None, option_expiry_source: OptionExpirySource | None = None, trading_calendar: Any | None = None, option_master: Any | None = None, option_orderbook_source: OptionOrderBookSource | None = None, track9_iv_event_materializer: Track9IVEventMaterializer | None = None, track9_atm_iv_source: Track9ATMIVSource | None = None, volume_profile_source: VolumeProfileSource | None = None, basis_source: BasisSource | None = None, track2_metrics_source: Track2MarketMetricsSource | None = None, track2_option_iv_source: Track2OptionIVSource | None = None, track2_option_iv_max_age_seconds: int | None = None, track2_option_iv_max_pair_skew_seconds: int | None = None, track3_runtime_input_source: Any | None = None, track6_option_contract_source: Track6OptionContractSource | None = None, track6_option_mark_max_age_seconds: int | None = None, track7_option_contract_source: Track7OptionContractSource | None = None, track8_option_contract_source: Track8OptionContractSource | None = None, track9_option_contract_source: Track9OptionContractSource | None = None, risk_guard_status_source: RiskGuardStatusSource | None = None, track4_greeks_provider: Track4KisGreeksProvider | None = None, track4_position_source: Any | None = None, track4_max_hedge_qty: int | None = None, track4_option_entry_enabled: bool = False, track4_option_entry_base_vol: Decimal | None = None, track4_validation_only_straddle_greeks_provider: Any | None = None, kospi200_daily_source: KOSPI200DailySource | None = None, track6_volatility_source: Track6VolatilitySource | None = None, track1_fence_type_source: Any | None = None, track1_position_lot_store: Any | None = None, track1_option_delta_source: Any | None = None, strategy_keys: tuple[str, ...] | None = None, validation_only_s8_runtime_adapter: Any | None = None, validation_only_s9_runtime_adapter: Any | None = None, track9_position_lot_store: Any | None = None, track6_first_rank: int | None = None) -> None:
+    def __init__(self, market: Any, *, track9_fee_ledger: Track9FeeLedger | None = None, track9_margin_read_model: Track9MarginReadModel | None = None, track9_position_execution_source: Track9PositionExecutionReadModel | None = None, track9_event_source: Track9EventSource | None = None, track9_event_risk_source: Track9EventRiskSource | None = None, run_id: str | None = None, track7_order_timeout_source: Any | None = None, track7_support_resistance_source: Any | None = None, option_expiry_source: OptionExpirySource | None = None, trading_calendar: Any | None = None, option_master: Any | None = None, option_orderbook_source: OptionOrderBookSource | None = None, track9_iv_event_materializer: Track9IVEventMaterializer | None = None, track9_atm_iv_source: Track9ATMIVSource | None = None, volume_profile_source: VolumeProfileSource | None = None, basis_source: BasisSource | None = None, track2_metrics_source: Track2MarketMetricsSource | None = None, track2_option_iv_source: Track2OptionIVSource | None = None, track2_option_iv_max_age_seconds: int | None = None, track2_option_iv_max_pair_skew_seconds: int | None = None, track3_runtime_input_source: Any | None = None, track6_option_contract_source: Track6OptionContractSource | None = None, track6_option_mark_max_age_seconds: int | None = None, track7_option_contract_source: Track7OptionContractSource | None = None, track8_option_contract_source: Track8OptionContractSource | None = None, track9_option_contract_source: Track9OptionContractSource | None = None, risk_guard_status_source: RiskGuardStatusSource | None = None, track4_greeks_provider: Track4KisGreeksProvider | None = None, track4_position_source: Any | None = None, track4_max_hedge_qty: int | None = None, track4_option_entry_enabled: bool = False, track4_option_entry_base_vol: Decimal | None = None, track4_validation_only_straddle_greeks_provider: Any | None = None, kospi200_daily_source: KOSPI200DailySource | None = None, track6_volatility_source: Track6VolatilitySource | None = None, track1_fence_type_source: Any | None = None, track1_position_lot_store: Any | None = None, track1_option_delta_source: Any | None = None, validation_only_track1_input_adapter: Any | None = None, strategy_keys: tuple[str, ...] | None = None, validation_only_s8_runtime_adapter: Any | None = None, validation_only_s9_runtime_adapter: Any | None = None, track9_position_lot_store: Any | None = None, track6_first_rank: int | None = None, validation_only_portfolio_mode: bool = False) -> None:
         self.risk_guard_status_source = risk_guard_status_source
         self.strategy_keys = frozenset(strategy_keys or ())
         self.market_condition_sensor = MarketConditionSensor()
@@ -92,6 +92,7 @@ class StandardRuntimeInputProvider:
         self.validation_only_s9_runtime_adapter = validation_only_s9_runtime_adapter
         self.validation_only_s5_policy_approved = False
         self.track9_position_lot_store = track9_position_lot_store
+        self.validation_only_portfolio_mode = bool(validation_only_portfolio_mode)
         self.track4_position_source = track4_position_source
         self.track4_max_hedge_qty = track4_max_hedge_qty
         self.track4_option_entry_enabled = bool(track4_option_entry_enabled)
@@ -121,6 +122,30 @@ class StandardRuntimeInputProvider:
             position_lot_store=track1_position_lot_store,
             option_delta_source=track1_option_delta_source,
         )
+        self.validation_only_track1_input_adapter = validation_only_track1_input_adapter
+
+    @staticmethod
+    def _track1_validation_data_status(*, payload_available: bool, market_state_available: bool) -> dict[str, str]:
+        return {
+            "market_state.ticks": "AVAILABLE" if market_state_available else "UNAVAILABLE",
+            "s1_validation_input": "AVAILABLE" if payload_available else "UNAVAILABLE",
+            "provenance": "DERIVED_SCENARIO",
+            "execution_enabled": "DISABLED",
+            "production_runtime_eligible": "FALSE",
+        }
+
+    @staticmethod
+    def _current_tick_as_of(tick: Any, market_state: MarketState, data_snapshot: Any) -> datetime:
+        # CanonicalMarketTick exposes observed_at, while some validation adapters
+        # expose timestamp. Prefer the actual tick's own event time over a cached
+        # MarketState timestamp when binding time-sensitive sidecar inputs.
+        tick_as_of = getattr(tick, "timestamp", None) or getattr(tick, "observed_at", None)
+        if isinstance(tick_as_of, str):
+            tick_as_of = datetime.fromisoformat(tick_as_of)
+        if tick_as_of is not None:
+            return tick_as_of
+        market_as_of = getattr(market_state, "as_of", None)
+        return market_as_of if market_as_of is not None else data_snapshot.as_of
 
     @staticmethod
     def _unavailable(strategy_id: str, sources: tuple[str, ...], reason: str) -> StrategyContext:
@@ -397,24 +422,38 @@ class StandardRuntimeInputProvider:
                 )
             return contexts
 
-        track1_result = self.track1.build(
-            as_of=d.as_of,
-            active_vol=d.active_vol,
-            base_vol=d.base_vol,
-            days_to_expiry=(float(d.days_to_expiry) if d.days_to_expiry is not None else None),
-            underlying_history=tuple(getattr(self.data.market, "underlying_history", ())),
-        )
+        if self.validation_only_track1_input_adapter is not None:
+            tick_as_of = self._current_tick_as_of(tick, market_state, d)
+            track1_result = self.validation_only_track1_input_adapter.build(
+                tick=tick,
+                as_of=tick_as_of,
+            )
+            track1_data_status = self._track1_validation_data_status(
+                payload_available=track1_result.payload is not None,
+                market_state_available=bool(market_state.ticks),
+            )
+            track1_unavailable_reason = "S1_VALIDATION_ONLY_INPUT_UNAVAILABLE"
+        else:
+            track1_result = self.track1.build(
+                as_of=d.as_of,
+                active_vol=d.active_vol,
+                base_vol=d.base_vol,
+                days_to_expiry=(float(d.days_to_expiry) if d.days_to_expiry is not None else None),
+                underlying_history=tuple(getattr(self.data.market, "underlying_history", ())),
+            )
+            track1_data_status = {}
+            track1_unavailable_reason = "TRACK1_REQUIRED_AUTHORITATIVE_SOURCES_UNAVAILABLE"
         if track1_result.payload is None:
             contexts["TRACK1_TAIL_DEFENSE"] = self._unavailable(
                 "TRACK1_TAIL_DEFENSE",
                 track1_result.missing_sources,
-                "TRACK1_REQUIRED_AUTHORITATIVE_SOURCES_UNAVAILABLE",
+                track1_unavailable_reason,
             )
         else:
             contexts["TRACK1_TAIL_DEFENSE"] = StrategyContext(
                 market_state,
                 "TRACK1_TAIL_DEFENSE",
-                StrategyInput(common, track1_result.payload),
+                StrategyInput(common, track1_result.payload, data_status=track1_data_status),
             )
 
         # Track2: IV may exist in the option chain, but POC and order-book
@@ -905,16 +944,62 @@ class StandardRuntimeInputProvider:
                 ),
             )
 
-        # S9 cannot borrow another strategy's inputs. Its synthetic adapter is accepted
-        # only by the isolated S9-only branch above; mixed/production runs remain blocked.
+        # Stage13 explicitly permits S9's manifest-bound synthetic input adapter in
+        # the one-account portfolio Runtime. S9 still receives only its own contract
+        # universe and exact-ID quote pair; other strategies' quotes are not borrowed.
         if "track9_event_overnight_insurance" in self.strategy_keys:
-            reason = ("S9_VALIDATION_REQUIRES_ISOLATED_S9_ONLY_RUNTIME"
-                      if self.validation_only_s9_runtime_adapter is not None
-                      else "S9_OFFICIAL_INDEPENDENT_RUNTIME_INPUT_NOT_CONNECTED")
-            contexts["track9_event_overnight_insurance"] = self._unavailable(
-                "track9_event_overnight_insurance",
-                ("official_independent_option_master", "official_previous_close_next_open",
-                 "official_option_quotes", "authoritative_position_lots"),
-                reason,
-            )
+            adapter = self.validation_only_s9_runtime_adapter
+            if not self.validation_only_portfolio_mode or adapter is None:
+                reason = ("S9_VALIDATION_REQUIRES_ISOLATED_S9_ONLY_RUNTIME"
+                          if adapter is not None else "S9_OFFICIAL_INDEPENDENT_RUNTIME_INPUT_NOT_CONNECTED")
+                contexts["track9_event_overnight_insurance"] = self._unavailable(
+                    "track9_event_overnight_insurance",
+                    ("official_independent_option_master", "official_previous_close_next_open",
+                     "official_option_quotes", "authoritative_position_lots"),
+                    reason,
+                )
+            else:
+                try:
+                    payload = adapter.build_runtime_input(
+                        tick=tick, data=d, market=self.data.market, option_master=self.option_master,
+                        position_lot_store=self.track9_position_lot_store,
+                    )
+                    pair = select_nearest_expiry_atm_pair(
+                        payload.contract_candidates, underlying_price=payload.underlying_price,
+                        as_of_date=payload.as_of.date(),
+                    )
+                    quote_by_id = {item.instrument_id: item for item in payload.option_quotes}
+                    put_quote, call_quote = quote_by_id.get(pair.put.symbol), quote_by_id.get(pair.call.symbol)
+                    analytics = build_track9_analytics_snapshot(
+                        d, run_id=self.run_id or "S9-VALIDATION", as_of=payload.as_of,
+                        option_contract_selection=pair, common_snapshot=common_analytics,
+                        option_prices={
+                            "put_mark_price": put_quote.last if put_quote is not None else None,
+                            "call_mark_price": call_quote.last if call_quote is not None else None,
+                        },
+                        provenance_source=("SYNTHETIC:DERIVED_SCENARIO" if payload.provenance == "SYNTHETIC" else "OFFICIAL"),
+                    )
+                except (ValueError, TypeError, AttributeError) as exc:
+                    self.s9_last_unavailable_reason = str(exc)
+                    contexts["track9_event_overnight_insurance"] = self._unavailable(
+                        "track9_event_overnight_insurance",
+                        ("manifest_bound_synthetic_option_master", "synthetic_two_sided_quotes",
+                         "synthetic_open_close_reference", "virtual_position_lots"),
+                        str(exc) or "S9_VALIDATION_RUNTIME_INPUT_UNAVAILABLE",
+                    )
+                else:
+                    self.s9_last_runtime_input = payload
+                    self.s9_last_analytics = analytics
+                    self.s9_last_unavailable_reason = None
+                    contexts["track9_event_overnight_insurance"] = StrategyContext(
+                        market_state, "track9_event_overnight_insurance",
+                        StrategyInput(common, payload, data_status={
+                            "authoritative_option_contract": "AVAILABLE",
+                            "option_orderbook": "AVAILABLE",
+                            "filled_position_execution_read_model": "AVAILABLE",
+                            "common_analytics": "AVAILABLE",
+                            "provenance": payload.provenance, "scenario_id": payload.scenario_id,
+                            "source_provenance": dict(payload.source_provenance),
+                        }), analytics=analytics,
+                    )
         return contexts

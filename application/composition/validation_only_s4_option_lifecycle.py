@@ -13,6 +13,7 @@ S4_GAMMA_GROUP_SUFFIX = "track4_gamma_scalping-FUTURES-HEDGE"
 
 def build_s4_long_straddle_entry_plan(
     *, option_master: Any, run_id: str, expiry: str, strike: Decimal,
+    anchor_instrument_id: str | None = None,
 ) -> MultiLegExecutionPlan:
     if option_master is None or not run_id:
         raise ValueError("S4_SYNTHETIC_OPTION_MASTER_AND_RUN_ID_REQUIRED")
@@ -20,9 +21,54 @@ def build_s4_long_straddle_entry_plan(
     exact_strike = Decimal(str(strike))
     if exact_strike <= 0:
         raise ValueError("S4_OPTION_ENTRY_STRIKE_INVALID")
+    anchor = None
+    anchor_source_key = None
+    if anchor_instrument_id is not None:
+        anchor = option_master.get_contract_identity(str(anchor_instrument_id))
+        anchor_id = str(getattr(anchor, "shrn_iscd", "") or "")
+        if anchor is None or not anchor_id.startswith("SYNTHETIC_CONTRACT:") or getattr(anchor, "contract_multiplier", None) is None:
+            raise ValueError("S4_SYNTHETIC_OPTION_MASTER_ANCHOR_IDENTITY_REQUIRED")
+        suffix = anchor_id.removeprefix("SYNTHETIC_CONTRACT:")
+        if len(suffix) == 24 and all(char in "0123456789abcdef" for char in suffix.lower()):
+            anchor_source_key = "BASE"
+        elif suffix.startswith("S2:"):
+            anchor_source_key = "S2"
+        elif suffix.startswith("SYNTH-S6-"):
+            anchor_source_key = "S6"
+        elif suffix.startswith("A23_S7_WEEKLY:"):
+            anchor_source_key = "S7"
+        elif suffix.startswith("S9-"):
+            anchor_source_key = "S9"
+        else:
+            raise ValueError("S4_SYNTHETIC_OPTION_MASTER_ANCHOR_SOURCE_UNRECOGNIZED")
+
     legs = []
     for option_type in ("CALL", "PUT"):
-        identity = option_master.find_contract_identity(exact_expiry, option_type, exact_strike)
+        if anchor is None:
+            identity = option_master.find_contract_identity(exact_expiry, option_type, exact_strike)
+        else:
+            scoped_matches = tuple(
+                item for item in option_master.list_contract_identities(exact_expiry)
+                if str(getattr(item, "option_type", "")).upper() == option_type
+                and Decimal(str(getattr(item, "strike", 0))) == exact_strike
+                and getattr(item, "contract_multiplier", None) == anchor.contract_multiplier
+                and getattr(item, "instrument_family", None) == anchor.instrument_family
+                and str(getattr(item, "shrn_iscd", "")).removeprefix("SYNTHETIC_CONTRACT:").startswith({
+                    "BASE": "",
+                    "S2": "S2:",
+                    "S6": "SYNTH-S6-",
+                    "S7": "A23_S7_WEEKLY:",
+                    "S9": "S9-",
+                }[anchor_source_key])
+                and (
+                    anchor_source_key != "BASE"
+                    or (
+                        len(str(getattr(item, "shrn_iscd", "")).removeprefix("SYNTHETIC_CONTRACT:")) == 24
+                        and all(char in "0123456789abcdef" for char in str(getattr(item, "shrn_iscd", "")).removeprefix("SYNTHETIC_CONTRACT:").lower())
+                    )
+                )
+            )
+            identity = scoped_matches[0] if len(scoped_matches) == 1 else None
         if (
             identity is None
             or not str(getattr(identity, "shrn_iscd", "")).startswith("SYNTHETIC_CONTRACT:")

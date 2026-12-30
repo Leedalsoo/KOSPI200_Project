@@ -8,6 +8,7 @@ import pytest
 from core.strategy.track6_daily_tail_insurance import (
     Track6DailyTailInsurance,
     Track6LifecyclePersistenceError,
+    Track6LifecycleRecoveryError,
     Track6ExecutionInput,
     Track6OptionMark,
     Track6State,
@@ -15,6 +16,8 @@ from core.strategy.track6_daily_tail_insurance import (
 
 from core.strategy.track6_order_lifecycle import (
     Track6LifecycleConfig,
+    Track6LifecycleSnapshot,
+    Track6LifecycleStatus,
     Track6OrderLifecycle,
     Track6RankCandidate,
 )
@@ -163,6 +166,58 @@ def test_entry_execution_plan_carries_selected_option_master_identities():
     assert plan is not None
     assert {leg.instrument_identity.instrument_id for leg in plan.legs} == {PUT_ID, CALL_ID}
 
+
+
+def test_sequential_close_plan_reuses_persisted_group_id_not_new_decision_group_id():
+    from contracts.types import OptionInstrumentIdentity
+
+    config = Track6LifecycleConfig(first_rank=5, timeout_split="per_order")
+    strategy = Track6DailyTailInsurance(
+        runtime_config_verified=True, risk_limits_available=True, lifecycle_config=config,
+    )
+    put = OptionInstrumentIdentity(PUT_ID, PUT_ID, "20261102", "PUT", Decimal("487.5"), Decimal("250000"), "OPTION_MASTER")
+    call = OptionInstrumentIdentity(CALL_ID, CALL_ID, "20261102", "CALL", Decimal("512.5"), Decimal("250000"), "OPTION_MASTER")
+    strategy.state = Track6State(
+        is_active=True, bought_date="20261102", long_put_strike=Decimal("487.5"),
+        long_call_strike=Decimal("512.5"), put_instrument_id=PUT_ID,
+        call_instrument_id=CALL_ID, put_instrument_identity=put,
+        call_instrument_identity=call, put_open=True, call_open=True,
+    )
+    strategy.lifecycle = Track6OrderLifecycle(config, run_id="S6-GROUP-ID", trading_date="20261102")
+    strategy.lifecycle.snapshot = Track6LifecycleSnapshot(
+        run_id="S6-GROUP-ID", trading_date="20261102", group_id="PERSISTED-GROUP",
+        status=Track6LifecycleStatus.PAIR_ACTIVE, selected_rank=5,
+        filled_quantity={"put": 1, "call": 1}, open_quantity={"put": 1, "call": 1},
+    )
+
+    plan = strategy.build_execution_plan("NEW-DECISION-GROUP")
+
+    assert plan is not None
+    assert plan.group_id == "PERSISTED-GROUP"
+    assert len(plan.legs) == 2
+
+
+def test_sequential_close_callback_rejects_mismatched_group_id():
+    config = Track6LifecycleConfig(first_rank=5, timeout_split="per_order")
+    strategy = Track6DailyTailInsurance(lifecycle_config=config)
+    strategy.lifecycle = Track6OrderLifecycle(config, run_id="S6-GROUP-MISMATCH", trading_date="20261102")
+    strategy.lifecycle.snapshot = Track6LifecycleSnapshot(
+        run_id="S6-GROUP-MISMATCH", trading_date="20261102", group_id="PERSISTED-GROUP",
+        status=Track6LifecycleStatus.PAIR_ACTIVE, selected_rank=5,
+        filled_quantity={"put": 1, "call": 1}, open_quantity={"put": 1, "call": 1},
+    )
+    report = SimpleNamespace(
+        group_id="OTHER-GROUP", client_order_id="S6-CLOSE-ORDER", execution_id="EXEC-1",
+        status="FILLED", filled_quantity=1, execution_fills=(),
+    )
+
+    with pytest.raises(Track6LifecycleRecoveryError, match="TRACK6_CLOSE_EXECUTION_GROUP_ID_MISMATCH"):
+        strategy.on_execution_result(
+            "DAILY_TAIL_INSURANCE_TRAILING_CLOSE_CALL",
+            SimpleNamespace(reports=(report,), group_complete=True),
+        )
+
+    assert strategy.lifecycle.snapshot.open_quantity == {"put": 1, "call": 1}
 
 
 def test_no_retry_after_both_legs_exit_on_same_trading_date():

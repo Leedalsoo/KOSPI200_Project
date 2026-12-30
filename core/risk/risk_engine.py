@@ -23,7 +23,47 @@ class RiskOrderCommand(Protocol):
     price: float
     side: Any
     tag_id: str
+    group_id: str
+    instrument_id: str
     def get_instrument_key(self) -> str: ...
+
+@dataclasses.dataclass(frozen=True)
+class ValidationOnlyReduceOnlyRecoveryAdmission:
+    """Allow only exact synthetic position reductions while the runtime stop is latched."""
+
+    group_id: str
+    strategy_id: str
+    allowed_positions: Mapping[str, tuple[str, int]]
+    validation_only: bool = True
+
+    def allows(self, command: RiskOrderCommand, positions: Optional[RiskPositionInput]) -> bool:
+        if self.validation_only is not True or not self.group_id or not self.strategy_id:
+            return False
+        if str(getattr(command, "group_id", "") or "") != self.group_id:
+            return False
+        if str(getattr(command, "track_id", "") or "") != self.strategy_id:
+            return False
+        instrument_id = str(getattr(command, "instrument_id", "") or "")
+        allowed = self.allowed_positions.get(instrument_id)
+        if not instrument_id or allowed is None or positions is None:
+            return False
+        expected_side, max_qty = allowed
+        expected_side = str(expected_side).upper()
+        order_side = getattr(command, "side", None)
+        order_side = getattr(order_side, "value", order_side)
+        order_side = str(order_side).upper()
+        quantity = int(getattr(command, "qty", 0) or 0)
+        position = positions.positions.get(instrument_id)
+        return bool(
+            expected_side in {"BUY", "SELL"}
+            and order_side in {"BUY", "SELL"}
+            and order_side != expected_side
+            and 0 < quantity <= int(max_qty)
+            and position is not None
+            and str(position.side).upper() == expected_side
+            and 0 < quantity <= int(position.qty)
+        )
+
 
 class MarginCalculator(Protocol):
     def calculate_order_margin(self, command: RiskOrderCommand) -> float: ...
@@ -89,7 +129,7 @@ class RiskEngine:
 
     def calculate_expected_position(self, command: RiskOrderCommand, positions: Optional[RiskPositionInput] = None) -> dict[str, Any]:
         positions_map: Mapping[str, Any] = positions.positions if positions is not None else {}
-        instrument_key = command.get_instrument_key()
+        instrument_key = str(getattr(command, "instrument_id", "") or command.get_instrument_key())
         current = positions_map.get(instrument_key)
         if current is None:
             command_symbol = str(getattr(command, "symbol", "") or "").strip()
@@ -108,9 +148,10 @@ class RiskEngine:
             return {"instrument_key": instrument_key, "side": "FLAT", "qty": 0}
         return {"instrument_key": instrument_key, "side": order_side, "qty": command.qty - curr_qty}
 
-    def evaluate_order(self, command: RiskOrderCommand, account: RiskAccountInput, positions: Optional[RiskPositionInput] = None, sensor_snapshot: Optional[RiskSensorSnapshot] = None, allow_reduction: bool = False) -> RiskEvaluationResult:
+    def evaluate_order(self, command: RiskOrderCommand, account: RiskAccountInput, positions: Optional[RiskPositionInput] = None, sensor_snapshot: Optional[RiskSensorSnapshot] = None, allow_reduction: bool = False, allow_kill_switch_reduction: bool = False) -> RiskEvaluationResult:
         original_qty = command.qty
-        if self._is_kill_switch_active:
+        kill_switch_active = self._is_kill_switch_active
+        if kill_switch_active and not allow_kill_switch_reduction:
             return RiskEvaluationResult(False, "DENY", original_qty, 0, "REJECTED_BY_KILL_SWITCH")
         if command.qty <= 0:
             return RiskEvaluationResult(False, "DENY", original_qty, 0, f"INVALID_ORDER_QTY: {command.qty}")
@@ -126,7 +167,7 @@ class RiskEngine:
         realized_pnl = self._decimal(account.realized_pnl)
         total_loss = self._daily_realized_loss + abs(min(Decimal("0"), realized_pnl))
         max_daily_loss = self.config.max_daily_loss_krw
-        if total_loss >= max_daily_loss:
+        if total_loss >= max_daily_loss and not (kill_switch_active and allow_kill_switch_reduction):
             return RiskEvaluationResult(False, "DENY", original_qty, 0, f"EXCEEDED_MAX_DAILY_LOSS: {total_loss:,.0f} >= {self.config.max_daily_loss_krw:,.0f} KRW")
         effective_cmd = command
         expected = self.calculate_expected_position(effective_cmd, positions)
@@ -148,6 +189,8 @@ class RiskEngine:
             and effective_cmd.qty <= current_qty
             and expected["qty"] == current_qty - effective_cmd.qty
         )
+        if kill_switch_active and not is_pure_reduction:
+            return RiskEvaluationResult(False, "DENY", original_qty, 0, "REJECTED_BY_KILL_SWITCH")
         if is_pure_reduction:
             token = RiskApprovalToken(uuid.uuid4(), time.time_ns(), f"SIG-RISK-APPROVED-{effective_cmd.track_id}-{effective_cmd.client_order_id}")
             return RiskEvaluationResult(
@@ -194,10 +237,12 @@ class RiskGate:
         *,
         risk_guard_status_source: Optional[RiskGuardStatusSource] = None,
         validation_only_dynamic_risk_gate_adapter: object | None = None,
+        validation_only_reduce_only_recovery_admission: ValidationOnlyReduceOnlyRecoveryAdmission | None = None,
     ):
         self.engine = risk_engine
         self.risk_guard_status_source = risk_guard_status_source
         self.validation_only_dynamic_risk_gate_adapter = validation_only_dynamic_risk_gate_adapter
+        self.validation_only_reduce_only_recovery_admission = validation_only_reduce_only_recovery_admission
         self.last_evaluation_result: Optional[RiskEvaluationResult] = None
         self.last_dynamic_risk_result = None
 
@@ -213,8 +258,10 @@ class RiskGate:
 
     def admit_order(self, command: RiskOrderCommand, account: RiskAccountInput, positions: Optional[RiskPositionInput] = None, sensor_snapshot: Optional[RiskSensorSnapshot] = None, allow_reduction: bool = False) -> tuple[bool, Optional[RiskApprovalToken], Optional[str]]:
         self.last_dynamic_risk_result = None
+        recovery_admission = self.validation_only_reduce_only_recovery_admission
+        recovery_allowed = bool(recovery_admission and recovery_admission.allows(command, positions))
         guard_reason = self._check_risk_guard()
-        if guard_reason is not None:
+        if guard_reason is not None and not recovery_allowed:
             self.last_evaluation_result = RiskEvaluationResult(False, "DENY", command.qty, 0, guard_reason)
             return False, None, guard_reason
 
@@ -223,7 +270,7 @@ class RiskGate:
         side_value = getattr(command, "side", None)
         side = getattr(side_value, "value", side_value)
         dynamic_adapter = self.validation_only_dynamic_risk_gate_adapter
-        if dynamic_adapter is not None and not allow_reduction:
+        if dynamic_adapter is not None and not (allow_reduction or recovery_allowed):
             if side is None:
                 reason = "DYNAMIC_RISK_ORDER_SIDE_REQUIRED"
                 self.last_evaluation_result = RiskEvaluationResult(False, "DENY", original_qty, 0, reason)
@@ -271,7 +318,8 @@ class RiskGate:
             account,
             positions,
             sensor_snapshot,
-            allow_reduction=allow_reduction,
+            allow_reduction=allow_reduction or recovery_allowed,
+            allow_kill_switch_reduction=recovery_allowed,
         )
         if result.is_approved and effective_command.qty < original_qty:
             reduced_command = (

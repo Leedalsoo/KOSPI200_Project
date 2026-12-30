@@ -344,10 +344,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const stage12Evidence = tabId === "validation_evidence"
         ? await apiFetch("/api/validation/stage12-runtime")
         : null;
+      const stage13PortfolioEvidence = tabId === "validation_evidence"
+        ? await apiFetch("/api/validation/stage13-portfolio")
+        : null;
       setConnectionMessage(`panel-${tabId}`, "");
       if (tabId === "validation_evidence") {
         renderValidationEvidence(data, userParameters);
         renderStage12RuntimeEvidence(stage12Evidence);
+        renderStage13PortfolioEvidence(stage13PortfolioEvidence);
       }
       else if (tabId === "virtual_exchange") renderVirtualExchange(data);
       else if (tabId === "virtual_broker") renderVirtualBroker(data);
@@ -526,6 +530,96 @@ document.addEventListener("DOMContentLoaded", () => {
       return `<tr><td><b>${escapeHtml(item.strategy_id)}</b></td><td>${escapeHtml(item.stage || "—")}</td><td><span class="verification-state ${statusClass}">${escapeHtml(status)}</span></td><td>${escapeHtml(signals)} / ${escapeHtml(decisions)}</td><td>${escapeHtml(routed)} / ${escapeHtml(fills)}</td><td>${escapeHtml(terminalText)}</td><td>${evidenceCell}</td></tr>`;
     });
     body.innerHTML = rows.join("");
+  }
+
+  function renderStage13PortfolioEvidence(data) {
+    if (!data) return;
+    const status = String(data.status || "NOT_RUN").toUpperCase();
+    const badge = document.getElementById("ve-stage13-status");
+    if (badge) {
+      badge.textContent = status;
+      const badgeClass = status.includes("RUNNING") ? "badge-virtual-only" : status === "FAILED" ? "badge-blocked" : "badge-neutral";
+      badge.className = `status-badge ${badgeClass}`;
+    }
+    const money = (value) => {
+      if (value == null || value === "") return "—";
+      const amount = Number(value);
+      return Number.isFinite(amount) ? `${amount.toLocaleString("ko-KR", { maximumFractionDigits: 2 })} KRW` : "—";
+    };
+    const config = data.configuration || {};
+    const cap = Number(config.margin_cap);
+    setText("ve-stage13-run-id", data.run_id || "NOT RUN");
+    setText("ve-stage13-config", config.period_months
+      ? `${config.period_months}M / ${money(config.initial_capital_krw)} / ${Number.isFinite(cap) ? `${(cap * 100).toFixed(0)}%` : "—"}`
+      : "NOT RUN");
+
+    const progress = data.progress || {};
+    const batches = Number(progress.batches || 0);
+    const totalBatches = Number(progress.total_batches || 0);
+    const percent = Math.max(0, Math.min(100, Number(progress.percent || 0)));
+    setText("ve-stage13-progress", `${batches.toLocaleString("ko-KR")} / ${totalBatches.toLocaleString("ko-KR")} (${percent.toFixed(1)}%)`);
+    setText("ve-stage13-events", `${Number(progress.events || 0).toLocaleString("ko-KR")} / ${Number(progress.published_ticks || 0).toLocaleString("ko-KR")}`);
+    setText("ve-stage13-peak-margin", money(progress.peak_margin_krw));
+    const progressBar = document.getElementById("ve-stage13-progress-bar");
+    if (progressBar) progressBar.value = percent;
+
+    const body = document.getElementById("ve-stage13-strategy-rows");
+    const strategies = Array.isArray(data.strategies) ? data.strategies : [];
+    if (body) {
+      body.innerHTML = strategies.map((item) => {
+        const state = String(item.status || "WAITING");
+        const stateClass = state === "SIGNAL_SEEN" ? "observed" : "neutral";
+        return `<tr><td><b>${escapeHtml(item.label || "")}</b><small>${escapeHtml(item.strategy_id || "")}</small></td><td>${Number(item.signal_count || 0).toLocaleString("ko-KR")}</td><td>${Number(item.non_execution_signal_count || 0).toLocaleString("ko-KR")}</td><td>${Number(item.position_group_count || 0).toLocaleString("ko-KR")}</td><td>${Number(item.order_legs || 0).toLocaleString("ko-KR")}</td><td>${Number(item.filled_legs || 0).toLocaleString("ko-KR")}</td><td>${Number(item.pending_legs || 0).toLocaleString("ko-KR")}</td><td>${escapeHtml(money(item.net_pnl_krw))}</td><td>${escapeHtml(money(item.fees_krw))}</td><td><span class="verification-state ${stateClass}">${escapeHtml(state)}</span></td></tr>`;
+      }).join("") || '<tr><td colspan="10" class="text-muted">STAGE13_EVIDENCE_NOT_RUN</td></tr>';
+    }
+
+    const account = data.account || {};
+    const accountRows = [
+      ["Cash delta", account.cash_delta_krw],
+      ["Realized PnL", account.realized_pnl_krw],
+      ["Unrealized PnL", account.unrealized_pnl_krw],
+      ["Net PnL", account.account_net_pnl_krw],
+      ["Fees", account.fee_total_krw],
+    ];
+    const accountTarget = document.getElementById("ve-stage13-account");
+    if (accountTarget) {
+      accountTarget.innerHTML = accountRows.map(([label, value]) => `<div class="verification-item"><span>${escapeHtml(label)}</span><b>${escapeHtml(money(value))}</b></div>`).join("");
+    }
+
+    const terminal = data.terminal || {};
+    const terminalRows = [
+      ["Open lots before liquidation", terminal.open_lots_before_liquidation],
+      ["Open lots after liquidation", terminal.open_lots_after_liquidation],
+      ["Pending legs", terminal.pending_legs],
+      ["Cash reconciliation difference", terminal.cash_reconciliation_difference_krw],
+      ["Liquidation groups", Array.isArray(terminal.liquidation_groups) ? terminal.liquidation_groups.length : null],
+    ];
+    const terminalTarget = document.getElementById("ve-stage13-terminal");
+    if (terminalTarget) {
+      terminalTarget.innerHTML = terminalRows.map(([label, value]) => `<div class="verification-item"><span>${escapeHtml(label)}</span><b>${escapeHtml(label === "Cash reconciliation difference" ? money(value) : (value == null ? "—" : Number(value).toLocaleString("ko-KR")))}</b></div>`).join("");
+    }
+
+    const checks = data.checks || {};
+    const checksTarget = document.getElementById("ve-stage13-checks");
+    if (checksTarget) {
+      checksTarget.innerHTML = Object.entries(checks).map(([key, value]) => `<div class="verification-item"><span>${escapeHtml(key.replace(/_/g, " "))}</span><b>${value === true ? "PASS" : value === false ? "NOT PASS" : "NOT RUN"}</b></div>`).join("") || "NOT RUN";
+    }
+
+    const matrix = data.matrix || {};
+    setText("ve-stage13-matrix-status", matrix.status || "NOT RUN");
+    const matrixTarget = document.getElementById("ve-stage13-matrix");
+    const matrixRuns = Array.isArray(matrix.runs) ? matrix.runs : [];
+    if (matrixTarget) {
+      matrixTarget.innerHTML = matrixRuns.length
+        ? matrixRuns.map((item) => `<div class="verification-item"><span>${escapeHtml(item.run_id || item.id || "RUN")}</span><b>${escapeHtml(String(item.status || "UNKNOWN"))}</b></div>`).join("")
+        : "NOT RUN";
+    }
+
+    const evidence = data.evidence || {};
+    const evidenceText = evidence.progress_path
+      ? `Progress: ${evidence.progress_path} · SHA256 ${String(evidence.progress_sha256 || "").slice(0, 16)} · S1 events ${Number(evidence.s1_event_count || 0).toLocaleString("ko-KR")} · S2 terminal quotes ${Number(evidence.s2_terminal_quote_rows || 0).toLocaleString("ko-KR")} · S4 terminal quotes ${Number(evidence.s4_terminal_quote_rows || 0).toLocaleString("ko-KR")}`
+      : "Evidence files and hashes will appear when the shared Runtime replay starts.";
+    setText("ve-stage13-evidence", data.error ? `${evidenceText} · ERROR: ${data.error}` : evidenceText);
   }
 
   async function renderCurrentVerification() {

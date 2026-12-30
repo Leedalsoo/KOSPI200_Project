@@ -617,7 +617,10 @@ def build_synthetic_option_master_from_sources(
                     if not line.strip():
                         continue
                     record = json.loads(line)
-                    if record.get("provenance") not in {"SYNTHETIC", "DERIVED_SCENARIO"}:
+                    record_provenance = record.get("provenance")
+                    accepted_source = getattr(adapter, "accepted_source", None)
+                    if (record_provenance not in {"SYNTHETIC", "DERIVED_SCENARIO"}
+                            and (not accepted_source or record.get("source") != accepted_source)):
                         raise ValueError("SYNTHETIC_PORTFOLIO_RECORD_PROVENANCE_REQUIRED")
                     adapted = adapter.adapt_record(record)
                     tick = adapted.get("tick") if isinstance(adapted, dict) else None

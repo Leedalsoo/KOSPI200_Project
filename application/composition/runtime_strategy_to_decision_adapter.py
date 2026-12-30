@@ -26,6 +26,8 @@ class RuntimeDecisionResult:
     multi_leg_decisions: tuple[MultiLegDecision, ...] = ()
     cancel_requests: tuple[CancelPendingOrdersRequest, ...] = ()
     execution_plans: tuple[StrategyExecutionPlan, ...] = ()
+    # Signal-only evaluations are retained for evidence but never sent to the execution arbiter.
+    non_execution_evaluations: tuple[RuntimeStrategyEvaluation, ...] = ()
 
 
 class RuntimeStrategyToDecisionAdapter:
@@ -49,11 +51,13 @@ class RuntimeStrategyToDecisionAdapter:
         evaluation_by_signal_id: dict[str, RuntimeStrategyEvaluation] = {}
         seen_signal_ids: set[str] = set()
         cancel_requests: list[CancelPendingOrdersRequest] = []
+        non_execution_evaluations: list[RuntimeStrategyEvaluation] = []
 
         for evaluation in evaluations:
             signal = evaluation.result
             kind = SignalKind(getattr(signal, "kind", SignalKind.EXECUTION))
             if kind is SignalKind.NON_EXECUTION:
+                non_execution_evaluations.append(evaluation)
                 continue
             track_id = str(getattr(evaluation.context, "strategy_id", "") or "").strip()
             if not track_id:
@@ -139,4 +143,5 @@ class RuntimeStrategyToDecisionAdapter:
             multi_leg_decisions=tuple(multi_leg_decisions),
             cancel_requests=tuple(cancel_requests),
             execution_plans=tuple(execution_plans),
+            non_execution_evaluations=tuple(non_execution_evaluations),
         )

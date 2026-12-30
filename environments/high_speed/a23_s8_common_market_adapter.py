@@ -208,3 +208,85 @@ class A23S8CommonMarketValidationAdapter(S8ValidationOnlyRuntimeAdapter):
                 (leg, validation_identity, client_id, command, canonical, bid, ask)
             )
         super().validate_group(plan, normalized)
+
+class A23S8CommonMarketReplaySourceAdapter:
+    """Adapt S8 monthly quote-only evidence into the shared synthetic replay timeline."""
+
+    accepted_source = "SYNTHETIC:DERIVED_SCENARIO"
+
+    def __init__(self, *, dataset: str | Path, validation_adapter: A23S8CommonMarketValidationAdapter) -> None:
+        self.root = Path(dataset).resolve()
+        if self.root != validation_adapter.dataset:
+            raise ValueError("A23_S8_REPLAY_SOURCE_DATASET_MISMATCH")
+        self.validation_adapter = validation_adapter
+        self.manifest = validation_adapter.manifest
+        self.scenario_id = str(self.manifest.get("scenario_id") or "")
+        if not self.scenario_id:
+            raise ValueError("A23_S8_REPLAY_SOURCE_SCENARIO_ID_REQUIRED")
+        self.identity_mapping = validation_adapter.identity_mapping
+
+    def adapt_record(self, record: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(record, dict):
+            raise ValueError("A23_S8_REPLAY_SOURCE_RECORD_REQUIRED")
+        try:
+            instrument_id = str(record["instrument_id"])
+            timestamp = str(record["timestamp"])
+            expiry = str(record["expiry"]).replace("-", "")[:8]
+            option_type = str(record["option_type"]).upper()
+            strike = Decimal(str(record["strike"]))
+            multiplier = Decimal(str(record["contract_multiplier"]))
+            bid = Decimal(str(record["bid"]))
+            ask = Decimal(str(record["ask"]))
+            last = Decimal(str(record["last"]))
+            underlying = Decimal(str(record["underlying_price"]))
+            implied_volatility = Decimal(str(record["implied_volatility"]))
+        except (KeyError, TypeError, ValueError, InvalidOperation) as exc:
+            raise ValueError("A23_S8_REPLAY_SOURCE_QUOTE_FIELDS_INVALID") from exc
+        if (not instrument_id.startswith("SYNTHETIC_CONTRACT:") or not timestamp
+                or len(expiry) != 8 or option_type not in {"CALL", "PUT"}
+                or min(strike, multiplier, bid, ask, last, underlying, implied_volatility) <= 0
+                or ask < bid or record.get("source") != "SYNTHETIC:DERIVED_SCENARIO"):
+            raise ValueError("A23_S8_REPLAY_SOURCE_QUOTE_INVALID")
+        mapping = self.identity_mapping.get(instrument_id)
+        if not isinstance(mapping, dict):
+            raise ValueError("A23_S8_REPLAY_SOURCE_IDENTITY_NOT_IN_MANIFEST")
+        try:
+            expected = (
+                str(mapping["expiry"]).replace("-", "")[:8],
+                str(mapping["option_type"]).upper(),
+                Decimal(str(mapping["strike"])),
+                Decimal(str(mapping["contract_multiplier"])),
+            )
+        except (KeyError, TypeError, ValueError, InvalidOperation) as exc:
+            raise ValueError("A23_S8_REPLAY_SOURCE_MANIFEST_IDENTITY_INVALID") from exc
+        if expected != (expiry, option_type, strike, multiplier):
+            raise ValueError("A23_S8_REPLAY_SOURCE_IDENTITY_MISMATCH")
+        tick = {
+            "timestamp": timestamp,
+            "synthetic_contract_id": instrument_id,
+            "instrument_identity_status": "BLOCKED_IDENTITY_OWNER_UNRESOLVED",
+            "source_instrument_code": instrument_id,
+            "expiry": expiry,
+            "option_type": option_type,
+            "strike_price": str(strike),
+            "contract_multiplier": str(multiplier),
+            "bid_price": str(bid),
+            "ask_price": str(ask),
+            "last_price": str(last),
+            "underlying_price": str(underlying),
+            "implied_volatility": str(implied_volatility),
+            "source": "SYNTHETIC:DERIVED_SCENARIO",
+            "quote_only": True,
+            "volume": None,
+            "validation_only": True,
+        }
+        return {
+            "provenance": "DERIVED_SCENARIO",
+            "tick": tick,
+            "scenario_metadata": {
+                "validation_only": True,
+                "scenario_id": self.scenario_id,
+                "instrument_family": str(mapping.get("instrument_family") or "STANDARD"),
+                "product_series": str(mapping.get("product_series") or "MONTHLY"),
+            },
+        }

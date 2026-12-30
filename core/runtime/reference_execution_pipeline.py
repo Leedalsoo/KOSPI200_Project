@@ -33,6 +33,9 @@ class CanonicalRiskCommandAdapter:
     contract_multiplier: float | None = None
     identity_source: str = ""
     allow_quantity_split: bool = False
+    group_id: str = ""
+    leg_id: str = ""
+    instrument_id: str = ""
 
     @classmethod
     def from_command(cls, command: CanonicalOrderCommand) -> "CanonicalRiskCommandAdapter":
@@ -50,10 +53,15 @@ class CanonicalRiskCommandAdapter:
             expiry=command.expiry,
             contract_multiplier=command.contract_multiplier, identity_source=command.identity_source,
             allow_quantity_split=bool(getattr(command, "allow_quantity_split", False)),
+            group_id=str(getattr(command, "group_id", "") or ""),
+            leg_id=str(getattr(command, "leg_id", "") or ""),
+            instrument_id=str(getattr(command, "instrument_id", "") or ""),
         )
 
     def get_instrument_key(self) -> str:
         """Derive only a Risk lookup key from fields already present on command."""
+        if self.instrument_id:
+            return self.instrument_id
         asset = getattr(self.asset_type, "value", self.asset_type)
         if str(asset) == CanonicalAssetType.OPTION.value:
             if not self.symbol or not self.expiry or self.option_type is None or not self.strike:

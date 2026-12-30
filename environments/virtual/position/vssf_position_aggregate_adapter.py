@@ -1,4 +1,5 @@
 from collections.abc import Mapping
+from decimal import Decimal
 from typing import Any
 
 from core.position.position_aggregate import PositionAggregate, PositionAggregateSource
@@ -30,7 +31,7 @@ class VSSFPositionAggregateAdapter(PositionAggregateSource):
                 raise TypeError("VSSF_POSITION_SIDE_REQUIRED")
             if not isinstance(qty, int) or qty <= 0:
                 raise TypeError("VSSF_POSITION_QTY_REQUIRED")
-            if avg_price is not None and not isinstance(avg_price, (int, float)):
+            if avg_price is not None and not isinstance(avg_price, (int, float, Decimal)):
                 raise TypeError("VSSF_POSITION_AVG_PRICE_INVALID")
 
             projected[instrument_key] = PositionAggregate(

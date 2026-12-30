@@ -243,7 +243,7 @@ def _looks_synthetic_provider(provider) -> bool:
     return source_name.startswith("SYNTHETIC:") or provenance in {"SYNTHETIC", "DERIVED_SCENARIO"}
 
 
-def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=None, strategy_keys=None, track9_iv_history_path=None, run_id=None, historical_observation_option_source=None, risk_guard_status_source: RiskGuardStatusSource | None = None, risk_engine: RiskEngine | None = None, validation_only_runtime_stop_switch: ValidationOnlyRuntimeAutoStopSwitch | None = None, runtime_evidence_supervisor=None, synthetic_runtime_sources=None, track4_greeks_provider=None, market_calendar_hub=None, validation_only_track6_signal_mode: bool = False, validation_only_track6_execution_gate=None, validation_only_s8_runtime_adapter=None, validation_only_s7_runtime_adapter: S7ValidationOnlyRuntimeAdapter | None = None, validation_only_s9_runtime_adapter=None, validation_only_track2_runtime_adapter=None, validation_only_track6_lifecycle_config: Track6LifecycleConfig | None = None, validation_only_u16_quote_policy: U16QuotePolicy | None = None, validation_only_u16_repair_price_resolver=None, validation_only_u21_quote_policy_adapter=None, validation_only_dynamic_risk_gate_adapter=None, validation_only_sequential_strategy_adapter=None, validation_only_portfolio_risk_engine=None, validation_only_portfolio_mode: bool = False):
+def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=None, strategy_keys=None, track9_iv_history_path=None, run_id=None, historical_observation_option_source=None, risk_guard_status_source: RiskGuardStatusSource | None = None, risk_engine: RiskEngine | None = None, validation_only_runtime_stop_switch: ValidationOnlyRuntimeAutoStopSwitch | None = None, runtime_evidence_supervisor=None, synthetic_runtime_sources=None, track4_greeks_provider=None, market_calendar_hub=None, validation_only_track6_signal_mode: bool = False, validation_only_track6_execution_gate=None, validation_only_s8_runtime_adapter=None, validation_only_s7_runtime_adapter: S7ValidationOnlyRuntimeAdapter | None = None, validation_only_s9_runtime_adapter=None, validation_only_track2_runtime_adapter=None, validation_only_track6_lifecycle_config: Track6LifecycleConfig | None = None, validation_only_track6_state_store=None, validation_only_track6_outbox_store=None, validation_only_u16_quote_policy: U16QuotePolicy | None = None, validation_only_u16_repair_price_resolver=None, validation_only_u21_quote_policy_adapter=None, validation_only_dynamic_risk_gate_adapter=None, validation_only_sequential_strategy_adapter=None, validation_only_portfolio_risk_engine=None, validation_only_track1_input_adapter=None, validation_only_portfolio_mode: bool = False):
     """Attach all nine Standard strategies to the RuntimeController-owned VMS."""
     if validation_only_dynamic_risk_gate_adapter is not None and (
         getattr(validation_only_dynamic_risk_gate_adapter, "validation_only", False) is not True
@@ -287,6 +287,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
     selected_ids = {key[0] if isinstance(key, tuple) else str(key) for key in selected_keys}
     if validation_only_portfolio_mode:
         required_adapters = (
+            validation_only_track1_input_adapter,
             validation_only_track2_runtime_adapter,
             validation_only_track6_execution_gate,
             validation_only_track6_lifecycle_config,
@@ -356,6 +357,13 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         if validation_only_track2_runtime_adapter is None:
             raise ValueError("U16_VALIDATION_TRACK2_SIDECAR_REQUIRED")
     registry = build_standard_strategy_registry(strategy_ids=selected_ids)
+    if validation_only_track1_input_adapter is not None:
+        if not validation_only_portfolio_mode or "TRACK1_TAIL_DEFENSE" not in selected_ids:
+            raise ValueError("S1_VALIDATION_ADAPTER_REQUIRES_A23_PORTFOLIO_MODE")
+        apply_s1_input = getattr(validation_only_track1_input_adapter, "apply_to_strategy", None)
+        if not callable(apply_s1_input):
+            raise ValueError("S1_VALIDATION_ADAPTER_STRATEGY_BINDING_REQUIRED")
+        apply_s1_input(registry.get("TRACK1_TAIL_DEFENSE", "1.2.0"))
     stage9_runtime_approval = None
     s4_runtime_approval = None
     s4_option_policy = None
@@ -593,10 +601,12 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         if synthetic_runtime_sources is None or validation_only_track6_execution_gate is None:
             raise ValueError("TRACK6_SEQUENTIAL_LIFECYCLE_REQUIRES_VALIDATION_ONLY_SYNTHETIC_GATE")
         strategy = registry.get("track6_daily_tail_insurance", "1.0")
-        state_store = Track6ValidationStateStore(
+        if (validation_only_track6_state_store is None) != (validation_only_track6_outbox_store is None):
+            raise ValueError("TRACK6_VALIDATION_STATE_AND_OUTBOX_STORES_MUST_BE_INJECTED_TOGETHER")
+        state_store = validation_only_track6_state_store or Track6ValidationStateStore(
             Path("reports/synth/q25_s6_runtime_state"), run_id=run_id,
         )
-        track6_outbox_store = Track6ValidationOutboxStore(
+        track6_outbox_store = validation_only_track6_outbox_store or Track6ValidationOutboxStore(
             Path("reports/synth/q25_s6_runtime_outbox"), run_id=run_id,
         )
         _enforce_track6_outbox_recovery_gate(
@@ -1196,12 +1206,14 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         validation_only_s8_runtime_adapter=validation_only_s8_runtime_adapter,
         validation_only_s9_runtime_adapter=validation_only_s9_runtime_adapter,
         track9_position_lot_store=multi_leg_bridge.position_lot_store,
+        validation_only_portfolio_mode=validation_only_portfolio_mode,
         track9_option_contract_source=track9_option_contract_source,
         kospi200_daily_source=kospi200_daily_source,
         track6_volatility_source=track6_volatility_source,
         track1_fence_type_source=track1_fence_type_source,
         track1_position_lot_store=multi_leg_bridge.position_lot_store,
         track1_option_delta_source=historical_observation_option_source,
+        validation_only_track1_input_adapter=validation_only_track1_input_adapter,
         strategy_keys=tuple(
             key[0] if isinstance(key, tuple) else str(key)
             for key in selected_keys
@@ -1226,9 +1238,33 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         registry.definitions_by_strategy_id(selected_keys)
     )
 
+    def has_open_lots_for_close(strategy_id, *, asset_type=None, option_type=None, strike=None, expiry=None, leg_id_prefix=None):
+        for lot in multi_leg_bridge.position_lot_store.open_lots():
+            if lot.run_id != run_id or lot.strategy_id != strategy_id or int(lot.remaining_quantity) <= 0:
+                continue
+            identity = getattr(lot, "instrument_identity", None)
+            if asset_type == "OPTION" and not isinstance(identity, OptionInstrumentIdentity):
+                continue
+            if asset_type == "FUTURES" and not isinstance(identity, FuturesInstrumentIdentity):
+                continue
+            if option_type and str(getattr(identity, "option_type", "")).upper() != str(option_type).upper():
+                continue
+            if strike is not None:
+                observed_strike = getattr(identity, "strike", None)
+                if observed_strike is None or Decimal(str(observed_strike)) != Decimal(str(strike)):
+                    continue
+            if expiry and str(getattr(identity, "expiry", "")) != str(expiry):
+                continue
+            if leg_id_prefix and not str(getattr(lot, "leg_id", "")).startswith(str(leg_id_prefix)):
+                continue
+            return True
+        return False
+
     def resolve_track2(evaluation, canonical):
         proposal = getattr(evaluation.result, "execution_proposal", None)
         if proposal is not None and str(getattr(proposal, "tag_id", "")).upper() == "TRAP_CLOSE":
+            if not has_open_lots_for_close("track2_asymmetric_trap"):
+                return None
             return multi_leg_bridge.build_close_plan_from_open_lots(
                 strategy_id="track2_asymmetric_trap",
                 purpose="TRAP_CLOSE",
@@ -1277,6 +1313,8 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
     def resolve_track3(evaluation, canonical):
         proposal = getattr(evaluation.result, "execution_proposal", None)
         if proposal is not None and str(getattr(proposal, "tag_id", "")).upper() == "CLOSE_STAT_ARB":
+            if not has_open_lots_for_close("Strategy_3_StatArb"):
+                return None
             return multi_leg_bridge.build_close_plan_from_open_lots(
                 strategy_id="Strategy_3_StatArb",
                 purpose="CLOSE_STAT_ARB",
@@ -1404,6 +1442,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                     run_id=run_id,
                     expiry=str(expiry),
                     strike=strike,
+                    anchor_instrument_id=canonical_symbol,
                 )
             if tag == "S4_OPTION_TERMINAL_EXIT":
                 return build_s4_terminal_exit_plan(multi_leg_bridge=multi_leg_bridge)
@@ -1411,11 +1450,15 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         if asset_type != "FUTURES":
             return None
         if tag in {"UNWIND_FUT_HEDGE", "PROFIT_TAKEN_TRAILING_STOP"}:
+            if not has_open_lots_for_close("track4_gamma_scalping"):
+                return None
             return multi_leg_bridge.build_close_plan_from_open_lots(
                 strategy_id="track4_gamma_scalping",
                 purpose=tag,
             )
         if tag == "GAMMA_REBALANCE_CLOSE":
+            if not has_open_lots_for_close("track4_gamma_scalping", asset_type="FUTURES"):
+                return None
             return multi_leg_bridge.build_close_plan_from_open_lots(
                 strategy_id="track4_gamma_scalping",
                 purpose=tag,
@@ -1437,6 +1480,11 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                     "option_type": str(getattr(proposal, "option_type", "") or ""),
                     "strike": Decimal(str(proposal.strike)),
                 }
+            if not has_open_lots_for_close(
+                "track6_daily_tail_insurance", asset_type="OPTION",
+                option_type=close_scope.get("option_type"), strike=close_scope.get("strike"),
+            ):
+                return None
             return multi_leg_bridge.build_close_plan_from_open_lots(
                 strategy_id="track6_daily_tail_insurance",
                 purpose=tag,
@@ -1461,9 +1509,13 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             raise ValueError("TRACK7_EXECUTION_PROPOSAL_REQUIRED")
         if str(getattr(proposal, "side", "")).upper() == "SELL":
             strategy = registry.get("track7_volatility_skew_weekly_insurance", "1.0")
-            strategy.mark_exit_pending()
             tag = str(getattr(proposal, "tag_id", "") or "")
             if tag in {"WEEKLY_INSURANCE_CLOSE_PUT", "WEEKLY_INSURANCE_CLOSE_CALL"}:
+                close_option_type = str(getattr(proposal, "option_type", "") or "")
+                close_strike = Decimal(str(proposal.strike))
+                if not has_open_lots_for_close("track7_volatility_skew_weekly_insurance", asset_type="OPTION", option_type=close_option_type, strike=close_strike, expiry=strategy.state.expiry):
+                    return None
+                strategy.mark_exit_pending()
                 return multi_leg_bridge.build_close_plan_from_open_lots(
                     strategy_id="track7_volatility_skew_weekly_insurance",
                     purpose=tag,
@@ -1472,9 +1524,14 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                     strike=Decimal(str(proposal.strike)),
                     expiry=strategy.state.expiry,
                 )
+            if not has_open_lots_for_close("track7_volatility_skew_weekly_insurance", asset_type="OPTION"):
+                return None
             expiry = strategy.state.expiry
             if not expiry:
                 raise ValueError("TRACK7_TERMINAL_CLOSE_EXPIRY_REQUIRED")
+            if not has_open_lots_for_close("track7_volatility_skew_weekly_insurance", asset_type="OPTION", expiry=expiry):
+                return None
+            strategy.mark_exit_pending()
             return multi_leg_bridge.build_close_plan_from_open_lots(
                 strategy_id="track7_volatility_skew_weekly_insurance",
                 purpose="WEEKLY_INSURANCE_CLOSE",
@@ -1492,6 +1549,8 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             strategy = registry.get("track8_macro_regime_monthly_strangle", "2.0")
             tag = str(getattr(proposal, "tag_id", "") or "")
             if tag in {"MONTHLY_STRANGLE_CLOSE_CALL", "MONTHLY_STRANGLE_CLOSE_PUT"}:
+                if not has_open_lots_for_close("track8_macro_regime_monthly_strangle", asset_type="OPTION", option_type=str(getattr(proposal, "option_type", "") or ""), strike=Decimal(str(proposal.strike)), expiry=strategy.state.expiry):
+                    return None
                 return multi_leg_bridge.build_close_plan_from_open_lots(
                     strategy_id="track8_macro_regime_monthly_strangle",
                     purpose=tag,
@@ -1500,6 +1559,8 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
                     strike=Decimal(str(proposal.strike)),
                     expiry=strategy.state.expiry,
                 )
+            if not has_open_lots_for_close("track8_macro_regime_monthly_strangle", asset_type="OPTION"):
+                return None
             return multi_leg_bridge.build_close_plan_from_open_lots(
                 strategy_id="track8_macro_regime_monthly_strangle",
                 purpose="MONTHLY_STRANGLE_CLOSE",
@@ -1519,17 +1580,23 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         tag = str(getattr(proposal, "tag_id", "") or "").upper()
         if str(getattr(proposal, "asset_type", "")).upper() == "FUTURES":
             if tag == "GAP_DIVERGENCE_FUTURES_FIRST_EXIT":
+                if not has_open_lots_for_close("track5_gap_divergence", asset_type="FUTURES", leg_id_prefix="MINI_FUTURES_EXIT"):
+                    return None
                 return multi_leg_bridge.build_close_plan_from_open_lots(
                     strategy_id="track5_gap_divergence",
                     purpose="TRACK5_GAP_HEDGE_FUTURES_EXIT",
                     asset_type="FUTURES", leg_id_prefix="MINI_FUTURES_EXIT",
                 )
             if tag == "GAP_DIVERGENCE_TERMINAL_EXIT":
+                if not has_open_lots_for_close("track5_gap_divergence"):
+                    return None
                 return multi_leg_bridge.build_close_plan_from_open_lots(
                     strategy_id="track5_gap_divergence",
                     purpose="TRACK5_GAP_HEDGE_TERMINAL_EXIT",
                 )
         if str(getattr(proposal, "asset_type", "")).upper() == "OPTION" and str(getattr(proposal, "side", "")).upper() == "SELL":
+            if not has_open_lots_for_close("track5_gap_divergence", asset_type="OPTION", leg_id_prefix="OPTION_EXIT"):
+                return None
             return multi_leg_bridge.build_close_plan_from_open_lots(
                 strategy_id="track5_gap_divergence",
                 purpose="TRACK5_GAP_HEDGE_OPTION_EXIT",
@@ -1573,6 +1640,8 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             raise ValueError("TRACK9_EXECUTION_PROPOSAL_REQUIRED")
         if str(getattr(proposal, "side", "")).upper() == "SELL":
             strategy = registry.get("track9_event_overnight_insurance", "3.0")
+            if not has_open_lots_for_close("track9_event_overnight_insurance"):
+                return None
             strategy.mark_exit_pending()
             return multi_leg_bridge.build_close_plan_from_open_lots(
                 strategy_id="track9_event_overnight_insurance",

@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Project200 Control Tower ??6媛??섍꼍 ?듯빀 ??쒕낫??</title>
-  <meta name="description" content="肄붿뒪??00 ?듭뀡 ?ㅼ쨷 ?꾨왂 ?먮룞留ㅻℓ ?쒖뒪?쒖쓽 6媛?愿???붾㈃(High-Speed Test, 가상거래소, 가상증권사, 옵션프로그램, 모의투자, 실투자??珥앷큵 紐⑤땲?곕쭅 諛??쒖뼱?섎뒗 ?쒖? Control Tower UI?낅땲??">
+  <title>Project200 Control Tower ??6揶???띻펾 ???? ????뺣궖??</title>
+  <meta name="description" content="?꾨뗄???00 ??????쇱㉦ ?袁⑥셽 ?癒?짗筌띲끇????뽯뮞??뽰벥 6揶??온???遺얇늺(High-Speed Test, 媛?곴굅?섏냼, 媛?곸쬆沅뚯궗, ?듭뀡?꾨줈洹몃옩, 紐⑥쓽?ъ옄, ?ㅽ닾????μ빓??筌뤴뫀??怨뺤춦 獄???뽯선??롫뮉 ??? Control Tower UI??낅빍??">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -18,7 +18,7 @@
         </div>
         <div class="environment-badge-wrapper">
           <span class="badge-label">ACTIVE ENV</span>
-          <span id="active-env-badge" class="badge badge-active">가상거래소</span>
+          <span id="active-env-badge" class="badge badge-active">媛?곴굅?섏냼</span>
         </div>
       </div>
 
@@ -42,7 +42,7 @@
             <line x1="12" y1="8" x2="12" y2="12"></line>
             <line x1="12" y1="16" x2="12.01" y2="16"></line>
           </svg>
-          PANIC HALT — STATUS ONLY
+          PANIC HALT ??STATUS ONLY
         </button>
       </div>
     </header>
@@ -56,43 +56,43 @@
       </button>
       <button class="tab-btn active" data-tab="virtual_exchange" id="tab-virtual_exchange">
         <span class="tab-index">02</span>
-        <span class="tab-title">가상거래소</span>
+        <span class="tab-title">媛?곴굅?섏냼</span>
         <span class="tab-status-pill status-stopped">UNKNOWN</span>
       </button>
       <button class="tab-btn" role="tab" aria-selected="false" draggable="true" data-tab="virtual_broker" id="tab-virtual_broker">
         <span class="tab-index">03</span>
-        <span class="tab-title">가상증권사</span>
+        <span class="tab-title">媛?곸쬆沅뚯궗</span>
         <span class="tab-status-pill status-stopped">UNKNOWN</span>
       </button>
       <button class="tab-btn" role="tab" aria-selected="false" draggable="true" data-tab="option_program" id="tab-option_program">
         <span class="tab-index">04</span>
-        <span class="tab-title">옵션프로그램</span>
+        <span class="tab-title">?듭뀡?꾨줈洹몃옩</span>
         <span class="tab-status-pill status-stopped">UNKNOWN</span>
       </button>
       <button class="tab-btn" role="tab" aria-selected="false" draggable="true" data-tab="validation_evidence" id="tab-validation_evidence">
         <span class="tab-index">07</span>
-        <span class="tab-title">검증 근거</span>
+        <span class="tab-title">寃利?洹쇨굅</span>
         <span id="validation-evidence-tab-status" class="tab-status-pill status-blocked">STALE</span>
       </button>
       <button class="tab-btn" role="tab" aria-selected="false" draggable="true" data-tab="paper" id="tab-paper" disabled aria-disabled="true" title="Disabled: synthetic validation only">
         <span class="tab-index">05</span>
-        <span class="tab-title">모의투자</span>
+        <span class="tab-title">紐⑥쓽?ъ옄</span>
         <span class="tab-status-pill status-blocked">BLOCKED</span>
       </button>
       <button class="tab-btn" role="tab" aria-selected="false" draggable="true" data-tab="live" id="tab-live" disabled aria-disabled="true" title="Disabled: synthetic validation only">
         <span class="tab-index">06</span>
-        <span class="tab-title">실투자</span>
+        <span class="tab-title">?ㅽ닾??/span>
         <span class="tab-status-pill status-blocked">BLOCKED</span>
       </button>
     </nav>
 
     <section id="run-control-panel" class="control-panel card" aria-labelledby="run-control-title">
-      <div class="card-header"><h3 id="run-control-title">Strategy / Scenario / Run Control</h3><span id="run-control-scope" class="status-badge badge-virtual-only">VIRTUAL 전용</span></div>
+      <div class="card-header"><h3 id="run-control-title">Strategy / Scenario / Run Control</h3><span id="run-control-scope" class="status-badge badge-virtual-only">VIRTUAL ?꾩슜</span></div>
       <div class="card-body control-grid">
         <label>Strategy <select id="strategy-select"></select></label>
         <label>Scenario <select id="scenario-select"></select></label>
         <label>Run ID <input id="run-id" placeholder="RUN-001"></label>
-        <button id="run-create" class="btn">RUN 생성</button>
+        <button id="run-create" class="btn">RUN ?앹꽦</button>
         <button id="run-start" class="btn">RESET RUN</button>
         <button id="run-stop" class="btn">STOP</button>
         <button id="run-replay" class="btn">HISTORICAL NEXT</button>
@@ -119,7 +119,7 @@
           <button id="virtual-test-play" class="btn">AUTO PLAY</button>
           <button id="virtual-test-halt" class="btn btn-danger">HALT FEED</button>
         </div>
-        <p class="virtual-test-safety-note">ASSUMED_SYNTHETIC one-session / 1,000-tick feed (not the Stage12 three-month dataset) · Option Master identity · Virtual Broker only · AUTO PLAY is opt-in; interval and batch size control playback. PAUSE stops auto-play but manual stepping remains available. ARM and playback require explicit clicks. HALT FEED stops this feed only; it is not the global kill switch.</p>
+        <p class="virtual-test-safety-note">ASSUMED_SYNTHETIC one-session / 1,000-tick feed (not the Stage12 three-month dataset) 쨌 Option Master identity 쨌 Virtual Broker only 쨌 AUTO PLAY is opt-in; interval and batch size control playback. PAUSE stops auto-play but manual stepping remains available. ARM and playback require explicit clicks. HALT FEED stops this feed only; it is not the global kill switch.</p>
         <pre id="virtual-test-read-model" class="mono" aria-label="Virtual Synthetic Runtime Read Model">Virtual Test: NOT CONNECTED</pre>
       </div>
     </section>
@@ -131,7 +131,7 @@
         <div class="panel-header">
           <div class="panel-title-group">
             <h2>High-Speed Test Environment</h2>
-            <p class="panel-desc">珥덇퀬??媛???⑹꽦 ?곗씠?곕? ?듯빐 Strategy, Risk, Decision, OMS ?뚯씠?꾨씪???꾩껜瑜??좎냽?섍쾶 ?꾩닔 寃利앺븯???뺢퇋 ?섍꼍?낅땲??</p>
+            <p class="panel-desc">?λ뜃???揶쎛????밴쉐 ?怨쀬뵠?怨? ???퉸 Strategy, Risk, Decision, OMS ???뵠?袁⑥뵬???袁⑷퍥???醫롫꺗??띿쓺 ?袁⑸땾 野꺜筌앹빜釉???類?뇣 ??띻펾??낅빍??</p>
           </div>
           <div class="panel-actions">
             <span id="hs-speed" class="param-badge">SPEED: ??</span>
@@ -164,7 +164,7 @@
             <div class="card-header"><h3>Recent Strategy & Decision Flow</h3></div>
             <div class="card-body">
               <div id="hs-events-list" class="log-container mono">
-                <div class="log-entry log-info">[HIGH_SPEED] ?ㅼ젣 ?ㅽ뻾 ?대깽???놁쓬</div>
+                <div class="log-entry log-info">[HIGH_SPEED] ??쇱젫 ??쎈뻬 ??源????곸벉</div>
               </div>
             </div>
           </div>
@@ -176,7 +176,7 @@
                   <tr><th>Symbol</th><th>Qty</th><th>Avg Price</th><th>Current</th><th>PnL</th></tr>
                 </thead>
                 <tbody id="hs-positions-tbody">
-                  <tr><td colspan="5" class="text-center text-muted">?ъ????곗씠???놁쓬</td></tr>
+                  <tr><td colspan="5" class="text-center text-muted">??????怨쀬뵠????곸벉</td></tr>
                 </tbody>
               </table>
             </div>
@@ -188,8 +188,8 @@
       <section id="panel-virtual_exchange" class="env-panel active">
         <div class="panel-header">
           <div class="panel-title-group">
-            <h2>가상거래소 (Virtual Market)</h2>
-            <p class="panel-desc">KRX ?쒖꽭 洹쒓꺽???꾨꼍??誘몃윭留곹븯???ㅼ떆媛??? ?멸? ?ㅽ봽?덈뱶, 吏???쇰뱶瑜??≪텧?섎뒗 媛??嫄곕옒???섍꼍?낅땲??</p>
+            <h2>媛?곴굅?섏냼 (Virtual Market)</h2>
+            <p class="panel-desc">KRX ??뽮쉭 域뱀뮄爰???袁④펾??沃섎챶??쭕怨밸릭????쇰뻻揶??? ?硫? ??쎈늄??덈굡, 筌왖????곕굡????ろ뀱??롫뮉 揶쎛??椰꾧퀡?????띻펾??낅빍??</p>
           </div>
           <div class="panel-actions">
             <span id="vm-feed-badge" class="status-badge badge-neutral">UNKNOWN</span>
@@ -218,7 +218,7 @@
 
         <div class="grid-two-col">
           <div class="card">
-            <div class="card-header"><h3>?ㅼ떆媛??쒖꽭 ?먮쫫 (Option & Futures Ticks)</h3></div>
+            <div class="card-header"><h3>??쇰뻻揶???뽮쉭 ?癒?カ (Option & Futures Ticks)</h3></div>
             <div class="card-body">
               <table class="data-table">
                 <thead>
@@ -231,9 +231,9 @@
             </div>
           </div>
           <div class="card">
-            <div class="card-header"><h3>?멸? 源딆씠 諛??쒖옣 ?ㅽ봽?덈뱶 (Order Book Depth)</h3></div>
+            <div class="card-header"><h3>?硫? 繹먮봿??獄???뽰삢 ??쎈늄??덈굡 (Order Book Depth)</h3></div>
             <div class="card-body">
-              <div id="vm-depth" class="depth-container mono"><div class="empty-state">?ㅼ젣 ?멸? ?곗씠???놁쓬</div></div>
+              <div id="vm-depth" class="depth-container mono"><div class="empty-state">??쇱젫 ?硫? ?怨쀬뵠????곸벉</div></div>
             </div>
           </div>
         </div>
@@ -270,8 +270,8 @@
       <section id="panel-virtual_broker" class="env-panel">
         <div class="panel-header">
           <div class="panel-title-group">
-            <h2>가상증권사 (Virtual Broker)</h2>
-            <p class="panel-desc">?쒓뎅?ъ옄利앷텒(KIS) 二쇰Ц/泥닿껐 API ?묐떟 諛??곹깭 ?꾩씠 FSM???뺣? 紐⑥궗??媛??釉뚮줈而??먯옣 ?쒖뒪?쒖엯?덈떎.</p>
+            <h2>媛?곸쬆沅뚯궗 (Virtual Broker)</h2>
+            <p class="panel-desc">??볥럢???꾬쭩?룻뀙(KIS) 雅뚯눖揆/筌ｋ떯猿?API ?臾먮뼗 獄??怨밴묶 ?袁⑹뵠 FSM???類? 筌뤴뫁沅??揶쎛???됰슢以덅??癒?삢 ??뽯뮞??뽰뿯??덈뼄.</p>
           </div>
           <div class="panel-actions">
             <span id="vb-account" class="param-badge">ACCOUNT: ??</span>
@@ -281,26 +281,26 @@
 
         <div class="metric-grid">
           <div class="metric-card">
-            <span class="metric-label">?덉닔湲??붽퀬 (CASH)</span>
+            <span class="metric-label">??됰땾疫??遺쏀?(CASH)</span>
             <span id="vb-cash" class="metric-val mono">??</span>
           </div>
           <div class="metric-card">
-            <span class="metric-label">?ъ슜 利앷굅湲?(MARGIN USED)</span>
+            <span class="metric-label">????筌앹빓援끾묾?(MARGIN USED)</span>
             <span id="vb-margin" class="metric-val mono">??</span>
           </div>
           <div class="metric-card">
-            <span class="metric-label">?ㅽ쁽 ?먯씡 (REALIZED PnL)</span>
+            <span class="metric-label">??쎌겱 ?癒?뵡 (REALIZED PnL)</span>
             <span id="vb-realized" class="metric-val mono">??</span>
           </div>
           <div class="metric-card">
-            <span class="metric-label">?됯? ?먯씡 (UNREALIZED PnL)</span>
+            <span class="metric-label">??? ?癒?뵡 (UNREALIZED PnL)</span>
             <span id="vb-unrealized" class="metric-val mono">??</span>
           </div>
         </div>
 
         <div class="grid-two-col">
           <div class="card">
-            <div class="card-header"><h3>二쇰Ц ?묒닔 諛??꾩씠 ?곹깭 (Active Orders)</h3></div>
+            <div class="card-header"><h3>雅뚯눖揆 ?臾믩땾 獄??袁⑹뵠 ?怨밴묶 (Active Orders)</h3></div>
             <div class="card-body">
               <table class="data-table">
                 <thead>
@@ -313,7 +313,7 @@
             </div>
           </div>
           <div class="card">
-            <div class="card-header"><h3>蹂댁쑀 ?ъ???諛??ㅼ? ?곹깭 (Positions & Greeks)</h3></div>
+            <div class="card-header"><h3>癰귣똻? ?????獄???? ?怨밴묶 (Positions & Greeks)</h3></div>
             <div class="card-body">
               <table class="data-table">
                 <thead>
@@ -332,8 +332,8 @@
       <section id="panel-option_program" class="env-panel">
         <div class="panel-header">
           <div class="panel-title-group">
-            <h2>옵션프로그램 (Runtime / Strategy / Decision / Risk / OMS)</h2>
-            <p class="panel-desc">가상거래소? 가상증권사 ?ъ씠???ㅼ젣 ?듭뀡 Runtime ?대? ?먮쫫??Read Model濡?愿痢≫빀?덈떎. UI媛 Strategy/Core ?대? 媛앹껜瑜?吏곸젒 ?몄텧?섏? ?딆뒿?덈떎.</p>
+            <h2>?듭뀡?꾨줈洹몃옩 (Runtime / Strategy / Decision / Risk / OMS)</h2>
+            <p class="panel-desc">媛?곴굅?섏냼?? 媛?곸쬆沅뚯궗 ???????쇱젫 ????Runtime ??? ?癒?カ??Read Model嚥??온筌β돧鍮??덈뼄. UI揶쎛 Strategy/Core ??? 揶쏆빘猿쒐몴?筌욊낯???紐꾪뀱??? ??녿뮸??덈뼄.</p>
           </div>
           <div class="panel-actions">
             <span id="op-runtime-state" class="status-badge badge-neutral">STOPPED</span>
@@ -361,7 +361,7 @@
         </div>
 
         <div class="card option-program-flow">
-          <div class="card-header"><h3>Runtime Flow — Market → Strategy → Signal → Decision → Risk/OMS → Execution → Position/PnL</h3></div>
+          <div class="card-header"><h3>Runtime Flow ??Market ??Strategy ??Signal ??Decision ??Risk/OMS ??Execution ??Position/PnL</h3></div>
           <div class="card-body">
             <div id="op-flow-grid" class="flow-grid"></div>
           </div>
@@ -369,7 +369,7 @@
 
         <div class="card option-program-strategy-controls">
           <div class="card-header">
-            <h3>Strategy Control — 사용 전략 / Entry / Exit</h3>
+            <h3>Strategy Control ???ъ슜 ?꾨왂 / Entry / Exit</h3>
             <span class="status-badge badge-neutral">VIRTUAL VERIFICATION CONTROL</span>
           </div>
           <div class="card-body">
@@ -380,7 +380,7 @@
 
         <div class="card option-program-strategies">
           <div class="card-header">
-            <h3>9개 핵심 전략 — 3×3 Equal Grid · 독립 BUY/SELL 합성 그래프 + 전략별 손익</h3>
+            <h3>9媛??듭떖 ?꾨왂 ??3횞3 Equal Grid 쨌 ?낅┰ BUY/SELL ?⑹꽦 洹몃옒??+ ?꾨왂蹂??먯씡</h3>
             <span id="op-strategy-count" class="status-badge badge-neutral">0 / 9</span>
           </div>
           <div id="op-strategy-grid" class="strategy-grid-3x3"></div>
@@ -388,7 +388,7 @@
 
         <div class="card option-program-current-verification">
           <div class="card-header">
-            <h3>Current Baseline Verification — Strategy 1~9</h3>
+            <h3>Current Baseline Verification ??Strategy 1~9</h3>
             <span id="current-verification-target" class="status-badge badge-neutral">TARGET: 5,000 TICKS</span>
           </div>
           <div class="card-body">
@@ -399,7 +399,7 @@
 
         <div class="grid-two-col">
           <div class="card">
-            <div class="card-header"><h3>현재 Market Input</h3></div>
+            <div class="card-header"><h3>?꾩옱 Market Input</h3></div>
             <div class="card-body"><pre id="op-market-detail" class="mono option-program-pre">UNAVAILABLE</pre></div>
           </div>
           <div class="card">
@@ -409,7 +409,7 @@
         </div>
         <div class="card option-program-verification">
           <div class="card-header">
-            <h3>전략별 현재 검증 관측 상태</h3>
+            <h3>?꾨왂蹂??꾩옱 寃利?愿痢??곹깭</h3>
             <span id="op-e2e-status" class="status-badge badge-blocked">FULL E2E: NOT CLAIMED</span>
           </div>
           <div class="card-body">
@@ -420,8 +420,8 @@
 
         <div class="blocked-callout callout-warning">
           <div class="callout-content">
-            <h4>Read Model 증거 상태</h4>
-            <p id="op-unavailable">?꾩옱 怨듦툒?섏? ?딅뒗 ?곸꽭 ??ぉ ?놁쓬</p>
+            <h4>Read Model 利앷굅 ?곹깭</h4>
+            <p id="op-unavailable">?袁⑹삺 ?⑤벀???? ??낅뮉 ?怨멸쉭 ??????곸벉</p>
           </div>
         </div>
       </section>
@@ -451,7 +451,7 @@
         <div class="card ve-stage12-runtime-card">
           <div class="card-header">
             <h3>A23 per-strategy Runtime evidence</h3>
-            <span class="status-badge badge-virtual-only">STANDALONE · SYNTHETIC ONLY</span>
+            <span class="status-badge badge-virtual-only">STANDALONE 쨌 SYNTHETIC ONLY</span>
           </div>
           <div class="card-body">
             <p class="panel-desc">Latest report-backed strategy results. Stage 9 evidence is shown as historical where Stage 12 common-market evidence is not yet recorded. These rows are not a combined portfolio result.</p>
@@ -463,9 +463,39 @@
             <div class="table-scroll">
               <table class="data-table ve-stage12-table">
                 <thead><tr><th>Strategy</th><th>Stage</th><th>Latest result</th><th>Signals / decisions</th><th>Routed / fills</th><th>Terminal state</th><th>Evidence</th></tr></thead>
-                <tbody id="ve-stage12-runtime-rows"><tr><td colspan="7" class="text-muted">Loading strategy evidence…</td></tr></tbody>
+                <tbody id="ve-stage12-runtime-rows"><tr><td colspan="7" class="text-muted">Loading strategy evidence??/td></tr></tbody>
               </table>
             </div>
+          </div>
+        </div>
+        <div class="card ve-stage13-portfolio-card">
+          <div class="card-header">
+            <h3>A23 Stage 13 ??Shared Runtime S1?밪9 portfolio replay</h3>
+            <span id="ve-stage13-status" class="status-badge badge-neutral">NOT RUN</span>
+          </div>
+          <div class="card-body">
+            <p class="panel-desc">One Option Master and one Virtual Runtime. This read-only panel reports the shared synthetic replay, per-strategy signals and position groups, account reconciliation, and the 10-run capital matrix. It does not submit broker orders.</p>
+            <div class="validation-evidence-head ve-stage12-head">
+              <div><span>Run ID</span><strong id="ve-stage13-run-id">NOT RUN</strong></div>
+              <div><span>Horizon / capital / margin cap</span><strong id="ve-stage13-config">NOT RUN</strong></div>
+              <div><span>Replay batches</span><strong id="ve-stage13-progress">0 / 0</strong></div>
+              <div><span>Events / published ticks</span><strong id="ve-stage13-events">0 / 0</strong></div>
+              <div><span>Peak margin</span><strong id="ve-stage13-peak-margin">NOT RUN</strong></div>
+            </div>
+            <progress id="ve-stage13-progress-bar" max="100" value="0" aria-label="Stage13 replay progress"></progress>
+            <div class="table-scroll">
+              <table class="data-table ve-stage12-table">
+                <thead><tr><th>Strategy</th><th>Signals</th><th>Signal-only</th><th>Groups</th><th>Order legs</th><th>Filled legs</th><th>Pending</th><th>Net PnL</th><th>Fees</th><th>Signal state</th></tr></thead>
+                <tbody id="ve-stage13-strategy-rows"><tr><td colspan="10" class="text-muted">STAGE13_EVIDENCE_NOT_RUN</td></tr></tbody>
+              </table>
+            </div>
+            <div class="grid-two-col">
+              <div class="card"><div class="card-header"><h4>Account / PnL</h4></div><div class="card-body validation-evidence-list" id="ve-stage13-account">NOT RUN</div></div>
+              <div class="card"><div class="card-header"><h4>Terminal liquidation / reconciliation</h4></div><div class="card-body validation-evidence-list" id="ve-stage13-terminal">NOT RUN</div></div>
+            </div>
+            <div class="card"><div class="card-header"><h4>Validation checks</h4></div><div class="card-body validation-evidence-list" id="ve-stage13-checks">NOT RUN</div></div>
+            <div class="card"><div class="card-header"><h4>10-run capital matrix</h4><span id="ve-stage13-matrix-status" class="status-badge badge-neutral">NOT RUN</span></div><div class="card-body validation-evidence-list" id="ve-stage13-matrix">NOT RUN</div></div>
+            <p id="ve-stage13-evidence" class="validation-evidence-disclaimer">Evidence files and hashes will appear when the shared Runtime replay starts.</p>
           </div>
         </div>
         <div class="card"><div class="card-header"><h3>Parameter connectivity</h3></div><div class="card-body" id="ve-param-connectivity">NOT_PROVIDED</div></div>
@@ -476,15 +506,15 @@
           <div class="card"><div class="card-header"><h3>OPEN_MISMATCH</h3></div><div class="card-body"><div id="ve-mismatch-list" class="validation-evidence-list"></div></div></div>
         </div>
         <div class="card"><div class="card-header"><h3>Gates / global facts</h3></div><div class="card-body"><div id="ve-gate-list" class="validation-evidence-list"></div></div></div>
-        <p class="validation-evidence-disclaimer">합성·가상 결과는 배관 검증일 뿐이며 실제 브로커 동작, 체결 품질, 수익성, 계좌 한도는 입증되지 않았다. 독립 검토는 수행되지 않았다. UI는 검증 근거를 보여 주는 도구이며 안전 스위치를 조작하지 않는다. 실투자 준비 판정: NOT_READY_FOR_LIVE.</p>
+        <p class="validation-evidence-disclaimer">?⑹꽦쨌媛??寃곌낵??諛곌? 寃利앹씪 肉먯씠硫??ㅼ젣 釉뚮줈而??숈옉, 泥닿껐 ?덉쭏, ?섏씡?? 怨꾩쥖 ?쒕룄???낆쬆?섏? ?딆븯?? ?낅┰ 寃?좊뒗 ?섑뻾?섏? ?딆븯?? UI??寃利?洹쇨굅瑜?蹂댁뿬 二쇰뒗 ?꾧뎄?대ŉ ?덉쟾 ?ㅼ쐞移섎? 議곗옉?섏? ?딅뒗?? ?ㅽ닾??以鍮??먯젙: NOT_READY_FOR_LIVE.</p>
       </section>
 
       <!-- 5. Paper Trading Panel -->
       <section id="panel-paper" class="env-panel">
         <div class="panel-header">
           <div class="panel-title-group">
-            <h2>모의투자 (KIS Developers Paper Trading)</h2>
-            <p class="panel-desc">?쒓뎅?ъ옄利앷텒 怨듭떇 모의투자 REST/WebSocket API????ㅼ뿰???섍꼍?낅땲??</p>
+            <h2>紐⑥쓽?ъ옄 (KIS Developers Paper Trading)</h2>
+            <p class="panel-desc">??볥럢???꾬쭩?룻뀙 ?⑤벊??紐⑥쓽?ъ옄 REST/WebSocket API??????쇰염????띻펾??낅빍??</p>
           </div>
           <div class="panel-actions">
             <span class="status-badge badge-blocked">API DISCONNECTED</span>
@@ -500,24 +530,24 @@
             </svg>
           </div>
           <div class="callout-content">
-            <h4>?몃? ?ㅼ꽌踰?誘몄뿰寃??곹깭 (DISCONNECTED / BLOCKED)</h4>
-            <p>?꾨줈?앺듃 ?덈? ?먯튃 1쨌4踰덉뿉 ?섍굅?섏뿬, ?ㅼ젣 KIS 모의투자 ?쒕쾭? ?덉쟾 ?몄쬆留앹씠 ?곌껐?섍린 ?꾧퉴吏??媛吏??깃났?대굹 媛???곗씠?곕? ?쒖떆?섏? ?딆뒿?덈떎.</p>
+            <h4>?紐? ??쇨퐣甕?沃섎챷肉겼칰??怨밴묶 (DISCONNECTED / BLOCKED)</h4>
+            <p>?袁⑥쨮??븍뱜 ??? ?癒?뒅 1夷?甕곕뜆肉???띻탢??뤿연, ??쇱젫 KIS 紐⑥쓽?ъ옄 ??뺤쒔?? ??됱읈 ?紐꾩쵄筌띿빘???怨뚭퍙??띾┛ ?袁㏉돱筌왖??揶쎛筌??源껊궗??援?揶쎛???怨쀬뵠?怨? ??뽯뻻??? ??녿뮸??덈뼄.</p>
             <div class="blocked-details mono">
               <span>Endpoint: https://openapivts.koreainvestment.com:29443</span>
-              <span>Reason: LIVE/PAPER ?몃?留??덉쟾 遺꾨━ 諛?모의투자 ?먭꺽 利앸챸(AppKey/Secret) 誘몄옣??</span>
+              <span>Reason: LIVE/PAPER ?紐?筌???됱읈 ?브쑬??獄?紐⑥쓽?ъ옄 ?癒?봄 筌앹빖梨?AppKey/Secret) 沃섎챷???</span>
             </div>
           </div>
         </div>
 
         <div class="grid-two-col opacity-muted">
           <div class="card">
-            <div class="card-header"><h3>모의투자 怨꾩쥖 ?뺣낫</h3></div>
+            <div class="card-header"><h3>紐⑥쓽?ъ옄 ?④쑴伊??類ｋ궖</h3></div>
             <div class="card-body">
               <div class="state-grid"><div><span>Connection</span><strong id="paper-connection">??</strong></div><div><span>Auth</span><strong id="paper-auth">??</strong></div><div><span>Risk</span><strong id="paper-risk">??</strong></div><div><span>Account</span><strong id="paper-account">??</strong></div></div>
             </div>
           </div>
           <div class="card">
-            <div class="card-header"><h3>모의투자 泥닿껐 ?댁뿭</h3></div>
+            <div class="card-header"><h3>紐⑥쓽?ъ옄 筌ｋ떯猿???곷열</h3></div>
             <div class="card-body">
               <p id="paper-reason" class="mono text-muted py-4">??</p>
             </div>
@@ -529,8 +559,8 @@
       <section id="panel-live" class="env-panel">
         <div class="panel-header">
           <div class="panel-title-group">
-            <h2>실투자(KIS Developers Live Trading)</h2>
-            <p class="panel-desc">?쒓뎅?ъ옄利앷텒 ?ㅺ퀎醫??ㅺ굅???섍꼍?낅땲?? 泥좎????덉쟾 ?μ튂 諛??댁쨷 ?뱀씤 泥닿퀎瑜??좎??⑸땲??</p>
+            <h2>?ㅽ닾??KIS Developers Live Trading)</h2>
+            <p class="panel-desc">??볥럢???꾬쭩?룻뀙 ??블롩넫???브탢????띻펾??낅빍?? 筌ｌ쥙?????됱읈 ?關??獄???곸㉦ ?諭??筌ｋ떯?롧몴??醫???몃빍??</p>
           </div>
           <div class="panel-actions">
             <span class="status-badge badge-blocked">LIVE UNARMED</span>
@@ -547,25 +577,25 @@
             </svg>
           </div>
           <div class="callout-content">
-            <h4>?ㅺ퀎醫?嫄곕옒 ?꾩쟾 李⑤떒 ?곹깭 (FAIL-SAFE / BLOCKED)</h4>
-            <p>?ㅼ젣 ?먮낯 蹂댄샇瑜??꾪븯???ㅺ퀎醫??뱀씤(Live Approval) 諛?紐낆떆??臾댁옣(ARM)???꾨즺?섍린 ?꾧퉴吏 紐⑤뱺 二쇰Ц 諛??듭떊? 李⑤떒(Fail-Closed)?⑸땲??</p>
+            <h4>??블롩넫?椰꾧퀡???袁⑹읈 筌△뫀???怨밴묶 (FAIL-SAFE / BLOCKED)</h4>
+            <p>??쇱젫 ?癒?궚 癰귣똾?뉒몴??袁る릭????블롩넫??諭??Live Approval) 獄?筌뤿굞????얜똻??ARM)???袁⑥┷??띾┛ ?袁㏉돱筌왖 筌뤴뫀諭?雅뚯눖揆 獄????뻿?? 筌△뫀??Fail-Closed)??몃빍??</p>
             <div class="blocked-details mono">
               <span>Endpoint: https://openapi.koreainvestment.com:9443</span>
               <span>Risk Status: CLOSED_FAIL_SAFE | Kill Switch: ENGAGED</span>
-              <span>Reason: ?ㅺ퀎醫?嫄곕옒 沅뚰븳 誘몄옣??諛??몃? ?ㅺ퀎醫??곌껐 ?뱀씤 蹂대쪟</span>
+              <span>Reason: ??블롩넫?椰꾧퀡??亦낅슦釉?沃섎챷???獄??紐? ??블롩넫??怨뚭퍙 ?諭??癰귣?履?/span>
             </div>
           </div>
         </div>
 
         <div class="grid-two-col opacity-muted">
           <div class="card">
-            <div class="card-header"><h3>?ㅺ퀎醫?利앷굅湲?諛?由ъ뒪???곹깭</h3></div>
+            <div class="card-header"><h3>??블롩넫?筌앹빓援끾묾?獄??귐딅뮞???怨밴묶</h3></div>
             <div class="card-body">
               <div class="state-grid"><div><span>Connection</span><strong id="live-connection">??</strong></div><div><span>Auth</span><strong id="live-auth">??</strong></div><div><span>Approval</span><strong id="live-approval">??</strong></div><div><span>Kill Switch</span><strong id="live-kill-switch">??</strong></div><div><span>Execution</span><strong id="live-execution">??</strong></div></div>
             </div>
           </div>
           <div class="card">
-            <div class="card-header"><h3>?ㅺ퀎醫?誘몄껜寃?諛?泥닿껐 ?꾪솴</h3></div>
+            <div class="card-header"><h3>??블롩넫?沃섎챷猿쒎칰?獄?筌ｋ떯猿??袁れ넺</h3></div>
             <div class="card-body">
               <p id="live-reason" class="mono text-muted py-4">??</p>
             </div>
@@ -578,7 +608,7 @@
     <footer class="audit-dock" aria-label="Audit and Event Log">
       <div class="dock-header">
         <span class="dock-title">AUDIT & EVENT STREAM</span>
-        <span id="dock-env-name" class="dock-env mono">가상거래소 (Virtual Market)</span>
+        <span id="dock-env-name" class="dock-env mono">媛?곴굅?섏냼 (Virtual Market)</span>
       </div>
       <div id="audit-log-box" class="dock-body mono">
         <div class="log-line text-muted">[BOOTSTRAP] Control Tower initialized. 5 execution environments + Option Program runtime view registered.</div>
@@ -664,3 +694,5 @@
   <script src="user_parameters.js"></script>
 </body>
 </html>
+
+

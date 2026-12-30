@@ -26,12 +26,14 @@ from interfaces.control_tower.view_models import TabEnvironmentId
 from interfaces.control_tower.user_parameters_service import UserParametersService, UserParametersServiceError
 from application.validation_registry_read_model import ValidationRegistryReadModel
 from application.a23_stage12_runtime_evidence_read_model import A23Stage12RuntimeEvidenceReadModel
+from application.a23_stage13_portfolio_evidence_read_model import A23Stage13PortfolioEvidenceReadModel
 from verification.a23_synthetic_data_generator import build_manifest, generate_rows, load_scenarios
 from core.option.option_master import InMemoryOptionContractMaster
 
 _user_parameters_service = UserParametersService()
 _validation_registry_read_model = ValidationRegistryReadModel()
 _stage12_runtime_evidence_read_model = A23Stage12RuntimeEvidenceReadModel()
+_stage13_portfolio_evidence_read_model = A23Stage13PortfolioEvidenceReadModel()
 
 _virtual_bootstrap = None
 _s4_validation_lock = threading.Lock()
@@ -132,6 +134,9 @@ class ControlTowerRequestHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/validation/stage12-runtime":
             self._send_json(_stage12_runtime_evidence_read_model.build())
+            return
+        if path == "/api/validation/stage13-portfolio":
+            self._send_json(_stage13_portfolio_evidence_read_model.build())
             return
         if path == "/api/synthetic/preview":
             query = parse_qs(urlparse(self.path).query, keep_blank_values=True)

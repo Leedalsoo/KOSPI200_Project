@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from datetime import datetime
 from decimal import Decimal
@@ -10,7 +10,7 @@ from contracts.track3_runtime_input_source import Track3RuntimeInput
 class VirtualTrack3RuntimeInputSource:
     """Build Track3 inputs from one live Virtual Exchange/VSSF runtime scope."""
 
-    source_name = "VirtualExchange.VMS+VirtualBroker.VSSF"
+    source_name = "VirtualExchange.VMS+VirtualBroker.VSSF:ASSUMED_SYNTHETIC_INDEX_POINT_CHANGE_PROXY"
 
     def __init__(self, market: Any, account: Any, vssf_runtime: Any, option_master: Any) -> None:
         self.market = market
@@ -29,14 +29,52 @@ class VirtualTrack3RuntimeInputSource:
         if datetime.fromisoformat(tick.timestamp) != observed_at:
             return None
 
-        prices = tuple(float(getattr(item, "underlying_price")) for item in recent)
-        if len(prices) < 11:
+        # Option quote replay publishes several contracts at one timestamp.
+        # Using recent_ticks directly repeats the same underlying price and
+        # dilutes the time series with zero returns. Prefer the VMS's
+        # timestamp-deduplicated underlying history; fall back to deduplicating
+        # recent ticks for compatible market implementations.
+        underlying_history = tuple(getattr(self.market, "underlying_history", ()))
+        history_points: list[tuple[datetime, float]] = []
+        if underlying_history:
+            for item_observed_at, item_price in underlying_history:
+                point_time = (
+                    item_observed_at
+                    if isinstance(item_observed_at, datetime)
+                    else datetime.fromisoformat(str(item_observed_at))
+                )
+                if point_time <= observed_at:
+                    history_points.append((point_time, float(item_price)))
+        else:
+            for item in recent:
+                raw_time = getattr(item, "timestamp", None)
+                raw_price = getattr(item, "underlying_price", None)
+                if raw_time is None or raw_price is None:
+                    continue
+                point_time = datetime.fromisoformat(str(raw_time))
+                if point_time <= observed_at:
+                    history_points.append((point_time, float(raw_price)))
+
+        history_points.sort(key=lambda item: item[0])
+        unique_points: list[tuple[datetime, float]] = []
+        for point_time, point_price in history_points:
+            if unique_points and unique_points[-1][0] == point_time:
+                if unique_points[-1][1] != point_price:
+                    return None
+                continue
+            unique_points.append((point_time, point_price))
+        if len(unique_points) < 11 or unique_points[-1][0] != observed_at:
             return None
+        prices = tuple(price for _, price in unique_points[-60:])
+        price_changes = tuple(prices[i] - prices[i - 1] for i in range(1, len(prices)))
         returns = tuple(prices[i] / prices[i - 1] - 1.0 for i in range(1, len(prices)) if prices[i - 1] != 0)
-        if len(returns) < 10:
+        if len(returns) < 10 or len(price_changes) < 10:
             return None
 
-        spread_history = returns
+        # Track3's spread standard deviation is multiplied by the futures
+        # contract multiplier in KRW. Keep the spread proxy in index points;
+        # percentage returns remain the volatility/price-change inputs.
+        spread_history = price_changes
         active_vol = sum(abs(value) for value in returns) / len(returns)
         base_window = returns[:-1]
         base_vol = sum(abs(value) for value in base_window) / len(base_window)
@@ -132,3 +170,4 @@ class VirtualTrack3RuntimeInputSource:
             if asset_type == "OPTION" and side == "BUY":
                 premium_spent += float(getattr(report, "executed_price", 0.0)) * int(getattr(report, "executed_qty", 0))
         return total_fees, premium_spent
+
