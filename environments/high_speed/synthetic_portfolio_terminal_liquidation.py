@@ -94,3 +94,69 @@ class SyntheticPortfolioTerminalLiquidator:
                 f"STAGE13_TERMINAL_LIQUIDATION_ACCOUNT_POSITION_NOT_FLAT:{nonzero_positions}"
             )
         return tuple(results)
+
+def liquidate_strategy_expiry_snapshot(
+    bridge: Any,
+    *,
+    strategy_id: str,
+    expiry_scope: str | None,
+    horizon_day: str,
+    execute_plan: Any,
+    on_execution_result: Any | None = None,
+) -> tuple[dict[str, Any], ...]:
+    """Close one strategy's due option lots while their declared terminal quotes are fresh."""
+    if not str(strategy_id).strip() or len(str(horizon_day)) != 8 or not str(horizon_day).isdigit():
+        raise ValueError("STAGE13_EXPIRY_SNAPSHOT_SCOPE_INVALID")
+    lots = tuple(bridge.position_lot_store.open_lots())
+    eligible = [
+        lot for lot in lots
+        if str(getattr(lot, "strategy_id", "")) == str(strategy_id)
+        and int(getattr(lot, "remaining_quantity", 0) or 0) > 0
+        and (
+            str(getattr(getattr(lot, "instrument_identity", None), "expiry", "")) == str(expiry_scope)
+            if expiry_scope is not None
+            else str(getattr(getattr(lot, "instrument_identity", None), "expiry", "")) >= str(horizon_day)
+        )
+    ]
+    expiry_values = sorted({str(lot.instrument_identity.expiry) for lot in eligible})
+    results: list[dict[str, Any]] = []
+    for expiry in expiry_values:
+        before = sum(
+            int(getattr(lot, "remaining_quantity", 0) or 0)
+            for lot in tuple(bridge.position_lot_store.open_lots())
+            if str(getattr(lot, "strategy_id", "")) == str(strategy_id)
+            and str(getattr(getattr(lot, "instrument_identity", None), "expiry", "")) == expiry
+        )
+        plan = bridge.build_close_plan_from_open_lots(
+            strategy_id=strategy_id,
+            purpose="TRAP_CLOSE",
+            asset_type="OPTION",
+            expiry=expiry,
+            leg_id_prefix="close",
+        )
+        if plan is None or not getattr(plan, "legs", ()) or str(getattr(plan, "strategy_id", strategy_id)) != str(strategy_id):
+            raise RuntimeError(f"STAGE13_EXPIRY_SNAPSHOT_CLOSE_PLAN_INVALID:{strategy_id}:{expiry}")
+        execution_result = execute_plan(plan)
+        if on_execution_result is not None:
+            on_execution_result(str(strategy_id), str(plan.purpose), execution_result)
+        after = sum(
+            int(getattr(lot, "remaining_quantity", 0) or 0)
+            for lot in tuple(bridge.position_lot_store.open_lots())
+            if str(getattr(lot, "strategy_id", "")) == str(strategy_id)
+            and str(getattr(getattr(lot, "instrument_identity", None), "expiry", "")) == expiry
+        )
+        if after >= before or after != 0:
+            raise RuntimeError(
+                f"STAGE13_EXPIRY_SNAPSHOT_CLOSE_NO_PROGRESS:{strategy_id}:{expiry}:{before}:{after}"
+            )
+        reports = tuple(getattr(execution_result, "reports", ()) or ())
+        results.append({
+            "strategy_id": str(strategy_id),
+            "expiry": expiry,
+            "group_id": str(getattr(plan, "group_id", "")),
+            "closed_quantity": before,
+            "leg_count": len(plan.legs),
+            "filled_quantity": sum(int(getattr(item, "filled_quantity", 0) or 0) for item in reports),
+        })
+    return tuple(results)
+

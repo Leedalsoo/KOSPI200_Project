@@ -7,14 +7,17 @@ import pytest
 from contracts.position_provenance import PositionLotProvenance, PositionRole
 from contracts.types import OptionInstrumentIdentity
 from application.composition.virtual_multi_leg_execution import VirtualMultiLegExecutionBridge
-from environments.high_speed.synthetic_portfolio_terminal_liquidation import SyntheticPortfolioTerminalLiquidator
+from environments.high_speed.synthetic_portfolio_terminal_liquidation import (
+    SyntheticPortfolioTerminalLiquidator,
+    liquidate_strategy_expiry_snapshot,
+)
 
 
-def _lot(run_id: str, strategy_id: str, group_id: str, instrument_id: str):
+def _lot(run_id: str, strategy_id: str, group_id: str, instrument_id: str, expiry: str = "20261119"):
     identity = OptionInstrumentIdentity(
         instrument_id=instrument_id,
         symbol=instrument_id,
-        expiry="20261119",
+        expiry=expiry,
         option_type="PUT",
         strike=Decimal("1135"),
         contract_multiplier=Decimal("250000"),
@@ -132,3 +135,62 @@ def test_bridge_terminal_classifier_accepts_stage13_generic_liquidation():
     )
 
     assert bridge._is_terminal_execution_plan(plan) is True
+
+class _ExpiryBridge:
+    def __init__(self, lots):
+        self.position_lot_store = _LotStore(lots)
+        self.close_calls = []
+
+    def build_close_plan_from_open_lots(self, *, strategy_id, purpose, asset_type, expiry, leg_id_prefix):
+        self.close_calls.append((strategy_id, purpose, asset_type, expiry, leg_id_prefix))
+        return SimpleNamespace(strategy_id=strategy_id, purpose=purpose, expiry=expiry, group_id=f"{strategy_id}-{expiry}", legs=(object(),))
+
+
+def test_expiry_snapshot_liquidation_closes_only_due_strategy_lots_and_notifies_hub():
+    bridge = _ExpiryBridge((
+        _lot("RUN", "track2_asymmetric_trap", "G1", "I1", "20261008"),
+        _lot("RUN", "track2_asymmetric_trap", "G2", "I2", "20261112"),
+        _lot("RUN", "track2_asymmetric_trap", "G3", "I3", "20270114"),
+        _lot("RUN", "track4_gamma_scalping", "G4", "I4", "20261008"),
+    ))
+    callbacks = []
+
+    def execute(plan):
+        bridge.position_lot_store.lots = [
+            lot for lot in bridge.position_lot_store.lots
+            if not (lot.strategy_id == plan.strategy_id and lot.instrument_identity.expiry == plan.expiry)
+        ]
+        return SimpleNamespace(reports=(SimpleNamespace(filled_quantity=1),), group_id=plan.group_id)
+
+    result = liquidate_strategy_expiry_snapshot(
+        bridge, strategy_id="track2_asymmetric_trap", expiry_scope="20261008", horizon_day="20261008",
+        execute_plan=execute, on_execution_result=lambda *args: callbacks.append(args),
+    )
+
+    assert [(item["expiry"], item["closed_quantity"], item["filled_quantity"]) for item in result] == [("20261008", 1, 1)]
+    assert bridge.close_calls == [("track2_asymmetric_trap", "TRAP_CLOSE", "OPTION", "20261008", "close")]
+    assert len(callbacks) == 1 and callbacks[0][0:2] == ("track2_asymmetric_trap", "TRAP_CLOSE")
+    assert [(lot.strategy_id, lot.instrument_identity.expiry) for lot in bridge.position_lot_store.open_lots()] == [
+        ("track2_asymmetric_trap", "20261112"), ("track2_asymmetric_trap", "20270114"), ("track4_gamma_scalping", "20261008"),
+    ]
+
+
+def test_horizon_snapshot_liquidation_closes_only_nonexpired_strategy_lots():
+    bridge = _ExpiryBridge((
+        _lot("RUN", "track2_asymmetric_trap", "G1", "I1", "20261008"),
+        _lot("RUN", "track2_asymmetric_trap", "G2", "I2", "20270114"),
+    ))
+
+    def execute(plan):
+        bridge.position_lot_store.lots = [lot for lot in bridge.position_lot_store.lots if lot.instrument_identity.expiry != plan.expiry]
+        return SimpleNamespace(reports=(SimpleNamespace(filled_quantity=1),), group_id=plan.group_id)
+
+    result = liquidate_strategy_expiry_snapshot(
+        bridge, strategy_id="track2_asymmetric_trap", expiry_scope=None, horizon_day="20270107", execute_plan=execute,
+    )
+
+    assert [item["expiry"] for item in result] == ["20270114"]
+    assert [(lot.strategy_id, lot.instrument_identity.expiry) for lot in bridge.position_lot_store.open_lots()] == [
+        ("track2_asymmetric_trap", "20261008"),
+    ]
+

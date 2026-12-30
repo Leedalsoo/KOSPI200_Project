@@ -49,7 +49,8 @@ class Track9ValidationOnlyRuntimeAdapter:
     """Supplies only DERIVED_SCENARIO inputs to the registered S9 StrategyHub path."""
 
     def __init__(self, *, dataset: str | Path, manifest_path: str | Path,
-                 contract_profile_path: str | Path, risk_profile_path: str | Path) -> None:
+                 contract_profile_path: str | Path, risk_profile_path: str | Path,
+                 durable_state_store_path: str | Path | None = None) -> None:
         self.dataset = Path(dataset).resolve()
         self.manifest_path = Path(manifest_path).resolve()
         self.contract_profile_path = Path(contract_profile_path).resolve()
@@ -80,9 +81,12 @@ class Track9ValidationOnlyRuntimeAdapter:
         )
         self.run_id = "UNBOUND"
         self._last_input: Track9RuntimeInput | None = None
-        self.durable_state_store = S9ValidationOnlyDurableStateStore(
-            self.manifest_path.with_suffix('.s9-validation-state.sqlite3')
+        state_store_path = (
+            Path(durable_state_store_path).resolve()
+            if durable_state_store_path is not None
+            else self.manifest_path.with_suffix('.s9-validation-state.sqlite3')
         )
+        self.durable_state_store = S9ValidationOnlyDurableStateStore(state_store_path)
         self._reserved: dict[str, Decimal] = {
             key: Decimal(value)
             for key, value in self.durable_state_store.active_reservations().items()

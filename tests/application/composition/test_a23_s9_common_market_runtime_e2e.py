@@ -93,7 +93,7 @@ def test_s9_common_market_sidecar_is_derived_from_shared_spot_path(s9_common_dat
     assert second_lineage["next_session_official_open"]["timestamp"].endswith("08:45:00+09:00")
 
 
-def test_s9_adapter_accepts_shared_market_ticks_filters_foreign_contracts_and_carries_open_quotes(s9_common_dataset):
+def test_s9_adapter_accepts_shared_market_ticks_filters_foreign_contracts_and_carries_open_quotes(s9_common_dataset, tmp_path):
     dataset, _ = s9_common_dataset
     manifest_path = dataset / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -105,12 +105,15 @@ def test_s9_adapter_accepts_shared_market_ticks_filters_foreign_contracts_and_ca
         def list_contract_identities(self):
             return (*s9_master.list_contract_identities(), foreign_identity)
 
+    run_scoped_state_path = tmp_path / "run-scoped-s9-state.sqlite3"
     adapter = Track9ValidationOnlyRuntimeAdapter(
         dataset=dataset,
         manifest_path=manifest_path,
         contract_profile_path=CONTRACT,
         risk_profile_path=RISK,
+        durable_state_store_path=run_scoped_state_path,
     )
+    assert adapter.durable_state_store.path == run_scoped_state_path.resolve()
     adapter.bind_run_id("A23-S9-COMMON-MARKET-ADAPTER-TEST")
     market = SimpleNamespace(option_quotes_by_instrument_id={})
     base_scenario_id = manifest["source_market_scenario_id"]
