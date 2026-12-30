@@ -42,3 +42,25 @@ def test_stage13_read_model_reports_not_run_when_no_evidence_exists(tmp_path):
     assert model['status'] == 'NOT_RUN'
     assert model['run_id'] is None
     assert len(model['strategies']) == 9
+
+
+def test_stage13_read_model_preserves_interrupted_status_with_error_artifact(tmp_path):
+    run_dir = tmp_path / 'reports/validation/A23_STAGE13_S1_S9_INTERRUPTED'
+    run_dir.mkdir(parents=True)
+    (run_dir / 'progress.json').write_text(json.dumps({
+        'status': 'INTERRUPTED_NO_FINAL_REPORT',
+        'run_id': 'S13-INTERRUPTED',
+        'total_batches': 5193,
+        'batches': 3250,
+        'signals': {'TRACK1_TAIL_DEFENSE': 10},
+        'non_execution_signals': {'TRACK1_TAIL_DEFENSE': 10},
+    }), encoding='utf-8')
+    (run_dir / 'error.txt').write_text('process exited before result', encoding='utf-8')
+
+    model = A23Stage13PortfolioEvidenceReadModel(repo_root=tmp_path).build()
+
+    assert model['status'] == 'INTERRUPTED_NO_FINAL_REPORT'
+    assert model['run_id'] == 'S13-INTERRUPTED'
+    assert model['progress']['batches'] == 3250
+    assert model['strategies'][0]['status'] == 'SIGNAL_ONLY'
+    assert model['error'] == 'process exited before result'

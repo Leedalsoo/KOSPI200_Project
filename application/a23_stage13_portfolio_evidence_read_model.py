@@ -72,7 +72,15 @@ class A23Stage13PortfolioEvidenceReadModel:
         error_path = run_dir / "error.txt"
         error = error_path.read_text(encoding="utf-8", errors="replace")[-4000:] if error_path.is_file() else None
 
-        status = "FAILED" if error else ("COMPLETED" if result else str(progress.get("status", "UNKNOWN")))
+        progress_status = str(progress.get("status") or "")
+        if result:
+            status = "COMPLETED"
+        elif progress_status.startswith(("INTERRUPTED_", "FAILED_DIAGNOSTIC_")):
+            status = progress_status
+        elif error:
+            status = "FAILED"
+        else:
+            status = progress_status or "WAITING"
         batches = int(progress.get("batches", result.get("market", {}).get("batches", 0)) or 0)
         total_batches = int(progress.get("total_batches", result.get("market", {}).get("batches", 0)) or 0)
         signals = progress.get("signals") or result.get("strategy_signal_counts") or {}
