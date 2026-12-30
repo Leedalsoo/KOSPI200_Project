@@ -162,7 +162,9 @@ def liquidate_strategy_expiry_snapshot(
 
 
 
-def publish_s4_futures_quotes_for_batch(order_book: Any, ticks: tuple[Any, ...]) -> int:
+def publish_s4_futures_quotes_for_batch(
+    order_book: Any, ticks: tuple[Any, ...], *, market: Any | None = None,
+) -> int:
     """Publish timestamp-matched synthetic underlying quotes for S4 MINI hedges.
 
     Mirrors the established S4 common-market replay path: the underlying spot
@@ -182,5 +184,10 @@ def publish_s4_futures_quotes_for_batch(order_book: Any, ticks: tuple[Any, ...])
         if not (spot > 0 and spot < float("inf")):
             raise ValueError("STAGE13_S4_UNDERLYING_PRICE_INVALID")
         order_book.update_bid_ask(spot, spot, instrument_id=f"{symbol}_FUTURES")
+        if market is not None:
+            # The bridge builds its futures limit from Market.futures_price while
+            # VSSF matches against the instrument-scoped order-book quote. Keep
+            # both synthetic inputs on the same batch observation.
+            setattr(market, "_futures_price", spot)
         published += 1
     return published

@@ -19,6 +19,7 @@ from core.option.option_master import InMemoryOptionContractMaster, KisOptionCon
 from core.strategy.strategy_execution_proposal import StrategyExecutionProposal
 from core.strategy.track4_gamma_scalping import Track4GammaScalping, Track4MarketInput
 from environments.high_speed.synthetic_runtime_sources import SyntheticRuntimeSources
+from environments.high_speed.synthetic_portfolio_terminal_liquidation import publish_s4_futures_quotes_for_batch
 
 
 def _loop(strategy_key: tuple[str, str], run_id: str):
@@ -159,8 +160,11 @@ def test_track4_mini_futures_runtime_routes_fills_and_closes_flat(monkeypatch) -
     assert identity.contract_multiplier == Decimal(50000)
 
     vssf = bridge.bundle.execution._authoritative_execute.__self__.vssf_runtime
-    bridge.bundle.market._futures_price = Decimal("1000")
-    vssf.order_book.update_bid_ask(1000, 1000, identity.instrument_id)
+    publish_s4_futures_quotes_for_batch(
+        vssf.order_book,
+        (SimpleNamespace(underlying_symbol="SYNTHETIC_KOSPI200", underlying_price=1000, quote_only=False),),
+        market=bridge.bundle.market,
+    )
 
     def freshness(_plan, _leg, resolved_identity, command):
         observed_at = datetime.fromisoformat(tick.timestamp)

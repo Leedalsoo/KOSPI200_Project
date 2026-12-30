@@ -207,12 +207,14 @@ class _OrderBook:
 
 def test_s4_futures_quotes_use_current_underlying_ticks_and_skip_quote_only_rows():
     book = _OrderBook()
+    market = SimpleNamespace(_futures_price=0.0)
     count = publish_s4_futures_quotes_for_batch(book, (
         SimpleNamespace(underlying_symbol="KOSPI200", underlying_price=351.25, quote_only=False),
         SimpleNamespace(underlying_symbol="KOSPI200", underlying_price=350.0, quote_only=True),
-    ))
+    ), market=market)
     assert count == 1
     assert book.quotes == [(351.25, 351.25, "KOSPI200_FUTURES")]
+    assert market._futures_price == 351.25
 
 
 def test_s4_futures_quote_publisher_fails_closed_without_underlying_identity():
@@ -220,3 +222,5 @@ def test_s4_futures_quote_publisher_fails_closed_without_underlying_identity():
         publish_s4_futures_quotes_for_batch(_OrderBook(), (
             SimpleNamespace(underlying_symbol="", underlying_price=351.25, quote_only=False),
         ))
+
+
