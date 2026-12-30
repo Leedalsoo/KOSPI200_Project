@@ -10,6 +10,7 @@ from application.composition.virtual_multi_leg_execution import VirtualMultiLegE
 from environments.high_speed.synthetic_portfolio_terminal_liquidation import (
     SyntheticPortfolioTerminalLiquidator,
     liquidate_strategy_expiry_snapshot,
+    publish_s4_futures_quotes_for_batch,
 )
 
 
@@ -194,3 +195,28 @@ def test_horizon_snapshot_liquidation_closes_only_nonexpired_strategy_lots():
         ("track2_asymmetric_trap", "20261008"),
     ]
 
+
+
+class _OrderBook:
+    def __init__(self):
+        self.quotes = []
+
+    def update_bid_ask(self, bid, ask, *, instrument_id):
+        self.quotes.append((bid, ask, instrument_id))
+
+
+def test_s4_futures_quotes_use_current_underlying_ticks_and_skip_quote_only_rows():
+    book = _OrderBook()
+    count = publish_s4_futures_quotes_for_batch(book, (
+        SimpleNamespace(underlying_symbol="KOSPI200", underlying_price=351.25, quote_only=False),
+        SimpleNamespace(underlying_symbol="KOSPI200", underlying_price=350.0, quote_only=True),
+    ))
+    assert count == 1
+    assert book.quotes == [(351.25, 351.25, "KOSPI200_FUTURES")]
+
+
+def test_s4_futures_quote_publisher_fails_closed_without_underlying_identity():
+    with pytest.raises(ValueError, match="STAGE13_S4_UNDERLYING_SYMBOL_REQUIRED"):
+        publish_s4_futures_quotes_for_batch(_OrderBook(), (
+            SimpleNamespace(underlying_symbol="", underlying_price=351.25, quote_only=False),
+        ))

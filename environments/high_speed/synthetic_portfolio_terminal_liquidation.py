@@ -160,3 +160,27 @@ def liquidate_strategy_expiry_snapshot(
         })
     return tuple(results)
 
+
+
+def publish_s4_futures_quotes_for_batch(order_book: Any, ticks: tuple[Any, ...]) -> int:
+    """Publish timestamp-matched synthetic underlying quotes for S4 MINI hedges.
+
+    Mirrors the established S4 common-market replay path: the underlying spot
+    carried by each non-quote-only market tick is the validation-only futures
+    bid/ask. No option premium or stale quote is used as a futures price.
+    """
+    if order_book is None:
+        raise ValueError("STAGE13_S4_FUTURES_ORDER_BOOK_REQUIRED")
+    published = 0
+    for tick in tuple(ticks):
+        if getattr(tick, "quote_only", False) is True:
+            continue
+        symbol = str(getattr(tick, "underlying_symbol", "") or "").strip()
+        if not symbol:
+            raise ValueError("STAGE13_S4_UNDERLYING_SYMBOL_REQUIRED")
+        spot = float(getattr(tick, "underlying_price", 0) or 0)
+        if not (spot > 0 and spot < float("inf")):
+            raise ValueError("STAGE13_S4_UNDERLYING_PRICE_INVALID")
+        order_book.update_bid_ask(spot, spot, instrument_id=f"{symbol}_FUTURES")
+        published += 1
+    return published

@@ -4284,3 +4284,13 @@ A18: 사용자 수치 변경은 config/USER_PARAMETERS.yaml 한 곳에서만 수
 - The legacy validation registry still reports STALE because its `generated_head` predates the latest implementation. The new Stage12 evidence table is separate and Git-HEAD-matched report evidence; it does not rewrite or certify the legacy registry.
 - Report: `reports/validation/A23_STAGE12_CONTROL_TOWER_RUNTIME_EVIDENCE_UI_20261229.md/.json`. Scope remains `SYNTHETIC / NOT_READY_FOR_LIVE`; no KIS, REAL_VTS, Live or real order path was used.
 
+## Stage13 R18 failure and R21 corrective replay (2026-12-30)
+
+- R18 reached 5,000/5,193 batches (96.28%), 214,078 events, 122,988 published ticks, 2,492 decisions and peak margin 14,139,500 KRW, then failed closed during terminal liquidation: `STAGE13_TERMINAL_LIQUIDATION_NO_PROGRESS:track4_gamma_scalping:<group>:2:2`. No final PnL, fee reconciliation, terminal-flat or minimum-capital PASS is claimed.
+- Root cause: the custom Stage13 batch loop published option ticks to the shared Runtime but omitted the timestamp-matched S4 MINI futures quote refresh that the established `HighSpeedVirtualRuntimeReplayRunner` performs from each non-quote-only tick's `underlying_price` and `underlying_symbol`. S4's residual futures hedge therefore had no current futures order-book quote during terminal close. This is a runner composition gap, not evidence that S4's standalone common-market E2E failed.
+- Added `publish_s4_futures_quotes_for_batch` to the Stage13 terminal-liquidation support module. It publishes only timestamp-batch underlying spot to `<underlying_symbol>_FUTURES`, skips quote-only rows, and fails closed on missing identity/invalid price. The R21 runner invokes it before each timeline publish. No inferred option-premium price or KIS/Live quote is used.
+- Focused regression: `tests/environments/high_speed/test_synthetic_portfolio_terminal_liquidation.py` ? 8 passed; Ruff F63/F7/F82, py_compile and `git diff --check` passed.
+- R19/R20 start attempts were detected with duplicate Python processes and stopped before replay; their partial folders are retained as aborted diagnostics, not valid results. R21 is launched through Scheduled Task `A23_STAGE13_R21` with `IgnoreNew`; exactly one Python process is expected. R21 uses the same 3-month / 250M KRW / 50% validation-only / one Option Master / one Standard Virtual Runtime scope. No Live or real orders.
+- R21 UI result is not yet current: the API still returned stale R20 `REPLAY_STARTED` at 0 batches when checked. Do not treat that response as R21 evidence; wait for R21's own progress and run_id to appear.
+- Overall status remains `SYNTHETIC / NOT_READY_FOR_LIVE`. R18 is failed diagnostic evidence; R21 is pending.
+
