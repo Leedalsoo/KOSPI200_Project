@@ -4214,3 +4214,11 @@ The latest D-drive clean-checkout regression supersedes the previous 2026-12-18 
 - Natural signal counts S1-S9: 10 / 3 / 0 / 2,150 / 0 / 30 / 5 / 1 / 15. S1 10/10 NON_EXECUTION; S1 order/fill/pending/rejected all 0.
 - Control Tower API HTTP 200 identifies R21 / REPLAY_RUNNING / 750 of 5,193 / nine strategy rows. UI strategy rows match the progress evidence. Account PnL and fees remain 0 at this early checkpoint; terminal_flat, cash reconciliation and margin checks remain false/not yet evaluated. This is not a final result.
 - R21 remains in progress. No final PnL, fee reconciliation, minimum capital, or terminal-flat PASS is claimed. Overall status `SYNTHETIC / NOT_READY_FOR_LIVE`.
+
+## Stage13 R21 checkpoint 1,000/5,193 and UI audit (2026-12-30)
+
+- R21: 1,000/5,193 batches (19.26%), 43,456 events, 25,268 published ticks, 2,226 decisions; peak margin 13,761,500 KRW. Progress and S9 SQLite state files advanced; scheduled task remains Running.
+- Natural signal counts S1-S9: 10 / 3 / 0 / 2,150 / 0 / 41 / 10 / 1 / 21. S1 10/10 NON_EXECUTION; S1 order/fill/pending/rejected 0.
+- Control Tower API HTTP 200 identifies R21 / REPLAY_RUNNING / 1,000 of 5,193 / nine strategy rows. UI strategy counts match the progress record. No order/fill/pending/reject legs reported in any strategy at this checkpoint.
+- Account PnL/cash/fees remain 0 in the interim read model; terminal_flat and cash reconciliation are false, and final margin check has not run. This is not a completed financial or liquidation result.
+- R21 continues; no final PnL, fee reconciliation, minimum capital, or terminal-flat PASS is claimed. Overall status `SYNTHETIC / NOT_READY_FOR_LIVE`.
