@@ -4351,3 +4351,11 @@ A18: 사용자 수치 변경은 config/USER_PARAMETERS.yaml 한 곳에서만 수
 - R26: `A23-STAGE13-S1-S9-3M-250M-20261230-R26`; runner `D:\A23\Temp\stage13_runtime_3m_250m_r26\run.py`; evidence `reports/validation/A23_STAGE13_S1_S9_3M_250M_20261230_R26/`. Initial checkpoint: 250/5,193 batches, 10,826 events, 6,322 published ticks, 2,151 decisions; one process active. R26 is still in progress; final liquidation, PnL, fees, minimum capital and account reconciliation remain unverified.
 - Overall status remains `SYNTHETIC / NOT_READY_FOR_LIVE`. No KIS, REAL_VTS, Live or real-account orders.
 
+## Stage13 R26 checkpoint 2,000/5,193 and Control Tower UI (2026-12-31)
+
+- R26 progress: 2,000/5,193 batches (38.51%); 86,248 events; 49,892 published ticks; 2,276 decisions; peak observed margin 53,687,350 KRW; Option Master 2,176 contracts. S5 daily context applied 20, missing 1.
+- Signal counts S1-S9: 10 / 3 / 0 / 2,132 / 0 / 78 / 18 / 1 / 44. S1 is 10/10 NON_EXECUTION.
+- Control Tower API HTTP 200 identifies R26 / REPLAY_RUNNING / 2,000 of 5,193 / nine strategy rows. UI counts match progress. S1 order/fill/pending/rejected legs are all 0; all nine strategy rows currently report zero order/fill/pending/rejected legs at this checkpoint.
+- Interim account PnL/cash/fees remain 0 in the read model; terminal_flat, cash reconciliation and final margin checks are false/not finalized. S3/S5 remain WAITING. This is not a final result.
+- R26 remains the only active integrated replay. No final PnL, fee reconciliation, minimum capital or terminal-flat PASS is claimed.
+
