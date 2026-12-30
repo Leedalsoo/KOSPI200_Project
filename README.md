@@ -4200,3 +4200,9 @@ The latest D-drive clean-checkout regression supersedes the previous 2026-12-18 
 - R21 UI result is not yet current: the API still returned stale R20 `REPLAY_STARTED` at 0 batches when checked. Do not treat that response as R21 evidence; wait for R21's own progress and run_id to appear.
 - Overall status remains `SYNTHETIC / NOT_READY_FOR_LIVE`. R18 is failed diagnostic evidence; R21 is pending.
 
+## Stage13 R21 checkpoint 250/5,193 (2026-12-30)
+
+- R21 reached 250/5,193 timestamp batches (4.81%): 10,826 events, 6,322 published ticks, 2,169 decisions; peak margin 13,761,500 KRW. Initial capital 250,000,000 KRW; 50% validation-only cap; Option Master 2,044 contracts at this checkpoint; S2 registered 848 contracts; S4 terminal quote sidecar 82 rows.
+- Natural signal counts S1-S9: 3 / 3 / 0 / 2,150 / 0 / 9 / 2 / 1 / 4. S1's 3 observations are all NON_EXECUTION; S1 order/fill/pending/rejected legs are 0.
+- Control Tower API HTTP 200 identifies R21 / REPLAY_RUNNING / 250 of 5,193 batches / nine strategy rows. UI S1 signal=3, non_execution=3, order/fill/pending/rejected=0. This is an interim checkpoint only; no terminal-flat, PnL, fee reconciliation or minimum-capital PASS is claimed.
+- R21 runner is scheduled under `A23_STAGE13_R21` with `IgnoreNew`; no overlapping integrated replay is permitted. The S4 timestamp-matched futures quote refresh is active in this run.
