@@ -4340,3 +4340,14 @@ A18: 사용자 수치 변경은 config/USER_PARAMETERS.yaml 한 곳에서만 수
 - Control Tower API HTTP 200 identifies R21 / REPLAY_RUNNING / 1,750 of 5,193 / nine strategy rows. UI counts match progress evidence. All nine strategy rows currently report zero order/fill/pending/rejected legs; S3/S5 remain WAITING.
 - Account PnL/cash/fees remain 0 in the interim read model; terminal_flat, cash reconciliation and margin final checks are false/not finalized. No financial or liquidation PASS is claimed.
 - R21 remains active. Overall status `SYNTHETIC / NOT_READY_FOR_LIVE`.
+
+## Stage13 R24/R25 S4 terminal freshness failure and R26 correction (2026-12-31)
+
+- R24 and R25 both reached 5,000/5,193 batches, 214,078 events, 122,988 published ticks and 2,494 decisions, then failed closed during terminal liquidation with two remaining S4 option lots. Neither run has final PnL, fee/cash reconciliation, terminal-flat or minimum-capital PASS.
+- R25 diagnostic captured exact close-leg Risk rejection: `MARKET_DATA_FRESHNESS_STALE:S4_SYNTHETIC_OPTION_QUOTE_STALE`. The exact-pair quote existed in the order book, but the 15:10 daily quote was stale against the final global replay tick. This is a terminal quote freshness coverage gap, not an Option Master identity mismatch or absent order-book quote.
+- Updated `environments/high_speed/a23_s4_terminal_quote_sidecar_generator.py`: preserve 15:10 daily exact-pair quotes and add quote-only rows for every unique selected S4 contract at the global final timeline timestamp. Use same-expiry/same-option-type synthetic source quote and final underlying spot for intrinsic-difference adjustment. Original common-market data is unchanged; sidecar remains validation-only and production-ineligible.
+- New test `tests/environments/high_speed/test_a23_s4_terminal_quote_sidecar_generator.py`: 1 passed. Combined sidecar generator + S4 freshness provider tests: 5 passed. Existing S4 common-market Standard Runtime E2E: 1 passed in 209.76s.
+- R26 sidecar: 62 selected entry pairs; 21 complete daily pairs; 41 daily pairs supplemented; final global timestamp `2027-01-07T15:40:00+09:00`; 110 unique global terminal quote rows; 192 total rows. The generated sidecar is synthetic validation-only and production-ineligible.
+- R26: `A23-STAGE13-S1-S9-3M-250M-20261230-R26`; runner `D:\A23\Temp\stage13_runtime_3m_250m_r26\run.py`; evidence `reports/validation/A23_STAGE13_S1_S9_3M_250M_20261230_R26/`. Initial checkpoint: 250/5,193 batches, 10,826 events, 6,322 published ticks, 2,151 decisions; one process active. R26 is still in progress; final liquidation, PnL, fees, minimum capital and account reconciliation remain unverified.
+- Overall status remains `SYNTHETIC / NOT_READY_FOR_LIVE`. No KIS, REAL_VTS, Live or real-account orders.
+

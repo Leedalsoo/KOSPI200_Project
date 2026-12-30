@@ -194,16 +194,37 @@ def generate_s4_terminal_quote_sidecar(dataset: str | Path, output_dir: str | Pa
     terminal_pairs_supplemented = 0
     sequence = 900000000
 
+    source_rows_by_file: dict[Path, list[dict[str, Any]]] = {}
+    global_terminal_timestamp = ""
+    global_terminal_spot: Decimal | None = None
     for dataset_file in sorted(root.glob("*.jsonl")):
-        source_rows = [json.loads(line) for line in dataset_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+        source_rows = [
+            json.loads(line)
+            for line in dataset_file.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
         if not source_rows:
             continue
+        source_rows_by_file[dataset_file] = source_rows
+        for row in source_rows:
+            timestamp = str(row["tick"]["timestamp"])
+            if timestamp > global_terminal_timestamp:
+                global_terminal_timestamp = timestamp
+                global_terminal_spot = Decimal(str(row["tick"]["underlying_price"]))
+    if not global_terminal_timestamp or global_terminal_spot is None or global_terminal_spot <= 0:
+        raise ValueError("S4_SIDECAR_GLOBAL_TERMINAL_MARKET_TICK_REQUIRED")
+
+    global_terminal_records: dict[str, dict[str, Any]] = {}
+    for dataset_file, source_rows in source_rows_by_file.items():
         entry_timestamp = min(str(row["tick"]["timestamp"]) for row in source_rows)
         entry_rows = [row for row in source_rows if str(row["tick"]["timestamp"]) == entry_timestamp]
         expiry, strike, pair = _pair_for_entry(entry_rows)
         selected_pairs += 1
         date_key = dataset_file.stem
-        close_rows = [row for row in source_rows if str(row["tick"]["timestamp"]).endswith("15:10:00+09:00")]
+        close_rows = [
+            row for row in source_rows
+            if str(row["tick"]["timestamp"]).endswith("15:10:00+09:00")
+        ]
         if not close_rows:
             raise ValueError(f"S4_SIDECAR_TERMINAL_TIMESTAMP_MISSING:{date_key}")
         close_timestamp = str(close_rows[0]["tick"]["timestamp"])
@@ -216,27 +237,65 @@ def generate_s4_terminal_quote_sidecar(dataset: str | Path, output_dir: str | Pa
         }
         if all(close_by_type.values()):
             terminal_pairs_already_present += 1
-            continue
-        terminal_pairs_supplemented += 1
-        for option_type in ("CALL", "PUT"):
-            if close_by_type[option_type] is not None:
-                continue
-            target_row = pair[option_type]
-            candidates = [row for row in close_rows
-                          if str(row["tick"].get("expiry", "")).replace("-", "")[:8] == expiry
-                          and str(row["tick"].get("option_type", "")).upper() == option_type]
-            if not candidates:
-                raise ValueError(f"S4_SIDECAR_SAME_EXPIRY_TERMINAL_QUOTE_SOURCE_MISSING:{date_key}:{option_type}")
-            source_row = min(candidates, key=lambda row: abs(Decimal(str(row["tick"]["strike_price"])) - strike))
-            sequence += 1
-            records.append(_make_sidecar_record(
-                date_key=date_key, timestamp=close_timestamp, target_row=target_row,
-                source_row=source_row, base_manifest_sha256=base_hash, sequence=sequence,
-            ))
+        else:
+            terminal_pairs_supplemented += 1
+            for option_type in ("CALL", "PUT"):
+                if close_by_type[option_type] is not None:
+                    continue
+                target_row = pair[option_type]
+                candidates = [row for row in close_rows
+                              if str(row["tick"].get("expiry", "")).replace("-", "")[:8] == expiry
+                              and str(row["tick"].get("option_type", "")).upper() == option_type]
+                if not candidates:
+                    raise ValueError(f"S4_SIDECAR_SAME_EXPIRY_TERMINAL_QUOTE_SOURCE_MISSING:{date_key}:{option_type}")
+                source_row = min(candidates, key=lambda row: abs(Decimal(str(row["tick"]["strike_price"])) - strike))
+                sequence += 1
+                records.append(_make_sidecar_record(
+                    date_key=date_key, timestamp=close_timestamp, target_row=target_row,
+                    source_row=source_row, base_manifest_sha256=base_hash, sequence=sequence,
+                ))
 
+        # A final account liquidation happens after the complete multi-source
+        # timeline, not at each day's 15:10 snapshot. Preserve a fresh synthetic
+        # quote for every selected S4 pair at that one global terminal timestamp.
+        for option_type in ("CALL", "PUT"):
+            target_row = pair[option_type]
+            target_tick = target_row["tick"]
+            target_instrument_id = str(target_tick["instrument_id"])
+            candidates = [
+                row for row in source_rows
+                if str(row["tick"].get("expiry", "")).replace("-", "")[:8] == expiry
+                and str(row["tick"].get("option_type", "")).upper() == option_type
+                and str(row["tick"].get("timestamp", "")) <= global_terminal_timestamp
+            ]
+            if not candidates:
+                raise ValueError(f"S4_SIDECAR_GLOBAL_TERMINAL_QUOTE_SOURCE_MISSING:{date_key}:{option_type}")
+            source_row = max(
+                candidates,
+                key=lambda row: (
+                    str(row["tick"].get("timestamp", "")),
+                    -abs(Decimal(str(row["tick"].get("strike_price", 0))) - strike),
+                ),
+            )
+            terminal_source_row = dict(source_row)
+            terminal_source_tick = dict(source_row["tick"])
+            terminal_source_tick["timestamp"] = global_terminal_timestamp
+            terminal_source_tick["underlying_price"] = float(global_terminal_spot)
+            terminal_source_row["tick"] = terminal_source_tick
+            sequence += 1
+            global_terminal_records[target_instrument_id] = _make_sidecar_record(
+                date_key=date_key,
+                timestamp=global_terminal_timestamp,
+                target_row=target_row,
+                source_row=terminal_source_row,
+                base_manifest_sha256=base_hash,
+                sequence=sequence,
+            )
+
+    records.extend(global_terminal_records.values())
     output_file = output / "s4_terminal_quote_sidecar.jsonl"
-    output_file.write_text("".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n" for row in records),
-                           encoding="utf-8", newline="\n")
+    output_file.write_text("".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\r\n" for row in records),
+                           encoding="utf-8", newline="\r\n")
     output_bytes = output_file.read_bytes()
     scenario_ids = base_manifest.get("scenario_ids") or [base_manifest.get("scenario_id")]
     scenario_ids = [str(item) for item in scenario_ids if item]
@@ -256,6 +315,8 @@ def generate_s4_terminal_quote_sidecar(dataset: str | Path, output_dir: str | Pa
         "selected_entry_pair_count": selected_pairs,
         "terminal_pair_already_complete_count": terminal_pairs_already_present,
         "terminal_pair_supplemented_count": terminal_pairs_supplemented,
+        "final_terminal_timestamp": global_terminal_timestamp,
+        "final_terminal_quote_rows": len(global_terminal_records),
         "rows": len(records),
         "dataset_rows": len(records),
         "output_files": [{
@@ -265,9 +326,9 @@ def generate_s4_terminal_quote_sidecar(dataset: str | Path, output_dir: str | Pa
             "sha256": hashlib.sha256(output_bytes).hexdigest(),
         }],
         "entry_selection_policy": "NEAREST_DTE_COMPLETE_SAME_EXPIRY_CALL_PUT_PAIR_THEN_NEAREST_STRIKE_TO_SPOT",
-        "terminal_quote_policy": "SUPPLEMENT_ONLY_MISSING_15_10_QUOTES_FOR_THE_EXACT_ENTRY_PAIR; SAME_EXPIRY_AND_OPTION_TYPE_SOURCE; INTRINSIC_DIFFERENCE_PRICE_ADJUSTMENT; QUOTE_ONLY_NO_STRATEGY_TICK",
+        "terminal_quote_policy": "PRESERVE_15_10_DAILY_EXACT_PAIR_QUOTES_AND_ADD_GLOBAL_FINAL_TIMELINE_TIMESTAMP_QUOTES_FOR_EVERY_SELECTED_S4_PAIR; SAME_EXPIRY_AND_OPTION_TYPE_SOURCE; FINAL_SPOT_INTRINSIC_DIFFERENCE_PRICE_ADJUSTMENT; QUOTE_ONLY_NO_STRATEGY_TICK",
         "generator_version": GENERATOR_VERSION,
     }
     manifest_path = output / "manifest.json"
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\r\n", encoding="utf-8", newline="\r\n")
     return manifest_path
