@@ -413,3 +413,23 @@ def test_portfolio_runtime_checkpoint_restores_in_fresh_python_process(tmp_path:
     )
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout) == {"batch": 251, "strategies": 9, "cash": "250000000"}
+
+
+
+def test_virtual_bootstrap_accepts_stable_validation_run_and_candidate_identity() -> None:
+    from application.bootstrap import create_virtual_runtime_bootstrap
+    from core.option.option_master import InMemoryOptionContractMaster
+
+    bootstrap = create_virtual_runtime_bootstrap(
+        option_master=InMemoryOptionContractMaster(auto_load_kis_source=False),
+        initial_capital=250_000_000.0,
+        run_id="A23-STAGE13-BOOTSTRAP-IDENTITY-TEST",
+        validation_candidate_id="A23-STAGE13-CANDIDATE-TEST",
+    )
+    runtime = bootstrap.bundle.execution._authoritative_execute.__self__.vssf_runtime
+
+    assert bootstrap.run_context.run_id == "A23-STAGE13-BOOTSTRAP-IDENTITY-TEST"
+    assert runtime.validation_run_id == "A23-STAGE13-BOOTSTRAP-IDENTITY-TEST"
+    assert runtime.validation_candidate_id == "A23-STAGE13-CANDIDATE-TEST"
+    assert runtime.account.validation_run_id == runtime.validation_run_id
+    assert runtime.account.validation_candidate_id == runtime.validation_candidate_id

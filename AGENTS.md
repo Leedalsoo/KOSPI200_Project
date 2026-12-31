@@ -4428,3 +4428,10 @@ A18: 사용자 수치 변경은 config/USER_PARAMETERS.yaml 한 곳에서만 수
 - Added regression assertions for unique per-checkpoint backup paths. Targeted Stage13 checkpoint/subprocess, S4 terminal/freshness/snapshot and replay duplicate/memory tests: 41 passed in 7.12s. Ruff F63/F7/F82, py_compile and diff-check passed.
 - Stage13 runner wiring, adapter/runner state rehydration, watchdog launch and full nine-strategy OS-process A/B/C replay remain OPEN. Do not launch the long replay yet.
 
+## Stage13 stable validation Runtime identity (2026-12-31)
+
+- `create_virtual_runtime_bootstrap` now accepts an explicit `run_id` alongside `validation_candidate_id`. A fresh VSSF/account can be constructed under the exact Stage13 checkpoint identity; default callers retain generated IDs.
+- Regression confirms RunContext, VSSF Runtime and PaperTradingAccount share the supplied run/candidate identity. This is required by `ValidationOnlyPortfolioRuntimeSnapshotAdapter` before restore.
+- Combined targeted checkpoint/coordinator/subprocess, terminal liquidation, S4 freshness/snapshot and replay duplicate/memory suites: 42 passed in 7.72s. Ruff F63/F7/F82, py_compile and diff-check passed.
+- Stage13 runner still needs to pass explicit run/candidate identity, wire 250-batch coordinator and durable stores, rehydrate adapter/runner state, and pass a real 500-batch OS-process restart test. No long replay started.
+

@@ -131,6 +131,7 @@ def create_virtual_runtime_bootstrap(
     risk_guard_status_source: RiskGuardStatusSource | None = None,
     strategy_keys: tuple[tuple[str, str], ...] = (),
     validation_candidate_id: str | None = None,
+    run_id: str | None = None,
 ) -> VirtualRuntimeBootstrap:
     """Create a Virtual runtime and configure the isolated Run/Scenario lifecycle."""
     from application.composition.option_master_factory import create_production_option_master
@@ -146,7 +147,7 @@ def create_virtual_runtime_bootstrap(
     run_hub = RunScenarioHub()
     run_hub.configure(lambda run_context: create_virtual_run_session(run_context, option_master, risk_guard_status_source))
     context = RunContextFactory().create(
-        run_id=str(uuid4()),
+        run_id=str(run_id or uuid4()),
         environment="virtual",
         strategy_keys=strategy_keys,
         initial_capital=float(initial_capital),
