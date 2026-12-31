@@ -69,3 +69,24 @@ def test_stage13_runner_periodic_progress_preserves_configuration_and_checkpoint
         "account_balances",
     ):
         assert field in periodic
+
+def test_stage13_runner_final_progress_preserves_s1_and_checkpoint_metadata():
+    source = Path("scripts/validation/a23_stage13_portfolio_replay_runner.py").read_text(encoding="utf-8")
+    final_progress_writer = source.rsplit("dump('progress.json',{", 1)[1].split("\n except Exception:", 1)[0]
+
+    assert "last_saved_checkpoint=checkpoint" in source
+    assert "last_saved_checkpoint=saved" in source
+    assert "'s1_input_evidence':s1_evidence" in source
+    for field in (
+        "'total_batches':5193",
+        "'last_timestamp':batch.timestamp.isoformat()",
+        "'checkpoint_id':",
+        "'checkpoint_sha256':",
+        "'next_batch_index':",
+        "'s1_event_count':s1_evidence['event_count']",
+        "'s1_dataset_sha256':s1_evidence['dataset_sha256']",
+        "'option_master_contracts':",
+        "'margin_cap':",
+    ):
+        assert field in final_progress_writer
+

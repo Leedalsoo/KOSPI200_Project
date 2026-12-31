@@ -118,3 +118,71 @@ def test_stage13_read_model_shows_interim_checkpoint_and_does_not_fail_terminal_
     assert model['checks']['cash_reconciled_within_0_01_krw'] is None
     assert model['evidence']['checkpoint_id'] == 'S13-INTERIM:B00000251:R0001'
     assert model['evidence']['s4_terminal_quote_rows'] == 344
+
+def test_stage13_read_model_recovers_completed_evidence_from_result_when_progress_is_minimal(tmp_path):
+    run_dir = tmp_path / 'reports/validation/A23_STAGE13_S1_S9_COMPLETED'
+    run_dir.mkdir(parents=True)
+    (run_dir / 'progress.json').write_text(json.dumps({
+        'status': 'REPLAY_COMPLETED',
+        'run_id': 'S13-COMPLETED',
+        'total_batches': 5193,
+        'batches': 5193,
+        'events': 221842,
+        'published_ticks': 126848,
+        'signals': {},
+        'non_execution_signals': {},
+        'decisions': 2381,
+        'open_lots': 0,
+        'pending_legs': 0,
+        'cash_reconciliation_difference_krw': '0',
+    }), encoding='utf-8')
+    (run_dir / 'result.json').write_text(json.dumps({
+        'run_id': 'S13-COMPLETED',
+        'verdict': 'STAGE13_3M_250M_RUNTIME_REPLAY_COMPLETED',
+        'initial_capital_krw': '250000000',
+        'margin_cap': '0.50',
+        'option_master_contracts': 2284,
+        's1_input_evidence': {
+            'event_count': 5193,
+            'dataset_sha256': 'c' * 64,
+        },
+        'last_checkpoint': {
+            'checkpoint_id': 'S13-COMPLETED:B00005001:R0015',
+            'batch_index': 5001,
+            'payload_sha256': 'd' * 64,
+        },
+        's2_terminal_quote_rows': 848,
+        's4_terminal_quote_rows': 344,
+        'open_lots_before_terminal_liquidation': 2,
+        'terminal_liquidation_groups': [
+            {'strategy_id': 'track4_gamma_scalping', 'group_id': 'S4-GROUP', 'closed_quantity': 2},
+        ],
+        'open_lots': 0,
+        'pending_legs': 0,
+        'cash_reconciliation_difference_krw': '0',
+        'account_balances': {'cash': '309856908', 'realized_pnl': '60027625', 'unrealized_pnl': '0'},
+        'cash_delta_krw': '59856908',
+        'realized_pnl_krw': '60027625',
+        'unrealized_pnl_krw': '0',
+        'account_net_pnl_krw': '59856908',
+        'fee_total_krw': '170717',
+        'fills_fee_rows': 422,
+        'peak_margin_krw': '53687350',
+        'min_cash_krw': '247677575',
+        'max_drawdown_krw': '2322425',
+        'margin_policy_id': 'A23_SYNTHETIC_PORTFOLIO_MARGIN_50_V1',
+        'track5_daily_context_audit': [],
+    }), encoding='utf-8')
+
+    model = A23Stage13PortfolioEvidenceReadModel(repo_root=tmp_path).build()
+
+    assert model['status'] == 'COMPLETED'
+    assert model['evidence']['s1_event_count'] == 5193
+    assert model['evidence']['s1_dataset_sha256'] == 'c' * 64
+    assert model['evidence']['checkpoint_id'] == 'S13-COMPLETED:B00005001:R0015'
+    assert model['evidence']['checkpoint_sha256'] == 'd' * 64
+    assert model['evidence']['next_batch_index'] == 5001
+    assert model['terminal']['status'] == 'FINAL'
+    assert model['terminal']['open_lots_after_liquidation'] == 0
+    assert model['terminal']['pending_legs'] == 0
+

@@ -131,19 +131,21 @@ class A23Stage13PortfolioEvidenceReadModel:
         matrix_data = _read_json(matrix_path)
         matrix = matrix_data or {"status": "NOT_RUN", "runs": []}
         progress_percent = (100.0 * batches / total_batches) if total_batches else 0.0
+        last_checkpoint = result.get("last_checkpoint") or {}
+        s1_input_evidence = result.get("s1_input_evidence") or {}
         evidence = {
             "progress_path": str(progress_path.relative_to(self.repo_root)).replace("\\", "/"),
             "progress_sha256": sha256(progress_path.read_bytes()).hexdigest(),
             "result_path": str(result_path.relative_to(self.repo_root)).replace("\\", "/") if result_path.is_file() else None,
             "result_sha256": sha256(result_path.read_bytes()).hexdigest() if result_path.is_file() else None,
             "daily_context_path": "reports/validation/A23_STAGE13_TRACK5_DAILY_CONTEXT_AUDIT_20261230.json",
-            "s1_event_count": int(progress.get("s1_event_count", (result.get("s1_input_evidence") or {}).get("event_count", 0)) or 0),
-            "s1_dataset_sha256": progress.get("s1_dataset_sha256", (result.get("s1_input_evidence") or {}).get("dataset_sha256")),
+            "s1_event_count": int(progress.get("s1_event_count") or s1_input_evidence.get("event_count", 0) or 0),
+            "s1_dataset_sha256": progress.get("s1_dataset_sha256") or s1_input_evidence.get("dataset_sha256"),
             "s2_terminal_quote_rows": int(result.get("s2_terminal_quote_rows", progress.get("s2_terminal_quote_rows", 0)) or 0),
             "s4_terminal_quote_rows": int(result.get("s4_terminal_quote_rows", progress.get("s4_terminal_quote_rows", 0)) or 0),
-            "checkpoint_id": progress.get("checkpoint_id"),
-            "checkpoint_sha256": progress.get("checkpoint_sha256"),
-            "next_batch_index": progress.get("next_batch_index"),
+            "checkpoint_id": progress.get("checkpoint_id") or last_checkpoint.get("checkpoint_id"),
+            "checkpoint_sha256": progress.get("checkpoint_sha256") or last_checkpoint.get("payload_sha256"),
+            "next_batch_index": progress.get("next_batch_index") or last_checkpoint.get("batch_index"),
         }
         return {
             "status": status,
