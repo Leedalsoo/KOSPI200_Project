@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import fields, is_dataclass
-from datetime import datetime
+from datetime import date, datetime, time
 from decimal import Decimal
 from enum import Enum
 from typing import Any
@@ -31,7 +31,14 @@ from core.oms.position_group import (
     PositionGroupLegPnL,
     PositionGroupSnapshot,
 )
+from core.strategy.track1_tail_defense import Track1State
 from core.strategy.track4_gamma_scalping import Track4State
+from core.strategy.track5_gap_divergence import Track5State
+from core.strategy.track6_daily_tail_insurance import Track6State
+from core.strategy.track7_volatility_skew_weekly_insurance import Track7State
+from core.strategy.track8_macro_regime_monthly_strangle import Track8State
+from core.strategy.track9_event_overnight_insurance import Track9State
+from core.strategy.track9_independent_policy import Track9AtmPair, Track9OpenLot
 from environments.virtual.authoritative_vssf.canonical import (
     CanonicalExecutionReport,
     VSSFExecutionFill,
@@ -52,7 +59,9 @@ _DATACLASS_TYPES = (
     BrokerOrderCommand, DataQuality, ExecutionFill, ExecutionLeg, ExecutionReport,
     MultiLegExecutionPlan, OptionInstrumentIdentity, FuturesInstrumentIdentity,
     PositionLotCloseEvent, PositionLotProvenance, Track9FeeRecord, PositionGroup,
-    PositionGroupLeg, PositionGroupLegPnL, PositionGroupSnapshot, Track4State,
+    PositionGroupLeg, PositionGroupLegPnL, PositionGroupSnapshot,
+    Track1State, Track4State, Track5State, Track6State, Track7State, Track8State,
+    Track9State, Track9AtmPair, Track9OpenLot,
     CanonicalExecutionReport, VSSFExecutionFill, VSSFOrderResult, VirtualPositionAggregate, CanonicalOrderCommand,
 )
 _ENUM_TYPES = (
@@ -93,6 +102,11 @@ class ValidationOnlyS4RuntimeSnapshotAdapter:
         if isinstance(value, datetime):
             aware = value.tzinfo is not None and value.utcoffset() is not None
             return {"$type": "datetime", "value": value.isoformat(), "timezone_aware": aware}
+        if isinstance(value, date):
+            return {"$type": "date", "value": value.isoformat()}
+        if isinstance(value, time):
+            aware = value.tzinfo is not None and value.utcoffset() is not None
+            return {"$type": "time", "value": value.isoformat(), "timezone_aware": aware}
         if isinstance(value, Enum):
             tag = f"{type(value).__module__}.{type(value).__qualname__}"
             if tag not in _ENUM_BY_TAG:
@@ -139,6 +153,14 @@ class ValidationOnlyS4RuntimeSnapshotAdapter:
             aware = result.tzinfo is not None and result.utcoffset() is not None
             if aware is not value.get("timezone_aware"):
                 raise ValueError("S4_RUNTIME_SNAPSHOT_DATETIME_AWARENESS_MISMATCH")
+            return result
+        if kind == "date":
+            return date.fromisoformat(value["value"])
+        if kind == "time":
+            result = time.fromisoformat(value["value"])
+            aware = result.tzinfo is not None and result.utcoffset() is not None
+            if aware is not value.get("timezone_aware"):
+                raise ValueError("S4_RUNTIME_SNAPSHOT_TIME_AWARENESS_MISMATCH")
             return result
         if kind == "enum":
             enum_type = _ENUM_BY_TAG.get(value.get("class"))

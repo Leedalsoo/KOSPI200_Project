@@ -88,3 +88,105 @@ def test_checkpoint_store_detects_payload_tampering(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="INTEGRITY_FAILURE"):
         store.load_latest(identity)
+
+
+def _portfolio_runtime(run_id: str):
+    from types import SimpleNamespace
+    from decimal import Decimal
+
+    account = SimpleNamespace(
+        balance=Decimal("250000000"), realized_pnl=Decimal("0"), unrealized_pnl=Decimal("0"),
+        positions={"SYNTHETIC:OPT": 1}, free_margin=Decimal("230000000"), used_margin=Decimal("20000000"),
+        pnl_engine=SimpleNamespace(realized_pnl=Decimal("0"), unrealized_pnl=Decimal("0")),
+        margin_engine=SimpleNamespace(initial_capital=Decimal("250000000")),
+        ledger_engine=SimpleNamespace(transactions=[{"exec_id": "EXEC-1", "fee": "100"}]),
+    )
+    runtime = SimpleNamespace(
+        validation_run_id=run_id, validation_candidate_id="CANDIDATE-ONE", account=account,
+        execution_engine=SimpleNamespace(reports=[], _seq=1),
+        order_book=SimpleNamespace(books={"OPT": {"bid": "1", "ask": "2"}}, orders={}),
+        _submitted_at={"ORDER-1": "2026-10-26T09:01:00+09:00"},
+        _lifecycle_results={"ORDER-1": "FILLED"}, _market_time="2026-10-26T09:01:00+09:00",
+        metrics={"executions": 1}, _tick=None,
+    )
+    bridge = SimpleNamespace(
+        run_id=run_id, groups={"G1": []}, position_groups=SimpleNamespace(_groups={"G1": {"state": "OPEN"}}, _snapshots={}),
+        _group_plans={}, _group_strategy_by_id={"G1": "track4_gamma_scalping"},
+        _track2_entry_progress_disabled_groups={"G2"}, _track2_entry_progress_block_reasons={"G2": "test"},
+        _s9_recovery_required=False,
+        position_lot_store=SimpleNamespace(_lots={"LOT-1": {"qty": 1}}, _history=[], _close_events=[], _executions={}),
+        fee_ledger=SimpleNamespace(_records={"FEE-1": {"amount": "100"}}),
+        provenance={"EXEC-1": {"strategy_id": "track4_gamma_scalping"}}, execution_legs={},
+        leg_positions={}, pending_legs={}, _applied_execution_fingerprints={"EXEC-1": ("x",)},
+        _s9_retry_schedule={}, _s9_retry_attempts={}, _pending_attempt_ids={},
+    )
+    market = SimpleNamespace(
+        last_tick=SimpleNamespace(timestamp="2026-10-26T09:01:00+09:00", symbol="SYNTHETIC_KOSPI200"),
+        futures_price=Decimal("350"), option_quotes_by_instrument_id={"SYNTHETIC:OPT": {"bid": "1", "ask": "2"}},
+        cash_basket_quotes_by_instrument_id={},
+    )
+    sources = SimpleNamespace(
+        _tick=SimpleNamespace(timestamp="2026-10-26T09:01:00+09:00"),
+        _option_quote_cache={"SYNTHETIC:OPT": {"bid": "1", "ask": "2"}},
+        source_manifest_sha256="b" * 64, source_quote_sidecar_sha256="c" * 64, scenario_id="SCENARIO-ONE",
+    )
+    return runtime, bridge, market, sources
+
+
+def test_portfolio_snapshot_restores_one_runtime_and_all_nine_strategy_states(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+    from application.composition.validation_only_portfolio_runtime_snapshot import (
+        ValidationOnlyPortfolioRuntimeSnapshotAdapter,
+    )
+
+    identity = _identity()
+    strategy_ids = sorted(_state(identity, 250)["strategy_states"])
+    registry = SimpleNamespace(_strategies={(strategy_id, "v1"): SimpleNamespace(counter=index) for index, strategy_id in enumerate(strategy_ids)})
+    orchestrator = SimpleNamespace(_orchestrator=SimpleNamespace(
+        _enabled={(strategy_id, "v1"): True for strategy_id in strategy_ids},
+        _entry_enabled={(strategy_id, "v1"): True for strategy_id in strategy_ids},
+        _exit_enabled={(strategy_id, "v1"): True for strategy_id in strategy_ids},
+        _initialized={(strategy_ids[0], "v1")},
+    ))
+    runtime, bridge, market, sources = _portfolio_runtime(identity.run_id)
+    adapter = ValidationOnlyPortfolioRuntimeSnapshotAdapter(
+        source_namespace="SYNTHETIC:STAGE13", account_id=identity.account_id,
+        execution_source_id="SYNTHETIC:STAGE13-VSSF",
+    )
+    state = adapter.snapshot(
+        runtime=runtime, bridge=bridge, market=market, synthetic_sources=sources,
+        strategy_registry=registry, orchestrator=orchestrator, identity=identity,
+        replay_cursor={"next_batch_index": 250, "last_timestamp": "2026-10-26T09:01:00+09:00"},
+        adapter_states={"S2": {"last_batch": 249}, "S9": {"state_db": "run-scoped"}},
+        runner_state={"signal_counts": {"S1": 1}},
+        durable_store_manifest={"s9_state": {"sha256": "d" * 64}},
+    )
+    store = SqliteValidationOnlyPortfolioRuntimeCheckpointStore(tmp_path / "portfolio-smoke.sqlite3")
+    checkpoint = store.save(
+        identity=identity, batch_index=250,
+        timestamp="2026-10-26T09:01:00+09:00", state=state,
+    )
+    assert store.load_latest(identity) == checkpoint
+
+    target_runtime, target_bridge, target_market, target_sources = _portfolio_runtime(identity.run_id)
+    target_runtime.account.balance = 0
+    target_bridge.groups = {}
+    target_registry = SimpleNamespace(_strategies={(strategy_id, "v1"): SimpleNamespace(counter=-1) for strategy_id in strategy_ids})
+    target_orchestrator = SimpleNamespace(_orchestrator=SimpleNamespace(_enabled={}, _entry_enabled={}, _exit_enabled={}, _initialized=set()))
+    restored = adapter.restore(
+        state=state, runtime=target_runtime, bridge=target_bridge, market=target_market,
+        synthetic_sources=target_sources, strategy_registry=target_registry,
+        orchestrator=target_orchestrator, identity=identity,
+    )
+
+    assert target_runtime.account.balance == 250000000
+    assert target_runtime.execution_engine._seq == 1
+    assert target_runtime.order_book.books["OPT"]["bid"] == "1"
+    assert target_bridge.position_lot_store._lots["LOT-1"]["qty"] == 1
+    assert target_bridge.fee_ledger._records["FEE-1"]["amount"] == "100"
+    assert target_bridge._track2_entry_progress_disabled_groups == {"G2"}
+    assert target_market.futures_price == 350
+    assert target_sources._option_quote_cache["SYNTHETIC:OPT"]["ask"] == "2"
+    assert {strategy.counter for strategy in target_registry._strategies.values()} == set(range(9))
+    assert restored["replay_cursor"]["next_batch_index"] == 250
+    assert restored["runner_state"]["signal_counts"]["S1"] == 1

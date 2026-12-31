@@ -4290,3 +4290,11 @@ The latest D-drive clean-checkout regression supersedes the previous 2026-12-18 
 - Control Tower `GET /api/validation/stage13-portfolio` returned HTTP 200 and identified R31 with status `FAILED` and nine strategy rows. Signal counts: S1 10 (all 10 NON_EXECUTION), S2 3, S3 0, S4 2,132, S5 0, S6 195, S7 47, S8 1, S9 116. The API's order/fill/pending/rejected fields were null in this response; do not infer zero from missing values.
 - S4 standalone common-market Standard Runtime E2E: 1 passed in 208.29s. This is a standalone S4 regression result, not an all-nine portfolio PASS.
 
+## Stage13 portfolio snapshot/restore adapter prototype (2026-12-31)
+
+- Added `ValidationOnlyPortfolioRuntimeSnapshotAdapter` to capture/restore the single shared VSSF Runtime and Bridge: account cash/PnL/free-used margin/initial capital/positions/ledger, VSSF reports/sequence/order books/pending orders/lifecycle state, Bridge groups/plans/PositionGroups/PositionLots/fees/pending legs/execution provenance/fingerprints/retry state, all nine registered strategy instance dictionaries, StrategyHub enable/initialization state, market quotes/current tick, synthetic source tick/cache, replay cursor, execution watermarks and caller-supplied adapter/durable-store manifests.
+- The snapshot adapter is explicitly validation-only and checks run/account/candidate identity and exact nine-strategy membership. Its smoke test captures, persists through SQLite, restores into a fresh synthetic Runtime/Bridge and verifies the nine strategy states and account/order/lot/fee/market/cursor state.
+- Extended the typed snapshot codec to encode/decode all nine strategy state dataclasses plus date/time values. Existing S4 snapshot regression remains green.
+- Validation: portfolio checkpoint/snapshot + terminal liquidation + S4 freshness 18 passed; existing S4 snapshot/restore suite 17 passed; Ruff F63/F7/F82 and compile checks passed.
+- This is not yet an end-to-end restart feature: Stage13 runner wiring, durable Track6/S9 store backup-and-restore, adapter-specific mutable state restoration, and a cross-process stop/resume test remain required. Do not launch a new long replay or claim automatic resume until these are complete.
+
