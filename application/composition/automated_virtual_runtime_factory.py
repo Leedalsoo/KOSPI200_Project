@@ -1066,6 +1066,15 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         if plan.strategy_id == "track6_daily_tail_insurance" and track6_freshness_provider is not None:
             return track6_freshness_provider(plan, leg, identity, command)
         return validation_freshness_verdict(plan, leg, identity, command)
+    def _validate_s9_group_with_live_position_lots(plan, prepared) -> None:
+        # Resolve the shared Bridge store at validation time; a cached S9
+        # input/store reference can predate a checkpoint restore.
+        return validation_only_s9_runtime_adapter.validate_group_with_position_lot_store(
+            plan,
+            prepared,
+            position_lot_store=multi_leg_bridge.position_lot_store,
+        )
+
     multi_leg_bridge = VirtualMultiLegExecutionBridge(
         bundle=bootstrap.bundle,
         run_id=run_id,
@@ -1104,7 +1113,11 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         validation_order_gate=(
             ValidationOnlyCompositeOrderGate(
                 gates_by_strategy_id={
-                    strategy_id: adapter.validate_group
+                    strategy_id: (
+                        _validate_s9_group_with_live_position_lots
+                        if strategy_id == "track9_event_overnight_insurance"
+                        else adapter.validate_group
+                    )
                     for strategy_id, adapter in (
                         ("track6_daily_tail_insurance", validation_only_track6_execution_gate),
                         ("track7_volatility_skew_weekly_insurance", validation_only_s7_runtime_adapter),

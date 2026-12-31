@@ -455,6 +455,17 @@ class Track9ValidationOnlyRuntimeAdapter:
             ))
         return tuple(open_lots)
 
+    def validate_group_with_position_lot_store(
+        self,
+        plan: Any,
+        prepared: list[tuple],
+        *,
+        position_lot_store: Any,
+    ) -> None:
+        """Validate against the authoritative live PositionLotStore."""
+        self.bind_position_lot_store(position_lot_store)
+        self.validate_group(plan, prepared)
+
     def validate_group(self, plan: Any, prepared: list[tuple]) -> None:
         if getattr(plan, "strategy_id", None) != STRATEGY_ID:
             raise ValueError("S9_VALIDATION_ORDER_SCOPE_INVALID")

@@ -52,7 +52,7 @@ def _prepared_leg(option_type, strike, instrument_id):
     return (leg, identity, f"client-{option_type.lower()}", object(), object(), Decimal("0.04"), Decimal("0.06"))
 
 
-def test_s9_close_validation_uses_live_group_scoped_lots_when_adapter_input_is_stale():
+def test_s9_close_validation_rebinds_live_group_scoped_store_when_adapter_state_is_stale():
     run_id = "S9-LIVE-LOT-STORE-TEST"
     group_id = "S9-GROUP-1"
     put_id = "SYNTHETIC_CONTRACT:S9-20261112-1047.5-PUT"
@@ -64,12 +64,13 @@ def test_s9_close_validation_uses_live_group_scoped_lots_when_adapter_input_is_s
     adapter.run_id = run_id
     # The last strategy input is intentionally stale and contains no open lots.
     adapter._last_input = SimpleNamespace(open_lots=())
-    adapter.bind_position_lot_store(_PositionLotStore((
+    live_store = _PositionLotStore((
         _lot(run_id=run_id, group_id=group_id, option_type="PUT", strike="1047.5", instrument_id=put_id),
         _lot(run_id=run_id, group_id=group_id, option_type="CALL", strike="1047.5", instrument_id=call_id),
         _lot(run_id=run_id, group_id="S9-GROUP-OTHER", option_type="PUT", strike="1050", instrument_id=other_put_id),
         _lot(run_id=run_id, group_id="S9-GROUP-OTHER", option_type="CALL", strike="1050", instrument_id=other_call_id),
-    )))
+    ))
+    adapter.bind_position_lot_store(_PositionLotStore(()))
     adapter.evidence = SimpleNamespace(
         max_quantity_per_leg=1,
         scenario_id="S9-SYNTHETIC-TEST",
@@ -90,10 +91,15 @@ def test_s9_close_validation_uses_live_group_scoped_lots_when_adapter_input_is_s
         purpose="OVERNIGHT_INSURANCE_CLOSE",
         group_id=group_id,
     )
-    adapter.validate_group(plan, [
-        _prepared_leg("PUT", "1047.5", put_id),
-        _prepared_leg("CALL", "1047.5", call_id),
-    ])
+    adapter.validate_group_with_position_lot_store(
+        plan,
+        [
+            _prepared_leg("PUT", "1047.5", put_id),
+            _prepared_leg("CALL", "1047.5", call_id),
+        ],
+        position_lot_store=live_store,
+    )
 
+    assert adapter._position_lot_store is live_store
     assert adapter.risk_audit_records[-1]["status"] == "ALLOW_VIRTUAL_ONLY"
     assert adapter.risk_audit_records[-1]["group_id"] == group_id
