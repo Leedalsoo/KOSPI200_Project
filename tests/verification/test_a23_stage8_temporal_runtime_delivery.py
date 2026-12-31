@@ -724,9 +724,6 @@ def test_s3_natural_signal_executes_both_approved_synthetic_legs_in_virtual_runt
     assert bridge.position_lot_store.open_lots() == ()
     assert vssf.account.positions == {}
     assert vssf.metrics["order_commands"] == 4
-
-
-
 def test_validation_only_replay_duplicate_key_memory_is_bounded_to_current_timestamp():
     bootstrap = create_virtual_runtime_bootstrap(
         option_master=InMemoryOptionContractMaster(auto_load_kis_source=False),
