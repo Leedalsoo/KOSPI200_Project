@@ -8,6 +8,10 @@ import pytest
 from application.composition.validation_only_portfolio_runtime_checkpoint import (
     PortfolioRuntimeCheckpointIdentity,
     SqliteValidationOnlyPortfolioRuntimeCheckpointStore,
+    backup_directory_store,
+    backup_sqlite_store,
+    restore_directory_store,
+    restore_sqlite_store,
 )
 
 
@@ -190,3 +194,46 @@ def test_portfolio_snapshot_restores_one_runtime_and_all_nine_strategy_states(tm
     assert {strategy.counter for strategy in target_registry._strategies.values()} == set(range(9))
     assert restored["replay_cursor"]["next_batch_index"] == 250
     assert restored["runner_state"]["signal_counts"]["S1"] == 1
+
+
+def test_sqlite_durable_store_backup_restores_consistent_snapshot(tmp_path: Path) -> None:
+    source = tmp_path / "s9_state.sqlite3"
+    backup = tmp_path / "checkpoints" / "s9_state.sqlite3"
+    connection = sqlite3.connect(source)
+    try:
+        connection.execute("CREATE TABLE state (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        connection.execute("INSERT INTO state VALUES ('cash', '250000000')")
+        connection.commit()
+    finally:
+        connection.close()
+    manifest = backup_sqlite_store(source, backup)
+    connection = sqlite3.connect(source)
+    try:
+        connection.execute("UPDATE state SET value='1' WHERE key='cash'")
+        connection.commit()
+    finally:
+        connection.close()
+
+    restore_sqlite_store(manifest)
+
+    connection = sqlite3.connect(source)
+    try:
+        assert connection.execute("SELECT value FROM state WHERE key='cash'").fetchone()[0] == "250000000"
+    finally:
+        connection.close()
+
+
+def test_directory_durable_store_backup_restores_and_verifies_files(tmp_path: Path) -> None:
+    source = tmp_path / "track6_state"
+    source.mkdir()
+    (source / "state.jsonl").write_text('{"seq":1}\n', encoding="utf-8")
+    (source / "transient.lock").write_text("pid=1", encoding="utf-8")
+    manifest = backup_directory_store(source, tmp_path / "checkpoints" / "track6_state")
+    (source / "state.jsonl").write_text('{"seq":2}\n', encoding="utf-8")
+    (source / "new.jsonl").write_text('{"seq":3}\n', encoding="utf-8")
+
+    restore_directory_store(manifest)
+
+    assert (source / "state.jsonl").read_text(encoding="utf-8") == '{"seq":1}\n'
+    assert not (source / "new.jsonl").exists()
+    assert not (source / "transient.lock").exists()

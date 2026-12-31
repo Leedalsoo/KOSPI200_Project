@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import hashlib
+import os
+import shutil
 import json
 import sqlite3
 from contextlib import contextmanager
@@ -221,3 +223,132 @@ class SqliteValidationOnlyPortfolioRuntimeCheckpointStore:
         with self._connect() as connection:
             row = connection.execute("PRAGMA integrity_check").fetchone()
         return str(row[0])
+
+
+def _file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def backup_sqlite_store(source_path: str | Path, backup_path: str | Path) -> dict[str, Any]:
+    """Create a consistent SQLite online backup and return a verifiable manifest."""
+    source = Path(source_path).resolve()
+    backup = Path(backup_path).resolve()
+    if not source.is_file():
+        raise FileNotFoundError("PORTFOLIO_CHECKPOINT_SQLITE_SOURCE_MISSING")
+    backup.parent.mkdir(parents=True, exist_ok=True)
+    temporary = backup.with_name(backup.name + ".tmp")
+    temporary.unlink(missing_ok=True)
+    source_connection = sqlite3.connect(f"file:{source.as_posix()}?mode=ro", uri=True, timeout=30)
+    backup_connection = sqlite3.connect(temporary, timeout=30)
+    try:
+        source_connection.backup(backup_connection)
+        check = backup_connection.execute("PRAGMA integrity_check").fetchone()
+        if not check or str(check[0]).lower() != "ok":
+            raise ValueError("PORTFOLIO_CHECKPOINT_SQLITE_BACKUP_INTEGRITY_FAILURE")
+        backup_connection.commit()
+    finally:
+        backup_connection.close()
+        source_connection.close()
+    os.replace(temporary, backup)
+    return {
+        "kind": "sqlite", "source_path": str(source), "backup_path": str(backup),
+        "sha256": _file_sha256(backup), "size_bytes": backup.stat().st_size,
+        "integrity_check": "ok",
+    }
+
+
+def restore_sqlite_store(manifest: Mapping[str, Any]) -> None:
+    """Verify and atomically restore a SQLite backup before reopening its store."""
+    if manifest.get("kind") != "sqlite":
+        raise ValueError("PORTFOLIO_CHECKPOINT_SQLITE_MANIFEST_INVALID")
+    backup = Path(str(manifest.get("backup_path", ""))).resolve()
+    destination = Path(str(manifest.get("source_path", ""))).resolve()
+    if not backup.is_file() or _file_sha256(backup) != manifest.get("sha256"):
+        raise ValueError("PORTFOLIO_CHECKPOINT_SQLITE_BACKUP_HASH_MISMATCH")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary = destination.with_name(destination.name + ".restore.tmp")
+    shutil.copy2(backup, temporary)
+    check_connection = sqlite3.connect(temporary, timeout=30)
+    try:
+        check = check_connection.execute("PRAGMA integrity_check").fetchone()
+        if not check or str(check[0]).lower() != "ok":
+            raise ValueError("PORTFOLIO_CHECKPOINT_SQLITE_RESTORE_INTEGRITY_FAILURE")
+    finally:
+        check_connection.close()
+    Path(str(destination) + "-wal").unlink(missing_ok=True)
+    Path(str(destination) + "-shm").unlink(missing_ok=True)
+    os.replace(temporary, destination)
+
+
+def backup_directory_store(source_path: str | Path, backup_path: str | Path) -> dict[str, Any]:
+    """Snapshot an append-only file store, excluding transient lock files."""
+    source = Path(source_path).resolve()
+    backup = Path(backup_path).resolve()
+    if not source.is_dir():
+        raise FileNotFoundError("PORTFOLIO_CHECKPOINT_DIRECTORY_SOURCE_MISSING")
+    temporary = backup.with_name(backup.name + ".tmp")
+    if temporary.exists():
+        shutil.rmtree(temporary)
+    temporary.mkdir(parents=True)
+    entries: list[dict[str, Any]] = []
+    for item in sorted(source.rglob("*")):
+        if item.is_symlink():
+            raise ValueError("PORTFOLIO_CHECKPOINT_DIRECTORY_SYMLINK_NOT_ALLOWED")
+        if not item.is_file() or item.name.endswith(".lock"):
+            continue
+        relative = item.relative_to(source)
+        target = temporary / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(item, target)
+        entries.append({"relative_path": relative.as_posix(), "sha256": _file_sha256(target), "size_bytes": target.stat().st_size})
+    tree_body = SqliteValidationOnlyPortfolioRuntimeCheckpointStore._canonical_json(entries)
+    tree_hash = hashlib.sha256(tree_body.encode("utf-8")).hexdigest()
+    if backup.exists():
+        old = backup.with_name(backup.name + ".old")
+        if old.exists():
+            shutil.rmtree(old)
+        os.replace(backup, old)
+        os.replace(temporary, backup)
+        shutil.rmtree(old)
+    else:
+        os.replace(temporary, backup)
+    return {"kind": "directory", "source_path": str(source), "backup_path": str(backup), "files": entries, "tree_sha256": tree_hash}
+
+
+def restore_directory_store(manifest: Mapping[str, Any]) -> None:
+    """Verify a file-store snapshot and atomically replace its destination tree."""
+    if manifest.get("kind") != "directory" or not isinstance(manifest.get("files"), list):
+        raise ValueError("PORTFOLIO_CHECKPOINT_DIRECTORY_MANIFEST_INVALID")
+    backup = Path(str(manifest.get("backup_path", ""))).resolve()
+    destination = Path(str(manifest.get("source_path", ""))).resolve()
+    entries = manifest["files"]
+    tree_body = SqliteValidationOnlyPortfolioRuntimeCheckpointStore._canonical_json(entries)
+    if hashlib.sha256(tree_body.encode("utf-8")).hexdigest() != manifest.get("tree_sha256"):
+        raise ValueError("PORTFOLIO_CHECKPOINT_DIRECTORY_MANIFEST_HASH_MISMATCH")
+    temporary = destination.with_name(destination.name + ".restore.tmp")
+    if temporary.exists():
+        shutil.rmtree(temporary)
+    temporary.mkdir(parents=True, exist_ok=True)
+    for entry in entries:
+        relative = Path(str(entry["relative_path"]))
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError("PORTFOLIO_CHECKPOINT_DIRECTORY_RELATIVE_PATH_INVALID")
+        source = backup / relative
+        if not source.is_file() or source.is_symlink() or _file_sha256(source) != entry.get("sha256"):
+            raise ValueError("PORTFOLIO_CHECKPOINT_DIRECTORY_FILE_HASH_MISMATCH")
+        target = temporary / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+    if destination.exists():
+        old = destination.with_name(destination.name + ".restore.old")
+        if old.exists():
+            shutil.rmtree(old)
+        os.replace(destination, old)
+        os.replace(temporary, destination)
+        shutil.rmtree(old)
+    else:
+        os.replace(temporary, destination)

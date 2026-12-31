@@ -4298,3 +4298,10 @@ The latest D-drive clean-checkout regression supersedes the previous 2026-12-18 
 - Validation: portfolio checkpoint/snapshot + terminal liquidation + S4 freshness 18 passed; existing S4 snapshot/restore suite 17 passed; Ruff F63/F7/F82 and compile checks passed.
 - This is not yet an end-to-end restart feature: Stage13 runner wiring, durable Track6/S9 store backup-and-restore, adapter-specific mutable state restoration, and a cross-process stop/resume test remain required. Do not launch a new long replay or claim automatic resume until these are complete.
 
+## Stage13 durable adapter-store snapshot utilities (2026-12-31)
+
+- Added online SQLite backup/restore helpers using SQLite's backup API, integrity checks, SHA-256 verification and atomic replacement. Added directory-store snapshot/restore with per-file SHA-256 manifests and transient `.lock` file exclusion for append-only validation stores.
+- These utilities are intended for run-scoped Track6 state/outbox and S9 durable SQLite stores. Restore must occur before opening the corresponding store connections; an open SQLite handle intentionally blocks replacement on Windows.
+- Combined validation-only checkpoint/snapshot, terminal liquidation, S4 freshness and S4 snapshot suites: 37 passed. Ruff F63/F7/F82, py_compile and diff-check passed. S4 common-market Runtime E2E: 1 passed in 208.29s.
+- Stage13 runner is not yet wired to checkpoint every 250 batches or restore durable stores across processes. No automatic resume or integrated Stage13 PASS is claimed.
+
