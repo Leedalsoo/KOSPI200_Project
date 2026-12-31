@@ -220,6 +220,12 @@ class S9ValidationOnlyDurableStateStore:
     def release(self, group_id: str) -> None:
         if group_id in self.active_reservations():
             self._append("RESERVATION_RELEASED", group_id, {})
+        # A terminal group release is the reconciliation point after the
+        # execution callback has verified flat position and zero pending legs.
+        # Keep the recovery gate raised while any other reservation or retry
+        # remains; clear it only when the durable journal is fully resolved.
+        state = self._state()
+        self.recovery_required = bool(state["reservations"] or state["retries"])
 
     def schedule_retry(self, group_id: str, leg_id: str, retry_at: str, attempt: int, *, run_id: str | None = None) -> None:
         if self.recovery_required:
@@ -235,6 +241,8 @@ class S9ValidationOnlyDurableStateStore:
         self._append("RETRY_COMPLETED", f"{group_id}:{leg_id}", {
             "group_id": group_id, "leg_id": leg_id
         })
+        state = self._state()
+        self.recovery_required = bool(state["reservations"] or state["retries"])
 
     def active_reservation_run_ids(self) -> set[str]:
         return {value for value in self._state()["reservation_runs"].values() if value}

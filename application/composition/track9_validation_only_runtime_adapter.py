@@ -460,7 +460,10 @@ class Track9ValidationOnlyRuntimeAdapter:
             raise ValueError("S9_VALIDATION_ORDER_SCOPE_INVALID")
         purpose = str(getattr(plan, "purpose", "") or "")
         if purpose == "OVERNIGHT_INSURANCE" and self.durable_state_store.recovery_required:
-            raise RuntimeError("S9_DURABLE_RECOVERY_RECONCILIATION_REQUIRED")
+            # A restored unresolved reservation is a validation denial, not a
+            # process-fatal runtime error. The bridge records a REJECTED report;
+            # the reservation remains until the actual group is flat/released.
+            raise ValueError("S9_DURABLE_RECOVERY_RECONCILIATION_REQUIRED")
         group_id = str(getattr(plan, "group_id", "") or "")
         if not group_id or not prepared:
             raise ValueError("S9_VALIDATION_GROUP_REQUIRED")

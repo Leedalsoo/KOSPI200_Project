@@ -541,8 +541,26 @@ class VirtualMultiLegExecutionBridge:
 
     def _persist_s9_retry(self, group_plan: MultiLegExecutionPlan, leg: Any, retry_at: datetime, attempt: int) -> None:
         store = getattr(self, 'validation_only_s9_state_store', None)
-        if store is not None:
-            store.schedule_retry(group_plan.group_id, leg.leg_id, retry_at.isoformat(), attempt, run_id=self.run_id)
+        if store is None:
+            return
+        key = (group_plan.group_id, leg.leg_id)
+        if self._s9_recovery_required or store.recovery_required:
+            # No automatic retry is allowed after restore while an unresolved
+            # reservation exists. Keep the reservation, suppress the in-memory
+            # timer, and let the existing open leg follow its close/reconcile path.
+            self._s9_recovery_required = True
+            self._s9_retry_schedule.pop(key, None)
+            return
+        try:
+            store.schedule_retry(
+                group_plan.group_id, leg.leg_id, retry_at.isoformat(), attempt,
+                run_id=self.run_id,
+            )
+        except RuntimeError as exc:
+            if str(exc) != "S9_DURABLE_RECOVERY_RECONCILIATION_REQUIRED":
+                raise
+            self._s9_recovery_required = True
+            self._s9_retry_schedule.pop(key, None)
 
     def _record_validation_only_submit_intent(self, command: BrokerOrderCommand) -> None:
         store = getattr(self, "validation_only_track6_outbox_store", None)

@@ -202,3 +202,42 @@ def test_concurrent_duplicate_projection_is_journaled_once(tmp_path, projection_
             "SELECT COUNT(*) FROM events WHERE event_type=?", (event_type,)
         ).fetchone()[0]
     assert count == 1
+
+
+def test_recovery_required_clears_after_last_terminal_reservation_release(tmp_path):
+    path = tmp_path / "s9-state.sqlite3"
+    first = S9ValidationOnlyDurableStateStore(path)
+    first.reserve("G1", "12.5")
+    first.reserve("G2", "10.0")
+    first.release_writer_lease()
+
+    restored = S9ValidationOnlyDurableStateStore(path)
+    assert restored.recovery_required is True
+    restored.release("G1")
+    assert restored.recovery_required is True
+    assert restored.active_reservations() == {"G2": "10.0"}
+    restored.release("G2")
+    assert restored.recovery_required is False
+    assert restored.active_reservations() == {}
+    restored.release_writer_lease()
+
+    reopened = S9ValidationOnlyDurableStateStore(path)
+    assert reopened.recovery_required is False
+    assert reopened.active_reservations() == {}
+
+
+def test_recovery_required_clears_after_last_retry_completes(tmp_path):
+    path = tmp_path / "s9-state.sqlite3"
+    first = S9ValidationOnlyDurableStateStore(path)
+    first.schedule_retry("G1", "PUT", "2026-12-03T15:05:00+09:00", 1)
+    first.release_writer_lease()
+
+    restored = S9ValidationOnlyDurableStateStore(path)
+    assert restored.recovery_required is True
+    restored.complete_retry("G1", "PUT")
+    assert restored.recovery_required is False
+    assert restored.pending_retries() == {}
+    restored.release_writer_lease()
+
+    reopened = S9ValidationOnlyDurableStateStore(path)
+    assert reopened.recovery_required is False
