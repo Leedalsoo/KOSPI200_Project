@@ -82,6 +82,7 @@ def test_s9_natural_signal_one_leg_rejection_keeps_filled_buy_leg_overnight(monk
 
     assert len(bridges) >= 2
     bridge = bridges[-1]
+    assert runner.s9_validation_runtime_adapter._position_lot_store is bridge.position_lot_store
     assert runner.s9_strategy is not None
     assert runner.s9_strategy.state.state == "OVERNIGHT_INSURANCE_PARTIAL"
     assert report.signals == 1

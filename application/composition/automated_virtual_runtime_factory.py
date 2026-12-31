@@ -1234,6 +1234,13 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             for key in selected_keys
         ),
     )
+    if validation_only_s9_runtime_adapter is not None:
+        # Bind S9 close validation to the exact PositionLotStore owned by the
+        # shared VirtualMultiLegExecutionBridge; cached input lots can be stale
+        # after a later S9 group opens or a checkpoint is restored.
+        validation_only_s9_runtime_adapter.bind_position_lot_store(
+            multi_leg_bridge.position_lot_store
+        )
     if stage9_runtime_approval is not None:
         if "Strategy_3_StatArb" in selected_ids:
             provider.track3.validation_only_synthetic = True
