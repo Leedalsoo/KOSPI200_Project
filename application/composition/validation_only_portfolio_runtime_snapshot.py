@@ -152,6 +152,11 @@ class ValidationOnlyPortfolioRuntimeSnapshotAdapter:
             "futures_price": self._encode(getattr(market, "futures_price", None)),
             "option_quotes": self._encode(getattr(market, "option_quotes_by_instrument_id", {})),
             "cash_basket_quotes": self._encode(getattr(market, "cash_basket_quotes_by_instrument_id", {})),
+            "validation_replay_guard": self._encode({
+                "last_timestamp": getattr(market, "_last_validation_only_replay_timestamp", None),
+                "active_invocation": getattr(market, "_active_validation_only_replay_invocation", "UNSCOPED"),
+                "seen_event_keys": getattr(market, "_seen_validation_only_replay_event_keys", set()),
+            }),
         }
         report_ids = [str(getattr(report, "exec_id", "")) for report in runtime.execution_engine.reports]
         account_ids = [str(row.get("exec_id")) for row in account.ledger_engine.transactions if isinstance(row, dict) and row.get("exec_id") is not None]
@@ -294,6 +299,10 @@ class ValidationOnlyPortfolioRuntimeSnapshotAdapter:
         market.futures_price = self._decode(market_state["futures_price"])
         market.option_quotes_by_instrument_id = self._decode(market_state["option_quotes"])
         market.cash_basket_quotes_by_instrument_id = self._decode(market_state["cash_basket_quotes"])
+        replay_guard = self._decode(market_state["validation_replay_guard"])
+        market._last_validation_only_replay_timestamp = replay_guard["last_timestamp"]
+        market._active_validation_only_replay_invocation = replay_guard["active_invocation"]
+        market._seen_validation_only_replay_event_keys = replay_guard["seen_event_keys"]
         return {
             "replay_cursor": dict(state["replay_cursor"]),
             "adapter_states": self._decode(adapters["adapters"]),

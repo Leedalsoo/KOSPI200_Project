@@ -352,3 +352,91 @@ def restore_directory_store(manifest: Mapping[str, Any]) -> None:
         shutil.rmtree(old)
     else:
         os.replace(temporary, destination)
+
+
+class ValidationOnlyPortfolioRuntimeCheckpointCoordinator:
+    """Coordinate 250-batch full-portfolio checkpoints and ordered store restore."""
+
+    def __init__(self, *, store: SqliteValidationOnlyPortfolioRuntimeCheckpointStore,
+                 snapshot_adapter: Any, interval_batches: int = 250) -> None:
+        if not isinstance(store, SqliteValidationOnlyPortfolioRuntimeCheckpointStore):
+            raise TypeError("PORTFOLIO_CHECKPOINT_STORE_REQUIRED")
+        if snapshot_adapter is None or isinstance(interval_batches, bool) or interval_batches < 1:
+            raise ValueError("PORTFOLIO_CHECKPOINT_COORDINATOR_CONFIGURATION_INVALID")
+        self.store = store
+        self.snapshot_adapter = snapshot_adapter
+        self.interval_batches = int(interval_batches)
+
+    def checkpoint_if_due(
+        self, *, completed_batch_index: int, timestamp: str,
+        snapshot_context: Mapping[str, Any],
+        durable_store_specs: Mapping[str, Mapping[str, Any]],
+    ) -> PortfolioRuntimeCheckpoint | None:
+        if isinstance(completed_batch_index, bool) or not isinstance(completed_batch_index, int) or completed_batch_index < 1:
+            raise ValueError("PORTFOLIO_CHECKPOINT_COMPLETED_BATCH_INVALID")
+        if completed_batch_index % self.interval_batches:
+            return None
+        if not isinstance(snapshot_context, Mapping) or not isinstance(durable_store_specs, Mapping):
+            raise TypeError("PORTFOLIO_CHECKPOINT_COORDINATOR_CONTEXT_INVALID")
+        identity = snapshot_context.get("identity")
+        if not isinstance(identity, PortfolioRuntimeCheckpointIdentity):
+            raise ValueError("PORTFOLIO_CHECKPOINT_COORDINATOR_IDENTITY_REQUIRED")
+        manifests: dict[str, Any] = {}
+        for name, spec in sorted(durable_store_specs.items()):
+            if not isinstance(name, str) or not name.strip() or not isinstance(spec, Mapping):
+                raise ValueError("PORTFOLIO_CHECKPOINT_DURABLE_STORE_SPEC_INVALID")
+            kind = spec.get("kind")
+            source_path = spec.get("source_path")
+            backup_path = spec.get("backup_path")
+            if kind == "sqlite":
+                manifest = backup_sqlite_store(source_path, backup_path)
+            elif kind == "directory":
+                manifest = backup_directory_store(source_path, backup_path)
+            else:
+                raise ValueError("PORTFOLIO_CHECKPOINT_DURABLE_STORE_KIND_UNSUPPORTED")
+            manifests[name] = manifest
+        context = dict(snapshot_context)
+        context["replay_cursor"] = {
+            **dict(context.get("replay_cursor", {})),
+            "next_batch_index": completed_batch_index + 1,
+        }
+        state = self.snapshot_adapter.snapshot(
+            **context, durable_store_manifest=manifests,
+        )
+        return self.store.save(
+            identity=identity, batch_index=completed_batch_index + 1,
+            timestamp=timestamp, state=state,
+        )
+
+    def load_latest(self, identity: PortfolioRuntimeCheckpointIdentity) -> PortfolioRuntimeCheckpoint | None:
+        return self.store.load_latest(identity)
+
+    @staticmethod
+    def restore_durable_stores(checkpoint: PortfolioRuntimeCheckpoint) -> None:
+        """Restore external stores before constructing adapters that open them."""
+        manifests = checkpoint.state.get("durable_store_manifest")
+        if not isinstance(manifests, Mapping):
+            raise ValueError("PORTFOLIO_CHECKPOINT_DURABLE_STORE_MANIFEST_INVALID")
+        for _name, manifest in sorted(manifests.items()):
+            if not isinstance(manifest, Mapping):
+                raise ValueError("PORTFOLIO_CHECKPOINT_DURABLE_STORE_MANIFEST_INVALID")
+            kind = manifest.get("kind")
+            if kind == "sqlite":
+                restore_sqlite_store(manifest)
+            elif kind == "directory":
+                restore_directory_store(manifest)
+            else:
+                raise ValueError("PORTFOLIO_CHECKPOINT_DURABLE_STORE_KIND_UNSUPPORTED")
+
+    def restore_runtime(
+        self, checkpoint: PortfolioRuntimeCheckpoint, *,
+        runtime: Any, bridge: Any, market: Any, synthetic_sources: Any,
+        strategy_registry: Any, orchestrator: Any,
+    ) -> dict[str, Any]:
+        if not isinstance(checkpoint, PortfolioRuntimeCheckpoint):
+            raise TypeError("PORTFOLIO_CHECKPOINT_OBJECT_REQUIRED")
+        return self.snapshot_adapter.restore(
+            state=checkpoint.state, runtime=runtime, bridge=bridge, market=market,
+            synthetic_sources=synthetic_sources, strategy_registry=strategy_registry,
+            orchestrator=orchestrator, identity=checkpoint.identity,
+        )

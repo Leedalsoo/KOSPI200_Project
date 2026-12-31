@@ -724,3 +724,24 @@ def test_s3_natural_signal_executes_both_approved_synthetic_legs_in_virtual_runt
     assert bridge.position_lot_store.open_lots() == ()
     assert vssf.account.positions == {}
     assert vssf.metrics["order_commands"] == 4
+
+
+
+def test_validation_only_replay_duplicate_key_memory_is_bounded_to_current_timestamp():
+    bootstrap = create_virtual_runtime_bootstrap(
+        option_master=InMemoryOptionContractMaster(auto_load_kis_source=False),
+        initial_capital=1_000_000_000.0,
+    )
+    market = bootstrap.bundle.market
+    for sequence in range(1, 1001):
+        tick = ReferenceCanonicalMarketTick(
+            timestamp=f"2026-11-02T09:{sequence // 60:02d}:{sequence % 60:02d}+09:00",
+            underlying_price=100.0,
+            underlying_symbol="SYNTHETIC_KOSPI200",
+            instrument_id="SYNTHETIC_KOSPI200",
+            seq_id=sequence,
+            validation_only=True,
+            scenario_id="A23_STAGE8_BOUNDED_EVENT_GUARD",
+        )
+        market.publish_replay_tick(tick)
+        assert len(market._seen_validation_only_replay_event_keys) == 1

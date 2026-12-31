@@ -313,6 +313,12 @@ class VirtualMarketSimulatorRuntime:
                     raise ValueError("VMS_VALIDATION_ONLY_REPLAY_TIMESTAMP_UNVERIFIED")
                 if observed_at < previous_validation_time:
                     raise ValueError("VMS_VALIDATION_ONLY_REPLAY_TIMESTAMP_REGRESSION")
+                if observed_at > previous_validation_time:
+                    # Replay timestamps are monotonic and part of event identity.
+                    # Keep only the current timestamp's keys: all earlier events
+                    # are protected by the timestamp-regression guard, while
+                    # duplicates within this timestamp remain detectable.
+                    self._seen_validation_only_replay_event_keys.clear()
             event_key = (
                 self._active_validation_only_replay_invocation,
                 str(getattr(tick, "instrument_id", None) or tick.symbol),

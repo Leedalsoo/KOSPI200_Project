@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import json
 import sqlite3
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -12,6 +15,7 @@ from application.composition.validation_only_portfolio_runtime_checkpoint import
     backup_sqlite_store,
     restore_directory_store,
     restore_sqlite_store,
+    ValidationOnlyPortfolioRuntimeCheckpointCoordinator,
 )
 
 
@@ -128,6 +132,9 @@ def _portfolio_runtime(run_id: str):
         last_tick=SimpleNamespace(timestamp="2026-10-26T09:01:00+09:00", symbol="SYNTHETIC_KOSPI200"),
         futures_price=Decimal("350"), option_quotes_by_instrument_id={"SYNTHETIC:OPT": {"bid": "1", "ask": "2"}},
         cash_basket_quotes_by_instrument_id={},
+        _last_validation_only_replay_timestamp=__import__("datetime").datetime.fromisoformat("2026-10-26T09:01:00+09:00"),
+        _active_validation_only_replay_invocation="A23-STAGE13-TEST-INVOCATION",
+        _seen_validation_only_replay_event_keys={("A23-STAGE13-TEST-INVOCATION", "SYNTHETIC:OPT", 1, "2026-10-26T09:01:00+09:00")},
     )
     sources = SimpleNamespace(
         _tick=SimpleNamespace(timestamp="2026-10-26T09:01:00+09:00"),
@@ -190,6 +197,8 @@ def test_portfolio_snapshot_restores_one_runtime_and_all_nine_strategy_states(tm
     assert target_bridge.fee_ledger._records["FEE-1"]["amount"] == "100"
     assert target_bridge._track2_entry_progress_disabled_groups == {"G2"}
     assert target_market.futures_price == 350
+    assert target_market._active_validation_only_replay_invocation == "A23-STAGE13-TEST-INVOCATION"
+    assert len(target_market._seen_validation_only_replay_event_keys) == 1
     assert target_sources._option_quote_cache["SYNTHETIC:OPT"]["ask"] == "2"
     assert {strategy.counter for strategy in target_registry._strategies.values()} == set(range(9))
     assert restored["replay_cursor"]["next_batch_index"] == 250
@@ -237,3 +246,168 @@ def test_directory_durable_store_backup_restores_and_verifies_files(tmp_path: Pa
     assert (source / "state.jsonl").read_text(encoding="utf-8") == '{"seq":1}\n'
     assert not (source / "new.jsonl").exists()
     assert not (source / "transient.lock").exists()
+
+
+def test_portfolio_coordinator_checkpoints_every_250_and_restores_durable_stores_first(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+    from application.composition.validation_only_portfolio_runtime_snapshot import (
+        ValidationOnlyPortfolioRuntimeSnapshotAdapter,
+    )
+
+    identity = _identity()
+    strategy_ids = sorted(_state(identity, 250)["strategy_states"])
+    registry = SimpleNamespace(_strategies={
+        (strategy_id, "v1"): SimpleNamespace(counter=index)
+        for index, strategy_id in enumerate(strategy_ids)
+    })
+    orchestrator = SimpleNamespace(_orchestrator=SimpleNamespace(
+        _enabled={(strategy_id, "v1"): True for strategy_id in strategy_ids},
+        _entry_enabled={(strategy_id, "v1"): True for strategy_id in strategy_ids},
+        _exit_enabled={(strategy_id, "v1"): True for strategy_id in strategy_ids},
+        _initialized=set(),
+    ))
+    runtime, bridge, market, sources = _portfolio_runtime(identity.run_id)
+    snapshot_adapter = ValidationOnlyPortfolioRuntimeSnapshotAdapter(
+        source_namespace="SYNTHETIC:STAGE13", account_id=identity.account_id,
+        execution_source_id="SYNTHETIC:STAGE13-VSSF",
+    )
+    store = SqliteValidationOnlyPortfolioRuntimeCheckpointStore(tmp_path / "portfolio.sqlite3")
+    coordinator = ValidationOnlyPortfolioRuntimeCheckpointCoordinator(
+        store=store, snapshot_adapter=snapshot_adapter, interval_batches=250,
+    )
+    s9_source = tmp_path / "s9.sqlite3"
+    connection = sqlite3.connect(s9_source)
+    try:
+        connection.execute("CREATE TABLE durable_state (value TEXT NOT NULL)")
+        connection.execute("INSERT INTO durable_state VALUES ('committed')")
+        connection.commit()
+    finally:
+        connection.close()
+    track6_source = tmp_path / "track6_state"
+    track6_source.mkdir()
+    (track6_source / "state.jsonl").write_text('{"sequence":250}\n', encoding="utf-8")
+    context = {
+        "runtime": runtime, "bridge": bridge, "market": market,
+        "synthetic_sources": sources, "strategy_registry": registry,
+        "orchestrator": orchestrator, "identity": identity,
+        "replay_cursor": {"last_timestamp": "2026-10-26T09:01:00+09:00"},
+        "adapter_states": {"S2": {"last_batch": 250}},
+        "runner_state": {"signal_counts": {"S1": 1}},
+    }
+    specs = {
+        "s9": {"kind": "sqlite", "source_path": s9_source, "backup_path": tmp_path / "backup" / "s9.sqlite3"},
+        "track6": {"kind": "directory", "source_path": track6_source, "backup_path": tmp_path / "backup" / "track6"},
+    }
+
+    assert coordinator.checkpoint_if_due(
+        completed_batch_index=249, timestamp="2026-10-26T09:01:00+09:00",
+        snapshot_context=context, durable_store_specs=specs,
+    ) is None
+    assert store.checkpoint_count(identity.run_id) == 0
+
+    checkpoint = coordinator.checkpoint_if_due(
+        completed_batch_index=250, timestamp="2026-10-26T09:02:00+09:00",
+        snapshot_context=context, durable_store_specs=specs,
+    )
+    assert checkpoint is not None and checkpoint.batch_index == 251
+    assert checkpoint.state["replay_cursor"]["next_batch_index"] == 251
+
+    connection = sqlite3.connect(s9_source)
+    try:
+        connection.execute("UPDATE durable_state SET value='dirty'")
+        connection.commit()
+    finally:
+        connection.close()
+    (track6_source / "state.jsonl").write_text('{"sequence":999}\n', encoding="utf-8")
+    coordinator.restore_durable_stores(checkpoint)
+
+    connection = sqlite3.connect(s9_source)
+    try:
+        assert connection.execute("SELECT value FROM durable_state").fetchone()[0] == "committed"
+    finally:
+        connection.close()
+    assert (track6_source / "state.jsonl").read_text(encoding="utf-8") == '{"sequence":250}\n'
+
+    target_runtime, target_bridge, target_market, target_sources = _portfolio_runtime(identity.run_id)
+    target_registry = SimpleNamespace(_strategies={
+        (strategy_id, "v1"): SimpleNamespace(counter=-1) for strategy_id in strategy_ids
+    })
+    target_orchestrator = SimpleNamespace(_orchestrator=SimpleNamespace(
+        _enabled={}, _entry_enabled={}, _exit_enabled={}, _initialized=set(),
+    ))
+    restored = coordinator.restore_runtime(
+        checkpoint, runtime=target_runtime, bridge=target_bridge, market=target_market,
+        synthetic_sources=target_sources, strategy_registry=target_registry,
+        orchestrator=target_orchestrator,
+    )
+    assert target_runtime.account.balance == 250000000
+    assert {strategy.counter for strategy in target_registry._strategies.values()} == set(range(9))
+    assert restored["replay_cursor"]["next_batch_index"] == 251
+    assert restored["runner_state"]["signal_counts"]["S1"] == 1
+
+
+
+def test_portfolio_runtime_checkpoint_restores_in_fresh_python_process(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+    from application.composition.validation_only_portfolio_runtime_snapshot import (
+        ValidationOnlyPortfolioRuntimeSnapshotAdapter,
+    )
+
+    identity = _identity()
+    strategy_ids = sorted(_state(identity, 251)["strategy_states"])
+    registry = SimpleNamespace(_strategies={
+        (strategy_id, "v1"): SimpleNamespace(counter=index)
+        for index, strategy_id in enumerate(strategy_ids)
+    })
+    orchestrator = SimpleNamespace(_orchestrator=SimpleNamespace(
+        _enabled={(strategy_id, "v1"): True for strategy_id in strategy_ids},
+        _entry_enabled={(strategy_id, "v1"): True for strategy_id in strategy_ids},
+        _exit_enabled={(strategy_id, "v1"): True for strategy_id in strategy_ids},
+        _initialized=set(),
+    ))
+    runtime, bridge, market, sources = _portfolio_runtime(identity.run_id)
+    adapter = ValidationOnlyPortfolioRuntimeSnapshotAdapter(
+        source_namespace="SYNTHETIC:STAGE13", account_id=identity.account_id,
+        execution_source_id="SYNTHETIC:STAGE13-VSSF",
+    )
+    database = tmp_path / "cross-process.sqlite3"
+    store = SqliteValidationOnlyPortfolioRuntimeCheckpointStore(database)
+    state = adapter.snapshot(
+        runtime=runtime, bridge=bridge, market=market, synthetic_sources=sources,
+        strategy_registry=registry, orchestrator=orchestrator, identity=identity,
+        replay_cursor={"next_batch_index": 251, "last_timestamp": "2026-10-26T09:02:00+09:00"},
+        adapter_states={"S6": {"durable_state": "run-scoped"}},
+        runner_state={"signal_counts": {"S1": 2}},
+        durable_store_manifest={},
+    )
+    store.save(identity=identity, batch_index=251, timestamp="2026-10-26T09:02:00+09:00", state=state)
+
+    child_lines = [
+        "import json, runpy, sys",
+        "from pathlib import Path",
+        "from types import SimpleNamespace",
+        "from application.composition.validation_only_portfolio_runtime_checkpoint import SqliteValidationOnlyPortfolioRuntimeCheckpointStore",
+        "from application.composition.validation_only_portfolio_runtime_snapshot import ValidationOnlyPortfolioRuntimeSnapshotAdapter",
+        "ns = runpy.run_path(sys.argv[1])",
+        "identity = ns['_identity']()",
+        "checkpoint = SqliteValidationOnlyPortfolioRuntimeCheckpointStore(Path(sys.argv[2])).load_latest(identity)",
+        "assert checkpoint is not None",
+        "strategy_ids = sorted(ns['_state'](identity, 251)['strategy_states'])",
+        "runtime, bridge, market, sources = ns['_portfolio_runtime'](identity.run_id)",
+        "registry = SimpleNamespace(_strategies={(sid, 'v1'): SimpleNamespace(counter=-1) for sid in strategy_ids})",
+        "orchestrator = SimpleNamespace(_orchestrator=SimpleNamespace(_enabled={}, _entry_enabled={}, _exit_enabled={}, _initialized=set()))",
+        "adapter = ValidationOnlyPortfolioRuntimeSnapshotAdapter(source_namespace='SYNTHETIC:STAGE13', account_id=identity.account_id, execution_source_id='SYNTHETIC:STAGE13-VSSF')",
+        "restored = adapter.restore(state=checkpoint.state, runtime=runtime, bridge=bridge, market=market, synthetic_sources=sources, strategy_registry=registry, orchestrator=orchestrator, identity=identity)",
+        "assert runtime.account.balance == 250000000",
+        "assert {item.counter for item in registry._strategies.values()} == set(range(9))",
+        "assert restored['replay_cursor']['next_batch_index'] == 251",
+        "assert restored['runner_state']['signal_counts']['S1'] == 2",
+        "print(json.dumps({'batch': checkpoint.batch_index, 'strategies': len(registry._strategies), 'cash': str(runtime.account.balance)}))",
+    ]
+    result = subprocess.run(
+        [sys.executable, "-c", "\n".join(child_lines), str(Path(__file__).resolve()), str(database)],
+        cwd=Path(__file__).resolve().parents[3], capture_output=True, text=True,
+        timeout=30, check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == {"batch": 251, "strategies": 9, "cash": "250000000"}

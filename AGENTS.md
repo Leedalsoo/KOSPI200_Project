@@ -4413,3 +4413,12 @@ A18: 사용자 수치 변경은 config/USER_PARAMETERS.yaml 한 곳에서만 수
 - Control Tower API returned HTTP 200 / R31 FAILED / 5,000 of 5,193 (96.28%). Empty interim strategy/PnL projection is not evidence of no orders or flatness. Failure debug retained 3 open lots (2 S4 options, 1 S7 PUT), 0 pending legs at the captured failure point, and nonzero VSSF positions.
 - Historical No.1870/1871/1876 S4 process A/B/C recovery does not establish Stage13 all-nine recovery. Stage13 runner still lacks 250-batch full Runtime checkpoint wiring and cross-process resume test. Do not launch a replacement long replay before this is complete.
 
+## Stage13 250-batch checkpoint coordinator and bounded replay memory (2026-12-31)
+
+- Added `ValidationOnlyPortfolioRuntimeCheckpointCoordinator`. It snapshots after each 250 completed batches and stores the next batch cursor (batch 250 ? resume at 251). It backs up configured SQLite and append-only directory stores before saving the full shared Runtime/Bridge/account/nine-strategy state in the hash-chained SQLite checkpoint store.
+- Restore sequence: verify/load checkpoint; restore durable Track6/S9 stores before constructing adapters that open them; build fresh validation Runtime/Bridge/strategy objects; restore portfolio snapshot; caller rehydrates returned adapter and runner state. Stage13 runner integration and adapter-state rehydration are still OPEN.
+- `SyntheticPortfolioReplayTimeline.batches()` already streams with per-source lazy iterators, `heapq.merge`, and one timestamp group at a time. Fixed an independent unbounded VMS duplicate-event set: keep keys only for the current timestamp; monotonic timestamp validation plus timestamp-bearing event identity preserves duplicate detection. Portfolio snapshot now preserves the replay guard state.
+- Added 250-boundary coordinator/durable-store restore test and fresh Python subprocess checkpoint restore test. Targeted checkpoint/subprocess, S4 terminal, S4 freshness, S4 snapshot and replay duplicate/memory suites: 41 passed in 7.19s. Ruff F63/F7/F82, py_compile and diff-check passed.
+- Separate existing S5 second-exit resolver test still fails identically when the replay-memory change is temporarily reverted; excluded from the 41-pass result and tracked as an independent issue.
+- No full Stage13 runner save/resume wiring or nine-strategy OS process A/B/C replay test yet. Do not launch the long replay until those pass.
+
