@@ -162,7 +162,7 @@ try:
  batches=events=published=0; peak_margin=Decimal(0); min_cash=initial_cash; peak_cash=initial_cash; max_drawdown=Decimal(0)
  if checkpoint is not None:
   restored=checkpoint_coordinator.restore_runtime(checkpoint,runtime=runtime,bridge=bridge,market=bootstrap.bundle.market,synthetic_sources=sources,strategy_registry=strategy_registry,orchestrator=loop.strategy_hub)
-  restore_validation_only_adapter_states(adapters,restored['adapter_states'],position_lot_store=bridge.position_lot_store)
+  restore_validation_only_adapter_states(adapters,restored['adapter_states'],position_lot_store=bridge.position_lot_store,runtime_input_provider=loop.standard_runtime_input_provider)
   runner_state=restored['runner_state']
   next_batch_index=int(restored['replay_cursor']['next_batch_index'])
   batches=int(runner_state['batches']); events=int(runner_state['events']); published=int(runner_state['published'])

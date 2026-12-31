@@ -36,6 +36,7 @@ def capture_validation_only_adapter_states(adapters: Mapping[str, Any]) -> dict[
 def restore_validation_only_adapter_states(
     adapters: Mapping[str, Any], states: Mapping[str, Mapping[str, Any]], *,
     position_lot_store: Any | None = None,
+    runtime_input_provider: Any | None = None,
 ) -> None:
     if set(adapters) != set(_ADAPTER_STATE_FIELDS) or set(states) != set(_ADAPTER_STATE_FIELDS):
         raise ValueError("STAGE13_ADAPTER_STATE_SET_MISMATCH")
@@ -54,3 +55,11 @@ def restore_validation_only_adapter_states(
         # Rebind after restoring adapter fields so S9 close validation always
         # reads the exact live store owned by the restored shared Runtime.
         bind_position_lot_store(position_lot_store)
+    if runtime_input_provider is not None:
+        if position_lot_store is None:
+            raise ValueError("STAGE13_S9_RUNTIME_INPUT_PROVIDER_REBIND_REQUIRES_POSITION_LOT_STORE")
+        if not hasattr(runtime_input_provider, "track9_position_lot_store"):
+            raise ValueError("STAGE13_S9_RUNTIME_INPUT_PROVIDER_STORE_BINDING_REQUIRED")
+        # The provider also retains a runtime-only reference used to build
+        # Track9RuntimeInput.open_lots; update it alongside the S9 validator.
+        runtime_input_provider.track9_position_lot_store = position_lot_store
