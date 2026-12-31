@@ -1132,10 +1132,6 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             )) else None
         ),
     )
-    if validation_only_s9_runtime_adapter is not None:
-        validation_only_s9_runtime_adapter.bind_position_lot_store(
-            bootstrap.bundle.position_lot_store
-        )
     u16_bridge_ports = None
     u16_runtime_coordinator = None
     u16_runtime_store = None
