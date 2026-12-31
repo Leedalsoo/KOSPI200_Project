@@ -46,9 +46,17 @@ class SyntheticPortfolioTerminalLiquidator:
                 before = self._group_remaining(current_lots, strategy_id, group_id)
                 if before == 0:
                     break
+                # S9's validation adapter and strategy callback require the
+                # strategy-owned close purpose; the generic Stage13 purpose is
+                # still used for every other strategy.
+                close_purpose = (
+                    "OVERNIGHT_INSURANCE_CLOSE"
+                    if strategy_id == "track9_event_overnight_insurance"
+                    else "STAGE13_PORTFOLIO_TERMINAL_LIQUIDATION"
+                )
                 plan = self.bridge.build_close_plan_from_open_lots(
                     strategy_id=strategy_id,
-                    purpose="STAGE13_PORTFOLIO_TERMINAL_LIQUIDATION",
+                    purpose=close_purpose,
                     group_id=group_id,
                 )
                 if plan is None or not plan.legs or str(plan.group_id) != group_id:

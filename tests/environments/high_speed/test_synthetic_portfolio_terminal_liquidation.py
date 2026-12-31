@@ -105,6 +105,17 @@ def test_terminal_liquidator_closes_each_strategy_group_independently():
     assert bridge.position_lot_store.open_lots() == ()
 
 
+def test_terminal_liquidator_uses_s9_strategy_owned_close_purpose():
+    strategy_id = "track9_event_overnight_insurance"
+    group_id = "S9-TERMINAL-GROUP"
+    bridge = _Bridge((_lot("RUN", strategy_id, group_id, "S9-OPTION"),))
+
+    SyntheticPortfolioTerminalLiquidator(bridge).liquidate()
+
+    assert bridge.close_calls == [(strategy_id, "OVERNIGHT_INSURANCE_CLOSE", group_id)]
+    assert bridge.position_lot_store.open_lots() == ()
+
+
 def test_bridge_builds_close_plan_for_only_requested_position_group():
     bridge = object.__new__(VirtualMultiLegExecutionBridge)
     bridge.run_id = "RUN"
