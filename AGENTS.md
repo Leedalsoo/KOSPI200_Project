@@ -30,6 +30,10 @@
 - Stage13 S4 terminal quote sidecar: manifest has 344 rows / 42 timestamps and includes both open S4 synthetic contracts at final timestamp 2027-01-07 15:40. VirtualRuntimeReplay validates and primes/publishes these quotes before strategy evaluation. Final pre-terminal freshness for both CALL/PUT was FRESH with max_age=5s; terminal liquidation group closed quantity2 and final open_lots=0. Intermediate stale-quote rejections are not proof of terminal failure.
 - S9 live-store validation: SIG-14921 and SIG-16601 closed with fresh matching execution fills; final S9 open_lots=0. Do not manually clear S9 positions.
 - Original R46 preservation: original R46 folder and pre-fix archives remain untouched. Corrected B1250 S9 gatefix replay folders are preserved; final full replay output is reports/validation/A23_STAGE13_S1_S9_3M_250M_20261231_R46_REPLAY_B1500_FULLRUN1. No raw input data was modified.
+
+- Stage13 latest result (2027-01-01): 3M/200M CAPITAL01 completed 5,193/5,193 batches on the same RunId after checkpoint-1001 resume. Final cash/net PnL +58,998,265 KRW; realized +59,212,625; unrealized 0; fee ledger 214,360 KRW / 596 rows; terminal open lots 2 to 0, pending legs 0, cash reconciliation 0, peak margin 53,687,350 KRW (within the 50% cap). Control Tower API HTTP 200 / COMPLETED. Result SHA-256 57a5358c614a3aa80f340d3cb540cd9acfab5a983dc66d6dc9dc0da4543c7fd1; progress SHA-256 55a03937361e2725bc4699bca71374cf582c0f6b214951e28dcb92d7909341a0.
+- Coverage qualification: S1 produced 10 signal-only/non-execution observations; S3 and S5 signal_seen checks are false in this run. Record this as a completed capital-run replay with terminal/account checks passed, not as an all-nine strategy coverage PASS or minimum-capital verdict.
+- Capital matrix: 3M/250M R46 and 3M/200M CAPITAL01 completed; remaining 3M/150M, 3M/100M, 3M/50M and all five 2M capital values. Minimum capital remains NOT DETERMINED. Continue with one run at a time on the same deterministic base, preserving every output directory.
 <!-- PROJECT200_STATUS:END -->
 
 # A23 STAGE 12 FOLLOW-UP - S2 COMMON-MARKET STANDARD RUNTIME (2026-12-29)
