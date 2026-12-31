@@ -48,3 +48,24 @@ def test_stage13_supervisor_passes_output_directory_to_runner(tmp_path: Path) ->
     marker = output_dir / "runner_output_directory.txt"
     assert marker.exists()
     assert Path(marker.read_text(encoding="utf-8")) == output_dir.resolve()
+
+
+
+def test_stage13_runner_periodic_progress_preserves_configuration_and_checkpoint_metadata() -> None:
+    repo_root = Path(__file__).resolve().parents[3]
+    runner = repo_root / "scripts" / "validation" / "a23_stage13_portfolio_replay_runner.py"
+    source = runner.read_text(encoding="utf-8")
+    periodic = source.split("elif batches%25==0:", 1)[1].split("expected_s2_terminal_quote_rows", 1)[0]
+    for field in (
+        "initial_capital_krw",
+        "option_master_contracts",
+        "checkpoint_id",
+        "checkpoint_sha256",
+        "next_batch_index",
+        "s1_event_count",
+        "s1_dataset_sha256",
+        "s2_terminal_quote_rows",
+        "s4_terminal_quote_rows",
+        "account_balances",
+    ):
+        assert field in periodic
