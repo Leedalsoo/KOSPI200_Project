@@ -34,7 +34,8 @@ def capture_validation_only_adapter_states(adapters: Mapping[str, Any]) -> dict[
 
 
 def restore_validation_only_adapter_states(
-    adapters: Mapping[str, Any], states: Mapping[str, Mapping[str, Any]],
+    adapters: Mapping[str, Any], states: Mapping[str, Mapping[str, Any]], *,
+    position_lot_store: Any | None = None,
 ) -> None:
     if set(adapters) != set(_ADAPTER_STATE_FIELDS) or set(states) != set(_ADAPTER_STATE_FIELDS):
         raise ValueError("STAGE13_ADAPTER_STATE_SET_MISMATCH")
@@ -44,3 +45,12 @@ def restore_validation_only_adapter_states(
             raise ValueError(f"STAGE13_ADAPTER_STATE_FIELDS_MISMATCH:{name}")
         for field in fields:
             setattr(adapters[name], field, values[field])
+    if position_lot_store is not None:
+        s9_adapter = adapters["s9"]
+        bind_position_lot_store = getattr(s9_adapter, "bind_position_lot_store", None)
+        if not callable(bind_position_lot_store):
+            raise ValueError("STAGE13_S9_POSITION_LOT_STORE_BINDER_REQUIRED")
+        # The checkpoint restore may replace Bridge's PositionLotStore object.
+        # Rebind after restoring adapter fields so S9 close validation always
+        # reads the exact live store owned by the restored shared Runtime.
+        bind_position_lot_store(position_lot_store)

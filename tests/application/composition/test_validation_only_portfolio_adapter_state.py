@@ -85,3 +85,16 @@ def test_s9_last_runtime_input_is_allowlisted_for_cross_process_checkpoint():
     )
     assert codec.decode_value(codec.encode_value(runtime_input)) == runtime_input
     assert codec.decode_value(codec.encode_value(timedelta(days=1, seconds=17))) == timedelta(days=1, seconds=17)
+
+
+def test_stage13_adapter_restore_rebinds_s9_to_restored_shared_position_lot_store():
+    target = _adapters()
+    target["s9"].bind_position_lot_store = lambda store: setattr(target["s9"], "_position_lot_store", store)
+    state = capture_validation_only_adapter_states(target)
+
+    restored = _adapters()
+    restored["s9"].bind_position_lot_store = lambda store: setattr(restored["s9"], "_position_lot_store", store)
+    shared_store = SimpleNamespace(open_lots=lambda: ())
+    restore_validation_only_adapter_states(restored, state, position_lot_store=shared_store)
+
+    assert restored["s9"]._position_lot_store is shared_store
