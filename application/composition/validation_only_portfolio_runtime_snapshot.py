@@ -1,6 +1,8 @@
 """Validation-only snapshot/restore for one shared Stage13 portfolio Runtime."""
 from __future__ import annotations
 
+from collections import deque
+from dataclasses import is_dataclass
 from typing import Any, Mapping
 
 from application.composition.validation_only_portfolio_runtime_checkpoint import (
@@ -12,11 +14,23 @@ from application.composition.validation_only_s4_runtime_snapshot import (
 
 
 _REQUIRED_STRATEGIES = frozenset({
-    "track1_tail_defense", "track2_asymmetric_trap", "Strategy_3_StatArb",
+    "TRACK1_TAIL_DEFENSE", "track2_asymmetric_trap", "Strategy_3_StatArb",
     "track4_gamma_scalping", "track5_gap_divergence", "track6_daily_tail_insurance",
     "track7_volatility_skew_weekly_insurance", "track8_macro_regime_monthly_strangle",
     "track9_event_overnight_insurance",
 })
+
+_RUNTIME_BOUND_STRATEGY_FIELDS: dict[str, tuple[str, ...]] = {
+    "__all__": ("definition",),
+    "track2_asymmetric_trap": ("validation_only_entry_plan_preflight",),
+    "track4_gamma_scalping": ("validation_only_option_policy",),
+    "track6_daily_tail_insurance": (
+        "lifecycle_config", "lifecycle_state_store", "lifecycle",
+        "_runtime_admission_lock_handle", "restart_reconciliation_provider",
+        "restart_reconciliation_restore_provider",
+    ),
+    "track8_macro_regime_monthly_strangle": ("retry_calendar",),
+}
 
 
 class ValidationOnlyPortfolioRuntimeSnapshotAdapter:
@@ -49,6 +63,15 @@ class ValidationOnlyPortfolioRuntimeSnapshotAdapter:
 
     def _decode(self, value: Any) -> Any:
         return self.codec.decode_value(value)
+
+    def _encode_market_tick(self, value: Any) -> Any:
+        if value is not None and not is_dataclass(value) and hasattr(value, "__dict__"):
+            return self._encode(vars(value))
+        return self._encode(value)
+
+    def _decode_market_tick(self, value: Any) -> Any:
+        decoded = self._decode(value)
+        return type("RestoredMarketTick", (), decoded)() if isinstance(decoded, dict) else decoded
 
     def snapshot(
         self, *, runtime: Any, bridge: Any, market: Any, synthetic_sources: Any,
@@ -106,6 +129,12 @@ class ValidationOnlyPortfolioRuntimeSnapshotAdapter:
             "market_time": self._encode(runtime._market_time),
             "metrics": self._encode(runtime.metrics),
             "tick": self._encode(vars(runtime._tick) if getattr(runtime, "_tick", None) is not None and hasattr(runtime._tick, "__dict__") else getattr(runtime, "_tick", None)),
+            "timeout_source_state": self._encode(
+                None if getattr(runtime, "timeout_source", None) is None else {
+                    "submissions": runtime.timeout_source._submissions,
+                    "statuses": runtime.timeout_source._statuses,
+                }
+            ),
         }
         position_lots = {
             "lots": bridge.position_lot_store._lots,
@@ -133,7 +162,35 @@ class ValidationOnlyPortfolioRuntimeSnapshotAdapter:
                 "pending_attempt_ids": bridge._pending_attempt_ids,
             }),
         }
-        strategy_states = {strategy_id: self._encode(vars(strategy)) for strategy_id, strategy in strategies.items()}
+        strategy_states: dict[str, Any] = {}
+        strategy_runtime_binding_fields: dict[str, list[str]] = {}
+        for strategy_id, strategy in strategies.items():
+            binding_names = tuple(dict.fromkeys(
+                _RUNTIME_BOUND_STRATEGY_FIELDS.get("__all__", ())
+                + _RUNTIME_BOUND_STRATEGY_FIELDS.get(strategy_id, ())
+            ))
+            binding_fields = {
+                name: getattr(strategy, name)
+                for name in binding_names
+                if hasattr(strategy, name)
+            }
+            strategy_runtime_binding_fields[strategy_id] = sorted(binding_fields)
+            strategy_values = {
+                name: value for name, value in vars(strategy).items()
+                if name not in binding_fields
+            }
+            try:
+                strategy_states[strategy_id] = self._encode(strategy_values)
+            except ValueError as exc:
+                for name, value in strategy_values.items():
+                    try:
+                        self._encode(value)
+                    except ValueError as field_error:
+                        raise ValueError(
+                            f"PORTFOLIO_RUNTIME_SNAPSHOT_STRATEGY_FIELD_UNSUPPORTED:"
+                            f"{strategy_id}:{name}:{type(value).__name__}"
+                        ) from field_error
+                raise exc
         orchestrator_state = {
             "enabled": self._encode(orchestrator._orchestrator._enabled),
             "entry_enabled": self._encode(orchestrator._orchestrator._entry_enabled),
@@ -148,10 +205,22 @@ class ValidationOnlyPortfolioRuntimeSnapshotAdapter:
             "scenario_id": str(getattr(synthetic_sources, "scenario_id", "")),
         }
         market_state = {
-            "last_tick": self._encode(vars(market.last_tick) if getattr(market, "last_tick", None) is not None and hasattr(market.last_tick, "__dict__") else getattr(market, "last_tick", None)),
-            "futures_price": self._encode(getattr(market, "futures_price", None)),
-            "option_quotes": self._encode(getattr(market, "option_quotes_by_instrument_id", {})),
-            "cash_basket_quotes": self._encode(getattr(market, "cash_basket_quotes_by_instrument_id", {})),
+            "last_tick": self._encode_market_tick(getattr(market, "last_tick", None)),
+            "underlying_price": self._encode(getattr(market, "_price", None)),
+            "futures_price": self._encode(getattr(market, "_futures_price", getattr(market, "futures_price", None))),
+            "option_quotes": self._encode(getattr(market, "_option_quotes_by_instrument_id", getattr(market, "option_quotes_by_instrument_id", {}))),
+            "cash_basket_quotes": self._encode(getattr(market, "_cash_basket_quotes_by_instrument_id", getattr(market, "cash_basket_quotes_by_instrument_id", {}))),
+            "legacy_option_quotes": self._encode(getattr(market, "_option_quotes", {})),
+            "recent_ticks": {
+                "$type": "tuple",
+                "items": [
+                    self._encode_market_tick(tick)
+                    for tick in getattr(market, "_recent_ticks", ())
+                ],
+            },
+            "recent_ticks_maxlen": getattr(getattr(market, "_recent_ticks", None), "maxlen", 50),
+            "underlying_history": self._encode(tuple(getattr(market, "_underlying_history", ()))),
+            "underlying_history_maxlen": getattr(getattr(market, "_underlying_history", None), "maxlen", 600),
             "validation_replay_guard": self._encode({
                 "last_timestamp": getattr(market, "_last_validation_only_replay_timestamp", None),
                 "active_invocation": getattr(market, "_active_validation_only_replay_invocation", "UNSCOPED"),
@@ -175,6 +244,7 @@ class ValidationOnlyPortfolioRuntimeSnapshotAdapter:
             "runtime_context": {
                 "identity": identity.as_dict(), "candidate_id": str(candidate_id),
                 "strategy_versions": {strategy_id: str(getattr(strategy, "version", "")) for strategy_id, strategy in strategies.items()},
+                "strategy_runtime_binding_fields": strategy_runtime_binding_fields,
                 "runtime_use": self.RUNTIME_USE,
             },
             "replay_cursor": dict(replay_cursor),
@@ -228,6 +298,15 @@ class ValidationOnlyPortfolioRuntimeSnapshotAdapter:
         runtime._lifecycle_results = self._decode(vssf["lifecycle_results"])
         runtime._market_time = self._decode(vssf["market_time"])
         runtime.metrics = self._decode(vssf["metrics"])
+        timeout_source_state = self._decode(vssf["timeout_source_state"])
+        if timeout_source_state is None:
+            runtime.timeout_source = None
+        else:
+            timeout_source = getattr(runtime, "timeout_source", None)
+            if timeout_source is None:
+                raise ValueError("PORTFOLIO_RUNTIME_SNAPSHOT_TRACK7_TIMEOUT_SOURCE_MISSING")
+            timeout_source._submissions = timeout_source_state["submissions"]
+            timeout_source._statuses = timeout_source_state["statuses"]
         restored_tick = self._decode(vssf["tick"])
         if isinstance(restored_tick, dict):
             runtime._tick = type("RestoredValidationTick", (), restored_tick)()
@@ -273,7 +352,17 @@ class ValidationOnlyPortfolioRuntimeSnapshotAdapter:
             restored = self._decode(state["strategy_states"][strategy_id])
             if not isinstance(restored, dict):
                 raise ValueError("PORTFOLIO_RUNTIME_SNAPSHOT_STRATEGY_STATE_INVALID")
-            strategy.__dict__.clear(); strategy.__dict__.update(restored)
+            binding_fields = context.get("strategy_runtime_binding_fields", {}).get(strategy_id, ())
+            runtime_bindings = {}
+            for name in binding_fields:
+                if not hasattr(strategy, name):
+                    raise ValueError(
+                        f"PORTFOLIO_RUNTIME_SNAPSHOT_STRATEGY_BINDING_MISSING:{strategy_id}:{name}"
+                    )
+                runtime_bindings[name] = getattr(strategy, name)
+            strategy.__dict__.clear()
+            strategy.__dict__.update(restored)
+            strategy.__dict__.update(runtime_bindings)
         adapters = state["adapter_states"]
         orchestration = {key: self._decode(value) for key, value in adapters["orchestrator"].items()}
         orchestrator._orchestrator._enabled = orchestration["enabled"]
@@ -291,14 +380,24 @@ class ValidationOnlyPortfolioRuntimeSnapshotAdapter:
         synthetic_sources.source_quote_sidecar_sha256 = source["source_quote_sidecar_sha256"]
         synthetic_sources.scenario_id = source["scenario_id"]
         market_state = state["market_state"]
-        restored_market_tick = self._decode(market_state["last_tick"])
-        if isinstance(restored_market_tick, dict):
-            market.last_tick = type("RestoredMarketTick", (), restored_market_tick)()
-        else:
-            market.last_tick = restored_market_tick
-        market.futures_price = self._decode(market_state["futures_price"])
-        market.option_quotes_by_instrument_id = self._decode(market_state["option_quotes"])
-        market.cash_basket_quotes_by_instrument_id = self._decode(market_state["cash_basket_quotes"])
+        market.last_tick = self._decode_market_tick(market_state["last_tick"])
+        market._price = self._decode(market_state["underlying_price"])
+        market._futures_price = self._decode(market_state["futures_price"])
+        market._option_quotes_by_instrument_id = self._decode(market_state["option_quotes"])
+        market._cash_basket_quotes_by_instrument_id = self._decode(market_state["cash_basket_quotes"])
+        market._option_quotes = self._decode(market_state["legacy_option_quotes"])
+        recent_ticks = self._decode(market_state["recent_ticks"])
+        market._recent_ticks = deque(
+            (
+                type("RestoredMarketTick", (), item)() if isinstance(item, dict) else item
+                for item in recent_ticks
+            ),
+            maxlen=int(market_state["recent_ticks_maxlen"]),
+        )
+        market._underlying_history = deque(
+            self._decode(market_state["underlying_history"]),
+            maxlen=int(market_state["underlying_history_maxlen"]),
+        )
         replay_guard = self._decode(market_state["validation_replay_guard"])
         market._last_validation_only_replay_timestamp = replay_guard["last_timestamp"]
         market._active_validation_only_replay_invocation = replay_guard["active_invocation"]

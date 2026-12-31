@@ -30,7 +30,7 @@ def _identity() -> PortfolioRuntimeCheckpointIdentity:
 
 def _state(identity: PortfolioRuntimeCheckpointIdentity, next_batch: int) -> dict:
     strategy_ids = {
-        "track1_tail_defense", "track2_asymmetric_trap", "Strategy_3_StatArb",
+        "TRACK1_TAIL_DEFENSE", "track2_asymmetric_trap", "Strategy_3_StatArb",
         "track4_gamma_scalping", "track5_gap_divergence", "track6_daily_tail_insurance",
         "track7_volatility_skew_weekly_insurance", "track8_macro_regime_monthly_strangle",
         "track9_event_overnight_insurance",
@@ -152,7 +152,10 @@ def test_portfolio_snapshot_restores_one_runtime_and_all_nine_strategy_states(tm
 
     identity = _identity()
     strategy_ids = sorted(_state(identity, 250)["strategy_states"])
-    registry = SimpleNamespace(_strategies={(strategy_id, "v1"): SimpleNamespace(counter=index) for index, strategy_id in enumerate(strategy_ids)})
+    registry = SimpleNamespace(_strategies={
+        (strategy_id, "v1"): SimpleNamespace(counter=index, definition=object())
+        for index, strategy_id in enumerate(strategy_ids)
+    })
     orchestrator = SimpleNamespace(_orchestrator=SimpleNamespace(
         _enabled={(strategy_id, "v1"): True for strategy_id in strategy_ids},
         _entry_enabled={(strategy_id, "v1"): True for strategy_id in strategy_ids},
@@ -182,7 +185,11 @@ def test_portfolio_snapshot_restores_one_runtime_and_all_nine_strategy_states(tm
     target_runtime, target_bridge, target_market, target_sources = _portfolio_runtime(identity.run_id)
     target_runtime.account.balance = 0
     target_bridge.groups = {}
-    target_registry = SimpleNamespace(_strategies={(strategy_id, "v1"): SimpleNamespace(counter=-1) for strategy_id in strategy_ids})
+    target_definitions = {strategy_id: object() for strategy_id in strategy_ids}
+    target_registry = SimpleNamespace(_strategies={
+        (strategy_id, "v1"): SimpleNamespace(counter=-1, definition=target_definitions[strategy_id])
+        for strategy_id in strategy_ids
+    })
     target_orchestrator = SimpleNamespace(_orchestrator=SimpleNamespace(_enabled={}, _entry_enabled={}, _exit_enabled={}, _initialized=set()))
     restored = adapter.restore(
         state=state, runtime=target_runtime, bridge=target_bridge, market=target_market,
@@ -201,6 +208,10 @@ def test_portfolio_snapshot_restores_one_runtime_and_all_nine_strategy_states(tm
     assert len(target_market._seen_validation_only_replay_event_keys) == 1
     assert target_sources._option_quote_cache["SYNTHETIC:OPT"]["ask"] == "2"
     assert {strategy.counter for strategy in target_registry._strategies.values()} == set(range(9))
+    assert all(
+        strategy.definition is target_definitions[strategy_id]
+        for (strategy_id, _version), strategy in target_registry._strategies.items()
+    )
     assert restored["replay_cursor"]["next_batch_index"] == 250
     assert restored["runner_state"]["signal_counts"]["S1"] == 1
 
@@ -433,3 +444,93 @@ def test_virtual_bootstrap_accepts_stable_validation_run_and_candidate_identity(
     assert runtime.validation_candidate_id == "A23-STAGE13-CANDIDATE-TEST"
     assert runtime.account.validation_run_id == runtime.validation_run_id
     assert runtime.account.validation_candidate_id == runtime.validation_candidate_id
+
+
+def test_portfolio_snapshot_restores_virtual_market_private_state_and_bounded_history() -> None:
+    from collections import deque
+    from datetime import datetime
+    from decimal import Decimal
+    from types import SimpleNamespace
+
+    from environments.virtual.market.simulator_runtime import VirtualMarketSimulatorRuntime
+    from environments.virtual.market.canonical import ReferenceCanonicalMarketTick
+    from application.composition.validation_only_portfolio_runtime_snapshot import (
+        ValidationOnlyPortfolioRuntimeSnapshotAdapter,
+    )
+
+    identity = _identity()
+    strategy_ids = sorted(_state(identity, 1)["strategy_states"])
+    registry = SimpleNamespace(_strategies={
+        (strategy_id, "v1"): SimpleNamespace(counter=index, definition=object())
+        for index, strategy_id in enumerate(strategy_ids)
+    })
+    orchestrator = SimpleNamespace(_orchestrator=SimpleNamespace(
+        _enabled={(strategy_id, "v1"): True for strategy_id in strategy_ids},
+        _entry_enabled={(strategy_id, "v1"): True for strategy_id in strategy_ids},
+        _exit_enabled={(strategy_id, "v1"): True for strategy_id in strategy_ids},
+        _initialized=set(),
+    ))
+    runtime, bridge, _, sources = _portfolio_runtime(identity.run_id)
+    runtime.timeout_source = SimpleNamespace(
+        _submissions={"ORDER-1": ("track4_gamma_scalping", datetime.fromisoformat("2026-10-26T09:00:00+09:00"))},
+        _statuses={"ORDER-1": "NEW"}, _clock=object(), _policy=object(),
+    )
+    timeout_clock = object()
+    timeout_policy = object()
+    target_runtime, target_bridge, _, target_sources = _portfolio_runtime(identity.run_id)
+    target_runtime.timeout_source = SimpleNamespace(_submissions={}, _statuses={}, _clock=timeout_clock, _policy=timeout_policy)
+    market = VirtualMarketSimulatorRuntime()
+    tick = ReferenceCanonicalMarketTick(
+        timestamp="2026-10-26T09:01:00+09:00",
+        symbol="SYNTHETIC_KOSPI200",
+        underlying_price=351.25,
+        last_price=351.25,
+        volume=1,
+    )
+    market.last_tick = tick
+    market._price = 351.25
+    market._futures_price = 351.35
+    market._option_quotes = {("CALL", 350.0, "20261029"): {"bid": 1.0, "ask": 1.2}}
+    market._option_quotes_by_instrument_id = {"SYNTHETIC:OPT": {"bid": "1", "ask": "2"}}
+    market._cash_basket_quotes_by_instrument_id = {"SYNTHETIC:CASH": {"bid": "350", "ask": "351"}}
+    market._recent_ticks = deque((tick,), maxlen=50)
+    market._underlying_history = deque(
+        ((datetime.fromisoformat("2026-10-26T09:00:00+09:00"), 350.0),
+         (datetime.fromisoformat("2026-10-26T09:01:00+09:00"), 351.25)),
+        maxlen=600,
+    )
+    market._last_validation_only_replay_timestamp = datetime.fromisoformat("2026-10-26T09:01:00+09:00")
+    market._active_validation_only_replay_invocation = "A23-STAGE13-TEST-INVOCATION"
+    market._seen_validation_only_replay_event_keys = {("A23-STAGE13-TEST-INVOCATION", "SYNTHETIC:OPT", 1, "2026-10-26T09:01:00+09:00")}
+
+    adapter = ValidationOnlyPortfolioRuntimeSnapshotAdapter(
+        source_namespace="SYNTHETIC:STAGE13", account_id=identity.account_id,
+        execution_source_id="SYNTHETIC:STAGE13-VSSF",
+    )
+    state = adapter.snapshot(
+        runtime=runtime, bridge=bridge, market=market, synthetic_sources=sources,
+        strategy_registry=registry, orchestrator=orchestrator, identity=identity,
+        replay_cursor={"next_batch_index": 2, "last_timestamp": tick.timestamp},
+        adapter_states={"adapters": {}}, runner_state={"batches": 1},
+        durable_store_manifest={"track6_state": {"sha256": "e" * 64}},
+    )
+
+    target_market = VirtualMarketSimulatorRuntime()
+    target_market._recent_ticks = deque(maxlen=50)
+    target_market._underlying_history = deque(maxlen=600)
+    adapter.restore(
+        state=state, runtime=target_runtime, bridge=target_bridge, market=target_market,
+        synthetic_sources=target_sources, strategy_registry=registry,
+        orchestrator=orchestrator, identity=identity,
+    )
+    assert target_market.futures_price == 351.35
+    assert target_market._price == 351.25
+    assert target_market.option_quotes_by_instrument_id["SYNTHETIC:OPT"]["ask"] == "2"
+    assert target_market.cash_basket_quotes_by_instrument_id["SYNTHETIC:CASH"]["bid"] == "350"
+    assert len(target_market.recent_ticks) == 1
+    assert len(target_market.underlying_history) == 2
+    assert target_market.underlying_history[-1][1] == 351.25
+    assert target_runtime.timeout_source._submissions == runtime.timeout_source._submissions
+    assert target_runtime.timeout_source._statuses == runtime.timeout_source._statuses
+    assert target_runtime.timeout_source._clock is timeout_clock
+    assert target_runtime.timeout_source._policy is timeout_policy

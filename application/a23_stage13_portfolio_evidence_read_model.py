@@ -96,35 +96,35 @@ class A23Stage13PortfolioEvidenceReadModel:
                 "strategy_id": strategy_id,
                 "signal_count": signal_count,
                 "non_execution_signal_count": non_execution_signal_count,
-                "position_group_count": int(group.get("groups", 0) or 0),
-                "order_legs": int(group.get("order_legs", 0) or 0),
-                "filled_legs": int(group.get("filled_legs", 0) or 0),
-                "pending_legs": int(group.get("pending_legs", 0) or 0),
-                "rejected_legs": int(group.get("rejected_legs", 0) or 0),
-                "complete_groups": int(group.get("complete_groups", 0) or 0),
-                "net_pnl_krw": _number(group.get("net_pnl_krw")),
-                "fees_krw": _number(group.get("fees_krw")),
+                "position_group_count": int(group.get("groups", 0) or 0) if result else None,
+                "order_legs": int(group.get("order_legs", 0) or 0) if result else None,
+                "filled_legs": int(group.get("filled_legs", 0) or 0) if result else None,
+                "pending_legs": int(group.get("pending_legs", 0) or 0) if result else None,
+                "rejected_legs": int(group.get("rejected_legs", 0) or 0) if result else None,
+                "complete_groups": int(group.get("complete_groups", 0) or 0) if result else None,
+                "net_pnl_krw": _number(group.get("net_pnl_krw")) if result else None,
+                "fees_krw": _number(group.get("fees_krw")) if result else None,
                 "status": "SIGNAL_ONLY" if non_execution_signal_count else ("SIGNAL_SEEN" if signal_count else ("NO_SIGNAL" if result else "WAITING")),
             })
 
         initial_capital = _number(progress.get("initial_capital_krw", result.get("initial_capital_krw")))
         margin_cap = _number(progress.get("margin_cap", result.get("margin_cap")), 0.5)
         peak_margin = _number(progress.get("peak_margin_krw", result.get("peak_margin_krw")))
-        open_lots = int(result.get("open_lots", 0) or 0)
-        pending_legs = int(result.get("pending_legs", 0) or 0)
-        reconciliation = _number(result.get("cash_reconciliation_difference_krw"), float("inf"))
+        open_lots = int(result.get("open_lots", 0) or 0) if result else None
+        pending_legs = int(result.get("pending_legs", 0) or 0) if result else None
+        reconciliation = _number(result.get("cash_reconciliation_difference_krw"), float("inf")) if result else None
         applied_s5_days = sum(
             1 for item in (result.get("track5_daily_context_audit") or [])
             if isinstance(item, dict) and item.get("status") == "APPLIED"
         )
         checks = {
-            "terminal_flat": bool(result) and open_lots == 0 and pending_legs == 0,
-            "cash_reconciled_within_0_01_krw": bool(result) and abs(reconciliation) <= 0.01,
-            "margin_within_cap": bool(result) and initial_capital > 0 and peak_margin <= initial_capital * margin_cap,
-            "s1_signal_seen": int(signals.get("TRACK1_TAIL_DEFENSE", 0) or 0) > 0,
-            "s3_signal_seen": int(signals.get("Strategy_3_StatArb", 0) or 0) > 0,
-            "s5_signal_seen": int(signals.get("track5_gap_divergence", 0) or 0) > 0,
-            "s5_daily_context_applied": applied_s5_days > 0,
+            "terminal_flat": (open_lots == 0 and pending_legs == 0) if result else None,
+            "cash_reconciled_within_0_01_krw": abs(reconciliation) <= 0.01 if result else None,
+            "margin_within_cap": initial_capital > 0 and peak_margin <= initial_capital * margin_cap if result else None,
+            "s1_signal_seen": int(signals.get("TRACK1_TAIL_DEFENSE", 0) or 0) > 0 if result else None,
+            "s3_signal_seen": int(signals.get("Strategy_3_StatArb", 0) or 0) > 0 if result else None,
+            "s5_signal_seen": int(signals.get("track5_gap_divergence", 0) or 0) > 0 if result else None,
+            "s5_daily_context_applied": applied_s5_days > 0 if result else None,
         }
 
         matrix_path = self.report_root / "A23_STAGE13_10_RUN_MATRIX_20261230.json"
@@ -139,8 +139,11 @@ class A23Stage13PortfolioEvidenceReadModel:
             "daily_context_path": "reports/validation/A23_STAGE13_TRACK5_DAILY_CONTEXT_AUDIT_20261230.json",
             "s1_event_count": int(progress.get("s1_event_count", (result.get("s1_input_evidence") or {}).get("event_count", 0)) or 0),
             "s1_dataset_sha256": progress.get("s1_dataset_sha256", (result.get("s1_input_evidence") or {}).get("dataset_sha256")),
-            "s2_terminal_quote_rows": int(result.get("s2_terminal_quote_rows", 0) or 0),
-            "s4_terminal_quote_rows": int(result.get("s4_terminal_quote_rows", 0) or 0),
+            "s2_terminal_quote_rows": int(result.get("s2_terminal_quote_rows", progress.get("s2_terminal_quote_rows", 0)) or 0),
+            "s4_terminal_quote_rows": int(result.get("s4_terminal_quote_rows", progress.get("s4_terminal_quote_rows", 0)) or 0),
+            "checkpoint_id": progress.get("checkpoint_id"),
+            "checkpoint_sha256": progress.get("checkpoint_sha256"),
+            "next_batch_index": progress.get("next_batch_index"),
         }
         return {
             "status": status,
@@ -166,19 +169,21 @@ class A23Stage13PortfolioEvidenceReadModel:
             },
             "strategies": strategies,
             "account": {
-                "cash_delta_krw": _number(result.get("cash_delta_krw")),
-                "realized_pnl_krw": _number(result.get("realized_pnl_krw")),
-                "unrealized_pnl_krw": _number(result.get("unrealized_pnl_krw")),
-                "account_net_pnl_krw": _number(result.get("account_net_pnl_krw")),
-                "fee_total_krw": _number(result.get("fee_total_krw")),
-                "balances": result.get("account_balances") or {},
+                "cash_delta_krw": _number(result.get("cash_delta_krw", progress.get("account_cash_delta_krw"))) if result or "account_cash_delta_krw" in progress else None,
+            "realized_pnl_krw": _number(result.get("realized_pnl_krw", progress.get("account_realized_pnl_krw"))) if result or "account_realized_pnl_krw" in progress else None,
+            "unrealized_pnl_krw": _number(result.get("unrealized_pnl_krw", progress.get("account_unrealized_pnl_krw"))) if result or "account_unrealized_pnl_krw" in progress else None,
+            "account_net_pnl_krw": _number(result.get("account_net_pnl_krw", progress.get("account_net_pnl_krw"))) if result or "account_net_pnl_krw" in progress else None,
+            "fee_total_krw": _number(result.get("fee_total_krw")) if result else None,
+            "balances": result.get("account_balances") or progress.get("account_balances") or {},
+            "snapshot_status": "FINAL" if result else "INTERIM_NOT_FINAL",
             },
             "terminal": {
-                "open_lots_before_liquidation": int(result.get("open_lots_before_terminal_liquidation", 0) or 0),
+                "open_lots_before_liquidation": int(result.get("open_lots_before_terminal_liquidation", 0) or 0) if result else None,
                 "open_lots_after_liquidation": open_lots,
                 "pending_legs": pending_legs,
                 "liquidation_groups": result.get("terminal_liquidation_groups") or [],
                 "cash_reconciliation_difference_krw": reconciliation,
+                "status": "FINAL" if result else "NOT_RUN_UNTIL_REPLAY_COMPLETES",
             },
             "checks": checks,
             "matrix": matrix,

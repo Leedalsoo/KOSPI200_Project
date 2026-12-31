@@ -1,0 +1,135 @@
+{
+  "run_id": "A23-STAGE13-S1-S9-3M-250M-20261231-R41",
+  "scope": "SYNTHETIC_VALIDATION_ONLY",
+  "status": "REPLAY_PAUSED_AT_CHECKPOINT",
+  "batches_completed": 501,
+  "total_batches": 5193,
+  "next_batch_index": 502,
+  "progress_percent": 9.65,
+  "initial_capital_krw": 250000000,
+  "margin_policy_id": "A23_SYNTHETIC_PORTFOLIO_MARGIN_50_V1",
+  "margin_cap": 0.5,
+  "events": 21854,
+  "published_ticks": 12828,
+  "decisions": 2166,
+  "peak_margin_krw": 13761500,
+  "signals": {
+    "S1": {
+      "signal_count": 6,
+      "non_execution_signal_count": 6
+    },
+    "S2": {
+      "signal_count": 1
+    },
+    "S3": {
+      "signal_count": 0
+    },
+    "S4": {
+      "signal_count": 2139
+    },
+    "S5": {
+      "signal_count": 0
+    },
+    "S6": {
+      "signal_count": 19
+    },
+    "S7": {
+      "signal_count": 4
+    },
+    "S8": {
+      "signal_count": 1
+    },
+    "S9": {
+      "signal_count": 2
+    }
+  },
+  "interim_account": {
+    "cash_delta_krw": -1615437,
+    "realized_pnl_krw": -812500,
+    "unrealized_pnl_krw": -790000,
+    "account_net_pnl_krw": -1602500,
+    "fee_total_krw": null,
+    "snapshot_status": "INTERIM_NOT_FINAL"
+  },
+  "terminal_liquidation_and_reconciliation": "NOT_RUN_UNTIL_REPLAY_COMPLETES",
+  "checkpoint_store": {
+    "path": "reports/validation/A23_STAGE13_S1_S9_3M_250M_20261231_R41/portfolio_runtime_checkpoints.sqlite3",
+    "sqlite_integrity": "ok",
+    "checkpoint_count": 9,
+    "next_batch_indices": [
+      2,
+      3,
+      4,
+      5,
+      251,
+      252,
+      253,
+      501,
+      502
+    ],
+    "after_batch_250_next_batch": 251,
+    "after_batch_500_next_batch": 501,
+    "after_batch_501_next_batch": 502,
+    "latest_checkpoint_id": "A23-STAGE13-S1-S9-3M-250M-20261231-R41:B00000502:R0009",
+    "latest_payload_sha256": "ea8f06e2b01e3e59d1521e546a9384f04b8467b43aad0bdf971d5f55a2fd43c1",
+    "database_sha256": "f80426c4819ca958db3379bbafd4068c53b19e89740eeb06b154c90efadcb263",
+    "immutable_backup_files": 19,
+    "strategy_state_count": 9,
+    "state_sections": [
+      "account_state",
+      "adapter_states",
+      "bridge_state",
+      "durable_store_manifest",
+      "execution_watermarks",
+      "market_state",
+      "replay_cursor",
+      "runtime_context",
+      "strategy_states",
+      "vssf_state"
+    ]
+  },
+  "restart_validation": {
+    "hard_process_stop_after_batch_3": "PASS",
+    "fresh_process_resume_after_hard_stop": "PASS",
+    "cumulative_500_batch_replay": "PASS",
+    "fresh_process_resume_after_batch_500_to_501": "PASS",
+    "checkpoint_interval_for_long_segment": 250
+  },
+  "memory_and_watchdog": {
+    "timeline": "lazy per-source streams + heapq.merge + one timestamp group at a time",
+    "duplicate_event_guard": "bounded to current timestamp; restored with checkpoint",
+    "market_recent_ticks_maxlen": 50,
+    "underlying_history_maxlen": 600,
+    "observed_working_set_mb_at_500_batch_run": 416.5,
+    "observed_private_memory_mb_at_500_batch_run": 407.6,
+    "configured_memory_limit_mb": 4096,
+    "watchdog": "progress/CPU/memory/durable-store signatures; distinguishes progress, heartbeat, busy-no-progress, stalled, memory-pressure and process-exited",
+    "memory_pressure_auto_restart_test": "PASS (192 MiB test process, 64 MiB threshold, valid checkpoint, automatic second attempt)"
+  },
+  "control_tower": {
+    "root_http": 200,
+    "api": "/api/validation/stage13-portfolio",
+    "api_http": 200,
+    "strategy_rows": 9,
+    "api_status": "REPLAY_PAUSED_AT_CHECKPOINT",
+    "browser_screenshot": "NOT_VERIFIED"
+  },
+  "tests": {
+    "focused_pytest": "18 passed in 3.37s",
+    "ruff_f63_f7_f82": "PASS",
+    "py_compile": "PASS",
+    "node_check": "PASS",
+    "powershell_parser": "PASS",
+    "git_diff_check": "PASS",
+    "memory_auto_restart_test": "PASS",
+    "full_repository_pytest": "NOT_RUN"
+  },
+  "not_certified": [
+    "full 5193-batch replay",
+    "final PnL and fee reconciliation",
+    "terminal liquidation / flatness",
+    "minimum capital and 10 duration-capital combinations",
+    "strategy ranking",
+    "LIVE / REAL_VTS / KIS readiness"
+  ]
+}

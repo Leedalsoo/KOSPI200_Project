@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import fields, is_dataclass
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from enum import Enum
 from typing import Any
@@ -38,7 +38,13 @@ from core.strategy.track6_daily_tail_insurance import Track6State
 from core.strategy.track7_volatility_skew_weekly_insurance import Track7State
 from core.strategy.track8_macro_regime_monthly_strangle import Track8State
 from core.strategy.track9_event_overnight_insurance import Track9State
-from core.strategy.track9_independent_policy import Track9AtmPair, Track9OpenLot
+from core.strategy.track9_independent_policy import (
+    Track9AtmPair,
+    Track9OpenLot,
+    Track9OptionCandidate,
+    Track9RuntimeInput,
+    Track9SyntheticQuote,
+)
 from environments.virtual.authoritative_vssf.canonical import (
     CanonicalExecutionReport,
     VSSFExecutionFill,
@@ -47,7 +53,9 @@ from environments.virtual.authoritative_vssf.canonical import (
 from environments.virtual.position.virtual_position_aggregate import (
     VirtualPositionAggregate,
 )
+from environments.virtual.market.canonical import ReferenceCanonicalMarketTick
 from shared.contracts.canonical import (
+    CanonicalMarketTick,
     CanonicalAssetType,
     CanonicalOptionType,
     CanonicalOrderCommand,
@@ -61,8 +69,10 @@ _DATACLASS_TYPES = (
     PositionLotCloseEvent, PositionLotProvenance, Track9FeeRecord, PositionGroup,
     PositionGroupLeg, PositionGroupLegPnL, PositionGroupSnapshot,
     Track1State, Track4State, Track5State, Track6State, Track7State, Track8State,
-    Track9State, Track9AtmPair, Track9OpenLot,
-    CanonicalExecutionReport, VSSFExecutionFill, VSSFOrderResult, VirtualPositionAggregate, CanonicalOrderCommand,
+    Track9State, Track9AtmPair, Track9OpenLot, Track9OptionCandidate,
+    Track9RuntimeInput, Track9SyntheticQuote,
+    CanonicalExecutionReport, VSSFExecutionFill, VSSFOrderResult, VirtualPositionAggregate,
+    CanonicalMarketTick, ReferenceCanonicalMarketTick, CanonicalOrderCommand,
 )
 _ENUM_TYPES = (
     FuturesProductType, PositionRole, LegStatus, CanonicalAssetType,
@@ -107,6 +117,13 @@ class ValidationOnlyS4RuntimeSnapshotAdapter:
         if isinstance(value, time):
             aware = value.tzinfo is not None and value.utcoffset() is not None
             return {"$type": "time", "value": value.isoformat(), "timezone_aware": aware}
+        if isinstance(value, timedelta):
+            return {
+                "$type": "timedelta",
+                "days": value.days,
+                "seconds": value.seconds,
+                "microseconds": value.microseconds,
+            }
         if isinstance(value, Enum):
             tag = f"{type(value).__module__}.{type(value).__qualname__}"
             if tag not in _ENUM_BY_TAG:
@@ -162,6 +179,12 @@ class ValidationOnlyS4RuntimeSnapshotAdapter:
             if aware is not value.get("timezone_aware"):
                 raise ValueError("S4_RUNTIME_SNAPSHOT_TIME_AWARENESS_MISMATCH")
             return result
+        if kind == "timedelta":
+            return timedelta(
+                days=int(value["days"]),
+                seconds=int(value["seconds"]),
+                microseconds=int(value["microseconds"]),
+            )
         if kind == "enum":
             enum_type = _ENUM_BY_TAG.get(value.get("class"))
             if enum_type is None:

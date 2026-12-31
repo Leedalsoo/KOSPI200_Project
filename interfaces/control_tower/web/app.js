@@ -569,16 +569,23 @@ document.addEventListener("DOMContentLoaded", () => {
       body.innerHTML = strategies.map((item) => {
         const state = String(item.status || "WAITING");
         const stateClass = state === "SIGNAL_SEEN" ? "observed" : "neutral";
-        return `<tr><td><b>${escapeHtml(item.label || "")}</b><small>${escapeHtml(item.strategy_id || "")}</small></td><td>${Number(item.signal_count || 0).toLocaleString("ko-KR")}</td><td>${Number(item.non_execution_signal_count || 0).toLocaleString("ko-KR")}</td><td>${Number(item.position_group_count || 0).toLocaleString("ko-KR")}</td><td>${Number(item.order_legs || 0).toLocaleString("ko-KR")}</td><td>${Number(item.filled_legs || 0).toLocaleString("ko-KR")}</td><td>${Number(item.pending_legs || 0).toLocaleString("ko-KR")}</td><td>${escapeHtml(money(item.net_pnl_krw))}</td><td>${escapeHtml(money(item.fees_krw))}</td><td><span class="verification-state ${stateClass}">${escapeHtml(state)}</span></td></tr>`;
+        const count = (value) => value == null ? "?" : Number(value).toLocaleString("ko-KR");
+        return "<tr><td><b>" + escapeHtml(item.label || "") + "</b><small>" + escapeHtml(item.strategy_id || "") +
+          "</small></td><td>" + count(item.signal_count) + "</td><td>" + count(item.non_execution_signal_count) +
+          "</td><td>" + count(item.position_group_count) + "</td><td>" + count(item.order_legs) +
+          "</td><td>" + count(item.filled_legs) + "</td><td>" + count(item.pending_legs) +
+          "</td><td>" + escapeHtml(money(item.net_pnl_krw)) + "</td><td>" + escapeHtml(money(item.fees_krw)) +
+          "</td><td><span class=\"verification-state " + stateClass + "\">" + escapeHtml(state) + "</span></td></tr>";
       }).join("") || '<tr><td colspan="10" class="text-muted">STAGE13_EVIDENCE_NOT_RUN</td></tr>';
     }
 
     const account = data.account || {};
+    const interim = account.snapshot_status === "INTERIM_NOT_FINAL";
     const accountRows = [
-      ["Cash delta", account.cash_delta_krw],
-      ["Realized PnL", account.realized_pnl_krw],
-      ["Unrealized PnL", account.unrealized_pnl_krw],
-      ["Net PnL", account.account_net_pnl_krw],
+      [interim ? "Interim cash delta (not final)" : "Cash delta", account.cash_delta_krw],
+      [interim ? "Interim realized PnL" : "Realized PnL", account.realized_pnl_krw],
+      [interim ? "Interim unrealized PnL" : "Unrealized PnL", account.unrealized_pnl_krw],
+      [interim ? "Interim net PnL" : "Net PnL", account.account_net_pnl_krw],
       ["Fees", account.fee_total_krw],
     ];
     const accountTarget = document.getElementById("ve-stage13-account");
@@ -596,7 +603,15 @@ document.addEventListener("DOMContentLoaded", () => {
     ];
     const terminalTarget = document.getElementById("ve-stage13-terminal");
     if (terminalTarget) {
-      terminalTarget.innerHTML = terminalRows.map(([label, value]) => `<div class="verification-item"><span>${escapeHtml(label)}</span><b>${escapeHtml(label === "Cash reconciliation difference" ? money(value) : (value == null ? "—" : Number(value).toLocaleString("ko-KR")))}</b></div>`).join("");
+      if (terminal.status === "NOT_RUN_UNTIL_REPLAY_COMPLETES") {
+        terminalTarget.textContent = "NOT RUN ? replay has not completed";
+      } else {
+        terminalTarget.innerHTML = terminalRows.map(([label, value]) =>
+          "<div class=\"verification-item\"><span>" + escapeHtml(label) + "</span><b>" +
+          escapeHtml(label === "Cash reconciliation difference" ? money(value) : (value == null ? "?" : Number(value).toLocaleString("ko-KR"))) +
+          "</b></div>"
+        ).join("");
+      }
     }
 
     const checks = data.checks || {};
@@ -617,7 +632,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const evidence = data.evidence || {};
     const evidenceText = evidence.progress_path
-      ? `Progress: ${evidence.progress_path} · SHA256 ${String(evidence.progress_sha256 || "").slice(0, 16)} · S1 events ${Number(evidence.s1_event_count || 0).toLocaleString("ko-KR")} · S2 terminal quotes ${Number(evidence.s2_terminal_quote_rows || 0).toLocaleString("ko-KR")} · S4 terminal quotes ${Number(evidence.s4_terminal_quote_rows || 0).toLocaleString("ko-KR")}`
+      ? "Progress: " + evidence.progress_path + " ? SHA256 " + String(evidence.progress_sha256 || "").slice(0, 16) + " ? S1 events " + Number(evidence.s1_event_count || 0).toLocaleString("ko-KR") + " ? S2 terminal quotes " + Number(evidence.s2_terminal_quote_rows || 0).toLocaleString("ko-KR") + " ? S4 terminal quotes " + Number(evidence.s4_terminal_quote_rows || 0).toLocaleString("ko-KR") + " ? Checkpoint " + (evidence.checkpoint_id || "NOT SAVED") + " ? Next batch " + (evidence.next_batch_index ?? "?")
       : "Evidence files and hashes will appear when the shared Runtime replay starts.";
     setText("ve-stage13-evidence", data.error ? `${evidenceText} · ERROR: ${data.error}` : evidenceText);
   }

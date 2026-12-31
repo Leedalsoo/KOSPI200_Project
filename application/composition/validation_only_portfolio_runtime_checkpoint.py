@@ -2,15 +2,15 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
-import json
 import sqlite3
+from collections.abc import Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping
-
+from typing import Any
 
 _SCHEMA_VERSION = 1
 _REQUIRED_SECTIONS = frozenset({
@@ -19,7 +19,7 @@ _REQUIRED_SECTIONS = frozenset({
     "execution_watermarks", "durable_store_manifest",
 })
 _REQUIRED_STRATEGIES = frozenset({
-    "track1_tail_defense", "track2_asymmetric_trap", "Strategy_3_StatArb",
+    "TRACK1_TAIL_DEFENSE", "track2_asymmetric_trap", "Strategy_3_StatArb",
     "track4_gamma_scalping", "track5_gap_divergence", "track6_daily_tail_insurance",
     "track7_volatility_skew_weekly_insurance", "track8_macro_regime_monthly_strangle",
     "track9_event_overnight_insurance",
@@ -224,6 +224,17 @@ class SqliteValidationOnlyPortfolioRuntimeCheckpointStore:
             row = connection.execute("PRAGMA integrity_check").fetchone()
         return str(row[0])
 
+    def maintain_sqlite(self) -> None:
+        """Flush the checkpoint WAL after a durable commit without deleting history."""
+        connection = sqlite3.connect(self.path, timeout=30)
+        try:
+            result = connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+            if result and int(result[0]) != 0:
+                raise RuntimeError("PORTFOLIO_CHECKPOINT_WAL_CHECKPOINT_BUSY")
+            connection.execute("PRAGMA optimize")
+        finally:
+            connection.close()
+
 
 def _file_sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -414,10 +425,12 @@ class ValidationOnlyPortfolioRuntimeCheckpointCoordinator:
         state = self.snapshot_adapter.snapshot(
             **context, durable_store_manifest=manifests,
         )
-        return self.store.save(
+        checkpoint = self.store.save(
             identity=identity, batch_index=completed_batch_index + 1,
             timestamp=timestamp, state=state,
         )
+        self.store.maintain_sqlite()
+        return checkpoint
 
     def load_latest(self, identity: PortfolioRuntimeCheckpointIdentity) -> PortfolioRuntimeCheckpoint | None:
         return self.store.load_latest(identity)
