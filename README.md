@@ -4311,3 +4311,11 @@ The latest D-drive clean-checkout regression supersedes the previous 2026-12-18 
 - Statuses distinguish `PROGRESS_ADVANCED`, `HEARTBEAT_UPDATED`, `BUSY_NO_PROGRESS`, `STALLED`, `MEMORY_PRESSURE[_ACTIVE]` and `PROCESS_EXITED`. A controlled sleeping-process smoke test emitted `MONITORING_INITIALIZED`, `STALLED` and `PROCESS_EXITED` as expected.
 - Watchdog is observational only: it does not kill or restart a process. A stalled process is only eligible for checkpoint resume after the full Runtime and durable stores have been restored and validated. The watchdog is not yet auto-launched by the Stage13 runner.
 
+## Stage13 R31 terminal failure and correction verification (2026-12-31)
+
+- R31 stopped at 5,000/5,193 batches (96.28%), 214,078 events, 122,988 published ticks, 2,494 decisions and peak observed margin 53,687,350 KRW. No final result.json exists; no final PnL/terminal-flat claim is valid.
+- S4 pre-terminal diagnostic showed both open option quotes FRESH at the final synthetic tick. The group history contained earlier stale rejected close intents. R31 ran before commit `77a94b6` (2026-12-31 12:36 KST), which introduced a distinct terminal attempt identity to prevent reusing an earlier rejected strategy close intent. Preserve the 5-second freshness policy; do not bypass it.
+- Post-correction regression: portfolio terminal liquidation + S4 freshness + S4 snapshot/restore + portfolio checkpoint tests: 37 passed in 4.55s. Ruff F63/F7/F82, py_compile and git diff --check passed.
+- Control Tower API returned HTTP 200 / R31 FAILED / 5,000 of 5,193 (96.28%). Empty interim strategy/PnL projection is not evidence of no orders or flatness. Failure debug retained 3 open lots (2 S4 options, 1 S7 PUT), 0 pending legs at the captured failure point, and nonzero VSSF positions.
+- Historical No.1870/1871/1876 S4 process A/B/C recovery does not establish Stage13 all-nine recovery. Stage13 runner still lacks 250-batch full Runtime checkpoint wiring and cross-process resume test. Do not launch a replacement long replay before this is complete.
+
