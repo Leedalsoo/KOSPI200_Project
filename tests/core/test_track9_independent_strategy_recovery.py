@@ -346,3 +346,71 @@ def test_next_session_exit_uses_kst_date_for_utc_timestamp() -> None:
     )
 
     assert len(strategy._opening_exit_signal(payload)) == 1
+
+
+def test_exit_pending_retries_close_for_only_the_existing_full_pair_lots() -> None:
+    payload = runtime_input("502.5")
+    strategy = Track9EventOvernightInsurance()
+    strategy.initialize(SimpleNamespace(input=SimpleNamespace(payload=payload)))
+    strategy.mark_exit_pending()
+    strategy.on_execution_result(
+        "OVERNIGHT_INSURANCE_CLOSE",
+        SimpleNamespace(group_complete=False, position_flat=False, reports=()),
+    )
+
+    signals = strategy.evaluate(SimpleNamespace(
+        strategy_id=strategy.strategy_id,
+        input=SimpleNamespace(payload=payload),
+        analytics=None,
+    ))
+
+    assert len(signals) == 1
+    assert signals[0].execution_proposal.side == "SELL"
+    assert signals[0].execution_proposal.tag_id == "OVERNIGHT_INSURANCE_CLOSE"
+    assert signals[0].execution_proposal.proposed_quantity == 2
+    assert "EXIT_PENDING_RETRY" in signals[0].reason
+    assert strategy.state.state == "EXIT_PENDING"
+
+
+def test_exit_pending_partial_close_retries_only_remaining_open_leg() -> None:
+    base = runtime_input("502.5")
+    payload = replace(base, open_lots=base.open_lots[:1])
+    strategy = Track9EventOvernightInsurance()
+    strategy.initialize(SimpleNamespace(input=SimpleNamespace(payload=payload)))
+    strategy.mark_exit_pending()
+    strategy.on_execution_result(
+        "OVERNIGHT_INSURANCE_CLOSE",
+        SimpleNamespace(group_complete=False, position_flat=False, reports=()),
+    )
+
+    signals = strategy.evaluate(SimpleNamespace(
+        strategy_id=strategy.strategy_id,
+        input=SimpleNamespace(payload=payload),
+        analytics=None,
+    ))
+
+    assert len(signals) == 1
+    assert signals[0].execution_proposal.side == "SELL"
+    assert signals[0].execution_proposal.proposed_quantity == 1
+    assert signals[0].execution_proposal.option_type == "PUT"
+    assert "EXIT_PENDING_RETRY" in signals[0].reason
+
+
+def test_exit_pending_without_open_lots_does_not_emit_an_order() -> None:
+    base = runtime_input("502.5")
+    strategy = Track9EventOvernightInsurance()
+    strategy.initialize(SimpleNamespace(input=SimpleNamespace(payload=base)))
+    strategy.mark_exit_pending()
+    strategy.on_execution_result(
+        "OVERNIGHT_INSURANCE_CLOSE",
+        SimpleNamespace(group_complete=False, position_flat=False, reports=()),
+    )
+    payload = replace(base, open_lots=())
+
+    signals = strategy.evaluate(SimpleNamespace(
+        strategy_id=strategy.strategy_id,
+        input=SimpleNamespace(payload=payload),
+        analytics=None,
+    ))
+
+    assert signals == ()

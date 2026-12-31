@@ -407,11 +407,65 @@ class Track9EventOvernightInsurance:
             execution_proposal=proposal,
         ),)
 
+    def _pending_exit_retry_signal(self, payload: Track9RuntimeInput) -> Sequence[Signal]:
+        """Retry only the risk-reducing close for lots that are still open."""
+        if self.state.state != "EXIT_PENDING":
+            return ()
+        lots = tuple(
+            lot for lot in payload.open_lots
+            if lot.strategy_id == self.strategy_id
+            and lot.side.upper() == "BUY"
+            and lot.remaining_quantity > 0
+        )
+        expected_instrument_ids: set[str] = set()
+        if self.state.pair is not None:
+            expected_instrument_ids.update((self.state.pair.put.symbol, self.state.pair.call.symbol))
+        expected_instrument_ids.update(lot.instrument_id for lot in self.state.partial_open_lots)
+        if expected_instrument_ids:
+            lots = tuple(lot for lot in lots if lot.instrument_id in expected_instrument_ids)
+        expected_group_ids = {
+            lot.group_id for lot in self.state.partial_open_lots
+            if getattr(lot, "group_id", None)
+        }
+        payload_group_ids = {
+            getattr(lot, "group_id", None) for lot in lots
+            if getattr(lot, "group_id", None)
+        }
+        if expected_group_ids and payload_group_ids:
+            lots = tuple(lot for lot in lots if getattr(lot, "group_id", None) in expected_group_ids)
+        if not lots:
+            return ()
+        proposal = StrategyExecutionProposal(
+            proposed_quantity=sum(lot.remaining_quantity for lot in lots),
+            asset_type="OPTION",
+            side="SELL",
+            track_id=self.strategy_id,
+            tag_id="OVERNIGHT_INSURANCE_CLOSE",
+            option_type=lots[0].option_type.upper(),
+            strike=lots[0].strike,
+        )
+        reason = self.state.exit_reason or "S9_EXIT_PENDING_RETRY"
+        return (Signal(
+            strategy_id=self.strategy_id,
+            direction="SELL",
+            confidence=1.0,
+            reason=f"{reason};EXIT_PENDING_RETRY;OPEN_LOTS:{len(lots)};SCENARIO:{payload.scenario_id}",
+            execution_proposal=proposal,
+        ),)
+
     def evaluate(self, context: StrategyContext) -> Sequence[Signal]:
         if context.strategy_id != self.strategy_id:
             return ()
         payload = self._runtime_input(context)
-        if payload is None or not self._provenance_ready(payload) or context.analytics is None:
+        if payload is None:
+            return ()
+        # A rejected or partially completed close remains EXIT_PENDING. Retry
+        # only SELL against current open lots; do not depend on entry analytics,
+        # and never recreate a missing BUY leg. Final admission still checks
+        # live quotes, freshness, positions, and pending close quantities.
+        if self.state.state == "EXIT_PENDING":
+            return self._pending_exit_retry_signal(payload)
+        if not self._provenance_ready(payload) or context.analytics is None:
             return ()
         metrics = validate_strategy_features(self.feature_requirements(), context.analytics)
         if any(metric.status is not AnalyticsStatus.AVAILABLE or metric.value is None for metric in metrics):
