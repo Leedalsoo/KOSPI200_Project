@@ -28,6 +28,7 @@ from application.composition.validation_only_portfolio_runtime_checkpoint import
  SqliteValidationOnlyPortfolioRuntimeCheckpointStore,
  ValidationOnlyPortfolioRuntimeCheckpointCoordinator,
 )
+from application.composition.stage13_replay_paths import resolve_stage13_output_directory
 from application.composition.validation_only_portfolio_runtime_snapshot import (
  ValidationOnlyPortfolioRuntimeSnapshotAdapter,
 )
@@ -87,7 +88,7 @@ from environments.high_speed.validation_only_trading_calendar import (
  load_validation_only_trading_calendar,
 )
 
-root=Path(__file__).resolve().parents[2]; run_id=os.environ.get('A23_STAGE13_RUN_ID','A23-STAGE13-S1-S9-3M-250M-20261231-R32'); report_name=run_id.replace('-','_'); out=root/'reports/validation'/report_name; out.mkdir(parents=True,exist_ok=True); base=root/'data/derived_scenario/a23_portfolio_common_market_3m_trend_up_seed20261026'
+root=Path(__file__).resolve().parents[2]; run_id=os.environ.get('A23_STAGE13_RUN_ID','A23-STAGE13-S1-S9-3M-250M-20261231-R32'); out=resolve_stage13_output_directory(root, run_id, os.environ.get('A23_STAGE13_OUTPUT_DIRECTORY')); out.mkdir(parents=True,exist_ok=True); base=root/'data/derived_scenario/a23_portfolio_common_market_3m_trend_up_seed20261026'
 s2root=root/'data/derived_scenario/a23_s2_common_market_3m_trend_up_seed20261026_v3'; s6root=root/'data/derived_scenario/a23_s6_common_market_weekly_sidecar_3m_trend_up_seed20261026'; s7root=root/'data/derived_scenario/a23_s7_weekly_sidecar_3m_trend_up_seed20261026'; s8root=root/'data/derived_scenario/a23_s8_common_market_3m_trend_up_seed20261026_v3'; s9root=Path(r'D:\A23\Temp\stage13_data_audit\s9_quote_only')
 s6manifest=root/'config/validation_only/a23_portfolio_common_market/s6_sidecar_manifest.json'; s6profile=root/'config/validation_only/a23_portfolio_common_market/s6_common_market_risk_profile.json'; s9contract=root/'config/validation_only/track9_independent_synthetic_contract_profile.json'; s9risk=root/'config/validation_only/q25_s9_independent_overnight_20261108/risk_profile.json'
 configured_initial_capital=Decimal(250000000)

@@ -1,0 +1,50 @@
+from __future__ import annotations
+
+import os
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from application.composition.stage13_replay_paths import resolve_stage13_output_directory
+
+
+def test_resolve_stage13_output_directory_uses_explicit_override(tmp_path: Path) -> None:
+    override = tmp_path / "custom-run-output"
+    actual = resolve_stage13_output_directory(tmp_path / "repo", "RUN-1", override)
+    assert actual == override.resolve()
+
+
+def test_resolve_stage13_output_directory_uses_canonical_default(tmp_path: Path) -> None:
+    actual = resolve_stage13_output_directory(tmp_path, "RUN-1")
+    assert actual == (tmp_path / "reports" / "validation" / "RUN_1").resolve()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Stage13 supervisor is a Windows PowerShell script")
+def test_stage13_supervisor_passes_output_directory_to_runner(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parents[3]
+    supervisor = repo_root / "scripts" / "validation" / "stage13_replay_supervisor.ps1"
+    runner_probe = tmp_path / "runner_probe.py"
+    runner_probe.write_text(
+        "import os\nfrom pathlib import Path\n"
+        "output = Path(os.environ[\"A23_STAGE13_OUTPUT_DIRECTORY\"]).resolve()\n"
+        "output.mkdir(parents=True, exist_ok=True)\n"
+        "(output / \"runner_output_directory.txt\").write_text(str(output), encoding=\"utf-8\")\n",
+        encoding="utf-8",
+    )
+    output_dir = tmp_path / "supervisor-output"
+    result = subprocess.run(
+        [
+            "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(supervisor),
+            "-RunId", "A23-STAGE13-OUTPUT-DIR-PROBE",
+            "-RunnerPath", str(runner_probe),
+            "-OutputDirectory", str(output_dir),
+            "-IntervalSeconds", "1", "-StallSeconds", "5",
+            "-MemoryLimitMB", "4096", "-MaxRestarts", "0", "-StopAfterBatches", "0",
+        ],
+        cwd=repo_root, capture_output=True, text=True, timeout=30, check=False,
+    )
+    assert result.returncode == 0, result.stdout + "\n" + result.stderr
+    marker = output_dir / "runner_output_directory.txt"
+    assert marker.exists()
+    assert Path(marker.read_text(encoding="utf-8")) == output_dir.resolve()

@@ -14,6 +14,10 @@ $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path $repoRoot ('reports\validation\' + $RunId.Replace('-', '_'))
 }
+if (-not [System.IO.Path]::IsPathRooted($OutputDirectory)) {
+    $OutputDirectory = Join-Path $repoRoot $OutputDirectory
+}
+$OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 $progressPath = Join-Path $OutputDirectory 'progress.json'
 $checkpointPath = Join-Path $OutputDirectory 'portfolio_runtime_checkpoints.sqlite3'
@@ -73,6 +77,7 @@ function Write-SupervisorRecord([hashtable]$Record) {
     Add-Content -LiteralPath $historyPath -Value ($Record | ConvertTo-Json -Depth 8 -Compress) -Encoding utf8
 }
 $env:A23_STAGE13_RUN_ID = $RunId
+$env:A23_STAGE13_OUTPUT_DIRECTORY = $OutputDirectory
 $env:A23_STAGE13_STOP_AFTER_BATCHES = [string]$StopAfterBatches
 $env:A23_STAGE13_CHECKPOINT_INTERVAL = '250'
 $attempt = 0
