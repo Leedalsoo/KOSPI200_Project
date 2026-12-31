@@ -4305,3 +4305,9 @@ The latest D-drive clean-checkout regression supersedes the previous 2026-12-18 
 - Combined validation-only checkpoint/snapshot, terminal liquidation, S4 freshness and S4 snapshot suites: 37 passed. Ruff F63/F7/F82, py_compile and diff-check passed. S4 common-market Runtime E2E: 1 passed in 208.29s.
 - Stage13 runner is not yet wired to checkpoint every 250 batches or restore durable stores across processes. No automatic resume or integrated Stage13 PASS is claimed.
 
+## Stage13 replay watchdog implementation (2026-12-31)
+
+- Added `scripts/validation/stage13_replay_watchdog.ps1`. It monitors the target process CPU, working set/private memory, progress batch and progress-file heartbeat, plus durable-store file sizes/write timestamps. It emits atomic `watchdog.json` and append-only JSONL history.
+- Statuses distinguish `PROGRESS_ADVANCED`, `HEARTBEAT_UPDATED`, `BUSY_NO_PROGRESS`, `STALLED`, `MEMORY_PRESSURE[_ACTIVE]` and `PROCESS_EXITED`. A controlled sleeping-process smoke test emitted `MONITORING_INITIALIZED`, `STALLED` and `PROCESS_EXITED` as expected.
+- Watchdog is observational only: it does not kill or restart a process. A stalled process is only eligible for checkpoint resume after the full Runtime and durable stores have been restored and validated. The watchdog is not yet auto-launched by the Stage13 runner.
+
