@@ -387,10 +387,21 @@ class ValidationOnlyPortfolioRuntimeCheckpointCoordinator:
                 raise ValueError("PORTFOLIO_CHECKPOINT_DURABLE_STORE_SPEC_INVALID")
             kind = spec.get("kind")
             source_path = spec.get("source_path")
-            backup_path = spec.get("backup_path")
+            raw_backup_path = spec.get("backup_path")
+            if not raw_backup_path:
+                raise ValueError("PORTFOLIO_CHECKPOINT_DURABLE_STORE_SPEC_INVALID")
+            base_backup_path = Path(raw_backup_path)
+            # Each checkpoint owns immutable durable-store backup paths so a
+            # later checkpoint cannot overwrite the previous recovery point.
             if kind == "sqlite":
+                backup_path = base_backup_path.with_name(
+                    f"{base_backup_path.stem}.B{completed_batch_index:08d}{base_backup_path.suffix}"
+                )
                 manifest = backup_sqlite_store(source_path, backup_path)
             elif kind == "directory":
+                backup_path = base_backup_path.with_name(
+                    f"{base_backup_path.name}.B{completed_batch_index:08d}"
+                )
                 manifest = backup_directory_store(source_path, backup_path)
             else:
                 raise ValueError("PORTFOLIO_CHECKPOINT_DURABLE_STORE_KIND_UNSUPPORTED")

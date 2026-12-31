@@ -311,6 +311,8 @@ def test_portfolio_coordinator_checkpoints_every_250_and_restores_durable_stores
     )
     assert checkpoint is not None and checkpoint.batch_index == 251
     assert checkpoint.state["replay_cursor"]["next_batch_index"] == 251
+    assert ".B00000250" in checkpoint.state["durable_store_manifest"]["s9"]["backup_path"]
+    assert ".B00000250" in checkpoint.state["durable_store_manifest"]["track6"]["backup_path"]
 
     connection = sqlite3.connect(s9_source)
     try:

@@ -4422,3 +4422,9 @@ A18: 사용자 수치 변경은 config/USER_PARAMETERS.yaml 한 곳에서만 수
 - Separate existing S5 second-exit resolver test still fails identically when the replay-memory change is temporarily reverted; excluded from the 41-pass result and tracked as an independent issue.
 - No full Stage13 runner save/resume wiring or nine-strategy OS process A/B/C replay test yet. Do not launch the long replay until those pass.
 
+## Stage13 immutable checkpoint backups (2026-12-31)
+
+- The 250-batch portfolio coordinator now assigns immutable batch-versioned backup paths to every durable SQLite/directory store (e.g. `.B00000250`). Later checkpoints cannot overwrite earlier recovery-point backups.
+- Added regression assertions for unique per-checkpoint backup paths. Targeted Stage13 checkpoint/subprocess, S4 terminal/freshness/snapshot and replay duplicate/memory tests: 41 passed in 7.12s. Ruff F63/F7/F82, py_compile and diff-check passed.
+- Stage13 runner wiring, adapter/runner state rehydration, watchdog launch and full nine-strategy OS-process A/B/C replay remain OPEN. Do not launch the long replay yet.
+
