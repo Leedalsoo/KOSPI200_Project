@@ -235,3 +235,53 @@ def test_timeline_uses_deterministic_fallback_when_preferred_anchor_has_no_event
 
     assert batch.anchor_strategy_id == "strategy_fallback"
     assert batch.anchor_tick.instrument_id == "SYNTHETIC_CONTRACT:FALLBACK"
+
+
+def test_publish_batch_restores_explicit_context_tick_after_all_source_events():
+    from environments.high_speed.synthetic_portfolio_timeline import SyntheticPortfolioMarketBatch
+
+    t0 = datetime(2026, 12, 1, 9, 0, tzinfo=timezone.utc)
+    base = _tick(t0.isoformat(), "SYNTHETIC_CONTRACT:BASE")
+    other = _tick(t0.isoformat(), "SYNTHETIC_CONTRACT:OTHER")
+    calls = []
+    runtime_sources = SimpleNamespace(
+        source_name="SYNTHETIC:portfolio",
+        prime_option_quote=lambda tick: None,
+        set_tick=lambda tick: calls.append(("set", tick.instrument_id)),
+    )
+    market = SimpleNamespace(
+        register_replay_option_quote=lambda **kwargs: None,
+        publish_replay_tick=lambda tick: calls.append(("publish", tick.instrument_id)),
+    )
+    batch = SyntheticPortfolioMarketBatch(t0, base, (base, other), ("BASE", "S6"))
+
+    SyntheticPortfolioReplayTimeline.publish_batch(
+        batch, market=market, runtime_sources=runtime_sources, context_tick=base,
+    )
+
+    assert calls[-1] == ("set", "SYNTHETIC_CONTRACT:BASE")
+    assert calls.count(("publish", "SYNTHETIC_CONTRACT:BASE")) == 1
+    assert calls.count(("publish", "SYNTHETIC_CONTRACT:OTHER")) == 1
+
+
+def test_publish_batch_rejects_context_tick_from_another_timestamp():
+    from environments.high_speed.synthetic_portfolio_timeline import SyntheticPortfolioMarketBatch
+
+    t0 = datetime(2026, 12, 1, 9, 0, tzinfo=timezone.utc)
+    base = _tick(t0.isoformat(), "SYNTHETIC_CONTRACT:BASE")
+    other_time = _tick(datetime(2026, 12, 1, 9, 0, 1, tzinfo=timezone.utc).isoformat(), "SYNTHETIC_CONTRACT:OTHER")
+    runtime_sources = SimpleNamespace(
+        source_name="SYNTHETIC:portfolio",
+        prime_option_quote=lambda tick: None,
+        set_tick=lambda tick: None,
+    )
+    market = SimpleNamespace(
+        register_replay_option_quote=lambda **kwargs: None,
+        publish_replay_tick=lambda tick: None,
+    )
+    batch = SyntheticPortfolioMarketBatch(t0, base, (base,), ("BASE",))
+
+    with pytest.raises(ValueError, match="SYNTHETIC_PORTFOLIO_CONTEXT_TICK_TIMESTAMP_MISMATCH"):
+        SyntheticPortfolioReplayTimeline.publish_batch(
+            batch, market=market, runtime_sources=runtime_sources, context_tick=other_time,
+        )

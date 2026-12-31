@@ -201,7 +201,10 @@ class SyntheticPortfolioReplayTimeline:
             )
 
     @staticmethod
-    def publish_batch(batch: SyntheticPortfolioMarketBatch, *, market: Any, runtime_sources: Any) -> None:
+    def publish_batch(
+        batch: SyntheticPortfolioMarketBatch, *, market: Any, runtime_sources: Any,
+        context_tick: Any | None = None,
+    ) -> None:
         if not str(getattr(runtime_sources, "source_name", "")).startswith("SYNTHETIC:"):
             raise ValueError("SYNTHETIC_PORTFOLIO_RUNTIME_SOURCE_REQUIRED")
         # Prime the complete timestamp in both source analytics and the Virtual
@@ -240,3 +243,10 @@ class SyntheticPortfolioReplayTimeline:
                 continue
             runtime_sources.set_tick(tick)
             publisher(tick)
+        if context_tick is not None:
+            if str(getattr(context_tick, "timestamp", "")) != batch.timestamp.isoformat():
+                raise ValueError("SYNTHETIC_PORTFOLIO_CONTEXT_TICK_TIMESTAMP_MISMATCH")
+            # Multi-source publishing leaves the source provider on whichever
+            # strategy tick happened to be last. Restore the explicit canonical
+            # batch context without publishing/evaluating a duplicate strategy tick.
+            runtime_sources.set_tick(context_tick)
