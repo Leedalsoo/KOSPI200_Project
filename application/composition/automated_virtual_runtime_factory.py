@@ -155,7 +155,11 @@ logger = logging.getLogger(__name__)
 
 
 def _enforce_track6_outbox_recovery_gate(
-    outbox_store, runtime_stop_switch, lifecycle_state_store=None,
+    outbox_store,
+    runtime_stop_switch,
+    lifecycle_state_store=None,
+    *,
+    allow_current_run_active_lifecycle: bool = False,
 ):
     unresolved_pairs = tuple(outbox_store.unresolved_intents_across_runs())
     unresolved = tuple(
@@ -169,8 +173,13 @@ def _enforce_track6_outbox_recovery_gate(
         if lifecycle_state_store is not None
         else ()
     )
+    # A verified full-portfolio checkpoint restores this run's lifecycle snapshot
+    # before Runtime composition. Keep other runs and every unresolved outbox intent
+    # fail-closed; only the restored current-run lifecycle is exempted.
     active_lifecycle = tuple(
-        f"{run_id}:LIFECYCLE:{status}" for run_id, status in active_runs
+        f"{run_id}:LIFECYCLE:{status}"
+        for run_id, status in active_runs
+        if not (allow_current_run_active_lifecycle and run_id == outbox_store.run_id)
     )
     recovery_items = tuple(sorted(set(unresolved + active_lifecycle)))
     if not recovery_items:
@@ -243,7 +252,7 @@ def _looks_synthetic_provider(provider) -> bool:
     return source_name.startswith("SYNTHETIC:") or provenance in {"SYNTHETIC", "DERIVED_SCENARIO"}
 
 
-def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=None, strategy_keys=None, track9_iv_history_path=None, run_id=None, historical_observation_option_source=None, risk_guard_status_source: RiskGuardStatusSource | None = None, risk_engine: RiskEngine | None = None, validation_only_runtime_stop_switch: ValidationOnlyRuntimeAutoStopSwitch | None = None, runtime_evidence_supervisor=None, synthetic_runtime_sources=None, track4_greeks_provider=None, market_calendar_hub=None, validation_only_track6_signal_mode: bool = False, validation_only_track6_execution_gate=None, validation_only_s8_runtime_adapter=None, validation_only_s7_runtime_adapter: S7ValidationOnlyRuntimeAdapter | None = None, validation_only_s9_runtime_adapter=None, validation_only_track2_runtime_adapter=None, validation_only_track6_lifecycle_config: Track6LifecycleConfig | None = None, validation_only_track6_state_store=None, validation_only_track6_outbox_store=None, validation_only_u16_quote_policy: U16QuotePolicy | None = None, validation_only_u16_repair_price_resolver=None, validation_only_u21_quote_policy_adapter=None, validation_only_dynamic_risk_gate_adapter=None, validation_only_sequential_strategy_adapter=None, validation_only_portfolio_risk_engine=None, validation_only_track1_input_adapter=None, validation_only_portfolio_mode: bool = False):
+def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=None, strategy_keys=None, track9_iv_history_path=None, run_id=None, historical_observation_option_source=None, risk_guard_status_source: RiskGuardStatusSource | None = None, risk_engine: RiskEngine | None = None, validation_only_runtime_stop_switch: ValidationOnlyRuntimeAutoStopSwitch | None = None, runtime_evidence_supervisor=None, synthetic_runtime_sources=None, track4_greeks_provider=None, market_calendar_hub=None, validation_only_track6_signal_mode: bool = False, validation_only_track6_execution_gate=None, validation_only_s8_runtime_adapter=None, validation_only_s7_runtime_adapter: S7ValidationOnlyRuntimeAdapter | None = None, validation_only_s9_runtime_adapter=None, validation_only_track2_runtime_adapter=None, validation_only_track6_lifecycle_config: Track6LifecycleConfig | None = None, validation_only_track6_state_store=None, validation_only_track6_outbox_store=None, validation_only_u16_quote_policy: U16QuotePolicy | None = None, validation_only_u16_repair_price_resolver=None, validation_only_u21_quote_policy_adapter=None, validation_only_dynamic_risk_gate_adapter=None, validation_only_sequential_strategy_adapter=None, validation_only_portfolio_risk_engine=None, validation_only_track1_input_adapter=None, validation_only_portfolio_mode: bool = False, validation_only_track6_checkpoint_restore_authorized: bool = False):
     """Attach all nine Standard strategies to the RuntimeController-owned VMS."""
     if validation_only_dynamic_risk_gate_adapter is not None and (
         getattr(validation_only_dynamic_risk_gate_adapter, "validation_only", False) is not True
@@ -610,7 +619,13 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             Path("reports/synth/q25_s6_runtime_outbox"), run_id=run_id,
         )
         _enforce_track6_outbox_recovery_gate(
-            track6_outbox_store, validation_only_runtime_stop_switch, state_store,
+            track6_outbox_store,
+            validation_only_runtime_stop_switch,
+            state_store,
+            allow_current_run_active_lifecycle=(
+                validation_only_portfolio_mode
+                and validation_only_track6_checkpoint_restore_authorized
+            ),
         )
         strategy.configure_validation_lifecycle(
             validation_only_track6_lifecycle_config, state_store=state_store, run_id=run_id,
@@ -1117,6 +1132,10 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             )) else None
         ),
     )
+    if validation_only_s9_runtime_adapter is not None:
+        validation_only_s9_runtime_adapter.bind_position_lot_store(
+            bootstrap.bundle.position_lot_store
+        )
     u16_bridge_ports = None
     u16_runtime_coordinator = None
     u16_runtime_store = None

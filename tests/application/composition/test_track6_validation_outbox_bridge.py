@@ -331,6 +331,117 @@ def test_same_run_id_restart_blocks_nonflat_lifecycle_even_after_terminal_order(
     assert recovery == ("S6-SAME-RUN:LIFECYCLE:PAIR_ACTIVE",)
     assert stop.reason == "X2_TRACK6_OUTBOX_RECONCILIATION_REQUIRED:1"
 
+def test_verified_checkpoint_restore_allows_same_run_active_lifecycle(tmp_path):
+    from application.composition.automated_virtual_runtime_factory import (
+        _enforce_track6_outbox_recovery_gate,
+    )
+    from environments.high_speed.track6_validation_state_store import (
+        Track6ValidationStateStore,
+    )
+
+    run_id = "S6-CHECKPOINT-RESUME"
+    state = Track6ValidationStateStore(tmp_path / "state", run_id=run_id)
+    state.append({
+        "run_id": run_id,
+        "status": "PAIR_ACTIVE",
+        "open_quantity": {"put": 1, "call": 1},
+        "working_client_order_id": None,
+    })
+    outbox = Track6ValidationOutboxStore(tmp_path / "outbox", run_id=run_id)
+
+    class StopSwitch:
+        reason = None
+
+        def trip(self, reason):
+            self.reason = reason
+
+    stop = StopSwitch()
+    recovery = _enforce_track6_outbox_recovery_gate(
+        outbox,
+        stop,
+        state,
+        allow_current_run_active_lifecycle=True,
+    )
+
+    assert recovery == ()
+    assert stop.reason is None
+
+
+def test_checkpoint_restore_still_blocks_unresolved_current_run_outbox(tmp_path):
+    from application.composition.automated_virtual_runtime_factory import (
+        _enforce_track6_outbox_recovery_gate,
+    )
+    from environments.high_speed.track6_validation_state_store import (
+        Track6ValidationStateStore,
+    )
+
+    run_id = "S6-CHECKPOINT-UNRESOLVED"
+    state = Track6ValidationStateStore(tmp_path / "state", run_id=run_id)
+    state.append({
+        "run_id": run_id,
+        "status": "PAIR_ACTIVE",
+        "open_quantity": {"put": 1, "call": 1},
+        "working_client_order_id": None,
+    })
+    outbox = Track6ValidationOutboxStore(tmp_path / "outbox", run_id=run_id)
+    outbox.record_submit_intent(_command())
+
+    class StopSwitch:
+        reason = None
+
+        def trip(self, reason):
+            self.reason = reason
+
+    stop = StopSwitch()
+    recovery = _enforce_track6_outbox_recovery_gate(
+        outbox,
+        stop,
+        state,
+        allow_current_run_active_lifecycle=True,
+    )
+
+    assert recovery == ("S6-OUTBOX-PUT",)
+    assert stop.reason == "X2_TRACK6_OUTBOX_RECONCILIATION_REQUIRED:1"
+
+
+def test_checkpoint_restore_still_blocks_other_run_active_lifecycle(tmp_path):
+    from application.composition.automated_virtual_runtime_factory import (
+        _enforce_track6_outbox_recovery_gate,
+    )
+    from environments.high_speed.track6_validation_state_store import (
+        Track6ValidationStateStore,
+    )
+
+    state_root = tmp_path / "state"
+    previous = Track6ValidationStateStore(state_root, run_id="S6-OTHER-RUN")
+    previous.append({
+        "run_id": "S6-OTHER-RUN",
+        "status": "PAIR_ACTIVE",
+        "open_quantity": {"put": 1, "call": 1},
+        "working_client_order_id": None,
+    })
+    current_id = "S6-CURRENT-RESUME"
+    state = Track6ValidationStateStore(state_root, run_id=current_id)
+    outbox = Track6ValidationOutboxStore(tmp_path / "outbox", run_id=current_id)
+
+    class StopSwitch:
+        reason = None
+
+        def trip(self, reason):
+            self.reason = reason
+
+    stop = StopSwitch()
+    recovery = _enforce_track6_outbox_recovery_gate(
+        outbox,
+        stop,
+        state,
+        allow_current_run_active_lifecycle=True,
+    )
+
+    assert recovery == ("S6-OTHER-RUN:LIFECYCLE:PAIR_ACTIVE",)
+    assert stop.reason == "X2_TRACK6_OUTBOX_RECONCILIATION_REQUIRED:1"
+
+
 @pytest.mark.parametrize(
     "open_quantity",
     [

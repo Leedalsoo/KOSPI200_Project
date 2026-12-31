@@ -97,3 +97,43 @@ def test_s07_expiry_cutoff_normalizes_offset_aware_timestamp_to_kst():
     )
     assert len(signals) == 1
     assert signals[0].reason == "WEEKLY_EXACT_EXPIRY_15:10"
+
+
+def test_s07_blocked_u16_partial_put_still_closes_at_expiry_1510():
+    strategy = Track7VolatilitySkewWeeklyInsurance(
+        runtime_config_verified=True, risk_limits_available=True
+    )
+    strategy.state = Track7State(
+        entry_pending=True, entry_stage="BLOCKED_U16", entry_group_id="s7-u16-group",
+        insurance_active=False, expiry="20261110",
+        put_strike=Decimal("487.5"), call_strike=Decimal("512.5"),
+        contract_multiplier=Decimal("250000"), put_entry_fill_price=Decimal("0.06"),
+        put_peak_mark=Decimal("0.06"), put_open=True, call_open=False,
+    )
+    signals = _evaluate(strategy, datetime(2026, 11, 10, 15, 10), "0.04", "0.0")
+    assert len(signals) == 1
+    assert signals[0].reason == "WEEKLY_EXACT_EXPIRY_15:10"
+    assert signals[0].execution_proposal.tag_id == "WEEKLY_INSURANCE_CLOSE_PUT"
+    plan = strategy.build_execution_plan(
+        group_id="s7-u16-group", proposal=signals[0].execution_proposal
+    )
+    assert [(leg.leg_id, leg.side, leg.option_type) for leg in plan.legs] == [
+        ("put", "SELL", "PUT")
+    ]
+
+
+def test_s07_blocked_u16_partial_put_keeps_per_leg_stop_active():
+    strategy = Track7VolatilitySkewWeeklyInsurance(
+        runtime_config_verified=True, risk_limits_available=True
+    )
+    strategy.state = Track7State(
+        entry_pending=True, entry_stage="BLOCKED_U16", entry_group_id="s7-u16-group",
+        insurance_active=False, expiry="20261110",
+        put_strike=Decimal("487.5"), call_strike=Decimal("512.5"),
+        contract_multiplier=Decimal("250000"), put_entry_fill_price=Decimal("1.0"),
+        put_peak_mark=Decimal("1.0"), put_open=True, call_open=False,
+    )
+    signals = _evaluate(strategy, datetime(2026, 11, 10, 10, 0), "0.5", "0.0")
+    assert len(signals) == 1
+    assert signals[0].reason == "PUT_LEG_50PCT_STOP"
+    assert signals[0].execution_proposal.tag_id == "WEEKLY_INSURANCE_CLOSE_PUT"

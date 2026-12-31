@@ -68,6 +68,7 @@ class Track9OpenLot:
     entry_price: Decimal
     contract_multiplier: Decimal
     executed_at: datetime
+    group_id: str | None = None
 
 
 @dataclass(frozen=True)

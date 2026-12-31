@@ -397,6 +397,41 @@ class Track7VolatilitySkewWeeklyInsurance:
                 track_id=self.strategy_id, tag_id="WEEKLY_INSURANCE_ENTRY_CALL",
                 option_type="CALL", strike=self.state.call_strike)),)
 
+    def _open_leg_exit_signals(self, context: StrategyContext) -> Sequence[Signal]:
+        as_of = context.analytics.as_of
+        if not isinstance(as_of, datetime):
+            return ()
+        kst_as_of = (as_of.astimezone(__import__("zoneinfo").ZoneInfo("Asia/Seoul"))
+                     if as_of.tzinfo is not None else as_of)
+        # A partial sequential entry remains risk-managed. At the existing expiry
+        # cutoff, close only the leg(s) that actually filled; never invent the
+        # rejected counterpart or change the U16/U17 no-retry rule.
+        if (self.state.expiry == kst_as_of.strftime("%Y%m%d")
+                and self._expiry_close_reached(kst_as_of)):
+            if self.state.put_open and self.state.call_open:
+                return (self._close_signal("WEEKLY_EXACT_EXPIRY_15:10"),)
+            if self.state.put_open:
+                return (self._close_signal("WEEKLY_EXACT_EXPIRY_15:10", option_type="PUT"),)
+            if self.state.call_open:
+                return (self._close_signal("WEEKLY_EXACT_EXPIRY_15:10", option_type="CALL"),)
+        put_mark = self._metric(context.analytics, "options.track7_put_mark_price")
+        call_mark = self._metric(context.analytics, "options.track7_call_mark_price")
+        if isinstance(put_mark, Decimal) and self.state.put_open and self.state.put_entry_fill_price is not None:
+            peak = max(self.state.put_peak_mark, put_mark)
+            self.state = replace(self.state, put_peak_mark=peak)
+            if self._per_leg_stop_reached(put_mark, self.state.put_entry_fill_price):
+                return (self._close_signal("PUT_LEG_50PCT_STOP", option_type="PUT"),)
+            if self._per_leg_trailing_triggered(self.state.put_entry_fill_price, peak, put_mark):
+                return (self._close_signal("PUT_LEG_2X_ARMED_10PCT_DRAWDOWN", option_type="PUT"),)
+        if isinstance(call_mark, Decimal) and self.state.call_open and self.state.call_entry_fill_price is not None:
+            peak = max(self.state.call_peak_mark, call_mark)
+            self.state = replace(self.state, call_peak_mark=peak)
+            if self._per_leg_stop_reached(call_mark, self.state.call_entry_fill_price):
+                return (self._close_signal("CALL_LEG_50PCT_STOP", option_type="CALL"),)
+            if self._per_leg_trailing_triggered(self.state.call_entry_fill_price, peak, call_mark):
+                return (self._close_signal("CALL_LEG_2X_ARMED_10PCT_DRAWDOWN", option_type="CALL"),)
+        return ()
+
     def evaluate(self, context: StrategyContext) -> Sequence[Signal]:
         if context.strategy_id != self.strategy_id or context.analytics is None:
             return ()
@@ -405,35 +440,15 @@ class Track7VolatilitySkewWeeklyInsurance:
             self._activate_expiry(execution_input.expiry)
         if self._exit_pending:
             return ()
+        if self.state.put_open or self.state.call_open:
+            exit_signals = self._open_leg_exit_signals(context)
+            if exit_signals:
+                return exit_signals
         if self.state.entry_pending:
             if self.state.entry_stage != "CALL_READY":
                 return ()
             return self._call_entry_signal(getattr(context.analytics, "as_of", None))
         if self.state.insurance_active:
-            # Expiry settlement is a terminal group action and takes precedence
-            # over per-leg mark exits at/after the configured KST cutoff.
-            as_of = context.analytics.as_of
-            kst_as_of = (as_of.astimezone(__import__("zoneinfo").ZoneInfo("Asia/Seoul"))
-                         if as_of.tzinfo is not None else as_of)
-            if (self.state.expiry == kst_as_of.strftime("%Y%m%d")
-                    and self._expiry_close_reached(kst_as_of)):
-                return (self._close_signal("WEEKLY_EXACT_EXPIRY_15:10"),)
-            put_mark = self._metric(context.analytics, "options.track7_put_mark_price")
-            call_mark = self._metric(context.analytics, "options.track7_call_mark_price")
-            if isinstance(put_mark, Decimal) and self.state.put_open and self.state.put_entry_fill_price is not None:
-                peak = max(self.state.put_peak_mark, put_mark)
-                self.state = replace(self.state, put_peak_mark=peak)
-                if self._per_leg_stop_reached(put_mark, self.state.put_entry_fill_price):
-                    return (self._close_signal("PUT_LEG_50PCT_STOP", option_type="PUT"),)
-                if self._per_leg_trailing_triggered(self.state.put_entry_fill_price, peak, put_mark):
-                    return (self._close_signal("PUT_LEG_2X_ARMED_10PCT_DRAWDOWN", option_type="PUT"),)
-            if isinstance(call_mark, Decimal) and self.state.call_open and self.state.call_entry_fill_price is not None:
-                peak = max(self.state.call_peak_mark, call_mark)
-                self.state = replace(self.state, call_peak_mark=peak)
-                if self._per_leg_stop_reached(call_mark, self.state.call_entry_fill_price):
-                    return (self._close_signal("CALL_LEG_50PCT_STOP", option_type="CALL"),)
-                if self._per_leg_trailing_triggered(self.state.call_entry_fill_price, peak, call_mark):
-                    return (self._close_signal("CALL_LEG_2X_ARMED_10PCT_DRAWDOWN", option_type="CALL"),)
             return ()
         if not self.runtime_config_verified or not self.risk_limits_available:
             return ()

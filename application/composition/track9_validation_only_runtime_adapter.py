@@ -81,6 +81,8 @@ class Track9ValidationOnlyRuntimeAdapter:
         )
         self.run_id = "UNBOUND"
         self._last_input: Track9RuntimeInput | None = None
+        # Runtime-only reference; composition rebinds it after checkpoint restore.
+        self._position_lot_store: Any = None
         state_store_path = (
             Path(durable_state_store_path).resolve()
             if durable_state_store_path is not None
@@ -265,6 +267,11 @@ class Track9ValidationOnlyRuntimeAdapter:
             raise ValueError("S9_VALIDATION_RUN_ID_ALREADY_BOUND")
         self.run_id = str(run_id)
 
+    def bind_position_lot_store(self, position_lot_store: Any) -> None:
+        if position_lot_store is None or not callable(getattr(position_lot_store, "open_lots", None)):
+            raise ValueError("S9_VALIDATION_POSITION_LOT_STORE_REQUIRED")
+        self._position_lot_store = position_lot_store
+
     def apply_to_strategy(self, strategy: Any, *, synthetic_sources: Any) -> None:
         if getattr(strategy, "strategy_id", None) != STRATEGY_ID:
             raise ValueError("S9_VALIDATION_STRATEGY_MISMATCH")
@@ -274,6 +281,8 @@ class Track9ValidationOnlyRuntimeAdapter:
 
     def build_runtime_input(self, *, tick: Any, data: Any, market: Any,
                             option_master: Any, position_lot_store: Any) -> Track9RuntimeInput:
+        if position_lot_store is not None:
+            self.bind_position_lot_store(position_lot_store)
         tick_scenario = str(getattr(tick, "scenario_id", "") or "")
         accepted_scenarios = self.manifest.get("accepted_market_scenario_ids") or [self.evidence.scenario_id]
         if (getattr(tick, "validation_only", False) is not True
@@ -329,8 +338,10 @@ class Track9ValidationOnlyRuntimeAdapter:
                     option_type=str(identity.option_type).upper(),
                     strike=Decimal(str(identity.strike)),
                     remaining_quantity=int(lot.remaining_quantity), side=str(lot.side).upper(),
-                    entry_price=None, contract_multiplier=Decimal(str(lot.contract_multiplier)),
+                    entry_price=Decimal(str(getattr(lot, "entry_price", "0") or "0")),
+                    contract_multiplier=Decimal(str(lot.contract_multiplier)),
                     executed_at=lot.execution_timestamp,
+                    group_id=str(getattr(lot, "group_id", "") or "") or None,
                 ))
 
         quote_map = getattr(market, "option_quotes_by_instrument_id", {})
@@ -416,6 +427,34 @@ class Track9ValidationOnlyRuntimeAdapter:
         self._last_input = runtime_input
         return runtime_input
 
+    def _current_open_lots(self) -> tuple[Track9OpenLot, ...]:
+        if self._position_lot_store is None:
+            return tuple(self._last_input.open_lots if self._last_input is not None else ())
+        open_lots: list[Track9OpenLot] = []
+        for lot in self._position_lot_store.open_lots():
+            if (getattr(lot, "run_id", None) != self.run_id
+                    or getattr(lot, "strategy_id", None) != STRATEGY_ID
+                    or str(getattr(lot, "side", "")).upper() != "BUY"
+                    or int(getattr(lot, "remaining_quantity", 0)) <= 0):
+                continue
+            identity = getattr(lot, "instrument_identity", None)
+            instrument_id = str(getattr(lot, "instrument_id", "") or "")
+            if identity is None or not instrument_id.startswith(SYNTHETIC_ID_PREFIX):
+                raise ValueError("S9_VALIDATION_OPEN_LOT_IDENTITY_MISSING")
+            open_lots.append(Track9OpenLot(
+                strategy_id=STRATEGY_ID, instrument_id=instrument_id,
+                expiry=self._parse_expiry(identity.expiry),
+                option_type=str(identity.option_type).upper(),
+                strike=Decimal(str(identity.strike)),
+                remaining_quantity=int(lot.remaining_quantity),
+                side=str(lot.side).upper(),
+                entry_price=Decimal(str(getattr(lot, "entry_price", "0") or "0")),
+                contract_multiplier=Decimal(str(lot.contract_multiplier)),
+                executed_at=lot.execution_timestamp,
+                group_id=str(getattr(lot, "group_id", "") or "") or None,
+            ))
+        return tuple(open_lots)
+
     def validate_group(self, plan: Any, prepared: list[tuple]) -> None:
         if getattr(plan, "strategy_id", None) != STRATEGY_ID:
             raise ValueError("S9_VALIDATION_ORDER_SCOPE_INVALID")
@@ -426,10 +465,12 @@ class Track9ValidationOnlyRuntimeAdapter:
         if not group_id or not prepared:
             raise ValueError("S9_VALIDATION_GROUP_REQUIRED")
         expected_types = {"PUT", "CALL"}
-        if self._last_input is None:
+        if purpose == "OVERNIGHT_INSURANCE" and self._last_input is None:
+            raise ValueError("S9_VALIDATION_RUNTIME_INPUT_REQUIRED")
+        if purpose == "OVERNIGHT_INSURANCE_CLOSE" and self._last_input is None and self._position_lot_store is None:
             raise ValueError("S9_VALIDATION_RUNTIME_INPUT_REQUIRED")
         expected_symbols: dict[str, str] = {}
-        expected_lots: dict[str, Track9OpenLot] = {}
+        expected_lots: dict[str, list[Track9OpenLot]] = {}
         if purpose == "OVERNIGHT_INSURANCE":
             pair = select_nearest_expiry_atm_pair(
                 self._last_input.contract_candidates,
@@ -438,9 +479,9 @@ class Track9ValidationOnlyRuntimeAdapter:
             )
             expected_symbols = {"PUT": pair.put.symbol, "CALL": pair.call.symbol}
         elif purpose == "OVERNIGHT_INSURANCE_CLOSE":
-            lots = tuple(item for item in self._last_input.open_lots
-                         if item.strategy_id == STRATEGY_ID and item.side.upper() == "BUY"
-                         and item.remaining_quantity > 0)
+            lots = self._current_open_lots()
+            if any(item.group_id is not None for item in lots):
+                lots = tuple(item for item in lots if item.group_id == group_id)
             expected_lots = {}
             for item in lots:
                 expected_lots.setdefault(item.option_type.upper(), []).append(item)
