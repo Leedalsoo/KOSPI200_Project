@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 
@@ -53,6 +53,18 @@ class SyntheticPortfolioTerminalLiquidator:
                 )
                 if plan is None or not plan.legs or str(plan.group_id) != group_id:
                     raise RuntimeError("STAGE13_TERMINAL_LIQUIDATION_CLOSE_PLAN_INVALID")
+                # A prior strategy-owned close intent can have the same group/leg
+                # identity but was rejected at an earlier quote timestamp. Bridge
+                # idempotency correctly replays that report unless a new explicit
+                # attempt identity is supplied. Terminal liquidation is a distinct
+                # close attempt; derive its sequence from the durable group report
+                # history so a restored run cannot reuse the rejected client ID.
+                prior_reports = tuple(getattr(self.bridge, "groups", {}).get(group_id, ()))
+                terminal_attempt_id = f"STAGE13-TERMINAL-LIQUIDATION-{len(prior_reports) + 1:04d}"
+                if hasattr(plan, "__dataclass_fields__"):
+                    plan = replace(plan, attempt_id=terminal_attempt_id)
+                else:
+                    setattr(plan, "attempt_id", terminal_attempt_id)
                 execution_result = self.bridge.execute(plan, group_plan=plan)
                 if getattr(self.bridge, "pending_legs", ()):
                     self.bridge.process_pending_quotes()

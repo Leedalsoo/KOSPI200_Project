@@ -69,14 +69,19 @@ class _Bridge:
         self.pending_legs = {}
         self.make_progress = make_progress
         self.close_calls = []
+        self.groups = {}
+        self.executed_plans = []
 
     def build_close_plan_from_open_lots(self, *, strategy_id, purpose, group_id):
         self.close_calls.append((strategy_id, purpose, group_id))
         return SimpleNamespace(group_id=group_id, purpose=purpose, legs=(object(),))
 
     def execute(self, plan, *, group_plan=None):
+        self.executed_plans.append(plan)
         if self.make_progress:
             self.position_lot_store.lots = [lot for lot in self.position_lot_store.lots if lot.group_id != plan.group_id]
+        report = SimpleNamespace(client_order_id=f"{plan.group_id}-{plan.attempt_id}")
+        self.groups.setdefault(plan.group_id, []).append(report)
         return SimpleNamespace(group_id=plan.group_id, position_flat=self.make_progress)
 
     def process_pending_quotes(self):
@@ -119,6 +124,17 @@ def test_bridge_builds_close_plan_for_only_requested_position_group():
     assert plan.group_id == "G1"
     assert len(plan.legs) == 1
     assert plan.legs[0].instrument_identity.instrument_id == "I1"
+
+
+def test_terminal_liquidator_uses_new_attempt_identity_after_prior_rejected_close():
+    lot = _lot("RUN", "S4", "G1", "I1")
+    bridge = _Bridge((lot,))
+    bridge.groups["G1"] = [SimpleNamespace(client_order_id="G1-close-old-rejected")]
+
+    SyntheticPortfolioTerminalLiquidator(bridge).liquidate()
+
+    assert len(bridge.executed_plans) == 1
+    assert bridge.executed_plans[0].attempt_id == "STAGE13-TERMINAL-LIQUIDATION-0002"
 
 
 def test_terminal_liquidator_fails_closed_when_a_group_does_not_reduce():

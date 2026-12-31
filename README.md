@@ -4274,3 +4274,19 @@ The latest D-drive clean-checkout regression supersedes the previous 2026-12-18 
 - R28 run ID `A23-STAGE13-S1-S9-3M-250M-20261230-R28`; runner `D:\A23\Temp\stage13_runtime_3m_250m_r28\run.py`; evidence `reports/validation/A23_STAGE13_S1_S9_3M_250M_20261230_R28/`. R28 is the only active integrated replay. Final terminal liquidation and all financial checks remain unverified.
 - Overall status remains `SYNTHETIC / NOT_READY_FOR_LIVE`; no KIS, REAL_VTS, Live or real-account orders.
 
+## Stage13 R31 terminal close attempt collision and checkpoint foundation (2026-12-31)
+
+- R31 reached 5,000/5,193 batches, 214,078 events, 122,988 published ticks and 2,494 decisions, then failed closed with two remaining S4 option lots. R31 has no final PnL/cash/fee reconciliation, terminal-flat or minimum-capital PASS.
+- R31 `s4_pre_terminal_freshness.json` confirms both exact S4 CALL/PUT close quotes were FRESH at the final synthetic timestamp. The rejected reports were prior close intents in the same group. Bridge idempotency reused those prior `REJECTED` reports because the terminal close had no distinct `attempt_id`; this is an attempt-identity collision, not a missing final quote.
+- `SyntheticPortfolioTerminalLiquidator` now assigns a distinct validation-harness terminal attempt ID derived from the durable group report count (`STAGE13-TERMINAL-LIQUIDATION-####`). This does not change normal S4 strategy intent identity or freshness thresholds. A prior stale rejection can no longer mask a new terminal close attempt; unresolved rejection still fails closed.
+- Added `SqliteValidationOnlyPortfolioRuntimeCheckpointStore`: append-only WAL/FULL SQLite persistence, hash-linked checkpoint chain, source/runtime identity binding, monotonic batch cursor, and required coverage for account state, VSSF execution/order state, Bridge/PositionLots/fees, all nine strategy states, adapter/market state, execution watermarks and durable-store manifest.
+- Checkpoint store is currently a tested persistence foundation, not yet the complete Runtime capture/restore integration. Do not claim resume capability until all nine strategy objects, account/ledger/margin, VSSF, Bridge, pending orders, adapter durable stores, market/source context and replay cursor are captured/restored atomically and cross-process tested.
+- Tests: terminal liquidation + checkpoint store 13 passed; S4 freshness provider 4 passed; Ruff F63/F7/F82, Python compile and `git diff --check` passed. Track4 runtime identity suite reached 20 passed then hit an existing fixture failure: `SYNTHETIC_CONTRACT:S4-CALL-350-20261210` is not one of the currently accepted anchor-source namespaces. This failure is not caused by the terminal attempt-ID change and remains open.
+- Next: complete portfolio-wide snapshot/restore and cross-process restart tests; then add 250-batch checkpoint integration, bounded-memory execution and watchdog. Only after those pass should a new integrated replay be started. Preserve one active integrated replay at a time.
+- Overall status remains `SYNTHETIC / NOT_READY_FOR_LIVE`; no KIS, REAL_VTS, Live or real-account orders.
+
+## Stage13 R31 UI read-model and S4 E2E verification (2026-12-31)
+
+- Control Tower `GET /api/validation/stage13-portfolio` returned HTTP 200 and identified R31 with status `FAILED` and nine strategy rows. Signal counts: S1 10 (all 10 NON_EXECUTION), S2 3, S3 0, S4 2,132, S5 0, S6 195, S7 47, S8 1, S9 116. The API's order/fill/pending/rejected fields were null in this response; do not infer zero from missing values.
+- S4 standalone common-market Standard Runtime E2E: 1 passed in 208.29s. This is a standalone S4 regression result, not an all-nine portfolio PASS.
+
