@@ -90,3 +90,12 @@ def test_stage13_runner_final_progress_preserves_s1_and_checkpoint_metadata():
     ):
         assert field in final_progress_writer
 
+def test_stage13_runner_supports_explicit_synthetic_initial_capital_for_matrix_runs():
+    source = Path("scripts/validation/a23_stage13_portfolio_replay_runner.py").read_text(encoding="utf-8")
+
+    assert "A23_STAGE13_INITIAL_CAPITAL_KRW" in source
+    assert "STAGE13_INITIAL_CAPITAL_MUST_BE_POSITIVE_FINITE" in source
+    assert "initial_capital=float(configured_initial_capital)" in source
+    assert "capital_sweep_config" in source
+    assert "margin_cap':'0.50'" in source
+
