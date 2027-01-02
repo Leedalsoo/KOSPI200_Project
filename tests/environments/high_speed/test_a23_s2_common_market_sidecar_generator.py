@@ -92,9 +92,31 @@ def test_common_market_adapter_registers_contract_grid_and_resolves_iv_pair(tmp_
 
     tick = SimpleNamespace(timestamp=stamp, symbol="SYNTHETIC_CONTRACT:BASE:20261012:PUT",
         instrument_id="SYNTHETIC_CONTRACT:BASE:20261012:PUT", bid_price=Decimal("1.0"), ask_price=Decimal("1.1"))
+    from datetime import datetime
     book = adapter.create_option_orderbook_source(SimpleNamespace(_tick=tick)).get_order_book(tick.symbol)
     assert book is not None and book.is_complete()
     assert book.source == "SYNTHETIC:A23_S2_COMMON_MARKET_ORDERBOOK_SURFACE"
+    assert book.observed_at == datetime.fromisoformat(stamp)
+
+    # Track5 can select a different contract from the currently dispatched tick.
+    # Resolve its quote/depth at the same replay timestamp instead of requiring
+    # the selected contract to be the last tick in the market stream.
+    requested_symbol = "SYNTHETIC_CONTRACT:BASE:20261012:PUT"
+    current_tick = SimpleNamespace(timestamp=stamp,
+        symbol="SYNTHETIC_CONTRACT:BASE:20261012:CALL",
+        instrument_id="SYNTHETIC_CONTRACT:BASE:20261012:CALL")
+    quote_cache = {requested_symbol: {
+        "timestamp": datetime.fromisoformat(stamp), "bid": Decimal("1.0"),
+        "ask": Decimal("1.1"), "bid_quantity": 10, "ask_quantity": 12,
+        "source": "SYNTHETIC:DERIVED_SCENARIO",
+    }}
+    runtime_sources = SimpleNamespace(_tick=current_tick, _option_quote_cache=quote_cache)
+    selected_book = adapter.create_option_orderbook_source(runtime_sources).get_order_book(requested_symbol)
+    assert selected_book is not None and selected_book.is_complete()
+    assert selected_book.symbol == requested_symbol
+    assert selected_book.observed_at == datetime.fromisoformat(stamp)
+    assert selected_book.bid_levels[0].price == Decimal("1.0")
+    assert selected_book.ask_levels[0].price == Decimal("1.1")
 
     batch = adapter.quote_scenario_rows_by_timestamp[stamp]
     wide = {row["leg_role"]: row for row in batch if row["structure"] == "WIDE"}

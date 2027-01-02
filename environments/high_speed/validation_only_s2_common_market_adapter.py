@@ -91,25 +91,53 @@ class Track2CommonMarketOrderBookSource:
 
     def get_order_book(self, symbol: str) -> OptionOrderBookSnapshot | None:
         tick = getattr(self.runtime_sources, "_tick", None)
-        if tick is None:
+        if tick is None or not str(symbol):
             return None
-        stamp = str(getattr(tick, "timestamp", ""))
-        current_symbol = str(getattr(tick, "symbol", None) or getattr(tick, "instrument_id", ""))
-        if not stamp or current_symbol != str(symbol):
+        try:
+            replay_time = datetime.fromisoformat(str(getattr(tick, "timestamp", "")))
+        except (TypeError, ValueError):
             return None
-        row = self.adapter.orderbook_surface.get((stamp, current_symbol))
+        if replay_time.tzinfo is None:
+            return None
+        stamp = replay_time.isoformat()
+        requested_symbol = str(symbol)
+        row = self.adapter.orderbook_surface.get((stamp, requested_symbol))
         if row is None:
             return None
-        bid = Decimal(str(getattr(tick, "bid_price", 0)))
-        ask = Decimal(str(getattr(tick, "ask_price", 0)))
+
+        # Track5 may select a different listed contract from the currently
+        # dispatched tick. Resolve that contract's cached quote at this exact
+        # replay timestamp; never reuse a stale quote or another contract's price.
+        quote_cache = getattr(self.runtime_sources, "_option_quote_cache", None)
+        quote = quote_cache.get(requested_symbol) if isinstance(quote_cache, dict) else None
+        if quote is not None:
+            observed_at = quote.get("timestamp")
+            if (
+                not isinstance(observed_at, datetime)
+                or observed_at.tzinfo is None
+                or observed_at.isoformat() != stamp
+                or quote.get("source") != "SYNTHETIC:DERIVED_SCENARIO"
+            ):
+                return None
+            bid = Decimal(str(quote.get("bid", 0)))
+            ask = Decimal(str(quote.get("ask", 0)))
+        else:
+            current_symbol = str(getattr(tick, "symbol", None) or getattr(tick, "instrument_id", ""))
+            if current_symbol != requested_symbol:
+                return None
+            observed_at = replay_time
+            bid = Decimal(str(getattr(tick, "bid_price", 0)))
+            ask = Decimal(str(getattr(tick, "ask_price", 0)))
         if bid <= 0 or ask <= bid:
             return None
         bid_quantity = Decimal(str(row["bid_quantity"]))
         ask_quantity = Decimal(str(row["ask_quantity"]))
         bids = tuple(OptionOrderBookLevel(max(Decimal("0.01"), bid - Decimal("0.01") * i), bid_quantity + Decimal(i * 2)) for i in range(5))
         asks = tuple(OptionOrderBookLevel(ask + Decimal("0.01") * i, ask_quantity + Decimal(i * 2)) for i in range(5))
-        observed_at = datetime.fromisoformat(stamp).strftime("%H:%M:%S")
-        return OptionOrderBookSnapshot(str(symbol), observed_at, asks, bids, ORDERBOOK_SOURCE)
+        return OptionOrderBookSnapshot(
+            requested_symbol, observed_at.strftime("%H:%M:%S"), asks, bids,
+            ORDERBOOK_SOURCE, observed_at=observed_at,
+        )
 
 
 class Track2CommonMarketValidationAdapter(Track2ValidationOnlyRuntimeAdapter):

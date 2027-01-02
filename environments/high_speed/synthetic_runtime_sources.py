@@ -469,8 +469,10 @@ class SyntheticRuntimeSources:
             ask = Decimal(str(quote["ask"]))
             asks = tuple(OptionOrderBookLevel(ask + Decimal("0.01") * i, ask_qty + Decimal(i * 2)) for i in range(5))
             bids = tuple(OptionOrderBookLevel(max(Decimal("0.01"), bid - Decimal("0.01") * i), bid_qty + Decimal(i * 2)) for i in range(5))
-            return OptionOrderBookSnapshot(str(symbol), observed.strftime("%H:%M:%S"), asks, bids,
-                                            f"{SYNTHETIC_SOURCE}:identity-bound")
+            return OptionOrderBookSnapshot(
+                str(symbol), observed.strftime("%H:%M:%S"), asks, bids,
+                f"{SYNTHETIC_SOURCE}:identity-bound", observed_at=observed,
+            )
         # Non-synthetic symbols retain the legacy modelled book used by other
         # validation-only strategies; synthetic option IDs never fall back to it.
         mid = Decimal(str(self._tick.last_price))
@@ -479,7 +481,14 @@ class SyntheticRuntimeSources:
         asks = tuple(OptionOrderBookLevel(mid + Decimal("0.01") * i, qty + Decimal(i * 2)) for i in range(1, 6))
         bid_base = qty * Decimal("8") if trigger else qty
         bids = tuple(OptionOrderBookLevel(max(Decimal("0.01"), mid - Decimal("0.01") * i), bid_base + Decimal(i * 4)) for i in range(1, 6))
-        return OptionOrderBookSnapshot(symbol, self._tick.option_observed_hour, asks, bids, SYNTHETIC_SOURCE)
+        try:
+            observed_at = datetime.fromisoformat(str(self._tick.timestamp))
+        except (TypeError, ValueError):
+            observed_at = None
+        return OptionOrderBookSnapshot(
+            symbol, self._tick.option_observed_hour, asks, bids, SYNTHETIC_SOURCE,
+            observed_at=observed_at,
+        )
 
     def get_poc(self, symbol: str) -> Decimal | None:
         return self._poc
