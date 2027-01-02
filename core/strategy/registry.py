@@ -94,10 +94,17 @@ class StrategyRegistry:
         data_status = getattr(context.input, "data_status", None) if context.input is not None else None
         if definition is not None and data_status is not None:
             unavailable_sources = []
+            validation_only_mode = (
+                data_status.get("validation_only") is True
+                and data_status.get("production_runtime_eligible") is False
+            )
             for source in definition.required_sources:
                 status = str(data_status.get(source, "")).strip().upper()
-                if status not in {"AVAILABLE", "PASS", "OK"}:
-                    unavailable_sources.append((source, status or "STATUS_UNDECLARED"))
+                if status in {"AVAILABLE", "PASS", "OK"}:
+                    continue
+                if status == "SYNTHETIC_VALIDATION_ONLY" and validation_only_mode:
+                    continue
+                unavailable_sources.append((source, status or "STATUS_UNDECLARED"))
             if unavailable_sources:
                 first_source, first_status = unavailable_sources[0]
                 details = ",".join(f"{source}={status}" for source, status in unavailable_sources)

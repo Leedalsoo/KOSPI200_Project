@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 from typing import Any, Callable, Iterable
 
 from application.composition.runtime_strategy_result_collection_adapter import RuntimeStrategyEvaluation
+from application.composition.execution_multi_leg_resolver_registry import NoExecutionPlanRequired
 from contracts.cancel_order import CancelPendingOrdersRequest
 from contracts.types import MultiLegDecision, MultiLegExecutionPlan, OptionInstrumentIdentity
 from contracts.futures_identity_source_port import FuturesInstrumentIdentity
@@ -14,7 +15,7 @@ from core.strategy.execution_plan import ExecutionPlanKind, StrategyExecutionPla
 from shared.contracts.canonical import CanonicalStrategySignal
 
 InstrumentIdentityProvider = Callable[[RuntimeStrategyEvaluation, Any], OptionInstrumentIdentity | FuturesInstrumentIdentity | None]
-MultiLegPlanResolver = Callable[[RuntimeStrategyEvaluation, CanonicalStrategySignal], MultiLegExecutionPlan | None]
+MultiLegPlanResolver = Callable[[RuntimeStrategyEvaluation, CanonicalStrategySignal], MultiLegExecutionPlan | NoExecutionPlanRequired | None]
 PendingOrderIdsProvider = Callable[[str], tuple[str, ...]]
 
 
@@ -102,6 +103,8 @@ class RuntimeStrategyToDecisionAdapter:
             config_version = getattr(evaluation, "strategy_config_version", None)
             config_hash = getattr(evaluation, "strategy_config_hash", None)
             plan = multi_leg_plan_resolver(evaluation, canonical) if multi_leg_plan_resolver is not None else None
+            if isinstance(plan, NoExecutionPlanRequired):
+                continue
             if plan is None:
                 execution_plans.append(StrategyExecutionPlan(
                     signal_id=canonical.signal_id,

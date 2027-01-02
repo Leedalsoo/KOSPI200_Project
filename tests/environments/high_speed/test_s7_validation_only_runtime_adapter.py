@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
@@ -386,3 +386,33 @@ def test_track7_validation_execution_fee_fails_closed_for_non_option_or_missing_
         calculate_track7_validation_execution_fee(non_option, Decimal("0.57"), 1)
     with pytest.raises(ValueError, match="TRACK7_VALIDATION_EXECUTION_FEE_MULTIPLIER_REQUIRED"):
         calculate_track7_validation_execution_fee(missing_multiplier, Decimal("0.57"), 1)
+
+def test_prime_option_quote_accepts_datetime_timestamp_and_builds_identity_bound_orderbook():
+    sources = SyntheticRuntimeSources()
+    observed_at = datetime(2026, 11, 5, 9, 0, tzinfo=timezone.utc)
+    symbol = "SYNTHETIC_CONTRACT:track5_test:20261112:CALL:880"
+    tick = SimpleNamespace(
+        instrument_id=symbol,
+        timestamp=observed_at,
+        bid_price=Decimal("4.0"),
+        ask_price=Decimal("4.2"),
+        last_price=Decimal("4.1"),
+        option_type="CALL",
+        strike_price=Decimal("880"),
+        expiry="20261112",
+        contract_multiplier=Decimal("250000"),
+        volume=5,
+        bid_quantity=2,
+        ask_quantity=3,
+    )
+
+    sources.prime_option_quote(tick)
+    sources._tick = SimpleNamespace(timestamp=observed_at.isoformat())
+    book = sources.get_order_book(symbol)
+
+    assert sources.max_quote_age_seconds == 5
+    assert book is not None
+    assert book.observed_at == observed_at
+    assert book.bid_levels[0].quantity == Decimal("2")
+    assert book.ask_levels[0].quantity == Decimal("3")
+    assert book.source.endswith(":identity-bound")

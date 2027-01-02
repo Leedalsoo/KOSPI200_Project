@@ -33,6 +33,7 @@ class SyntheticRuntimeSources:
     """Manifest-aware provider for validation-only Virtual Runtime inputs."""
 
     validation_only = True
+    max_quote_age_seconds = 5
     provenance = VALIDATION_ONLY_PROVENANCE
     production_runtime_eligible = False
     identity_authority = "SYNTHETIC_ONLY"
@@ -110,7 +111,8 @@ class SyntheticRuntimeSources:
         if not instrument_id.startswith("SYNTHETIC_CONTRACT:"):
             return
         try:
-            observed = datetime.fromisoformat(tick.timestamp)
+            raw_observed = getattr(tick, "timestamp", None)
+            observed = raw_observed if isinstance(raw_observed, datetime) else datetime.fromisoformat(str(raw_observed))
             bid = Decimal(str(tick.bid_price))
             ask = Decimal(str(tick.ask_price))
             last = Decimal(str(tick.last_price))
@@ -458,10 +460,11 @@ class SyntheticRuntimeSources:
             if quote is None or quote.get("source") != "SYNTHETIC:DERIVED_SCENARIO":
                 return None
             observed = quote.get("timestamp")
-            current = datetime.fromisoformat(self._tick.timestamp)
+            raw_current = getattr(self._tick, "timestamp", None)
+            current = raw_current if isinstance(raw_current, datetime) else datetime.fromisoformat(str(raw_current))
             if (not isinstance(observed, datetime) or observed.tzinfo is None
                     or current.tzinfo is None or observed > current
-                    or current - observed > timedelta(seconds=5)):
+                    or current - observed > timedelta(seconds=self.max_quote_age_seconds)):
                 return None
             bid_qty = Decimal(str(quote.get("bid_quantity", quote.get("volume", 1))))
             ask_qty = Decimal(str(quote.get("ask_quantity", quote.get("volume", 1))))

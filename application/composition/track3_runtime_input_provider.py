@@ -129,6 +129,11 @@ class Track3RuntimeInputProvider:
             "authoritative_futures_identity": (
                 "SYNTHETIC_VALIDATION_ONLY" if self.validation_only_synthetic else "UNAVAILABLE"
             ),
+            "validation_only": self.validation_only_synthetic,
+            "production_runtime_eligible": False,
+            "identity_provenance": (
+                "SYNTHETIC_VALIDATION_ONLY" if self.validation_only_synthetic else "UNAVAILABLE"
+            ),
             "execution_totals": (
                 "AVAILABLE"
                 if payload.total_fees is not None and payload.premium_spent is not None

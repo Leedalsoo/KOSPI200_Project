@@ -66,7 +66,7 @@ from application.composition.track8_analytics_provider import build_track8_analy
 class StandardRuntimeInputProvider:
     """Build standard inputs from observable VMS/VSSF sources only."""
 
-    def __init__(self, market: Any, *, track9_fee_ledger: Track9FeeLedger | None = None, track9_margin_read_model: Track9MarginReadModel | None = None, track9_position_execution_source: Track9PositionExecutionReadModel | None = None, track9_event_source: Track9EventSource | None = None, track9_event_risk_source: Track9EventRiskSource | None = None, run_id: str | None = None, track7_order_timeout_source: Any | None = None, track7_support_resistance_source: Any | None = None, option_expiry_source: OptionExpirySource | None = None, trading_calendar: Any | None = None, option_master: Any | None = None, option_orderbook_source: OptionOrderBookSource | None = None, track9_iv_event_materializer: Track9IVEventMaterializer | None = None, track9_atm_iv_source: Track9ATMIVSource | None = None, volume_profile_source: VolumeProfileSource | None = None, basis_source: BasisSource | None = None, track2_metrics_source: Track2MarketMetricsSource | None = None, track2_option_iv_source: Track2OptionIVSource | None = None, track2_option_iv_max_age_seconds: int | None = None, track2_option_iv_max_pair_skew_seconds: int | None = None, track3_runtime_input_source: Any | None = None, track6_option_contract_source: Track6OptionContractSource | None = None, track6_option_mark_max_age_seconds: int | None = None, track7_option_contract_source: Track7OptionContractSource | None = None, track8_option_contract_source: Track8OptionContractSource | None = None, track9_option_contract_source: Track9OptionContractSource | None = None, risk_guard_status_source: RiskGuardStatusSource | None = None, track4_greeks_provider: Track4KisGreeksProvider | None = None, track4_position_source: Any | None = None, track4_max_hedge_qty: int | None = None, track4_option_entry_enabled: bool = False, track4_option_entry_base_vol: Decimal | None = None, track4_validation_only_straddle_greeks_provider: Any | None = None, kospi200_daily_source: KOSPI200DailySource | None = None, track6_volatility_source: Track6VolatilitySource | None = None, track1_fence_type_source: Any | None = None, track1_position_lot_store: Any | None = None, track1_option_delta_source: Any | None = None, validation_only_track1_input_adapter: Any | None = None, strategy_keys: tuple[str, ...] | None = None, validation_only_s8_runtime_adapter: Any | None = None, validation_only_s9_runtime_adapter: Any | None = None, track9_position_lot_store: Any | None = None, track6_first_rank: int | None = None, validation_only_portfolio_mode: bool = False) -> None:
+    def __init__(self, market: Any, *, track9_fee_ledger: Track9FeeLedger | None = None, track9_margin_read_model: Track9MarginReadModel | None = None, track9_position_execution_source: Track9PositionExecutionReadModel | None = None, track9_event_source: Track9EventSource | None = None, track9_event_risk_source: Track9EventRiskSource | None = None, run_id: str | None = None, track7_order_timeout_source: Any | None = None, track7_support_resistance_source: Any | None = None, option_expiry_source: OptionExpirySource | None = None, trading_calendar: Any | None = None, option_master: Any | None = None, option_orderbook_source: OptionOrderBookSource | None = None, track5_option_orderbook_source: OptionOrderBookSource | None = None, track9_iv_event_materializer: Track9IVEventMaterializer | None = None, track9_atm_iv_source: Track9ATMIVSource | None = None, volume_profile_source: VolumeProfileSource | None = None, basis_source: BasisSource | None = None, track2_metrics_source: Track2MarketMetricsSource | None = None, track2_option_iv_source: Track2OptionIVSource | None = None, track2_option_iv_max_age_seconds: int | None = None, track2_option_iv_max_pair_skew_seconds: int | None = None, track3_runtime_input_source: Any | None = None, track6_option_contract_source: Track6OptionContractSource | None = None, track6_option_mark_max_age_seconds: int | None = None, track7_option_contract_source: Track7OptionContractSource | None = None, track8_option_contract_source: Track8OptionContractSource | None = None, track9_option_contract_source: Track9OptionContractSource | None = None, risk_guard_status_source: RiskGuardStatusSource | None = None, track4_greeks_provider: Track4KisGreeksProvider | None = None, track4_position_source: Any | None = None, track4_max_hedge_qty: int | None = None, track4_option_entry_enabled: bool = False, track4_option_entry_base_vol: Decimal | None = None, track4_validation_only_straddle_greeks_provider: Any | None = None, kospi200_daily_source: KOSPI200DailySource | None = None, track6_volatility_source: Track6VolatilitySource | None = None, track1_fence_type_source: Any | None = None, track1_position_lot_store: Any | None = None, track1_option_delta_source: Any | None = None, validation_only_track1_input_adapter: Any | None = None, strategy_keys: tuple[str, ...] | None = None, validation_only_s8_runtime_adapter: Any | None = None, validation_only_s9_runtime_adapter: Any | None = None, track9_position_lot_store: Any | None = None, track6_first_rank: int | None = None, validation_only_portfolio_mode: bool = False) -> None:
         self.risk_guard_status_source = risk_guard_status_source
         self.strategy_keys = frozenset(strategy_keys or ())
         self.market_condition_sensor = MarketConditionSensor()
@@ -85,7 +85,7 @@ class StandardRuntimeInputProvider:
         self.track6_option_contract_source = track6_option_contract_source
         self.track6_option_mark_max_age_seconds = track6_option_mark_max_age_seconds
         self.track6_first_rank = track6_first_rank
-        self.track5_option_contract_source = Track5OptionContractSource(option_master, option_orderbook_source) if option_master is not None else None
+        self.track5_option_contract_source = Track5OptionContractSource(option_master, track5_option_orderbook_source if track5_option_orderbook_source is not None else option_orderbook_source) if option_master is not None else None
         self.track7_option_contract_source = track7_option_contract_source
         self.track8_option_contract_source = track8_option_contract_source
         self.validation_only_s8_runtime_adapter = validation_only_s8_runtime_adapter
@@ -631,6 +631,7 @@ class StandardRuntimeInputProvider:
         # liquid second/third OTM option selection for the execution contract.
         daily_status = d.status.get("kospi200_daily")
         track5_execution_input = None
+        track5_selection = None
         track5_missing = []
         if daily_status is None or not daily_status.available:
             track5_missing.append("KOSPI200_daily_open_previous_close")
@@ -656,6 +657,7 @@ class StandardRuntimeInputProvider:
                         self.track5_option_contract_source.validation_only_max_quote_age_seconds
                     ),
                 )
+                track5_selection = selection
                 track5_execution_input = Track5ExecutionInput(
                     expiry=selection.expiry,
                     atm_strike=selection.atm_strike,
@@ -677,10 +679,35 @@ class StandardRuntimeInputProvider:
             )
         else:
             track5_common = _track5_common_input(common, d.underlying_price)
+            track5_validation_only = bool(
+                track5_selection is not None
+                and track5_selection.validation_only
+                and self.validation_only_s5_policy_approved
+                and self.validation_only_portfolio_mode
+            )
+            track5_data_status = {
+                "KOSPI200_daily_open_previous_close": "AVAILABLE",
+                "authoritative_option_contract": (
+                    "SYNTHETIC_VALIDATION_ONLY"
+                    if track5_selection is not None and track5_selection.validation_only
+                    else "AVAILABLE"
+                ),
+                "authoritative_futures_identity": (
+                    "SYNTHETIC_VALIDATION_ONLY"
+                    if track5_validation_only else "UNAVAILABLE"
+                ),
+                "common_analytics": "AVAILABLE" if common_analytics is not None else "UNAVAILABLE",
+                "validation_only": track5_validation_only,
+                "production_runtime_eligible": False,
+                "option_contract_provenance": (
+                    track5_selection.provenance if track5_selection is not None else "UNAVAILABLE"
+                ),
+                "gap_anchor_provenance": track5_execution_input.gap_anchor_provenance,
+            }
             contexts["track5_gap_divergence"] = StrategyContext(
                 market_state,
                 "track5_gap_divergence",
-                StrategyInput(track5_common, track5_execution_input),
+                StrategyInput(track5_common, track5_execution_input, data_status=track5_data_status),
                 analytics=build_track5_analytics_snapshot(
                     d, run_id=self.run_id or "virtual", as_of=d.as_of,
                     common_snapshot=common_analytics,

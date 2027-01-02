@@ -9,7 +9,10 @@ from contracts.analytics import (
     AnalyticsStatus,
 )
 from application.composition.track5_analytics_provider import build_track5_analytics_snapshot
-from application.composition.standard_runtime_input_provider import _track5_common_input
+from application.composition.standard_runtime_input_provider import (
+    StandardRuntimeInputProvider,
+    _track5_common_input,
+)
 from core.strategy.contracts import CommonStrategyInput
 
 
@@ -81,3 +84,22 @@ def test_track5_common_input_never_falls_back_to_option_premium():
 
     assert _track5_common_input(common, Decimal("858.78")).current_price == Decimal("858.78")
     assert _track5_common_input(common, None).current_price is None
+
+def test_standard_provider_keeps_track5_orderbook_source_separate_from_track7_source():
+    shared_track7_source = SimpleNamespace(get_order_book=lambda _symbol: None)
+    track5_source = SimpleNamespace(
+        get_order_book=lambda _symbol: None,
+        validation_only=True,
+        max_quote_age_seconds=5,
+    )
+    option_master = SimpleNamespace(list_contract_identities=lambda _expiry: ())
+
+    provider = StandardRuntimeInputProvider(
+        SimpleNamespace(),
+        option_master=option_master,
+        option_orderbook_source=shared_track7_source,
+        track5_option_orderbook_source=track5_source,
+    )
+
+    assert provider.option_orderbook_source is shared_track7_source
+    assert provider.track5_option_contract_source.orderbook_source is track5_source

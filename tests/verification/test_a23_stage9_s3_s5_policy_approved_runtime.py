@@ -297,3 +297,5 @@ def test_s3_runtime_input_provider_marks_identity_only_under_explicit_synthetic_
     assert approved.input.payload.spread_identity_verified is True
     assert approved.input.payload.futures_identity_verified is True
     assert approved.input.data_status["authoritative_futures_identity"] == "SYNTHETIC_VALIDATION_ONLY"
+    assert approved.input.data_status["validation_only"] is True
+    assert approved.input.data_status["production_runtime_eligible"] is False

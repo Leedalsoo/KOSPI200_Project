@@ -4,7 +4,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from application.composition.track5_option_contract_source import Track5OptionContractSource
+from application.composition.track5_option_contract_source import (
+    Track5OptionContractSource,
+    Track5ValidationOnlyOrderBookSource,
+)
+from environments.high_speed.synthetic_runtime_sources import SyntheticRuntimeSources
 from environments.high_speed.validation_only_s15b_option_adapter import S15BOptionValidationAdapter
 
 
@@ -218,3 +222,77 @@ def test_track5_rejects_conflicting_mini_family_even_if_info_type_looks_standard
 
     with pytest.raises(ValueError, match="TRACK5_LISTED_STANDARD_OPTION_NOT_FOUND"):
         _select(Track5OptionContractSource(ConflictingMaster(), _Books()))
+
+
+def test_track5_selects_nearest_available_quote_when_nearest_master_contract_has_no_quote():
+    class MissingAtmBooks(_Books):
+        def get_order_book(self, symbol):
+            if symbol == "C880":
+                return None
+            return super().get_order_book(symbol)
+
+    result = _select(Track5OptionContractSource(_Master(), MissingAtmBooks()))
+
+    assert result.atm_strike == Decimal("875")
+    assert result.selected_strike == Decimal("875")
+    assert result.contract.shrn_iscd == "C875"
+    assert result.strike_rank == 0
+
+
+def test_track5_composite_uses_identity_bound_quote_book_when_manifest_depth_is_missing():
+    symbol = "SYNTHETIC_CONTRACT:TRACK5_TEST:20261112:CALL:880"
+    sources = SyntheticRuntimeSources(source_manifest_sha256="a" * 64, scenario_id="TRACK5-TEST")
+    quote_at = AS_OF - timedelta(seconds=1)
+    sources.prime_option_quote(SimpleNamespace(
+        instrument_id=symbol,
+        timestamp=quote_at,
+        bid_price=Decimal("4.0"),
+        ask_price=Decimal("4.2"),
+        last_price=Decimal("4.1"),
+        option_type="CALL",
+        strike_price=Decimal("880"),
+        expiry="20261112",
+        contract_multiplier=Decimal("250000"),
+        volume=5,
+        bid_quantity=2,
+        ask_quantity=3,
+    ))
+    sources._tick = SimpleNamespace(timestamp=AS_OF.isoformat())
+    missing_manifest_depth = SimpleNamespace(
+        get_order_book=lambda _symbol: None, validation_only=True,
+    )
+    composite = Track5ValidationOnlyOrderBookSource(
+        missing_manifest_depth, sources, max_quote_age_seconds=5,
+    )
+
+    class SyntheticMaster:
+        def list_contract_identities(self, expiry):
+            assert expiry == "20261112"
+            return (SimpleNamespace(
+                expiry=expiry,
+                strike=Decimal("880"),
+                option_type="CALL",
+                instrument_family="STANDARD",
+                contract_multiplier=Decimal("250000"),
+                shrn_iscd=symbol,
+            ),)
+
+    result = Track5OptionContractSource(SyntheticMaster(), composite).select(
+        expiry="20261112",
+        current_price=Decimal("879.8"),
+        option_type="CALL",
+        as_of=AS_OF,
+        max_quote_age_seconds=5,
+    )
+
+    assert composite.manifest["validation_only"] is True
+    assert result.validation_only is True
+    assert result.contract.shrn_iscd == symbol
+    assert result.bid_price == Decimal("4.0")
+    assert result.ask_price == Decimal("4.2")
+    assert result.provenance.startswith("SYNTHETIC:")
+
+
+def test_track5_composite_rejects_non_validation_only_orderbook_sources():
+    with pytest.raises(ValueError, match="TRACK5_COMPOSITE_REQUIRES_VALIDATION_ONLY_SOURCES"):
+        Track5ValidationOnlyOrderBookSource(SimpleNamespace(get_order_book=lambda _symbol: None))

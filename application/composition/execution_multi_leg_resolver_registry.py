@@ -2,11 +2,23 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from typing import Any
 
 from core.strategy.definition import StrategyDefinition
 
 Resolver = Callable[[Any, Any], Any]
+
+
+@dataclass(frozen=True)
+class NoExecutionPlanRequired:
+    """Explicitly suppress execution when a close has no matching open lots."""
+
+    reason: str
+
+    def __post_init__(self) -> None:
+        if not self.reason.strip():
+            raise ValueError("NO_EXECUTION_PLAN_REASON_REQUIRED")
 
 
 class ExecutionMultiLegResolverRegistry:
@@ -40,6 +52,8 @@ class ExecutionMultiLegResolverRegistry:
                 raise ValueError(f"MULTI_LEG_RESOLVER_REQUIRED:{key}")
             return None
         plan = resolver(evaluation, canonical)
+        if isinstance(plan, NoExecutionPlanRequired):
+            return plan
         if plan is None:
             if required:
                 raise ValueError(f"MULTI_LEG_EXECUTION_PLAN_REQUIRED:{key}")

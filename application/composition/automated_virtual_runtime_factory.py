@@ -20,6 +20,7 @@ from application.composition.automated_virtual_trading_loop import (
 )
 from application.composition.execution_multi_leg_resolver_registry import (
     ExecutionMultiLegResolverRegistry,
+    NoExecutionPlanRequired,
 )
 from application.composition.futures_identity_source import KisFuturesIdentitySource
 from application.composition.futures_target_configuration import (
@@ -250,6 +251,18 @@ def _looks_synthetic_provider(provider) -> bool:
     source_name = str(getattr(provider, "source_name", "") or "").upper()
     provenance = str(getattr(provider, "provenance", "") or "").upper()
     return source_name.startswith("SYNTHETIC:") or provenance in {"SYNTHETIC", "DERIVED_SCENARIO"}
+
+
+def _track3_market_state_timestamp(market_tick, market_state) -> str:
+    """Return the canonical observed time for validation-only Track3 hedge quotes."""
+    observed_at = getattr(market_tick, "observed_at", None)
+    if observed_at is None:
+        observed_at = getattr(market_tick, "timestamp", None)
+    if observed_at is None:
+        observed_at = getattr(market_state, "as_of", None)
+    if observed_at is None:
+        raise ValueError("TRACK3_MARKET_TICK_TIMESTAMP_REQUIRED")
+    return observed_at.isoformat() if hasattr(observed_at, "isoformat") else str(observed_at)
 
 
 def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=None, strategy_keys=None, track9_iv_history_path=None, run_id=None, historical_observation_option_source=None, risk_guard_status_source: RiskGuardStatusSource | None = None, risk_engine: RiskEngine | None = None, validation_only_runtime_stop_switch: ValidationOnlyRuntimeAutoStopSwitch | None = None, runtime_evidence_supervisor=None, synthetic_runtime_sources=None, track4_greeks_provider=None, market_calendar_hub=None, validation_only_track6_signal_mode: bool = False, validation_only_track6_execution_gate=None, validation_only_s8_runtime_adapter=None, validation_only_s7_runtime_adapter: S7ValidationOnlyRuntimeAdapter | None = None, validation_only_s9_runtime_adapter=None, validation_only_track2_runtime_adapter=None, validation_only_track6_lifecycle_config: Track6LifecycleConfig | None = None, validation_only_track6_state_store=None, validation_only_track6_outbox_store=None, validation_only_u16_quote_policy: U16QuotePolicy | None = None, validation_only_u16_repair_price_resolver=None, validation_only_u21_quote_policy_adapter=None, validation_only_dynamic_risk_gate_adapter=None, validation_only_sequential_strategy_adapter=None, validation_only_portfolio_risk_engine=None, validation_only_track1_input_adapter=None, validation_only_portfolio_mode: bool = False, validation_only_track6_checkpoint_restore_authorized: bool = False):
@@ -1178,6 +1191,25 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
 
 
     track9_option_contract_source = None
+    from application.composition.track5_option_contract_source import Track5ValidationOnlyOrderBookSource
+
+    shared_option_orderbook_source = (
+        validation_only_track2_runtime_adapter.create_option_orderbook_source(synthetic_runtime_sources)
+        if synthetic_runtime_sources is not None
+        and validation_only_track2_runtime_adapter is not None
+        and callable(getattr(validation_only_track2_runtime_adapter, "create_option_orderbook_source", None))
+        else synthetic_runtime_sources if synthetic_runtime_sources is not None else historical_observation_option_source
+    )
+    track5_option_orderbook_source = (
+        Track5ValidationOnlyOrderBookSource(
+            shared_option_orderbook_source,
+            synthetic_runtime_sources,
+            max_quote_age_seconds=int(getattr(synthetic_runtime_sources, "max_quote_age_seconds", 5)),
+        )
+        if synthetic_runtime_sources is not None
+        else shared_option_orderbook_source
+    )
+
     provider = StandardRuntimeInputProvider(
         bootstrap.bundle.market,
         track9_fee_ledger=fee_ledger,
@@ -1210,13 +1242,8 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         track4_option_entry_enabled=(s4_option_policy is not None),
         track4_option_entry_base_vol=(Decimal(str(s4_option_policy["synthetic_base_vol_reference"])) if s4_option_policy is not None else None),
         track4_validation_only_straddle_greeks_provider=(synthetic_runtime_sources if s4_option_policy is not None else None),
-        option_orderbook_source=(
-            validation_only_track2_runtime_adapter.create_option_orderbook_source(synthetic_runtime_sources)
-            if synthetic_runtime_sources is not None
-            and validation_only_track2_runtime_adapter is not None
-            and callable(getattr(validation_only_track2_runtime_adapter, "create_option_orderbook_source", None))
-            else synthetic_runtime_sources if synthetic_runtime_sources is not None else historical_observation_option_source
-        ),
+        option_orderbook_source=shared_option_orderbook_source,
+        track5_option_orderbook_source=track5_option_orderbook_source,
         volume_profile_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else track2_volume_profile_source),
         basis_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else track2_basis_source),
         track2_metrics_source=(synthetic_runtime_sources if synthetic_runtime_sources is not None else track2_metrics_source),
@@ -1349,7 +1376,11 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
         proposal = getattr(evaluation.result, "execution_proposal", None)
         if proposal is not None and str(getattr(proposal, "tag_id", "")).upper() == "CLOSE_STAT_ARB":
             if not has_open_lots_for_close("Strategy_3_StatArb"):
-                return None
+                track3_strategy = registry.get("Strategy_3_StatArb", "1.0")
+                reconcile = getattr(track3_strategy, "on_no_open_lots_close", None)
+                if callable(reconcile):
+                    reconcile()
+                return NoExecutionPlanRequired("TRACK3_CLOSE_WITHOUT_OPEN_LOTS")
             return multi_leg_bridge.build_close_plan_from_open_lots(
                 strategy_id="Strategy_3_StatArb",
                 purpose="CLOSE_STAT_ARB",
@@ -1383,7 +1414,7 @@ def attach_standard_automated_loop(bootstrap, *, track3_runtime_input_source=Non
             bootstrap.bundle.market.register_replay_cash_basket_quote(
                 instrument_id=cash_identity.instrument_id,
                 bid=float(cash_price), ask=float(cash_price), last=float(cash_price),
-                timestamp=str(market_tick.timestamp),
+                timestamp=_track3_market_state_timestamp(market_tick, evaluation.context.market_state),
                 unit_multiplier=float(cash_identity.unit_multiplier),
                 source=cash_identity.identity_source,
             )

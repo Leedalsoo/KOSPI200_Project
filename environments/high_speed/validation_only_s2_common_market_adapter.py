@@ -88,6 +88,12 @@ class Track2CommonMarketOrderBookSource:
     def __init__(self, *, adapter: "Track2CommonMarketValidationAdapter", runtime_sources: Any) -> None:
         self.adapter = adapter
         self.runtime_sources = runtime_sources
+        # Track5OptionContractSource consumes the source manifest for its
+        # validation-only and quote-freshness gates. The 5-second ceiling is
+        # stricter than the exact-timestamp lookup below and matches the
+        # SyntheticRuntimeSources identity-bound order-book contract.
+        self.manifest = dict(adapter.quote_scenario_manifest)
+        self.manifest["freshness_max_age_seconds"] = 5
 
     def get_order_book(self, symbol: str) -> OptionOrderBookSnapshot | None:
         tick = getattr(self.runtime_sources, "_tick", None)

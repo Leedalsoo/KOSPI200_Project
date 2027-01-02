@@ -93,7 +93,10 @@ def test_common_market_adapter_registers_contract_grid_and_resolves_iv_pair(tmp_
     tick = SimpleNamespace(timestamp=stamp, symbol="SYNTHETIC_CONTRACT:BASE:20261012:PUT",
         instrument_id="SYNTHETIC_CONTRACT:BASE:20261012:PUT", bid_price=Decimal("1.0"), ask_price=Decimal("1.1"))
     from datetime import datetime
-    book = adapter.create_option_orderbook_source(SimpleNamespace(_tick=tick)).get_order_book(tick.symbol)
+    orderbook_source = adapter.create_option_orderbook_source(SimpleNamespace(_tick=tick))
+    assert orderbook_source.manifest["validation_only"] is True
+    assert orderbook_source.manifest["freshness_max_age_seconds"] == 5
+    book = orderbook_source.get_order_book(tick.symbol)
     assert book is not None and book.is_complete()
     assert book.source == "SYNTHETIC:A23_S2_COMMON_MARKET_ORDERBOOK_SURFACE"
     assert book.observed_at == datetime.fromisoformat(stamp)

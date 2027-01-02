@@ -6,7 +6,7 @@ from math import isfinite
 
 from core.analytics.execution_cost import estimate_round_trip_cost as common_estimate_round_trip_cost
 from core.market.session_policy import MarketSessionPolicy
-from typing import Mapping
+from typing import Mapping, Sequence
 
 from contracts.analytics import AnalyticsStatus
 from core.strategy.contracts import Signal, StrategyContext, StrategyFeatureRequirement, validate_strategy_features
@@ -111,6 +111,21 @@ class Track3StatisticalArbitrage:
         if purpose != "CLOSE_STAT_ARB" or not self._exit_pending:
             return
         if not (bool(getattr(result, "group_complete", False)) and bool(getattr(result, "position_flat", False))):
+            return
+        self.last_exit_z_score = self._pending_exit_z_score
+        self.active_position = None
+        self.active_group_id = None
+        self.position_group_legs = []
+        self.cooldown_ticks = self._pending_exit_cooldown
+        self.holding_ticks = 0
+        self.group_integrity = True
+        self._exit_pending = False
+        self._pending_exit_cooldown = 0
+        self._pending_exit_z_score = None
+
+    def on_no_open_lots_close(self) -> None:
+        """Reconcile a pending close when no matching portfolio lots exist."""
+        if not self._exit_pending:
             return
         self.last_exit_z_score = self._pending_exit_z_score
         self.active_position = None

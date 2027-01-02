@@ -33,6 +33,48 @@ class Track5OptionContractSelection:
             raise ValueError("OPTION_EXPIRY_EXACT_DATE_REQUIRED") from exc
 
 
+class Track5ValidationOnlyOrderBookSource:
+    """Use manifest depth first, then same-timestamp identity-bound quote depth."""
+
+    def __init__(self, *sources: Any, max_quote_age_seconds: int = 5) -> None:
+        parsed_age = int(max_quote_age_seconds)
+        if parsed_age <= 0:
+            raise ValueError("TRACK5_QUOTE_FRESHNESS_POLICY_UNSET")
+        unique_sources = []
+        for source in sources:
+            if source is None or any(source is existing for existing in unique_sources):
+                continue
+            if not callable(getattr(source, "get_order_book", None)):
+                raise ValueError("TRACK5_ATM_ORDERBOOK_SOURCE_REQUIRED")
+            manifest = getattr(source, "manifest", None)
+            source_is_validation_only = bool(
+                (isinstance(manifest, dict) and manifest.get("validation_only") is True)
+                or getattr(source, "validation_only", False) is True
+            )
+            if not source_is_validation_only:
+                raise ValueError("TRACK5_COMPOSITE_REQUIRES_VALIDATION_ONLY_SOURCES")
+            unique_sources.append(source)
+        self.sources = tuple(unique_sources)
+        if not self.sources:
+            raise ValueError("TRACK5_ATM_ORDERBOOK_SOURCE_REQUIRED")
+        self.validation_only = True
+        self.manifest = {
+            "validation_only": True,
+            "production_runtime_eligible": False,
+            "freshness_max_age_seconds": parsed_age,
+            "source_name": "TRACK5_MANIFEST_DEPTH_WITH_IDENTITY_BOUND_QUOTE_FALLBACK",
+        }
+
+    def get_order_book(self, symbol: str) -> Any | None:
+        for source in self.sources:
+            book = source.get_order_book(symbol)
+            if book is None:
+                continue
+            if getattr(book, "bid_levels", ()) and getattr(book, "ask_levels", ()):
+                return book
+        return None
+
+
 class Track5OptionContractSource:
     """KIS-master-bound contract selection with source-timestamped quote validation.
 
@@ -44,14 +86,21 @@ class Track5OptionContractSource:
         self.option_master = option_master
         self.orderbook_source = orderbook_source
         manifest = getattr(orderbook_source, "manifest", None)
-        self.validation_only = bool(isinstance(manifest, dict) and manifest.get("validation_only") is True)
+        self.validation_only = bool(
+            (isinstance(manifest, dict) and manifest.get("validation_only") is True)
+            or getattr(orderbook_source, "validation_only", False) is True
+        )
 
     @property
     def validation_only_max_quote_age_seconds(self) -> int | None:
         if not self.validation_only:
             return None
         manifest = getattr(self.orderbook_source, "manifest", None)
-        value = manifest.get("freshness_max_age_seconds") if isinstance(manifest, dict) else None
+        value = (
+            manifest.get("freshness_max_age_seconds")
+            if isinstance(manifest, dict)
+            else getattr(self.orderbook_source, "max_quote_age_seconds", None)
+        )
         try:
             parsed = int(value)
         except (TypeError, ValueError):
@@ -140,7 +189,7 @@ class Track5OptionContractSource:
         if age < 0 or age > max_quote_age_seconds:
             raise ValueError("TRACK5_ORDERBOOK_SOURCE_STALE")
         provenance = str(getattr(book, "source", "") or "")
-        synthetic = provenance.startswith("SYNTHETIC:DERIVED_SCENARIO")
+        synthetic = provenance.startswith("SYNTHETIC:")
         if synthetic and not self.validation_only:
             raise ValueError("TRACK5_SYNTHETIC_ORDERBOOK_NOT_VALIDATION_ONLY")
         return Track5OptionContractSelection(
@@ -175,7 +224,7 @@ class Track5OptionContractSource:
         if current_price <= 0:
             raise ValueError("TRACK5_CURRENT_PRICE_REQUIRED")
         identities = tuple(self.option_master.list_contract_identities(exact_expiry))
-        by_strike = {}
+        by_strike: dict[Decimal, list[Any]] = {}
         for identity in identities:
             try:
                 identity_expiry = require_exact_option_expiry(str(getattr(identity, "expiry", "") or ""))
@@ -188,20 +237,54 @@ class Track5OptionContractSource:
                 continue
             strike = Decimal(str(strike))
             if strike > 0:
-                by_strike[strike] = identity
+                by_strike.setdefault(strike, []).append(identity)
         if not by_strike:
             raise ValueError("TRACK5_LISTED_STANDARD_OPTION_NOT_FOUND")
-        distances = {strike: abs(strike - current_price) for strike in by_strike}
-        min_distance = min(distances.values())
-        nearest = [strike for strike, distance in distances.items() if distance == min_distance]
-        if len(nearest) != 1:
-            raise ValueError("TRACK5_ATM_TIE_BREAK_UNAPPROVED")
-        strike = nearest[0]
-        return self._materialize(
-            identity=by_strike[strike], expiry=exact_expiry, strike=strike,
-            option_type=option_type, as_of=as_of,
-            max_quote_age_seconds=max_quote_age_seconds, strike_rank=0,
-        )
+
+        # Only contracts with a fresh, two-sided book are eligible for ATM
+        # ranking. Keep the existing last-registered identity preference within
+        # a strike, then try earlier aliases for the same contract if needed.
+        candidate_strikes = sorted(by_strike, key=lambda value: abs(value - current_price))
+        unavailable_reasons = {
+            "TRACK5_ATM_TWO_SIDED_ORDERBOOK_REQUIRED",
+            "TRACK5_ATM_TWO_SIDED_QUOTE_INVALID",
+            "TRACK5_ATM_TOP_OF_BOOK_DEPTH_UNAVAILABLE",
+            "TRACK5_ORDERBOOK_SOURCE_TIMESTAMP_UNAVAILABLE",
+            "TRACK5_ORDERBOOK_SOURCE_TIMESTAMP_IN_FUTURE",
+            "TRACK5_ORDERBOOK_SOURCE_STALE",
+        }
+        first_unavailable_reason = None
+        index = 0
+        while index < len(candidate_strikes):
+            distance = abs(candidate_strikes[index] - current_price)
+            equally_near = []
+            while index < len(candidate_strikes) and abs(candidate_strikes[index] - current_price) == distance:
+                equally_near.append(candidate_strikes[index])
+                index += 1
+            available = []
+            for strike in equally_near:
+                for identity in reversed(by_strike[strike]):
+                    try:
+                        selection = self._materialize(
+                            identity=identity, expiry=exact_expiry, strike=strike,
+                            option_type=option_type, as_of=as_of,
+                            max_quote_age_seconds=max_quote_age_seconds, strike_rank=0,
+                        )
+                    except ValueError as exc:
+                        reason = str(exc)
+                        if reason not in unavailable_reasons:
+                            raise
+                        if first_unavailable_reason is None:
+                            first_unavailable_reason = reason
+                        continue
+                    available.append(selection)
+                    break
+            if len(available) > 1:
+                raise ValueError("TRACK5_ATM_TIE_BREAK_UNAPPROVED")
+            if available:
+                return available[0]
+
+        raise ValueError(first_unavailable_reason or "TRACK5_ATM_TWO_SIDED_ORDERBOOK_REQUIRED")
 
     @staticmethod
     def _identity_expiry_matches(identity: Any, exact_expiry: str) -> bool:
