@@ -222,13 +222,20 @@ class Track5GapDivergence:
         if execution_input.gap_anchor_provenance != "ASSUMED_SYNTHETIC":
             self.last_block_reason = "TRACK5_GAP_ANCHOR_UNVERIFIED"
             return ()
+        observed_at = getattr(snapshot, "as_of", None)
+        observed_day_getter = getattr(observed_at, "date", None)
+        session_day_getter = getattr(self.state.session_start_at, "date", None)
+        observed_day = observed_day_getter() if callable(observed_day_getter) else None
+        session_day = session_day_getter() if callable(session_day_getter) else None
+        if observed_day is not None and observed_day != session_day:
+            # The opening-window anchor is per trading day, not per process lifetime.
+            # Keep the existing 30-minute and gap/z-score thresholds unchanged.
+            self.state = replace(self.state, session_start_price=last, session_start_at=observed_at)
+
         if abs(gap) < Decimal("1.0"):
             self.last_block_reason = "TRACK5_MIN_GAP_NOT_MET"
             return ()
 
-        observed_at = getattr(snapshot, "as_of", None)
-        if self.state.session_start_price is None:
-            self.state = replace(self.state, session_start_price=last, session_start_at=observed_at)
         elapsed_minutes = self._session_minutes(snapshot)
         effective_z = self.effective_z_threshold(regime)
 

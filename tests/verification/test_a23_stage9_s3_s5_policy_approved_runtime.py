@@ -299,3 +299,61 @@ def test_s3_runtime_input_provider_marks_identity_only_under_explicit_synthetic_
     assert approved.input.data_status["authoritative_futures_identity"] == "SYNTHETIC_VALIDATION_ONLY"
     assert approved.input.data_status["validation_only"] is True
     assert approved.input.data_status["production_runtime_eligible"] is False
+
+
+def test_s5_resets_opening_window_anchor_on_each_new_trading_day():
+    def make_snapshot(observed, *, last, gap):
+        values = {
+            "price.open": last,
+            "price.gap": gap,
+            "price.last": last,
+            "price.previous_close": last - gap,
+            "volatility.expected_move": Decimal("2.0"),
+            "stats.z_score": Decimal("0.5"),
+            "regime.market": "NORMAL",
+        }
+        metrics = {key: AnalyticsMetric(
+            metric_key=key, value=value, status=AnalyticsStatus.AVAILABLE,
+            unit="ASSUMED_SYNTHETIC", as_of=observed,
+            calculation_version="A23_STAGE9_S5_POLICY_V1",
+            provenance=("ASSUMED_SYNTHETIC",),
+        ) for key, value in values.items()}
+        return AnalyticsSnapshot(
+            run_id="A23-STAGE9-S5-SESSION-RESET", instrument_identity=None,
+            as_of=observed, timeframe="tick", window=1,
+            analytics_version="A23_STAGE9_S5_POLICY_V1", metrics=metrics,
+        )
+
+    strategy = Track5GapDivergence(
+        runtime_config_verified=True, risk_limits_available=True,
+        validation_only_policy_approved=True,
+    )
+    execution_input = Track5ExecutionInput(
+        expiry="20261105", atm_strike=Decimal("110"), selected_strike=Decimal("110"),
+        option_type="CALL", strike_rank=0, liquidity_score=Decimal("1"),
+        gap_anchor_provenance="ASSUMED_SYNTHETIC",
+    )
+    first_open = datetime.fromisoformat("2026-11-03T09:00:00+09:00")
+    second_open = datetime.fromisoformat("2026-12-18T09:00:00+09:00")
+    same_day_later = datetime.fromisoformat("2026-12-18T09:10:00+09:00")
+
+    assert strategy.evaluate_gap(
+        make_snapshot(first_open, last=Decimal("1109.3093"), gap=Decimal("1.183")),
+        execution_input,
+    ) == ()
+    assert strategy.state.session_start_at == first_open
+    assert strategy.state.session_start_price == Decimal("1109.3093")
+
+    assert strategy.evaluate_gap(
+        make_snapshot(second_open, last=Decimal("1110.2"), gap=Decimal("1.2")),
+        execution_input,
+    ) == ()
+    assert strategy.state.session_start_at == second_open
+    assert strategy.state.session_start_price == Decimal("1110.2")
+
+    assert strategy.evaluate_gap(
+        make_snapshot(same_day_later, last=Decimal("1111.0"), gap=Decimal("1.2")),
+        execution_input,
+    ) == ()
+    assert strategy.state.session_start_at == second_open
+    assert strategy.state.session_start_price == Decimal("1110.2")
